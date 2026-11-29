@@ -31,6 +31,10 @@ import {
   type WsRequest,
 } from './helpers/ws-app';
 import { createProjectFixture } from './helpers/fixtures';
+import {
+  watchContractAutoSeed,
+  type ContractAutoSeedHarness,
+} from './helpers/contract-auto-seed';
 
 const flush = () =>
   new Promise((resolve) => setImmediate(() => setImmediate(resolve)));
@@ -57,12 +61,15 @@ describe('契约与文档知识层 · 实机验收 (e2e)', () => {
   let releaseService: ReleaseService;
   let docRegistry: DocRegistryService;
   let documentService: DocumentService;
+  let autoSeed: ContractAutoSeedHarness;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
     app = await initTestApp(moduleFixture);
+    // 必须在建项目前安装：project.created 自动种生是 fire-and-forget
+    autoSeed = watchContractAutoSeed(app);
 
     ws = createIsolatedWorkspace('ContractKnowledge 验收');
     wsHttp = wsRequest(app, ws.id);
@@ -81,6 +88,7 @@ describe('契约与文档知识层 · 实机验收 (e2e)', () => {
   }, 60000);
 
   afterAll(async () => {
+    autoSeed.restore();
     await ws.cleanup().catch(() => undefined); // Windows 下 SQLite 句柄残留可致 EPERM
     await app.close();
   });
@@ -91,6 +99,10 @@ describe('契约与文档知识层 · 实机验收 (e2e)', () => {
       accessToken,
       '知识层验收项目',
     );
+
+    // 先等 project.created 的自动种生落定（此刻无工作区 → 诚实跳过），再登记
+    // 仓库；否则后台订阅器可能晚于登记执行、抢先种掉三件套，action 断言摇摆
+    await autoSeed.settle(projectId);
 
     // 种生需要项目有仓库工作区路径；先建项目（种生诚实降级）再登记仓库重跑
     workspaceRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'apm-accept-'));

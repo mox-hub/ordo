@@ -24,6 +24,10 @@ import {
   type IsolatedWorkspace,
   type WsRequest,
 } from './helpers/ws-app';
+import {
+  watchContractAutoSeed,
+  type ContractAutoSeedHarness,
+} from './helpers/contract-auto-seed';
 
 const flush = () =>
   new Promise((resolve) => setImmediate(() => setImmediate(resolve)));
@@ -51,12 +55,15 @@ describe('黄金路径 1：需求 → 执行 → 验收 → 发版 (e2e)', () =>
   let acceptanceId: string;
   let releaseId: string;
   let workspaceRoot: string;
+  let autoSeed: ContractAutoSeedHarness;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
     app = await initTestApp(moduleFixture);
+    // 必须在建项目前安装：project.created 自动种生是 fire-and-forget
+    autoSeed = watchContractAutoSeed(app);
 
     ws = createIsolatedWorkspace('GoldenPath e2e');
     wsHttp = wsRequest(app, ws.id);
@@ -71,6 +78,7 @@ describe('黄金路径 1：需求 → 执行 → 验收 → 发版 (e2e)', () =>
   }, 60000);
 
   afterAll(async () => {
+    autoSeed.restore();
     await ws.cleanup().catch(() => undefined); // Windows 下 SQLite 句柄残留可致 EPERM
     await app.close();
   });
@@ -90,6 +98,11 @@ describe('黄金路径 1：需求 → 执行 → 验收 → 发版 (e2e)', () =>
         expect(r.body.data).toBeTruthy();
       });
     projectId = res.body.data.id;
+
+    // 先等 project.created 的自动种生落定（此刻无工作区 → 诚实跳过），再登记
+    // 仓库；否则后台订阅器可能晚于登记执行，抢先种掉三件套，让 ② 的 action
+    // 断言随调度顺序摇摆（2026-11-27 夜航 e2e 实失败）
+    await autoSeed.settle(projectId);
 
     // 种生需要项目有仓库工作区路径：登记 repository（契约域专用 workspacePath）
     workspaceRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'apm-golden-'));
