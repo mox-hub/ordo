@@ -26,6 +26,7 @@ vi.mock('react-i18next', () => ({
         'project.milestonesPage.unscheduledDesc': '未设置目标日期的里程碑。',
         'project.milestonesPage.status.planned': '待启动',
         'project.milestonesPage.status.inProgress': '进行中',
+        'project.milestonesPage.status.completed': '已完成',
         'project.milestonesPage.status.reached': '已达成',
         'project.milestonesPage.status.missed': '已错过',
         'project.milestonesPage.status.cancelled': '已取消',
@@ -253,21 +254,51 @@ describe('ProjectMilestonesPage 迭代区可用性（P1-19）', () => {
   });
 
   it('日期已开始的迭代按推导显示「进行中」（后端默认 planned 不再覆盖日期）', () => {
-    milestonesState.data = [];
-    iterationsState.data = [
-      {
-        id: 'it-1',
-        name: 'Sprint 1',
-        status: 'planned',
-        startDate: '2026-09-01T00:00:00Z',
-        endDate: '2026-09-30T00:00:00Z',
-        _count: { issues: 5 },
-      },
-    ];
+    // 状态由「日期区间 vs 今天」推导：必须冻结时钟到区间内，否则用例会随
+    // 真实日期漂移（2026-09-30 之后推导成 completed，夜航 red）。
+    vi.useFakeTimers({ now: new Date('2026-09-15T12:00:00Z') });
+    try {
+      milestonesState.data = [];
+      iterationsState.data = [
+        {
+          id: 'it-1',
+          name: 'Sprint 1',
+          status: 'planned',
+          startDate: '2026-09-01T00:00:00Z',
+          endDate: '2026-09-30T00:00:00Z',
+          _count: { issues: 5 },
+        },
+      ];
 
-    renderPage();
-    const card = screen.getByRole('button', { name: /Sprint 1/ });
-    expect(card).toHaveTextContent('进行中');
+      renderPage();
+      const card = screen.getByRole('button', { name: /Sprint 1/ });
+      expect(card).toHaveTextContent('进行中');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('日期已结束的迭代按推导显示「已完成」（翻译夹具含 completed，不落原始 i18n key）', () => {
+    vi.useFakeTimers({ now: new Date('2026-10-15T12:00:00Z') });
+    try {
+      milestonesState.data = [];
+      iterationsState.data = [
+        {
+          id: 'it-1',
+          name: 'Sprint 1',
+          status: 'planned',
+          startDate: '2026-09-01T00:00:00Z',
+          endDate: '2026-09-30T00:00:00Z',
+          _count: { issues: 5 },
+        },
+      ];
+
+      renderPage();
+      const card = screen.getByRole('button', { name: /Sprint 1/ });
+      expect(card).toHaveTextContent('已完成');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('页头提供「新建迭代」入口：点击打开创建表单（无预填迭代）', () => {

@@ -26,6 +26,10 @@ import {
   type IsolatedWorkspace,
   type WsRequest,
 } from './helpers/ws-app';
+import {
+  watchContractAutoSeed,
+  type ContractAutoSeedHarness,
+} from './helpers/contract-auto-seed';
 
 const flush = () =>
   new Promise((resolve) => setImmediate(() => setImmediate(resolve)));
@@ -50,12 +54,15 @@ describe('黄金路径 3：文档冻结 → 执行触碰 → 冲突升级 (e2e)'
   let workspaceRoot: string;
   let runtimeSessionId: string;
   let runtimeSessionToken: string;
+  let autoSeed: ContractAutoSeedHarness;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
     app = await initTestApp(moduleFixture);
+    // 必须在建项目前安装：project.created 自动种生是 fire-and-forget
+    autoSeed = watchContractAutoSeed(app);
 
     ws = createIsolatedWorkspace('GoldenPath3 e2e');
     wsHttp = wsRequest(app, ws.id);
@@ -68,6 +75,7 @@ describe('黄金路径 3：文档冻结 → 执行触碰 → 冲突升级 (e2e)'
   }, 60000);
 
   afterAll(async () => {
+    autoSeed.restore();
     await ws.cleanup().catch(() => undefined); // Windows 下 SQLite 句柄残留可致 EPERM
     await app.close();
   }, 30000);
@@ -83,6 +91,10 @@ describe('黄金路径 3：文档冻结 → 执行触碰 → 冲突升级 (e2e)'
       })
       .expect(201);
     projectId = res.body.data.id;
+
+    // project.created 的自动种生此刻尚无工作区可种（诚实跳过）；先等它落定，
+    // 再登记工作区，避免后台订阅器晚于登记执行、抢在显式 seed 前把三件套种掉
+    await autoSeed.settle(projectId);
 
     workspaceRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'apm-gp3-'));
     await withWs(ws.id, async () => {

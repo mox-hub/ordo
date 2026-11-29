@@ -24,6 +24,10 @@ import {
   type WsRequest,
 } from './helpers/ws-app';
 import { createProjectFixture } from './helpers/fixtures';
+import {
+  watchContractAutoSeed,
+  type ContractAutoSeedHarness,
+} from './helpers/contract-auto-seed';
 
 describe('契约绑定 REST 面 (e2e)', () => {
   let app: INestApplication;
@@ -32,6 +36,7 @@ describe('契约绑定 REST 面 (e2e)', () => {
   let wsHttp: WsRequest;
   let projectId: string;
   let workspaceRoot: string;
+  let autoSeed: ContractAutoSeedHarness;
 
   const auth = () => ({ Authorization: `Bearer ${accessToken}` });
 
@@ -40,6 +45,8 @@ describe('契约绑定 REST 面 (e2e)', () => {
       imports: [AppModule],
     }).compile();
     app = await initTestApp(moduleFixture);
+    // 必须在建项目前安装：project.created 自动种生是 fire-and-forget
+    autoSeed = watchContractAutoSeed(app);
 
     ws = createIsolatedWorkspace('ContractBindings API');
     wsHttp = wsRequest(app, ws.id);
@@ -55,9 +62,13 @@ describe('契约绑定 REST 面 (e2e)', () => {
       accessToken,
       '契约绑定面板验收',
     );
+    // 先等自动种生落定（此刻无工作区 → 诚实跳过、不建绑定），后续「未绑工作区」
+    // 断言与显式 seed 才不受后台订阅器调度顺序影响
+    await autoSeed.settle(projectId);
   }, 60000);
 
   afterAll(async () => {
+    autoSeed.restore();
     await ws.cleanup().catch(() => undefined); // Windows 下 SQLite 句柄残留可致 EPERM
     await app.close();
   });
@@ -204,11 +215,10 @@ describe('契约绑定 REST 面 (e2e)', () => {
         accessToken,
         '格式化纳管验收',
       );
-      // project.created 的自动种生为 fire-and-forget：等它定局——此时项目
+      // project.created 的自动种生为 fire-and-forget：先等它定局——此时项目
       // 尚无工作区登记，自动种生应诚实跳过、不建绑定。若该监听器晚于下方
-      // 工作区登记才执行，会以默认模式注入托管区间，污染本用例前提（真实
-      // 竞态窗口，见夜航报告待裁决项）
-      await new Promise((resolve) => setTimeout(resolve, 150));
+      // 工作区登记才执行，会以默认模式注入托管区间，污染本用例前提
+      await autoSeed.settle(projectId2);
       const autoBindings = await withWs(ws.id, () =>
         ws.db.contractFileBinding.findMany({
           where: { projectId: projectId2 },

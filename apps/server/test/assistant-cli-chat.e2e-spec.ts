@@ -56,7 +56,8 @@ describe('AI Assistant CLI chat bridge (e2e, local-only paths)', () => {
 
   afterAll(async () => {
     await app.close();
-    await ws.cleanup();
+    // Windows 下 SQLite 句柄残留可致 rmSync EPERM（与其它 e2e 套件同一处置）
+    await ws.cleanup().catch(() => undefined);
   });
 
   const auth = () => ({ Authorization: `Bearer ${accessToken}` });
