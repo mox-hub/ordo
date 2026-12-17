@@ -17,6 +17,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
 
 const SANS_FONT_PRESETS = ['Inter', 'Source Han Sans SC', 'Microsoft YaHei', 'PingFang SC'];
 const MONO_FONT_PRESETS = ['JetBrains Mono', 'Cascadia Code', 'Consolas', 'Courier New'];
@@ -269,35 +271,36 @@ export function AppearanceSettingsSection() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center justify-between rounded-lg border border-border p-4">
-                <button
-                  type="button"
-                  onClick={() => setAppearance({ fontSize: 'small' })}
-                  className={cn(
-                    'flex-1 text-center',
-                    appearance.fontSize === 'small'
-                      ? 'text-accent-blue font-medium'
-                      : 'text-muted-foreground',
-                  )}
-                >
-                  <p className="text-sm">{t('settings.fontSizeSmall')}</p>
-                </button>
-                <div className={`mx-4 flex-1 text-center ${appearance.fontSize === 'medium' ? 'text-accent-blue font-medium' : 'text-muted-foreground'}`}>
-                  <p className="text-base">{t('settings.fontSizeMedium')}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setAppearance({ fontSize: 'large' })}
-                  className={cn(
-                    'flex-1 text-center',
-                    appearance.fontSize === 'large'
-                      ? 'text-accent-blue font-medium'
-                      : 'text-muted-foreground',
-                  )}
-                >
-                  <p className="text-lg">{t('settings.fontSizeLarge')}</p>
-                </button>
-              </div>
+              <RadioGroup
+                value={appearance.fontSize}
+                onValueChange={(value) => {
+                  if (value === 'small' || value === 'medium' || value === 'large') {
+                    setAppearance({ fontSize: value });
+                  }
+                }}
+                className="grid grid-cols-3 gap-3 rounded-lg border border-border p-4"
+                aria-label={t('settings.fontSize')}
+              >
+                {[
+                  { value: 'small', label: t('settings.fontSizeSmall'), sizeClass: 'text-sm' },
+                  { value: 'medium', label: t('settings.fontSizeMedium'), sizeClass: 'text-base' },
+                  { value: 'large', label: t('settings.fontSizeLarge'), sizeClass: 'text-lg' },
+                ].map((opt) => (
+                  <Label
+                    key={opt.value}
+                    htmlFor={`font-size-${opt.value}`}
+                    className={cn(
+                      'flex cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 transition-colors',
+                      appearance.fontSize === opt.value
+                        ? 'border-accent-blue bg-accent-blue-light/40 text-accent-blue font-medium'
+                        : 'border-border text-muted-foreground hover:bg-muted/50 hover:text-foreground',
+                    )}
+                  >
+                    <RadioGroupItem id={`font-size-${opt.value}`} value={opt.value} />
+                    <span className={opt.sizeClass}>{opt.label}</span>
+                  </Label>
+                ))}
+              </RadioGroup>
             </CardContent>
           </Card>
 

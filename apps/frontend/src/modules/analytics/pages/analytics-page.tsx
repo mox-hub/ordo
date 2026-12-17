@@ -23,7 +23,14 @@ import { Progress } from '@/components/ui/progress';
 import { StatsCard } from '@/components/ui/stats-card';
 import { ActivityHeatmap } from '@/components/ui/activity-heatmap';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { ConfidenceBar, CostFigure } from '@/components/moxhub/ai-figures';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -164,12 +171,17 @@ function ProfileHealthRow({ item }: { item: ProfileHealthItem }) {
   const pct = Math.round((item.filled / item.total) * 100);
   return (
     <div className="rounded-lg border border-border bg-muted/40 p-2.5">
-      <div className="flex items-center justify-between gap-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="truncate font-medium text-foreground">{item.projectName}</span>
-        <span className="shrink-0 text-muted-foreground">
-          {item.filled}/{item.total} 槽位{item.avgConfidence != null ? ` · 置信 ${item.avgConfidence}` : ''}
-          {item.staleSlots > 0 ? ` · ${item.staleSlots} 过期` : ''}
-        </span>
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-muted-foreground">
+          <span>
+            {item.filled}/{item.total} 槽位
+            {item.staleSlots > 0 ? ` · ${item.staleSlots} 过期` : ''}
+          </span>
+          {item.avgConfidence != null && (
+            <ConfidenceBar value={item.avgConfidence} label="置信度" />
+          )}
+        </div>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-border/60">
         <div
@@ -281,27 +293,59 @@ function CostTab() {
     cost: { label: t('analytics.cost.totalCost'), color: 'hsl(var(--chart-1))' },
   } satisfies ChartConfig;
 
+  const rangeItems = useMemo(
+    () =>
+      AI_USAGE_RANGE_OPTIONS.map((option) => ({
+        value: option.id,
+        label: t(
+          option.id === '7d'
+            ? 'analytics.cost.range7d'
+            : option.id === '30d'
+              ? 'analytics.cost.range30d'
+              : 'analytics.cost.rangeAll',
+        ),
+      })),
+    [t],
+  );
+
   // 范围选择常驻（空态/加载态也保留，否则空范围内用户无法切回有数据的范围）
   const rangeRow = (
-    <div className="flex items-center justify-end">
-      <NativeSelect
+    <div className="flex items-center justify-between gap-3">
+      {!isLoading ? (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span>{t('analytics.cost.rangeSummary', '当前范围合计')}</span>
+          <CostFigure
+            amount={usage?.totalCost ?? null}
+            tokens={usage?.totalTokens ?? null}
+            size="sm"
+            formatAmount={(amount) => formatCost(amount)}
+          />
+        </div>
+      ) : (
+        <span />
+      )}
+      <Select
         value={range}
-        onChange={(e) => setRange(e.target.value as AiUsageRange)}
-        className="w-36 text-xs"
-        aria-label={t('analytics.cost.range')}
+        items={rangeItems}
+        onValueChange={(value) => {
+          if (value) setRange(value as AiUsageRange);
+        }}
       >
-        {AI_USAGE_RANGE_OPTIONS.map((option) => (
-          <NativeSelectOption key={option.id} value={option.id}>
-            {t(
-              option.id === '7d'
-                ? 'analytics.cost.range7d'
-                : option.id === '30d'
-                  ? 'analytics.cost.range30d'
-                  : 'analytics.cost.rangeAll',
-            )}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+        <SelectTrigger
+          size="sm"
+          className="w-36 text-xs"
+          aria-label={t('analytics.cost.range')}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {rangeItems.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 
@@ -455,7 +499,13 @@ function CostTab() {
                   <TableRow key={row.modelName}>
                     <TableCell className="p-2 font-medium">{row.modelName}</TableCell>
                     <TableCell className="p-2 text-right tabular-nums">{row.totalTokens.toLocaleString()}</TableCell>
-                    <TableCell className="p-2 text-right tabular-nums">{formatCost(row.totalCost ?? 0)}</TableCell>
+                    <TableCell className="p-2 text-right tabular-nums">
+                      <CostFigure
+                        amount={row.totalCost ?? 0}
+                        size="xs"
+                        formatAmount={(amount) => formatCost(amount)}
+                      />
+                    </TableCell>
                     <TableCell className="p-2">
                       <div className="flex items-center justify-end gap-2">
                         <Progress value={sharePct} className="h-1.5 w-24" />
