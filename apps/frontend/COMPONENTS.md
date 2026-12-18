@@ -83,14 +83,14 @@
 | Input / PasswordInput | ui/input.tsx | 文本输入框与密码框（带显隐切换） | type, value, onChange, placeholder |
 | Textarea | ui/textarea.tsx | 多行文本框（field-sizing 自适应） | value, onChange, rows |
 | NativeSelect / OptGroup / Option | ui/native-select.tsx | 原生 select 样式化（含 size）；**已从组件层接好 label 映射，直接写 `<option>` 即可** | value, onChange, size, children |
-| Select 套件 | ui/select.tsx | 下拉选择（base-ui）；**value ≠ 展示文本时必须传 `items`（`{value,label}[]` 或 Record），否则 trigger 显示原始 value（id）** —— 见「Select label 契约」 | value, onValueChange, **items**, itemToStringLabel；SelectTrigger: size(sm/default) |
+| Select 套件 | ui/select.tsx | 下拉选择（base-ui，已接入 `@moxhub/select`）；**value ≠ 展示文本时必须传 `items`（`{value,label}[]` 或 Record），否则 trigger 显示原始 value（id）** —— 见「Select label 契约」 | value, onValueChange, **items**, itemToStringLabel；SelectTrigger: size(sm/default) |
 | Combobox 套件 | ui/combobox.tsx | 可搜索下拉（base-ui，支持 chips 多选） | value, onValueChange, options, multiple |
 | Checkbox | ui/checkbox.tsx | 复选框（coss 配方：分层阴影/勾选填充/indeterminate + onCheckedChange 兼容层） | checked, onCheckedChange, value |
 | CheckboxGroup | ui/checkbox-group.tsx | 复选组（coss 配方，组值受控） | value, onValueChange |
 | Switch | ui/switch.tsx | 开关（base-ui + onCheckedChange 兼容） | checked, onCheckedChange, size |
-| RadioGroup / RadioGroupItem | ui/radio-group.tsx | 单选组（base-ui 官方配方） | name, checked, onChange |
+| RadioGroup / RadioGroupItem | ui/radio-group.tsx | 单选组（base-ui 官方配方，已接入 `@moxhub/radio-group`） | name, value, onValueChange |
 | Slider | ui/slider.tsx | 滑块（base-ui 官方配方） | value, onChange, min, max |
-| Calendar / CalendarDayButton | ui/calendar.tsx | 日历选择器（react-day-picker 封装） | selected, onSelect, locale, showOutsideDays |
+| Calendar / CalendarDayButton | ui/calendar.tsx | 日历选择器（react-day-picker 封装，已接入 `@moxhub/calendar`） | selected, onSelect, locale, showOutsideDays |
 | DatePicker | ui/date-picker.tsx | 日期选择组合件（coss 组合模式：Popover+Calendar+Button；支持自定义胶囊触发器 trigger、presets、footer 清除） | value, onValueChange, trigger, presets, footer, closeOnSelect |
 | ColorPicker | ui/color-picker.tsx | 颜色选择组合件（Popover+react-colorful+预设色板；DEFAULT_SWATCHES=原 TAG_COLORS 15 色用户数据色（宪法 §5 豁免）；allowCustom=false 退化为纯预设选择） | value, onValueChange, swatches, allowCustom, closeOnSwatch |
 | NumberField 套件 | ui/number-field.tsx | 数字输入（coss 配方：步进按钮/键盘/滚轮，task-form 估时在用） | value, onValueChange, min, max, step, size |
@@ -129,7 +129,7 @@ base-ui 的 `Select.Value` **只在 Root 收到 `items` 时**才能把 value 映
 | DataList + 单元格（ListText/Chip/Date/Icon/Avatar/ActionButton） | ui/data-list.tsx | 通用列表（多选/分组手风琴/右键菜单/悬浮批量操作；空态走 EmptyState 规范形态；emptyMessage 传完整空态元素时直接渲染不套壳，可带 page 变体） | items, renderLeading, renderTrailing, groupBy, onItemContextMenu, emptyMessage, emptyIcon |
 | Card 套件 | ui/card.tsx | 卡片容器（支持 sm 尺寸与 CardAction 槽） | size(default/sm), children |
 | Item 套件 | ui/item.tsx | 通用行条目（cva variant/size） | variant(default/outline/muted), size, render |
-| Badge | ui/badge.tsx | 徽标（cva variant） | variant, children |
+| Badge | ui/badge.tsx | 徽标（cva variant，已接入 `@moxhub/badge`） | variant, children |
 | StatusPill | ui/status-pill.tsx | 状态胶囊（语义色调文字） | tone(success/warning/danger/default), children |
 | Avatar 套件（含 Group/Badge） | ui/avatar.tsx | 头像与头像组 | size(sm/default/lg), AvatarGroup 多头像 |
 | Kbd / KbdGroup | ui/kbd.tsx | 键位徽标与组合 | children |
@@ -144,6 +144,8 @@ base-ui 的 `Select.Value` **只在 Root 收到 `items` 时**才能把 value 映
 | Sortable 套件 | ui/sortable.tsx | 复合式拖拽排序列表（reui base-nova 移植，@dnd-kit；**语义=同列表条目重排**，看板跨列/画布节点/文件投放仍用 dnd-kit 原语；落放一次性提交，含拖拽 overlay 与键盘可达） | Sortable: value, onValueChange(持久化缝), getItemValue, strategy(vertical/horizontal/grid), onValueCommit(next+previousValue 回滚快照), onMove, render(容器元素)；SortableItem: value, disabled, render；SortableItemHandle: cursor, render |
 | IconStack | ui/icon-stack.tsx | 等距层叠图标插画容器（reui 移植；空态/引导/完成时刻的装饰性深度图标，纯视觉场景须 aria-hidden） | className(尺寸默认 h-20 w-18、语义色 text-*)，children(居中图标) |
 | AttentionRail | ui/attention-rail.tsx | 「需要关注」侧栏（通知/逾期任务/风险项目聚合） | projectId, notifications, overdueTasks, atRiskProjects |
+| CostFigure / ConfidenceBar / ContextUsage | moxhub/ai-figures.tsx | `@moxhub/ai-semantic` AI 语义度量组件（金额/Token 双轨、置信度条、上下文分区占用） | amount, tokens, value, segments |
+| ApprovalCard / ApprovalGates | moxhub/approval.tsx | `@moxhub/ai-semantic` AI 审批卡与审批门堆叠容器（状态机、意见、审计记录） | title, status, actions, gates, onResolve |
 
 ### 反馈 overlay
 

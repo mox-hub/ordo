@@ -24,6 +24,7 @@ tags: "changelog,release"
 | 模块 | 变更 | linked_fr | test_evidence | doc_impact |
 | --- | --- | --- | --- | --- |
 | server e2e · frontend | **nightly-full-gate 确定性修复（仅测试）**：① 契约 e2e 与 `project.created` 自动种生的 fire-and-forget 竞态——新增 `watchContractAutoSeed` 助手，登记工作区前等待自动种生落定（`contract-bindings-api` 的 150ms sleep 一并移除），`golden-path` / `golden-path-doc-conflict` / `contract-knowledge` 的 `created×3` 断言恢复确定性；② 里程碑页迭代状态用例冻结时钟到区间内并补齐 `status.completed` 翻译夹具；③ Windows 本地全量 e2e 的 workspace 清理补 EPERM 兜底（`assistant-cli-chat`，与既有套件同一处置）；另以 +2 年偏移时钟全量复跑单测审计写死绝对日期的时间炸弹 | — | `turbo run test` 连跑 ×2；server e2e 全量连跑 ×2（54 套件 / 408 用例）；server 949 / frontend 1028 用例在偏移时钟下全绿 | — |
+| frontend | **ordo-ui 新 registry（`@moxhub`）pilot 接入 5 个条目**：`components.json` 配置 `@moxhub` namespace（新增依赖 `cn`），通过 `shadcn` CLI 安装 `@moxhub/badge`、`@moxhub/select`、`@moxhub/radio-group`、`@moxhub/calendar`（保留既有 `button` 兼容层）与 `@moxhub/ai-semantic`（`src/components/moxhub/{ai-figures,approval,formatters}`）；`index.css` 引入 `shadcn/tailwind.css` 与 `--text-2xs`/`--font-heading`/`--z-index-overlay` 扩展 token；在 `AnalyticsPage`（`ConfidenceBar`、`CostFigure`、`Select`）、`AppearanceSettingsSection`（`RadioGroup` 修复字号中档不可点）、`ProjectDashboardPage`（`Badge`）及 `UnifiedCreateDialog`（`Calendar`）实际消费 | — | `frontend` type-check / 全套 8 项 lint / build / 相关单测（16 用例）全绿；`ego-browser` 1440px 亮暗与 390px 窄屏渲染截图 0 console error、无横向溢出 | `COMPONENTS.md`、`CHANGELOG.md` |
 
 ## [0.7.2] - 2026-09-20
 

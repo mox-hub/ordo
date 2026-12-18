@@ -17,5 +17,8 @@
     "ui": "@/components/ui",
     "lib": "@/lib",
     "hooks": "@/hooks"
+  },
+  "registries": {
+    "@moxhub": "http://127.0.0.1:4789/r/{name}.json"
   }
 }
