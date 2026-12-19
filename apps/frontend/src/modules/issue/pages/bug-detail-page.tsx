@@ -91,7 +91,7 @@ export function BugDetailPage() {
   const [propsCollapsed, setPropsCollapsed] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
-  const [asideHidden, setAsideHidden] = useState(false);
+  const [asideHidden, setAsideHidden] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches);
 
   const { data: bug, isLoading: bugLoading } = useTaskDetail(bugId);
   // 向 AI 助手侧边栏上报「正在查看」上下文（卸载自动清除）
@@ -433,7 +433,7 @@ export function BugDetailPage() {
         </div>
 
         {/* Right sidebar */}
-        <RightSidebar hidden={asideHidden} width={320}>
+        <RightSidebar hidden={asideHidden} width={320} onRequestClose={() => setAsideHidden(true)}>
           {/* Top action bar — 靠右对齐 */}
           <SidebarButtonGroup className="justify-end">
             <SidebarButton

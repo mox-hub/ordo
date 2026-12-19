@@ -473,7 +473,7 @@ export function CommandPaletteProvider({
                   startAddon={<SparklesIcon />}
                 />
                 <Button
-                  className="me-2.5 rounded-md text-sm not-hover:text-muted-foreground sm:text-xs"
+                  className="me-2.5 rounded-md not-hover:text-muted-foreground sm:text-xs"
                   onClick={backToSearch}
                   size="sm"
                   variant="ghost"
@@ -602,7 +602,7 @@ export function CommandPaletteProvider({
                   aria-label={t('commandPalette.title')}
                 />
                 <Button
-                  className="me-2.5 rounded-md text-sm not-hover:text-muted-foreground sm:text-xs"
+                  className="me-2.5 rounded-md not-hover:text-muted-foreground sm:text-xs"
                   onClick={enterAiMode}
                   size="sm"
                   variant="ghost"

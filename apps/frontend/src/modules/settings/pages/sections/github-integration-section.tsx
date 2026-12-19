@@ -30,11 +30,11 @@ export function GithubIntegrationSection() {
       icon={Github}
       actions={
         <div className="flex items-center gap-2">
-          <Button size="sm" className="h-7" onClick={() => setConnectOpen(true)}>
+          <Button size="md" onClick={() => setConnectOpen(true)}>
             <Github className="mr-1 h-3.5 w-3.5" />
             Connect GitHub
           </Button>
-          <Badge variant="outline" className="font-mono text-10">
+          <Badge variant="outline" size="sm" className="font-mono">
             V3 Stage 2
           </Badge>
         </div>
@@ -102,7 +102,7 @@ function PrLifecycleExplainerCard() {
           <TableBody>
             <TableRow>
               <TableCell className="py-1">
-                <Badge className="bg-accent-purple">merged</Badge>
+                <Badge tone="purple">merged</Badge>
               </TableCell>
               <TableCell className="py-1">PR merge</TableCell>
               <TableCell className="py-1 text-accent-green font-semibold">+8</TableCell>

@@ -49,7 +49,7 @@ export function TeamCard({ team, onArchive }: TeamCardProps) {
             </div>
           </div>
           {team.status === 'archived' && (
-            <Badge variant="secondary" className="text-10">
+            <Badge variant="secondary" size="sm">
               {t('teams.status.archived', '已归档')}
             </Badge>
           )}
@@ -62,7 +62,7 @@ export function TeamCard({ team, onArchive }: TeamCardProps) {
         {(team.tags ?? []).length > 0 && (
           <div className="mb-3 flex flex-wrap gap-1">
             {(team.tags ?? []).slice(0, 4).map((tag) => (
-              <Badge key={tag} variant="secondary" className="px-1.5 py-0 text-10">
+              <Badge key={tag} variant="secondary" size="sm">
                 {tag}
               </Badge>
             ))}
@@ -77,15 +77,15 @@ export function TeamCard({ team, onArchive }: TeamCardProps) {
             {team.status === 'active' && onArchive && (
               <Button
                 variant="ghost"
-                size="sm"
-                className="h-6 px-2 text-10"
+                size="xs"
+                className="text-10"
                 title={t('teams.archive', '归档')}
                 onClick={() => onArchive(team)}
               >
                 <Archive className="size-3" />
               </Button>
             )}
-            <Button asChild variant="ghost" size="sm" className="h-6 px-2">
+            <Button asChild variant="ghost" size="xs">
               <Link to={`/app/teams/${team.id}`}>
                 {t('teams.detail', '详情')} <ChevronRight className="size-3" />
               </Link>

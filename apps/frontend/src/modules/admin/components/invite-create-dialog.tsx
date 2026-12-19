@@ -67,7 +67,7 @@ export function InviteCreateDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         {created ? (
           <>
             <DialogHeader>

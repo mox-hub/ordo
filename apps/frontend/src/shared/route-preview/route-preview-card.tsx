@@ -74,7 +74,7 @@ function renderTypeBadge(type: RoutePreviewType, label: string) {
   switch (type) {
     case 'bug':
       return (
-        <Badge variant="destructive" className="text-10 shrink-0">
+        <Badge variant="destructive" size="sm" className="shrink-0">
           {label}
         </Badge>
       );
@@ -82,7 +82,7 @@ function renderTypeBadge(type: RoutePreviewType, label: string) {
       return (
         <Badge
           variant="outline"
-          className="text-10 shrink-0 text-accent-purple border-accent-purple/40"
+          tone="purple" size="sm" className="shrink-0"
         >
           {label}
         </Badge>
@@ -91,7 +91,7 @@ function renderTypeBadge(type: RoutePreviewType, label: string) {
       return (
         <Badge
           variant="outline"
-          className="text-10 shrink-0 text-accent-orange border-accent-orange/40"
+          tone="orange" size="sm" className="shrink-0"
         >
           {label}
         </Badge>
@@ -100,14 +100,14 @@ function renderTypeBadge(type: RoutePreviewType, label: string) {
       return (
         <Badge
           variant="secondary"
-          className="text-10 shrink-0 text-accent-green bg-accent-green/10"
+          tone="success" size="sm" className="shrink-0"
         >
           {label}
         </Badge>
       );
     default:
       return (
-        <Badge variant="outline" className="text-10 shrink-0">
+        <Badge variant="outline" size="sm" className="shrink-0">
           {label}
         </Badge>
       );

@@ -60,7 +60,7 @@ export function TaskPickerDialog({ open, onOpenChange, projectId, onSelect }: Ta
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent size="2xl">
         <DialogHeader>
           <DialogTitle>选择任务或 Bug</DialogTitle>
         </DialogHeader>
@@ -156,10 +156,10 @@ export function TaskPickerDialog({ open, onOpenChange, projectId, onSelect }: Ta
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-medium">{t.title}</div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-11 text-muted-foreground">
-                          <Badge variant="outline" className="text-10">
+                          <Badge variant="outline" size="sm">
                             {t.status}
                           </Badge>
-                          <Badge variant="outline" className="text-10">
+                          <Badge variant="outline" size="sm">
                             {t.priority}
                           </Badge>
                           {t.assignee?.displayName && (

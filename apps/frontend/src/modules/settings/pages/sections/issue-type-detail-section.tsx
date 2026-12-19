@@ -487,7 +487,7 @@ function FieldDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>
             {isNew ? t('settings.addField', '添加自定义字段') : t('settings.editField', '编辑自定义字段')}
@@ -736,7 +736,7 @@ function AddStatusDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('settings.addStatus', '添加状态')}</DialogTitle>
           <DialogDescription>{t('settings.addStatusDesc', '新增状态将对该空间所有任务类型生效。')}</DialogDescription>

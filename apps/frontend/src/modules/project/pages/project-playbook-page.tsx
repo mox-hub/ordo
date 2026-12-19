@@ -138,7 +138,7 @@ export function ProjectPlaybookPage() {
       description={t('project.playbookPage.description')}
       actions={
         mounted ? (
-          <Badge variant="outline" className="gap-1.5 text-11">
+          <Badge variant="outline" size="sm" className="gap-1.5">
             <BookOpen className="size-3" />
             {status?.template?.name}
           </Badge>
@@ -168,7 +168,7 @@ export function ProjectPlaybookPage() {
                       {tp.description}
                     </p>
                   </div>
-                  <Badge variant="outline" className="shrink-0 text-10">
+                  <Badge variant="outline" size="sm" className="shrink-0">
                     {tp.audience === 'novice'
                       ? t('project.playbookPage.audienceNovice')
                       : t('project.playbookPage.audienceMaintenance')}
@@ -223,19 +223,19 @@ export function ProjectPlaybookPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-semibold text-content-text">{stage.name}</p>
                     {stage.status === 'done' ? (
-                      <Badge className="gap-1 rounded-full bg-accent-green-light text-10 text-accent-green">
+                      <Badge tone="success" size="sm" className="gap-1">
                         <Check className="size-3" />
                         {t('project.playbookPage.statusDone')}
                       </Badge>
                     ) : null}
                     {stage.status === 'active' ? (
-                      <Badge className="gap-1 rounded-full bg-accent-blue-light text-10 text-accent-blue">
+                      <Badge tone="info" size="sm" className="gap-1">
                         <Clock className="size-3" />
                         {t('project.playbookPage.statusActive')}
                       </Badge>
                     ) : null}
                     {stage.status === 'skipped' ? (
-                      <Badge className="rounded-full bg-muted text-10 text-content-text-muted">
+                      <Badge tone="neutral" size="sm">
                         {t('project.playbookPage.statusSkipped')}
                       </Badge>
                     ) : null}
@@ -264,7 +264,7 @@ export function ProjectPlaybookPage() {
                     <div className="mt-2.5 flex flex-wrap items-center gap-2">
                       {activeGatePending ? (
                         <>
-                          <Badge className="gap-1 rounded-full bg-accent-purple-light text-10 text-accent-purple">
+                          <Badge tone="purple" size="sm" className="gap-1">
                             <ListChecks className="size-3" />
                             {t('project.playbookPage.gatePending')}
                           </Badge>
@@ -365,7 +365,7 @@ export function ProjectPlaybookPage() {
         open={!!skipStageKey}
         onOpenChange={(open) => !open && setSkipStageKey(null)}
       >
-        <DialogContent className="sm:max-w-md">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>{t('project.playbookPage.skipTitle')}</DialogTitle>
           </DialogHeader>

@@ -46,7 +46,7 @@ export function AuditReportPanel({ report, onApplySuggestions, loading }: Props)
         {report.stale && (
           <Badge
             variant="outline"
-            className="border-accent-yellow/50 bg-accent-yellow/15 px-3 py-1 text-accent-yellow"
+            tone="warning" size="md"
           >
             <AlertTriangle className="mr-1 size-3" />
             {t('acceptanceDetail.audit.staleBadge')}
@@ -135,7 +135,7 @@ export function AuditReportPanel({ report, onApplySuggestions, loading }: Props)
                 <span className="text-accent-green">✓</span>
                 <span className="flex-1">{item.content}</span>
                 {item.category && (
-                  <Badge variant="secondary" className="text-xs">
+                  <Badge variant="secondary">
                     {item.category}
                   </Badge>
                 )}
@@ -168,7 +168,7 @@ function AuditItemCard({ item, showApply, onApply, loading }: AuditItemCardProps
               {t(`acceptance.severity.${item.severity}`, item.severity)}
             </Badge>
             {item.category && (
-              <Badge variant="secondary" className="text-xs">
+              <Badge variant="secondary">
                 {item.category}
               </Badge>
             )}

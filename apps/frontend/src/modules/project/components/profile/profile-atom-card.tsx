@@ -141,7 +141,7 @@ export function ProfileAtomCard({
             {isAi && (
               <Badge
                 variant="outline"
-                className="h-4 gap-0.5 border-accent-blue/30 bg-accent-blue-light/60 px-1 text-10 text-accent-blue"
+                tone="info" size="xs" className="gap-0.5"
               >
                 <Sparkles size={9} />
                 {t('project.profilePage.aiDraft')}

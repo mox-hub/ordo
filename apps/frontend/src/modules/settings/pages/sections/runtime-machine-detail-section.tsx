@@ -204,7 +204,7 @@ export function RuntimeMachineDetailSection() {
               <StatusPill tone={online ? 'success' : 'default'}>
                 {online ? t('settings.runtimeOnline') : t('settings.runtimeOffline')}
               </StatusPill>
-              <Badge variant="outline" className="text-xs uppercase">
+              <Badge variant="outline" className="uppercase">
                 {machine.hostPlatform}
               </Badge>
             </div>

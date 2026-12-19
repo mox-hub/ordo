@@ -80,7 +80,7 @@ export function SprintDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-120">
+      <DialogContent size="lg">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>

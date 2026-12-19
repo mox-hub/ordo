@@ -86,7 +86,7 @@ export function ProjectModuleManager({ projectId, className }: ProjectModuleMana
             type="button"
             variant="outline"
             size="sm"
-            className="h-8 gap-1.5 text-xs"
+            className="gap-1.5 text-xs"
             onClick={() => setCreating(true)}
           >
             <Plus size={12} /> 新增
@@ -117,7 +117,7 @@ export function ProjectModuleManager({ projectId, className }: ProjectModuleMana
           <Button
             type="button"
             size="sm"
-            className="h-8 gap-1.5"
+            className="gap-1.5"
             onClick={handleCreate}
             disabled={!newCode.match(/^[A-Z]{2,4}$/) || !newName.trim() || create.isPending}
           >
@@ -125,9 +125,8 @@ export function ProjectModuleManager({ projectId, className }: ProjectModuleMana
           </Button>
           <Button
             type="button"
-            size="icon"
+            size="icon-sm"
             variant="ghost"
-            className="h-8 w-8"
             onClick={() => {
               setCreating(false);
               setNewCode('');
@@ -192,9 +191,8 @@ export function ProjectModuleManager({ projectId, className }: ProjectModuleMana
                           <>
                             <Button
                               type="button"
-                              size="icon"
+                              size="icon-md"
                               variant="ghost"
-                              className="h-7 w-7"
                               onClick={() => handleSave(m.id)}
                               disabled={!editingName.trim() || update.isPending}
                             >
@@ -202,9 +200,8 @@ export function ProjectModuleManager({ projectId, className }: ProjectModuleMana
                             </Button>
                             <Button
                               type="button"
-                              size="icon"
+                              size="icon-md"
                               variant="ghost"
-                              className="h-7 w-7"
                               onClick={() => {
                                 setEditing(undefined);
                                 setEditingName('');
@@ -217,9 +214,8 @@ export function ProjectModuleManager({ projectId, className }: ProjectModuleMana
                           <>
                             <Button
                               type="button"
-                              size="icon"
+                              size="icon-md"
                               variant="ghost"
-                              className="h-7 w-7"
                               onClick={() => {
                                 setEditing(m.id);
                                 setEditingName(m.name);
@@ -229,9 +225,9 @@ export function ProjectModuleManager({ projectId, className }: ProjectModuleMana
                             </Button>
                             <Button
                               type="button"
-                              size="icon"
+                              size="icon-md"
                               variant="ghost"
-                              className="h-7 w-7 text-accent-red hover:bg-accent-red/10"
+                              className="text-accent-red hover:bg-accent-red/10"
                               onClick={() => handleDelete(m.id)}
                               disabled={remove.isPending}
                             >

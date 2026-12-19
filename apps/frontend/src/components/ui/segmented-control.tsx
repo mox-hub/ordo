@@ -68,7 +68,7 @@ export function SegmentedControl<T extends string>({
           : "rounded-full border border-border bg-background",
         className,
       )}
-      style={{ gridTemplateColumns: `repeat(${Math.max(options.length, 1)}, minmax(0, 1fr))` }}
+      style={{ gridTemplateColumns: `repeat(${Math.max(options.length, 1)}, minmax(4.5rem, 1fr))` }}
     >
       <span
         className={cn(
@@ -88,7 +88,7 @@ export function SegmentedControl<T extends string>({
           type="button"
           onClick={() => onChange(option.value)}
           className={cn(
-            "relative z-10 flex items-center justify-center gap-1 px-3 py-1.5 text-sm transition-colors",
+            "relative z-10 flex items-center justify-center gap-1 px-3 py-1.5 text-sm whitespace-nowrap transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11",
             isRect && "rounded-sm",
             value === option.value
               ? isRect

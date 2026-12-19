@@ -201,9 +201,8 @@ export function VersionHistoryPanel({ documentId, onPreview }: VersionHistoryPan
                             autoFocus
                           />
                           <Button
-                            size="icon"
+                            size="icon-xs"
                             variant="ghost"
-                            className="h-6 w-6"
                             onClick={() => handleSubmitRename(version.id)}
                             disabled={!renameDraft.trim() || renameVersion.isPending}
                             aria-label="保存版本名"
@@ -211,9 +210,8 @@ export function VersionHistoryPanel({ documentId, onPreview }: VersionHistoryPan
                             <Save size={12} />
                           </Button>
                           <Button
-                            size="icon"
+                            size="icon-xs"
                             variant="ghost"
-                            className="h-6 w-6"
                             onClick={() => {
                               setRenamingId(undefined);
                               setRenameDraft('');
@@ -227,9 +225,9 @@ export function VersionHistoryPanel({ documentId, onPreview }: VersionHistoryPan
                         <>
                           <span className="font-mono text-sm font-medium">v{version.version}</span>
                           <Button
-                            size="icon"
+                            size="icon-2xs"
                             variant="ghost"
-                            className="h-5 w-5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                            className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
                             onClick={() => handleStartRename(version.id, version.version)}
                             aria-label="重命名版本"
                             title="重命名版本"
@@ -262,18 +260,18 @@ export function VersionHistoryPanel({ documentId, onPreview }: VersionHistoryPan
 
                 <div className="mt-2 flex flex-wrap items-center gap-1">
                   <Button
-                    size="sm"
+                    size="md"
                     variant="ghost"
                     onClick={() => {
                       setSelectedId(version.id === selectedId ? undefined : version.id);
                       onPreview?.(version.content);
                     }}
-                    className="h-7 gap-1 px-2 text-xs"
+                    className="gap-1 px-2"
                   >
                     <Eye size={12} /> 预览
                   </Button>
                   <Button
-                    size="sm"
+                    size="md"
                     variant="ghost"
                     onClick={() => {
                       if (!compareTargetId) {
@@ -285,17 +283,17 @@ export function VersionHistoryPanel({ documentId, onPreview }: VersionHistoryPan
                         setCompareTargetId(undefined);
                       }
                     }}
-                    className="h-7 gap-1 px-2 text-xs"
+                    className="gap-1 px-2"
                   >
                     <GitCompare size={12} /> 对比
                   </Button>
                   {!isLatest && (
                     <Button
-                      size="sm"
+                      size="md"
                       variant="ghost"
                       onClick={() => handleRollback(version.id)}
                       disabled={rollback.isPending}
-                      className="h-7 gap-1 px-2 text-xs text-accent-yellow hover:bg-accent-yellow/10"
+                      className="gap-1 px-2 text-accent-yellow hover:bg-accent-yellow/10"
                     >
                       <RotateCcw size={12} /> 回滚
                     </Button>

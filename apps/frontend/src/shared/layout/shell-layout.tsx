@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate, useLocation, useMatches } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMobileDrawerOverlay } from '@/shared/lib/mobile-drawer-overlay';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import { useAppStore } from '@/infrastructure/store/app-store';
@@ -14,6 +15,7 @@ import {
   SyncProgressDialog,
 } from '@/modules/linear/components/sync-progress-dialog';
 import { HeaderActionButton } from '@/components/ui/header-action-button';
+import { Button } from '@/components/ui/button';
 import { CommandPaletteProvider, type CommandPaletteItem } from '@/shared/command-palette/command-palette-provider';
 import { commandEntries, COMMAND_GROUP_LABEL_KEYS, type CommandActionId } from '@/shared/command-palette/commands';
 import { BottomDock } from '@/shared/components/bottom-dock';
@@ -120,6 +122,8 @@ export function ShellLayout() {
   const favoritePages = useAppStore((s) => s.favoritePages);
   const { mode, toggleTheme } = useTheme();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  // 移动左抽屉打开时：<html> 标记 → < md 下隐藏 BottomDock / 锁定背景滚动
+  useMobileDrawerOverlay('shell-sidebar', mobileSidebarOpen);
   // 管理后台入口仅对全局 admin 角色可见
   const isAdminRole = roles.some(
     (r) => r.scopeType === 'global' && r.role === 'admin',
@@ -380,22 +384,28 @@ export function ShellLayout() {
           {mobileSidebarOpen ? (
             <button
               type="button"
-              className="fixed inset-0 z-30 bg-black/40 md:hidden"
+              className="fixed inset-0 z-50 bg-black/40 md:hidden"
               onClick={() => setMobileSidebarOpen(false)}
               aria-label={t('shell.closeSidebar')}
             />
           ) : null}
 
-          {/* Sidebar - Codex 磨砂一体化底座 */}
+          {/* Sidebar - Codex 磨砂一体化底座
+              移动端（< md）固定抽屉：脱离文档流，收起时不再占用 w-56 把主内容挤扁；
+              md+ 回到相对定位参与横向 flex，展开/收起仍占位。 */}
           <aside
             className={cn(
               'flex flex-col h-full bg-sidebar/85 backdrop-blur-xl transition-all duration-200',
-              mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0 md:relative',
+              'fixed inset-y-0 left-0 z-50 md:relative md:inset-auto md:z-auto',
+              mobileSidebarOpen
+                ? 'translate-x-0 shadow-xl md:shadow-none'
+                : '-translate-x-full md:translate-x-0',
               sidebarCollapsed ? 'w-16' : 'w-56',
             )}
             aria-label={t('shell.mainNav')}
             data-ai-component="layout.sidebar"
             data-ai-role="nav"
+            data-mobile-open={mobileSidebarOpen ? 'true' : 'false'}
           >
             <TooltipProvider>
               {/* Logo / App Header - 与菜单图标严格垂直对齐与居中 */}
@@ -427,7 +437,7 @@ export function ShellLayout() {
                           to="/app/search"
                           className={({ isActive }) =>
                             cn(
-                              'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                              'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11',
                               isActive && 'bg-sidebar-accent text-sidebar-foreground',
                             )
                           }
@@ -446,7 +456,7 @@ export function ShellLayout() {
                           to="/app/notifications"
                           className={({ isActive }) =>
                             cn(
-                              'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                              'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11',
                               isActive && 'bg-sidebar-accent text-sidebar-foreground',
                             )
                           }
@@ -470,7 +480,7 @@ export function ShellLayout() {
               </div>
 
               {/* 可滚动内容区：主导航 + 项目列表（页签固定/收藏过多时可滚动） */}
-              <div className="flex-1 min-h-0 overflow-y-auto">
+              <div className="flex-1 min-h-0 overflow-y-auto pb-4">
               {/* Navigation */}
               <nav className="py-1">
                 {NAV_GROUPS.map((group, groupIndex) => {
@@ -558,13 +568,13 @@ export function ShellLayout() {
                                   to={to}
                                   end={to !== '/app/projects'}
                                   className={cn(
-                                    'flex items-center rounded-lg text-xs font-medium transition-colors relative',
+                                    'coarse-hit flex items-center rounded-lg text-xs font-medium transition-colors relative',
                                     active
                                       ? 'bg-sidebar-accent text-sidebar-foreground shadow-2xs border border-sidebar-border/40'
                                       : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground border border-transparent',
                                     sidebarCollapsed
-                                      ? 'justify-center size-10'
-                                      : 'gap-2 px-2.5 py-1.5 h-8 w-full',
+                                      ? 'justify-center size-10 pointer-coarse:min-h-11 pointer-coarse:min-w-11'
+                                      : 'gap-2 px-2.5 py-1.5 h-8 w-full pointer-coarse:min-h-11',
                                   )}
                                   onClick={() => setMobileSidebarOpen(false)}
                                 >
@@ -672,7 +682,7 @@ export function ShellLayout() {
                         to="/app/search"
                         className={({ isActive }) =>
                           cn(
-                            'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                            'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11',
                             isActive && 'bg-sidebar-accent text-sidebar-foreground',
                           )
                         }
@@ -691,7 +701,7 @@ export function ShellLayout() {
                         to="/app/notifications"
                         className={({ isActive }) =>
                           cn(
-                            'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                            'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11',
                             isActive && 'bg-sidebar-accent text-sidebar-foreground',
                           )
                         }
@@ -732,23 +742,28 @@ export function ShellLayout() {
 
           {/* Main content area */}
           <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-sidebar/85 backdrop-blur-xl">
-            {/* TabBar - 与侧边栏连通的一体化磨砂画布 */}
-            <div className="bg-transparent">
+            {/* TabBar - 与侧边栏连通的一体化磨砂画布（桌面专属；移动端由 Mobile header + 抽屉导航接管，避免双顶栏重叠） */}
+            <div className="hidden bg-transparent md:block" data-slot="tabbar-host">
               <TabBar />
             </div>
 
             {/* Mobile header */}
-            <div className="flex items-center gap-2 bg-sidebar/85 backdrop-blur-md px-3 py-2 md:hidden">
-              <button
-                type="button"
-                className="rounded-md bg-transparent p-2 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            <div
+              className="flex min-h-12 items-center gap-2 border-b border-sidebar-border/50 bg-sidebar/85 px-3 backdrop-blur-md md:hidden"
+              data-slot="mobile-header"
+            >
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => setMobileSidebarOpen(true)}
                 aria-label={t('shell.openSidebar')}
                 aria-expanded={mobileSidebarOpen}
               >
                 <Menu size={18} aria-hidden="true" />
-              </button>
-              <span className="text-sm font-medium text-sidebar-foreground">{t('shell.appName')}</span>
+              </Button>
+              <span className="min-w-0 truncate text-sm font-medium text-sidebar-foreground">
+                {t('shell.appName')}
+              </span>
             </div>
 
             {/* Content area with rounded rectangle - 悬浮在磨砂画布上的工作台卡片 */}
@@ -833,7 +848,10 @@ function PipelineFocusFilter() {
 }
 
 function ShellSidebarProvider({ children }: { children: ReactNode }) {
-  const [hidden, setHidden] = useState(false);
+  // 移动端默认收起项目右侧栏（< md 时作为覆盖抽屉按需展开，避免挤扁主内容）
+  const [hidden, setHidden] = useState(
+    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches,
+  );
   const [width, setWidth] = useState(PROJECT_SIDEBAR_DEFAULT_WIDTH);
   return (
     <ProjectSidebarProvider

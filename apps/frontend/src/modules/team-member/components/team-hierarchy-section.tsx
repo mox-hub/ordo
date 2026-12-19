@@ -87,7 +87,7 @@ export function TeamHierarchySection({ teamId }: { teamId: string }) {
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm">
               {ROLE_LABEL[role] ?? role}
-              <Badge variant="secondary" className="text-10">{rows.length}</Badge>
+              <Badge variant="secondary" size="sm">{rows.length}</Badge>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -168,7 +168,7 @@ export function TeamHierarchySection({ teamId }: { teamId: string }) {
                   className="flex flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2"
                 >
                   <span className="text-sm font-medium">{w.name}</span>
-                  <Badge variant="outline" className="text-10">v{w.version}</Badge>
+                  <Badge variant="outline" size="sm">v{w.version}</Badge>
                   {w.description && (
                     <span className="text-xs text-muted-foreground truncate max-w-60">
                       {w.description}
@@ -180,7 +180,7 @@ export function TeamHierarchySection({ teamId }: { teamId: string }) {
                         <Badge
                           key={`${s}-${i}`}
                           variant="secondary"
-                          className="bg-accent-purple/10 text-10 text-accent-purple"
+                          tone="purple" size="sm"
                         >
                           {i + 1}. {s}
                         </Badge>

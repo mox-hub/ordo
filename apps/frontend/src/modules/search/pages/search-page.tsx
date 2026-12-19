@@ -123,8 +123,7 @@ export function SearchPage() {
             <div className="flex items-center gap-1.5 mt-3 flex-wrap">
               <Button
                 variant={typeFilter === 'all' ? 'secondary' : 'ghost'}
-                size="sm"
-                className="h-7 text-xs"
+                size="md"
                 onClick={() => setTypeFilter('all')}
                 data-ai-action="search.filter"
               >
@@ -138,14 +137,13 @@ export function SearchPage() {
                   <Button
                     key={type}
                     variant={typeFilter === type ? 'secondary' : 'ghost'}
-                    size="sm"
-                    className="h-7 text-xs"
+                    size="md"
                     onClick={() => setTypeFilter(type)}
                     data-ai-action="search.filter"
                   >
                     <Icon className={cn('w-3.5 h-3.5', cfg.color)} />
                     {cfg.label}
-                    {count > 0 && <Badge variant="outline" className="ml-0.5 px-1 text-10">{count}</Badge>}
+                    {count > 0 && <Badge variant="outline" size="sm" className="ml-0.5">{count}</Badge>}
                   </Button>
                 );
               })}

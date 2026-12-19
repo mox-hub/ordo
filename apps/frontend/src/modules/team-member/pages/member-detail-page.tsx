@@ -103,7 +103,7 @@ export default function MemberDetailPage() {
   }, [membersData, memberId, navigate]);
 
   const [activeTab, setActiveTab] = useState<DetailTab>('overview');
-  const [asideHidden, setAsideHidden] = useState(false);
+  const [asideHidden, setAsideHidden] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches);
   const [propsCollapsed, setPropsCollapsed] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
 
@@ -260,7 +260,7 @@ export default function MemberDetailPage() {
               {(member.tags ?? []).length > 0 && (
                 <span className="flex flex-wrap items-center gap-1">
                   {(member.tags ?? []).map((tag) => (
-                    <Badge key={tag} variant="secondary" className="px-1.5 py-0 text-10">
+                    <Badge key={tag} variant="secondary" size="sm">
                       {tag}
                     </Badge>
                   ))}
@@ -353,7 +353,7 @@ export default function MemberDetailPage() {
                             {p.projectName}
                           </Link>
                           <div className="flex items-center gap-2">
-                            <Badge variant="outline" className="text-10">{p.role}</Badge>
+                            <Badge variant="outline" size="sm">{p.role}</Badge>
                             <Button
                               variant="ghost"
                               size="sm"
@@ -423,7 +423,7 @@ export default function MemberDetailPage() {
                           />
                           {tm.teamName}
                         </Link>
-                        <Badge variant="outline" className="text-10">{tm.role}</Badge>
+                        <Badge variant="outline" size="sm">{tm.role}</Badge>
                       </li>
                     ))}
                   </ul>
@@ -459,7 +459,7 @@ export default function MemberDetailPage() {
         </div>
 
         {/* 右侧栏（320px，可收起） */}
-        <RightSidebar hidden={asideHidden} width={320}>
+        <RightSidebar hidden={asideHidden} width={320} onRequestClose={() => setAsideHidden(true)}>
           <SidebarButtonGroup className="px-1">
             <SidebarButton
               icon={IdCard}
@@ -560,7 +560,7 @@ export default function MemberDetailPage() {
             >
               {(card?.projects ?? []).map((p) => (
                 <PropertyRow key={p.projectId} icon={<Folder className="size-3.5" />} label={p.projectName}>
-                  <Badge variant="outline" className="text-10">{p.role}</Badge>
+                  <Badge variant="outline" size="sm">{p.role}</Badge>
                 </PropertyRow>
               ))}
             </PropsCard>
@@ -574,7 +574,7 @@ export default function MemberDetailPage() {
             >
               {(card?.teams ?? []).map((tm) => (
                 <PropertyRow key={tm.teamId} icon={<Users className="size-3.5" />} label={tm.teamName}>
-                  <Badge variant="outline" className="text-10">{tm.role}</Badge>
+                  <Badge variant="outline" size="sm">{tm.role}</Badge>
                 </PropertyRow>
               ))}
             </PropsCard>

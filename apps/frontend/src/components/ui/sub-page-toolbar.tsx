@@ -81,13 +81,13 @@ export function SubPageToolbar({
   return (
     <header
       className={cn(
-        "grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-6 py-2 md:px-7",
+        "flex w-full shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center md:gap-3 md:px-7",
         className,
       )}
       data-ai-component={aiId ? `${aiId}.sub-page-toolbar` : "ui.sub-page-toolbar"}
       data-ai-role="nav"
     >
-      <div className="flex min-w-0 items-center gap-1.5">
+      <div className="flex min-w-0 flex-1 items-center gap-1.5 md:flex-none">
         <HeaderActionButton
           variant="ghost"
           icon={ArrowLeft}
@@ -106,7 +106,7 @@ export function SubPageToolbar({
                   {crumb.to && !isLast ? (
                     <Link
                       to={crumb.to}
-                      className="truncate text-muted-foreground transition-colors hover:text-foreground"
+                      className="inline-flex min-w-0 items-center truncate text-muted-foreground transition-colors hover:text-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                     >
                       {crumb.label}
                     </Link>
@@ -123,7 +123,7 @@ export function SubPageToolbar({
       </div>
 
       {tabs ? (
-        <div className="justify-self-center">
+        <div className="order-last w-full min-w-0 overflow-x-auto md:order-none md:w-auto md:justify-self-center">
           <SegmentedControl
             variant="rect"
             value={tabs.value}
@@ -140,7 +140,7 @@ export function SubPageToolbar({
           />
         </div>
       ) : (
-        <div />
+        <div className="hidden md:block" />
       )}
 
       <div className="flex items-center justify-end gap-2">

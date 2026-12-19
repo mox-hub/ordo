@@ -122,9 +122,9 @@ export function AcceptanceCriteriaField({
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-muted/15 p-3 transition-all">
       {/* 头部导航与动作 */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <CheckSquare className="size-4 text-primary" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+          <CheckSquare className="size-4 shrink-0 text-primary" />
           <span className="text-xs font-semibold text-foreground">
             {t('unifiedCreate.acceptanceCriteria')}
           </span>
@@ -135,14 +135,14 @@ export function AcceptanceCriteriaField({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 max-md:w-full max-md:flex-wrap max-md:justify-end">
           <Button
             type="button"
             variant="ghost"
             size="xs"
             onClick={handleAiGenerate}
             disabled={isGenerating}
-            className="h-6 gap-1 px-2 text-11 text-accent-purple hover:bg-accent-purple/10 hover:text-accent-purple"
+            className="gap-1 text-11 text-accent-purple hover:bg-accent-purple/10 hover:text-accent-purple"
           >
             <Sparkles className="size-3" />
             <span>{t('unifiedCreate.aiGenerateCriteria')}</span>
@@ -152,7 +152,7 @@ export function AcceptanceCriteriaField({
             variant="ghost"
             size="xs"
             onClick={handleAdd}
-            className="h-6 gap-1 px-2 text-11 text-muted-foreground hover:text-foreground"
+            className="gap-1 text-11 text-muted-foreground hover:text-foreground"
           >
             <Plus className="size-3" />
             <span>{t('unifiedCreate.addCriterion')}</span>

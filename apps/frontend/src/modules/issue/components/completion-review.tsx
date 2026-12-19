@@ -115,7 +115,7 @@ function EvidencePreview({ acceptance }: { acceptance: Acceptance }) {
           </a>
         ) : null}
         <div className="text-10 text-muted-foreground">
-          {t('acceptance.prState')} <Badge variant="outline" className="text-10 py-0">{String(ev.state ?? '?')}</Badge>
+          {t('acceptance.prState')} <Badge variant="outline" size="sm">{String(ev.state ?? '?')}</Badge>
         </div>
       </div>
     );
@@ -202,7 +202,7 @@ function AcceptanceCard({
               {t(`acceptance.status.${acceptance.status}`)}
             </span>
             {isActiveAcceptance(acceptance) && (
-              <Badge variant="secondary" className="text-10 px-1 py-0">
+              <Badge variant="secondary" size="sm">
                 {t('acceptance.activeBadge')}
               </Badge>
             )}

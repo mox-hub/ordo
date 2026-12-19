@@ -58,7 +58,7 @@ export function TeamCreateDialog({ open, onOpenChange }: TeamCreateDialogProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('teams.create.title', '新建团队')}</DialogTitle>
           <DialogDescription>

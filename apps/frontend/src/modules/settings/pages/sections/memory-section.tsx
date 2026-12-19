@@ -70,8 +70,7 @@ function AtomRow({ atom }: { atom: MemoryAtomRecord }) {
       <div className="flex shrink-0 items-center gap-1">
         <Button
           variant="ghost"
-          size="sm"
-          className="h-7 w-7 p-0"
+          size="icon-md"
           aria-label={atom.pinned ? t('memory.unpin') : t('memory.pin')}
           onClick={() => pin.mutate({ id: atom.id, pinned: !atom.pinned })}
           data-ai-action="settings.memory.pin.click"
@@ -80,8 +79,7 @@ function AtomRow({ atom }: { atom: MemoryAtomRecord }) {
         </Button>
         <Button
           variant="ghost"
-          size="sm"
-          className="h-7 w-7 p-0"
+          size="icon-md"
           aria-label={t('memory.archive')}
           onClick={() => archive.mutate(atom.id)}
           data-ai-action="settings.memory.archive.click"
@@ -90,8 +88,8 @@ function AtomRow({ atom }: { atom: MemoryAtomRecord }) {
         </Button>
         <Button
           variant="ghost"
-          size="sm"
-          className="h-7 w-7 p-0 text-destructive hover:text-destructive"
+          size="icon-md"
+          className="text-destructive hover:text-destructive"
           aria-label={t('common.delete')}
           onClick={() => remove.mutate(atom.id)}
           data-ai-action="settings.memory.delete.click"
@@ -124,7 +122,7 @@ export function MemorySection() {
       className="bg-background text-foreground"
       contentClassName="space-y-6"
     >
-      <Card className="border-border shadow-none">
+      <Card variant="flat">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <Brain size={16} className="text-accent-yellow" />
@@ -152,7 +150,6 @@ export function MemorySection() {
                 <Button
                   variant={showArchived ? 'secondary' : 'ghost'}
                   size="sm"
-                  className="h-8"
                   onClick={() => setShowArchived((v) => !v)}
                   data-ai-action="settings.memory.show-archived.click"
                 >

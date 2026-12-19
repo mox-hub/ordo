@@ -206,7 +206,7 @@ export function MemberCreateDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-lg">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>{isEdit ? '编辑成员' : '新建成员'}</DialogTitle>
           <DialogDescription>

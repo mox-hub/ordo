@@ -205,14 +205,16 @@ interface ProjectRightSidebarProps {
   hidden?: boolean;
   /** 宽度，默认与任务详情页一致 */
   width?: number;
+  /** 移动端抽屉关闭请求（点击遮罩/关闭按钮） */
+  onClose?: () => void;
 }
 
-export function ProjectRightSidebar({ projectId, hidden, width }: ProjectRightSidebarProps) {
+export function ProjectRightSidebar({ projectId, hidden, width, onClose }: ProjectRightSidebarProps) {
   const { data: project } = useProjectDetail(projectId);
   const isLinearLinked = project?.externalProvider === 'linear';
 
   return (
-    <RightSidebar hidden={hidden} width={width ?? PROJECT_SIDEBAR_DEFAULT_WIDTH}>
+    <RightSidebar hidden={hidden} width={width ?? PROJECT_SIDEBAR_DEFAULT_WIDTH} onRequestClose={onClose}>
       {/* 头部按钮操作区：Linear 来源/同步状态徽章（仅 Linear 同步项目） */}
       {isLinearLinked ? (
         <SidebarButtonGroup className="px-1" data-ai-component="project.right-sidebar.linear-status" data-ai-role="status">

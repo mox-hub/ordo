@@ -89,12 +89,12 @@ function ChecklistRow({
           <div className="flex items-center gap-2">
             <span className="truncate text-sm font-medium">{checklist.name}</span>
             {checklist.isSystem ? (
-              <Badge variant="secondary" className="gap-1 text-11">
+              <Badge variant="secondary" size="sm" className="gap-1">
                 <Lock className="size-3" />
                 {t('settings.checklistsSystemBadge')}
               </Badge>
             ) : (
-              <Badge variant="outline" className="text-11">
+              <Badge variant="outline" size="sm">
                 v{checklist.version}
               </Badge>
             )}
@@ -103,10 +103,10 @@ function ChecklistRow({
             <p className="text-xs text-muted-foreground">{checklist.description}</p>
           )}
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant="outline" className="font-mono text-11">
+            <Badge variant="outline" size="sm" className="font-mono">
               {checklist.projectType}
             </Badge>
-            <Badge variant="outline" className="font-mono text-11">
+            <Badge variant="outline" size="sm" className="font-mono">
               {checklist.techStack}
             </Badge>
             <span className="text-xs text-muted-foreground">
@@ -241,7 +241,7 @@ function ChecklistsCard() {
     );
 
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -271,7 +271,7 @@ function ChecklistsCard() {
       </CardContent>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent size="lg" className="max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingId ? t('settings.checklistsEdit') : t('settings.checklistsCreate')}

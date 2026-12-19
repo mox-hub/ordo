@@ -434,7 +434,7 @@ export function DocumentViewPage() {
                 <h1 className="truncate text-3xl font-semibold leading-tight text-foreground">{document.title}</h1>
                 <ApprovalStatus status={document.status as 'pending' | 'approved' | 'rejected' | 'draft' | 'reviewing' | 'published'} />
                 {document.docRole && (
-                  <Badge variant="outline" className="shrink-0 font-normal text-11">
+                  <Badge variant="outline" size="sm" className="shrink-0 font-normal">
                     {document.docRole}
                   </Badge>
                 )}

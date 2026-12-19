@@ -312,22 +312,21 @@ function BranchItem({
         <div className="flex items-center gap-0.5">
           {onCheckout && (
             <Button
-              size="icon-sm"
+              size="icon-xs"
               variant="ghost"
               onClick={onCheckout}
               disabled={isPending}
-              className="size-6"
               title={checkoutLabel}
             >
               <ArrowRightLeft size={12} />
             </Button>
           )}
           <Button
-            size="icon-sm"
+            size="icon-xs"
             variant="ghost"
             onClick={onDelete}
             disabled={isPending}
-            className="size-6 text-accent-red hover:bg-accent-red/10"
+            className="text-accent-red hover:bg-accent-red/10"
             title={deleteLabel}
           >
             <Trash2 size={12} />

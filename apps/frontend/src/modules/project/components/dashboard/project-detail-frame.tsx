@@ -46,12 +46,14 @@ export function ProjectDetailFrame({
   children,
   className,
   hideHeader = false,
-  hideBreadcrumb = false,
+  hideBreadcrumb = true,
   enableSharedSidebar = true,
 }: ProjectDetailFrameProps) {
   const safeProjectName = projectName?.trim() || 'Project';
   const sidebarCtx = useProjectSidebar();
-  const [localHidden, setLocalHidden] = useState(false);
+  const [localHidden, setLocalHidden] = useState(
+    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches,
+  );
   const [localWidth] = useState(PROJECT_SIDEBAR_DEFAULT_WIDTH);
 
   const sidebarHidden = sidebarCtx?.hidden ?? localHidden;
@@ -62,11 +64,15 @@ export function ProjectDetailFrame({
     if (sidebarCtx) sidebarCtx.toggle();
     else setLocalHidden((v) => !v);
   };
+  const hideSidebar = () => {
+    if (sidebarCtx) sidebarCtx.setHidden(true);
+    else setLocalHidden(true);
+  };
 
   return (
     <PageShell className={cn('overflow-hidden bg-content-bg', className)} aiPage={aiPage}>
       {!hideBreadcrumb && (
-        <div className="shrink-0 border-b border-border bg-background">
+        <div className="shrink-0 border-b border-border bg-background" data-slot="legacy-breadcrumb">
           <div className="mx-auto flex h-12 w-full max-w-7xl items-center justify-between gap-3 px-6 sm:px-8 lg:px-10">
             <div className="flex min-w-0 items-center gap-2">
               <div className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
@@ -82,10 +88,6 @@ export function ProjectDetailFrame({
             <div className="flex items-center gap-2">
               {topActions}
               {showSidebar ? <SidebarToggle open={!sidebarHidden} onToggle={toggleSidebar} /> : null}
-              <Badge className="h-6 rounded-full border border-accent-green/30 bg-accent-green-light px-2.5 text-sm font-semibold text-accent-green">
-                {trackingScore !== undefined ? `${trackingScore} · ` : ''}
-                {trackingLabel}
-              </Badge>
             </div>
           </div>
         </div>
@@ -96,9 +98,20 @@ export function ProjectDetailFrame({
         <div className="flex-1 min-w-0 overflow-y-auto">
           <div className="mx-auto w-full max-w-7xl px-6 pb-8 pt-5 sm:px-8 lg:px-10">
             {!hideHeader ? (
-              /* sticky 头部卡片：负 margin 抵消容器左右 padding，背景铺满横向防止内容穿缝 */
+              /* sticky 头部：负 margin 抵消容器左右 padding，背景铺满横向防止内容穿缝 */
               <div className="sticky top-0 z-20 -mx-6 bg-content-bg px-6 pb-4 sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
-                <ProjectDetailHeaderCard title={title} description={description} actions={actions} className="mb-0" />
+                <ProjectDetailHeaderCard
+                  title={title}
+                  description={description}
+                  actions={actions}
+                  tracking={
+                    <Badge tone="success" size="md">
+                      {trackingScore !== undefined ? `${trackingScore} · ` : ''}
+                      {trackingLabel}
+                    </Badge>
+                  }
+                  className="mb-0"
+                />
               </div>
             ) : null}
 
@@ -108,9 +121,14 @@ export function ProjectDetailFrame({
           </div>
         </div>
 
-        {/* ── Right sidebar：与主区域完全左右并列 ── */}
+        {/* ── Right sidebar：桌面与主区域左右并列；移动端为右侧覆盖抽屉 ── */}
         {showSidebar ? (
-          <ProjectRightSidebar projectId={projectId} hidden={sidebarHidden} width={sidebarWidth} />
+          <ProjectRightSidebar
+            projectId={projectId}
+            hidden={sidebarHidden}
+            width={sidebarWidth}
+            onClose={hideSidebar}
+          />
         ) : null}
       </div>
     </PageShell>

@@ -147,7 +147,7 @@ export function BatchUpdateIssuesDialog({
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && resetAndClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <SlidersHorizontal size={16} className="text-accent-blue" />

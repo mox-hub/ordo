@@ -107,7 +107,7 @@ export function ProfileSettingsSection() {
         />
       }
     >
-      <Card className="border-border shadow-none">
+      <Card variant="flat">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <UserRound size={16} className="text-accent-blue" />
@@ -236,7 +236,7 @@ function PasswordCard() {
   };
 
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <KeyRound size={16} className="text-accent-yellow" />

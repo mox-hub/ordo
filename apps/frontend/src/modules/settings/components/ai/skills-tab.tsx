@@ -124,7 +124,7 @@ function SkillDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>{t(titleKey)}</DialogTitle>
           <DialogDescription>
@@ -282,7 +282,7 @@ export function SkillsTab() {
                     <div className="min-w-0">
                       <p className="flex items-center gap-1.5 truncate text-sm font-medium">
                         {skill.name}
-                        <Badge variant="outline" className="shrink-0 text-10 uppercase">
+                        <Badge variant="outline" size="sm" className="shrink-0 uppercase">
                           {skill.source}
                         </Badge>
                       </p>

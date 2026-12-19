@@ -207,14 +207,14 @@ function RoleRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="font-medium">{role.name}</span>
-          <Badge variant="secondary" className="font-mono text-xs">
+          <Badge variant="secondary" className="font-mono">
             {role.key}
           </Badge>
-          <Badge variant="outline" className="text-xs">
+          <Badge variant="outline">
             {role.executionRole}
           </Badge>
           {role.defaultCliProviderId && (
-            <Badge variant="default" className="text-xs gap-1">
+            <Badge variant="default" className="gap-1">
               <Terminal className="h-3 w-3" />
               {role.defaultCliProviderId}
             </Badge>
@@ -289,7 +289,7 @@ function RoleEditDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>{mode === 'create' ? '新建角色' : '编辑角色'}</DialogTitle>
           <DialogDescription>

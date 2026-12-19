@@ -123,7 +123,7 @@ export function ContextPreviewDialog({ open, onOpenChange, issueId }: ContextPre
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-dialog-scroll flex flex-col">
+      <DialogContent size="2xl" className="max-h-dialog-scroll flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Layers className="h-5 w-5" />
@@ -195,7 +195,7 @@ export function ContextPreviewDialog({ open, onOpenChange, issueId }: ContextPre
                         <span className="text-muted-foreground">Tech Stack:</span>
                         <div className="flex flex-wrap gap-1 mt-1">
                           {snapshot.systemContext.techStack.map((tech, i) => (
-                            <Badge key={i} variant="secondary" className="text-xs">
+                            <Badge key={i} variant="secondary">
                               {tech}
                             </Badge>
                           ))}
@@ -243,7 +243,7 @@ export function ContextPreviewDialog({ open, onOpenChange, issueId }: ContextPre
                         <ul className="mt-1 space-y-1">
                           {snapshot.projectContext.milestones.map((m) => (
                             <li key={m.id} className="flex items-center gap-2">
-                              <Badge variant="outline" className="text-xs">{m.status}</Badge>
+                              <Badge variant="outline">{m.status}</Badge>
                               <span>{m.name}</span>
                             </li>
                           ))}
@@ -266,7 +266,7 @@ export function ContextPreviewDialog({ open, onOpenChange, issueId }: ContextPre
                         <ul className="mt-1 space-y-1">
                           {snapshot.sessionContext.conversationHistory.slice(0, 3).map((msg) => (
                             <li key={msg.id} className="flex gap-2 rounded bg-muted/50 p-2">
-                              <Badge variant="outline" className="text-xs h-fit">
+                              <Badge variant="outline" className="h-fit">
                                 {msg.role === 'user' ? 'User' : 'AI'}
                               </Badge>
                               <span className="text-xs truncate">{msg.preview}</span>
@@ -284,7 +284,7 @@ export function ContextPreviewDialog({ open, onOpenChange, issueId }: ContextPre
                         </span>
                         <div className="flex flex-wrap gap-1 mt-1">
                           {snapshot.sessionContext.artifacts.map((a) => (
-                            <Badge key={a.id} variant="secondary" className="text-xs">
+                            <Badge key={a.id} variant="secondary">
                               {a.name}
                             </Badge>
                           ))}
@@ -315,7 +315,7 @@ export function ContextPreviewDialog({ open, onOpenChange, issueId }: ContextPre
                             <li key={file.path} className="flex items-center gap-2">
                               <FileText className="h-3 w-3 text-muted-foreground" />
                               <code className="text-xs truncate flex-1">{file.path}</code>
-                              <Badge variant="outline" className="text-xs">
+                              <Badge variant="outline">
                                 {(file.relevance * 100).toFixed(0)}%
                               </Badge>
                             </li>

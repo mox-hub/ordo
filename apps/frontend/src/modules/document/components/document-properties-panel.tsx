@@ -307,9 +307,9 @@ export function DocumentPropertiesPanel({ content, editable, onSave }: DocumentP
                           <Button
                             type="button"
                             variant="ghost"
-                            size="icon-xs"
+                            size="icon-2xs"
                             aria-label="添加列表项"
-                            className="size-5 text-muted-foreground"
+                            className="text-muted-foreground"
                             onClick={() => {
                               setListDraft('');
                               setListAdding(property.key);

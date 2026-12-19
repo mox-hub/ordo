@@ -274,6 +274,7 @@ export {
   ContextMenuRoot,
   ContextMenuTrigger,
   ContextMenuContent,
+  ContextMenuItems,
   ContextMenuItem,
   ContextMenuCheckboxItem,
   ContextMenuRadioItem,
@@ -408,6 +409,20 @@ function renderMenuItems(items: MenuItem[], onItemClick?: (item: MenuItem) => vo
       {item.separatorAfter ? <ContextMenuSeparator /> : null}
     </React.Fragment>
   ))
+}
+
+/**
+ * 元数据驱动菜单项渲染件：把 renderMenuItems 暴露给自定义触发器组合
+ * （如 moxhub ActionTrigger 的 `contextMenu={<ContextMenuContent><ContextMenuItems items={...} /></ContextMenuContent>}`）。
+ */
+function ContextMenuItems({
+  items = [],
+  onItemClick,
+}: {
+  items?: MenuItem[]
+  onItemClick?: (item: MenuItem) => void
+}) {
+  return <>{renderMenuItems(items, onItemClick)}</>
 }
 
 function ContextMenu({ children, items = [], onItemClick }: ContextMenuProps) {

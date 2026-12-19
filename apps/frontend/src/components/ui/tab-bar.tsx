@@ -23,8 +23,13 @@ import {
 import { cn } from '@/lib/utils';
 import { useTabs, type Tab } from '@/shared/tabs/tabs-context';
 import { OPEN_COMMAND_PALETTE_EVENT } from '@/shared/command-palette/command-palette-provider';
-import { RoutePreviewTrigger } from '@/shared/route-preview/route-preview-trigger';
-import { ContextMenu, createMenuItems } from '@/components/ui/context-menu';
+import { RoutePreviewContent } from '@/shared/route-preview/route-preview-trigger';
+import {
+  ContextMenuContent,
+  ContextMenuItems,
+  createMenuItems,
+} from '@/components/ui/context-menu';
+import { ActionTrigger } from '@/components/moxhub/action-trigger';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -95,10 +100,11 @@ export function TabBar({ className }: TabBarProps) {
       {/* Left scroll button */}
       {canScrollLeft && (
         <Button
-          variant="ghost"
-          size="icon-xs"
-          className="absolute left-1 z-10 size-7 shrink-0 bg-background/80 hover:bg-background text-foreground/80 rounded-md border border-border/50 shadow-xs backdrop-blur-xs"
+          variant="outline"
+          size="icon-md"
+          className="absolute left-1 z-10 backdrop-blur-xs"
           onClick={() => scroll('left')}
+          aria-label={t('tabs.scrollLeft', 'Scroll tabs left')}
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -107,6 +113,8 @@ export function TabBar({ className }: TabBarProps) {
       {/* Tabs container */}
       <div
         ref={scrollContainerRef}
+        role="tablist"
+        aria-label={t('tabs.tabList', 'Tabs')}
         className="flex h-full items-center gap-1 overflow-x-auto scrollbar-hide px-1"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
@@ -144,10 +152,11 @@ export function TabBar({ className }: TabBarProps) {
       {/* Right scroll button */}
       {canScrollRight && (
         <Button
-          variant="ghost"
-          size="icon-xs"
-          className="absolute right-10 z-10 size-7 shrink-0 bg-background/80 hover:bg-background text-foreground/80 rounded-md border border-border/50 shadow-xs backdrop-blur-xs"
+          variant="outline"
+          size="icon-md"
+          className="absolute right-10 z-10 backdrop-blur-xs"
           onClick={() => scroll('right')}
+          aria-label={t('tabs.scrollRight', 'Scroll tabs right')}
         >
           <ChevronRight className="h-4 w-4" />
         </Button>
@@ -156,8 +165,8 @@ export function TabBar({ className }: TabBarProps) {
       {/* Add tab button */}
       <Button
         variant="ghost"
-        size="icon-xs"
-        className="absolute right-1.5 z-10 size-7 shrink-0 bg-sidebar-accent/50 hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground rounded-md border border-sidebar-border/40 transition-colors"
+        size="icon-md"
+        className="absolute right-1.5 z-10"
         onClick={handleAddTab}
         title={t('tabs.add', 'Add tab')}
       >
@@ -230,74 +239,87 @@ function TabItem({
   ]);
 
   return (
-    <ContextMenu items={menuItems}>
-      {/* 嵌套顺序：ContextMenu（外层 cloneElement）→ RoutePreviewTrigger（透传 props 给
-          base-ui Trigger 组合）→ 胶囊 div。若把 hover props 直接展开在 div 上再交给
-          ContextMenu 克隆，其 config.ref 会覆盖 PreviewCard 的触发 ref，卡片不弹。 */}
-      <RoutePreviewTrigger
-        path={tab.path}
-        title={fullTitle}
-        icon={Icon ?? undefined}
-        side="bottom"
+    <ActionTrigger
+      contextMenu={
+        <ContextMenuContent>
+          <ContextMenuItems items={menuItems} />
+        </ContextMenuContent>
+      }
+      preview={
+        <RoutePreviewContent
+          path={tab.path}
+          title={fullTitle}
+          icon={Icon ?? undefined}
+          side="bottom"
+          align="start"
+        />
+      }
+      previewDelay={300}
+      previewCloseDelay={150}
+    >
+      <div
+        className={cn(
+          'group/tab coarse-hit flex h-7 max-w-50 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-all',
+          'border',
+          tab.pinned
+            ? 'border-sidebar-border/60 bg-sidebar-accent/40'
+            : 'border-transparent',
+          'hover:border-sidebar-border/50 hover:bg-sidebar-accent/50',
+          isActive
+            ? 'bg-background/95 border-border/70 shadow-2xs text-foreground font-medium backdrop-blur-xs dark:bg-background/80 dark:border-border/80'
+            : 'text-sidebar-foreground/60',
+        )}
+        role="tab"
+        aria-selected={isActive}
+        tabIndex={0}
+        onClick={onClick}
+        onKeyDown={(e) => {
+          // 键盘可达：Enter/Space 切换标签；Shift+F10 / ContextMenu 键由 ActionTrigger 派发右键菜单
+          if (e.target !== e.currentTarget) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onClick();
+          }
+        }}
+        data-slot="tab-item"
+        data-pinned={tab.pinned ? 'true' : undefined}
       >
-        <div
-          className={cn(
-            'group/tab flex h-7 max-w-50 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-all',
-            'border',
-            tab.pinned
-              ? 'border-sidebar-border/60 bg-sidebar-accent/40'
-              : 'border-transparent',
-            'hover:border-sidebar-border/50 hover:bg-sidebar-accent/50',
-            isActive
-              ? 'bg-background/95 border-border/70 shadow-2xs text-foreground font-medium backdrop-blur-xs dark:bg-background/80 dark:border-border/80'
-              : 'text-sidebar-foreground/60'
-          )}
-          onClick={onClick}
-          data-pinned={tab.pinned ? 'true' : undefined}
-        >
-          {tab.pinned && (
-            <Pin className="h-3 w-3 shrink-0 text-sidebar-foreground/50" />
-          )}
-          {Icon && (
-            <Icon
-              className={cn(
-                'h-3.5 w-3.5 shrink-0 transition-colors',
-                isActive
-                  ? 'text-foreground dark:text-sidebar-foreground'
-                  : 'text-sidebar-foreground/50 group-hover/tab:text-sidebar-foreground/70'
-              )}
-            />
-          )}
-          <span
+        {tab.pinned && <Pin className="h-3 w-3 shrink-0 text-sidebar-foreground/50" />}
+        {Icon && (
+          <Icon
             className={cn(
-              'max-w-35 truncate transition-colors text-center',
+              'h-3.5 w-3.5 shrink-0 transition-colors',
               isActive
-                ? 'text-foreground font-medium'
-                : 'text-sidebar-foreground/70 group-hover/tab:text-sidebar-foreground'
+                ? 'text-foreground dark:text-sidebar-foreground'
+                : 'text-sidebar-foreground/50 group-hover/tab:text-sidebar-foreground/70',
             )}
-          >
-            {translatedTitle}
-          </span>
-          {tab.closable && !tab.pinned && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className={cn(
-                'h-4 w-4 shrink-0 rounded opacity-0 group-hover/tab:opacity-100 transition-all p-0',
-                isActive
-                  ? 'text-foreground/50 hover:text-foreground hover:bg-foreground/10'
-                  : 'text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent'
-              )}
-              onClick={(e) => {
-                e.stopPropagation();
-                onClose();
-              }}
-            >
-              <X className="h-3 w-3" />
-            </Button>
+          />
+        )}
+        <span
+          className={cn(
+            'max-w-35 truncate transition-colors text-center',
+            isActive
+              ? 'text-foreground font-medium'
+              : 'text-sidebar-foreground/70 group-hover/tab:text-sidebar-foreground',
           )}
-        </div>
-      </RoutePreviewTrigger>
-    </ContextMenu>
+        >
+          {translatedTitle}
+        </span>
+        {tab.closable && !tab.pinned && (
+          <Button
+            variant="ghost"
+            size="icon-2xs"
+            className="shrink-0 opacity-0 transition-opacity group-hover/tab:opacity-100 focus-visible:opacity-100"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
+            aria-label={t('tabs.close', 'Close tab')}
+          >
+            <X className="h-3 w-3" />
+          </Button>
+        )}
+      </div>
+    </ActionTrigger>
   );
 }

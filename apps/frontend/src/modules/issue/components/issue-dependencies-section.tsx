@@ -50,7 +50,7 @@ function DependencyList({ issues }: { issues: DependencyIssueRef[] }) {
           <Link
             key={ref.id}
             to={`/app/issues/${ref.id}`}
-            className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-muted/40 transition-colors group"
+            className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-muted/40 transition-colors group pointer-coarse:min-h-11"
             data-testid="issue-dependency-link"
           >
             <StatusIconFrame

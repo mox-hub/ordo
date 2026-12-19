@@ -58,8 +58,8 @@ export function TaskLinearPanel({ issueId, task, projectId }: TaskLinearPanelPro
           </div>
           <Button
             variant="ghost"
-            size="sm"
-            className="h-6 px-2 text-11"
+            size="xs"
+            className="text-11"
             disabled={pushCreate.isPending}
             onClick={() => setPushConfirmOpen(true)}
             data-ai-component="task.linear.push-create"
@@ -136,8 +136,8 @@ export function TaskLinearPanel({ issueId, task, projectId }: TaskLinearPanelPro
       <div className="flex items-center gap-1.5">
         <Button
           variant="outline"
-          size="sm"
-          className="h-6 flex-1 px-2 text-11"
+          size="xs"
+          className="flex-1 text-11"
           disabled={syncTasks.isPending}
           onClick={handleSyncThis}
         >

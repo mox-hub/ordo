@@ -55,7 +55,7 @@ export function AssistantHistoryList({
         variant="outline"
         disabled={isLoading}
         onClick={onCreate}
-        className="h-8 justify-start gap-2 text-xs"
+        size="sm" className="justify-start gap-2 text-xs"
         data-ai-action="assistant.history.new.click"
       >
         <SquarePen className="size-3.5" />
