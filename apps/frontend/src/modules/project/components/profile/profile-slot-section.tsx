@@ -58,14 +58,14 @@ export function ProfileSlotSection({
           {group.filled ? (
             <Badge
               variant="outline"
-              className="h-4 border-accent-green/30 bg-accent-green-light/50 px-1 text-10 text-accent-green"
+              tone="success" size="xs"
             >
               {t('project.profilePage.filled')}
             </Badge>
           ) : (
             <Badge
               variant="outline"
-              className="h-4 border-dashed px-1 text-10 text-muted-foreground"
+              tone="neutral" size="xs" className="border-dashed"
             >
               {t('project.profilePage.notFilled')}
             </Badge>
@@ -74,9 +74,9 @@ export function ProfileSlotSection({
         <div className="flex shrink-0 items-center gap-1">
           {group.drafts.length > 0 && onApproveAll && (
             <Button
-              size="sm"
+              size="xs"
               variant="ghost"
-              className="h-6 gap-1 px-1.5 text-xs text-accent-blue"
+              className="gap-1 px-1.5 text-accent-blue"
               disabled={busy}
               data-ai-action={`slot-${group.slot}-approve-all`}
               onClick={() => onApproveAll(group.drafts.map((d) => d.id))}
@@ -86,9 +86,9 @@ export function ProfileSlotSection({
             </Button>
           )}
           <Button
-            size="sm"
+            size="xs"
             variant="ghost"
-            className="h-6 gap-1 px-1.5 text-xs text-muted-foreground"
+            className="gap-1 px-1.5 text-muted-foreground"
             onClick={() => onAdd(group.slot)}
           >
             <Plus size={12} />

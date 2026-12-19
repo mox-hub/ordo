@@ -159,7 +159,7 @@ export function TaskDetailPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showAiAssignDialog, setShowAiAssignDialog] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
-  const [asideHidden, setAsideHidden] = useState(false);
+  const [asideHidden, setAsideHidden] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches);
   // 行内锚点问答（候选 B）：hover 幽灵提示展开下沉线程
   const [anchorQaOpen, setAnchorQaOpen] = useState(false);
   // 4d 关单软强制：置终态被未完成执行项拦截时，记录待强制关闭的目标状态
@@ -556,7 +556,7 @@ export function TaskDetailPage() {
         </div>
 
         {/* ── Right sidebar ── */}
-        <RightSidebar hidden={asideHidden} width={320}>
+        <RightSidebar hidden={asideHidden} width={320} onRequestClose={() => setAsideHidden(true)}>
           {/* Top action bar — 按钮固定一行、靠右对齐；幽灵「✨ 问 AI」hover 显形（渐进披露②） */}
           <SidebarButtonGroup className="group/sidebar justify-end">
             <AnchorQaGhostButton
@@ -920,7 +920,7 @@ function SubTaskSection({
                   <Link
                     key={st.id}
                     to={`/app/issues/${st.id}`}
-                    className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-muted/40 transition-colors group"
+                    className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-muted/40 transition-colors group pointer-coarse:min-h-11"
                   >
                     <StatusIconFrame
                       icon={visual.icon}
@@ -928,7 +928,7 @@ function SubTaskSection({
                       size="sm"
                       spin={visual.icon === TASK_STATUS_VISUALS.in_progress.icon}
                     />
-                    <span className="flex-1 text-sm truncate group-hover:text-primary transition-colors">
+                    <span className="flex-1 min-w-0 text-sm truncate group-hover:text-primary transition-colors">
                       {st.title}
                     </span>
                     {firstTag && (

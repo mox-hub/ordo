@@ -170,8 +170,8 @@ export function ColleagueCard({ colleague }: { colleague: OfficeColleague }) {
         <div className="flex shrink-0 items-center gap-1.5">
           <Button
             variant="ghost"
-            size="sm"
-            className="h-7 px-2 text-xs"
+            size="md"
+            className="px-2"
             onClick={() => navigate(`/app/members/${colleague.memberId}`)}
             data-ai-action="office.colleague.detail.click"
           >
@@ -180,8 +180,8 @@ export function ColleagueCard({ colleague }: { colleague: OfficeColleague }) {
           </Button>
           <Button
             variant="outline"
-            size="sm"
-            className="h-7 px-2 text-xs"
+            size="md"
+            className="px-2"
             onClick={openChat}
             data-ai-action="office.colleague.chat.click"
           >

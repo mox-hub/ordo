@@ -52,8 +52,8 @@ export function LinearConflictResolver({
       <div className="relative">
         <Button
           variant="outline"
-          size="sm"
-          className="h-6 px-2 text-11 border-orange-500/40 text-accent-orange hover:bg-accent-orange/10"
+          size="xs"
+          className="text-11 border-orange-500/40 text-accent-orange hover:bg-accent-orange/10"
           disabled={resolve.isPending}
           onClick={() => setOpenMenu((v) => !v)}
           data-ai-component="linear.conflict-resolver.compact"

@@ -52,7 +52,7 @@ export function LinearProjectsTable({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent keepDefaultWidth={false} className="max-w-3xl">
+      <DialogContent size="3xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <LinearIcon size={20} /> Choose a Linear project
@@ -142,7 +142,7 @@ function ProjectRow({
             <div className="flex items-center gap-2">
               <h4 className="truncate font-medium">{project.name}</h4>
               {project.state ? (
-                <Badge variant="secondary" className="text-10">
+                <Badge variant="secondary" size="sm">
                   {project.state}
                 </Badge>
               ) : null}

@@ -88,8 +88,8 @@ function useProjectCardModel(getProjectExecutionCount?: (projectId: string) => n
     },
     row1: (project) => (
       <>
-        <Badge variant="outline" className="text-10">{t(`project.type.${project.type}`)}</Badge>
-        <Badge variant="secondary" className="text-10">{t(`project.visibility.${project.visibility}`)}</Badge>
+        <Badge variant="outline" size="sm">{t(`project.type.${project.type}`)}</Badge>
+        <Badge variant="secondary" size="sm">{t(`project.visibility.${project.visibility}`)}</Badge>
       </>
     ),
     dataEntity: (project) => `project:${project.id}`,

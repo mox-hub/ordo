@@ -147,8 +147,7 @@ export function ReleaseTraceSection({ release }: { release: ReleaseRecord }) {
         {isDraft ? (
           <Button
             variant="outline"
-            size="sm"
-            className="h-7 text-xs"
+            size="md"
             onClick={() => setEditing((v) => !v)}
           >
             <Pencil className="mr-1 size-3" />
@@ -297,7 +296,7 @@ function TraceIssueRow({
                             {a.title || t('release.trace.unnamedAcceptance')}
                           </span>
                           {a.auditReport?.riskLevel ? (
-                            <Badge variant="secondary" className="text-10">
+                            <Badge variant="secondary" size="sm">
                               {a.auditReport.riskLevel}
                             </Badge>
                           ) : null}
@@ -470,12 +469,11 @@ function ScopeEditor({
           {t('release.trace.selectedCount', { count: selected.size })}
         </span>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="h-7 text-xs" onClick={onDone}>
+          <Button variant="outline" size="md" onClick={onDone}>
             {t('common.cancel')}
           </Button>
           <Button
-            size="sm"
-            className="h-7 text-xs"
+            size="md"
             disabled={!dirty || update.isPending}
             onClick={save}
           >

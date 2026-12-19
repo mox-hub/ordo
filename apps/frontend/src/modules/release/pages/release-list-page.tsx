@@ -382,7 +382,7 @@ function CreateReleaseDialog({
         if (!next) onClose();
       }}
     >
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+      <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('release.create.title')}</DialogTitle>
           <DialogDescription>{t('release.create.desc')}</DialogDescription>
@@ -417,7 +417,7 @@ function CreateReleaseDialog({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 shrink-0 text-xs"
+                className="shrink-0 text-xs"
                 disabled={!pid || recommend.isPending}
                 onClick={handleRecommend}
               >

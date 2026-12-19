@@ -259,7 +259,7 @@ export function ProjectDashboardPage() {
               <Button
                 variant="ghost"
                 size="xs"
-                className="text-xs text-muted-foreground"
+                className="text-muted-foreground"
                 onClick={() => navigate(`/app/projects/${projectId}/issues`)}
               >
                 {t('project.detail.viewAll')}
@@ -314,7 +314,7 @@ export function ProjectDashboardPage() {
               <Button
                 variant="ghost"
                 size="xs"
-                className="text-xs text-muted-foreground"
+                className="text-muted-foreground"
                 onClick={() => navigate(`/app/projects/${projectId}/team`)}
               >
                 {t('project.detail.viewTeam')} <ChevronRight className="ml-0.5 h-3 w-3" />

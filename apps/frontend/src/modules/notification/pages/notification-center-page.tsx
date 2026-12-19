@@ -164,8 +164,8 @@ export function NotificationCenterPage() {
               <div className="flex items-center gap-1">
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="size-8 rounded-full"
+                  size="icon-sm"
+                  className="rounded-full"
                   aria-label="通知设置"
                   title="通知设置"
                   data-ai-component="notification.settings-button"
@@ -182,8 +182,8 @@ export function NotificationCenterPage() {
               {unreadNotifications.length > 0 ? (
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className="h-7 gap-1.5 px-2 text-xs"
+                  size="md"
+                  className="gap-1.5 px-2"
                   onClick={() => markRead.mutate(unreadNotifications.map((item) => item.id))}
                 >
                   <Check size={14} />

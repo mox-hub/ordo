@@ -65,7 +65,7 @@ export function SyncProgressDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md" showCloseButton={isCompleted}>
+      <DialogContent showCloseButton={isCompleted}>
         <DialogHeader>
           <div className="flex items-center gap-3">
             {getStatusIcon()}

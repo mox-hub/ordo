@@ -134,7 +134,7 @@ export function InterviewDialog({
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent size="xl" className="max-h-[85vh] overflow-y-auto">
         {!result ? (
           <>
             <DialogHeader>
@@ -181,8 +181,8 @@ export function InterviewDialog({
                   />
                   <Button
                     variant="outline"
-                    size="sm"
-                    className="h-7 shrink-0 gap-1 px-2 text-xs"
+                    size="md"
+                    className="shrink-0 gap-1 px-2"
                     disabled={prefill.isPending}
                     onClick={handlePrefill}
                     data-ai="playbook.interview.aiPrefill"

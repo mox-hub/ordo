@@ -180,8 +180,7 @@ export function ReleaseDetailPage() {
                   {release.status === 'draft' ? (
                     <Button
                       variant="outline"
-                      size="sm"
-                      className="h-7 text-xs"
+                      size="md"
                       disabled={updateNotes.isPending}
                       onClick={draftNotes}
                     >
@@ -202,15 +201,13 @@ export function ReleaseDetailPage() {
                       <div className="flex justify-end gap-2">
                         <Button
                           variant="outline"
-                          size="sm"
-                          className="h-7 text-xs"
+                          size="md"
                           onClick={() => setNotesDraft(null)}
                         >
                           {t('common.cancel')}
                         </Button>
                         <Button
-                          size="sm"
-                          className="h-7 text-xs"
+                          size="md"
                           disabled={updateNotes.isPending}
                           onClick={() =>
                             updateNotes.mutate(
@@ -359,8 +356,7 @@ function GateCard({
         {status === 'draft' ? (
           <Button
             variant="outline"
-            size="sm"
-            className="h-7 text-xs"
+            size="md"
             disabled={gatePending}
             onClick={onGate}
           >
@@ -435,26 +431,26 @@ function ActionCard({
         ) : null}
         {status === 'gated' ? (
           <>
-            <Button size="sm" className="h-7 text-xs" disabled={approvalPending} onClick={onApproval}>
+            <Button size="md" disabled={approvalPending} onClick={onApproval}>
               {t('release.action.requestApproval')}
             </Button>
-            <Button variant="outline" size="sm" className="h-7 text-xs" disabled={rejectPending} onClick={onReject}>
+            <Button variant="outline" size="md" disabled={rejectPending} onClick={onReject}>
               {t('release.action.reject')}
             </Button>
           </>
         ) : null}
         {status === 'approved' ? (
           <>
-            <Button size="sm" className="h-7 text-xs" disabled={publishPending} onClick={onPublish}>
+            <Button size="md" disabled={publishPending} onClick={onPublish}>
               {t('release.action.publish')}
             </Button>
-            <Button variant="outline" size="sm" className="h-7 text-xs" disabled={rejectPending} onClick={onReject}>
+            <Button variant="outline" size="md" disabled={rejectPending} onClick={onReject}>
               {t('release.action.reject')}
             </Button>
           </>
         ) : null}
         {status === 'failed' ? (
-          <Button size="sm" className="h-7 text-xs" disabled={reopenPending} onClick={onReopen}>
+          <Button size="md" disabled={reopenPending} onClick={onReopen}>
             {t('release.action.reopen')}
           </Button>
         ) : null}

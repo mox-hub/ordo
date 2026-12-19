@@ -538,7 +538,7 @@ export function TaskDetailDrawer({ issueId, onClose }: TaskDetailDrawerProps) {
                           <span className="text-sm">
                             {primaryAssignee.member.displayName}
                             {primaryAssignee.member.type === 'ai_agent' ? (
-                              <Badge variant="outline" className="ml-1 text-10">
+                              <Badge variant="outline" size="sm" className="ml-1">
                                 AI
                               </Badge>
                             ) : null}

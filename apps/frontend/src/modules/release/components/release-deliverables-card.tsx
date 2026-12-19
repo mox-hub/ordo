@@ -88,8 +88,7 @@ export function ReleaseDeliverablesCard({ release }: { release: ReleaseRecord })
         {editing ? null : (
           <Button
             variant="outline"
-            size="sm"
-            className="h-7 text-xs"
+            size="md"
             onClick={startEdit}
           >
             {t('release.deliverables.edit')}
@@ -163,8 +162,7 @@ export function ReleaseDeliverablesCard({ release }: { release: ReleaseRecord })
             <div className="flex items-center justify-between">
               <Button
                 variant="outline"
-                size="sm"
-                className="h-7 text-xs"
+                size="md"
                 onClick={() => setDraft((prev) => [...prev, { ...EMPTY_ITEM }])}
               >
                 <Plus className="mr-1 size-3" />
@@ -173,15 +171,13 @@ export function ReleaseDeliverablesCard({ release }: { release: ReleaseRecord })
               <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  size="sm"
-                  className="h-7 text-xs"
+                  size="md"
                   onClick={() => setEditing(false)}
                 >
                   {t('common.cancel')}
                 </Button>
                 <Button
-                  size="sm"
-                  className="h-7 text-xs"
+                  size="md"
                   disabled={update.isPending}
                   onClick={save}
                 >

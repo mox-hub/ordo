@@ -136,7 +136,7 @@ export function ProjectEntryWizard({
         if (!next) reset();
       }}
     >
-      <DialogContent className="sm:max-w-lg" data-ai-component="project-entry-wizard">
+      <DialogContent size="lg" data-ai-component="project-entry-wizard">
         <DialogHeader>
           <DialogTitle>{t('project.importWizard.title')}</DialogTitle>
         </DialogHeader>
