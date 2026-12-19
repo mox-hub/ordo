@@ -1078,7 +1078,8 @@ export function UnifiedCreateDialog({
     >
       <DialogContent
         className={cn(
-          'overflow-hidden p-0 gap-0 border border-border/70 bg-card/95 backdrop-blur-xl shadow-2xl transition-all duration-300',
+          // < md：底部 Sheet 用 flex 纵向布局（grid 的 min-content 轨道会被桌面宽内容撑破视口）
+          'overflow-hidden p-0 gap-0 border border-border/70 bg-card/95 backdrop-blur-xl shadow-2xl transition-all duration-300 max-md:flex max-md:flex-col',
           dialogSizeClass,
         )}
         keepDefaultWidth={false}
@@ -1093,8 +1094,8 @@ export function UnifiedCreateDialog({
         </DialogDescription>
 
         {/* ──────────── Header ──────────── */}
-        <div className="flex items-center justify-between px-4 h-11 shrink-0 border-b border-border/50 bg-muted/20">
-          <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0">
+        <div className="flex items-center justify-between gap-2 px-4 h-11 shrink-0 border-b border-border/50 bg-muted/20">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0 max-md:overflow-x-auto max-md:whitespace-nowrap">
             <span className="px-1 rounded-sm hover:bg-accent hover:text-foreground transition-colors cursor-pointer shrink-0">
               AgentPM
             </span>
@@ -1133,7 +1134,7 @@ export function UnifiedCreateDialog({
         </div>
 
         {/* ──────────── Body ──────────── */}
-        <div className="flex overflow-hidden flex-1 min-h-0" style={{ minHeight: 320 }}>
+        <div className="flex overflow-hidden flex-1 min-h-0 max-md:flex-col" style={{ minHeight: 320 }}>
           {/* ── Main ── */}
           <div ref={mainColRef} className="flex-1 min-w-0 overflow-y-auto flex flex-col">
             <div className="p-5 pb-3 flex flex-col gap-3.5 flex-1 min-h-0 w-full transition-all">
@@ -1344,7 +1345,7 @@ export function UnifiedCreateDialog({
           {/* ── Properties panel ── */}
           {showProps && mode === 'manual' && (
             <aside className={cn(
-              "shrink-0 px-3 pb-3 pt-1 overflow-y-auto border-l border-border/30 transition-all",
+              "shrink-0 px-3 pb-3 pt-1 overflow-y-auto border-l border-border/30 transition-all max-md:w-full max-md:border-l-0 max-md:border-t",
               maximized ? "w-72 bg-muted/10 px-4" : "w-52.5 bg-transparent"
             )}>
               <PropsCard
@@ -1368,9 +1369,9 @@ export function UnifiedCreateDialog({
         </div>
 
         {/* ──────────── Footer ──────────── */}
-        <div className="flex items-center justify-between gap-3 px-5 h-13 shrink-0 border-t border-border/50 bg-muted/15">
+        <div className="flex items-center justify-between gap-3 px-5 h-13 shrink-0 border-t border-border/50 bg-muted/15 max-md:h-auto max-md:flex-wrap max-md:gap-2 max-md:px-3 max-md:py-2.5">
           {/* 左侧：附件入口 + 连续创建（并列） */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 max-md:gap-2">
             {activeType !== 'project' && (
               <button
                 type="button"
@@ -1380,14 +1381,14 @@ export function UnifiedCreateDialog({
                 <Paperclip className="size-4 opacity-70 hover:opacity-100" />
               </button>
             )}
-            <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-muted-foreground hover:text-foreground transition-colors">
+            <label className="flex items-center gap-2 cursor-pointer select-none whitespace-nowrap text-xs text-muted-foreground hover:text-foreground transition-colors">
               <span>{t('unifiedCreate.createMore')}</span>
               <Switch checked={createMore} onCheckedChange={setCreateMore} />
             </label>
           </div>
 
           {/* 右侧：模式穿梭、取消与提交主按钮 */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 max-md:flex-wrap max-md:justify-end">
             {/* 智能体穿梭模式按钮（采用系统默认 AI 紫色配色与呼吸感） */}
             <ModeShuttleButton
               mode={mode}
@@ -1460,7 +1461,7 @@ export function UnifiedCreateDialog({
                     <span>{t(`unifiedCreate.title.${activeType}`)}</span>
                     <kbd
                       aria-hidden="true"
-                      className="inline-flex items-center px-1 py-0.5 rounded bg-primary-foreground/20 text-10 font-mono opacity-80 ml-0.5"
+                      className="hidden sm:inline-flex items-center px-1 py-0.5 rounded bg-primary-foreground/20 text-10 font-mono opacity-80 ml-0.5"
                     >
                       Ctrl ↵
                     </kbd>

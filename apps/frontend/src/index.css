@@ -7,6 +7,11 @@
 @import 'shadcn/tailwind.css';
 @import './shared/decision-card/decision-card.css';
 
+/* 显式声明 Tailwind 源码扫描范围（相对本 CSS 文件；避免从非 frontend 包目录构建时漏扫类名）。
+   ordo-main 不使用 @mox-hub/ui 包（main 线为 vendored shadcn + @moxhub registry 拷贝），
+   故无需 @import '@mox-hub/ui/theme.css'；主题与令牌全部在本文件 + components/moxhub 内自持。 */
+@source "./";
+
 /* 暗色模式保持 class 驱动（v4 默认是媒体查询） */
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -486,6 +491,49 @@
 }
 
 @layer utilities {
+  /* 粗指针（手机 H5）触控热区扩展：桌面视觉尺寸不变，pointer: coarse 下用居中
+     伪元素把命中区扩到至少 44×44px（WCAG 2.5.5）。用于 Button 及自绘可点击元素。 */
+  .coarse-hit {
+    position: relative;
+  }
+  @media (pointer: coarse) {
+    .coarse-hit::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      transform: translate(-50%, -50%);
+    }
+
+    /* 全局触控热区兜底（仅粗指针设备，桌面鼠标态零变化）：所有常见可交互元素在
+       命中测试上至少 44×44px；视觉框尺寸不变。a[href] 排除嵌套交互元素，避免伪元素遮挡子控件。 */
+    :where(button, a[href]:not(:has(button, a[href], input, select, textarea, [role='button'])), [role='button'], [role='tab'], [role='option'], [role='menuitem'], [role='checkbox'], [role='radio'], [role='switch'], summary, [data-slot='tab-item'], [data-interactive='true']) {
+      position: relative;
+    }
+
+    /* 原生按钮（未走 ui/button 的自绘按钮）在粗指针下同样保证 44×44 实际热区 */
+    :where(button) {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
+    /* 复选框/开关等角色控件保证 44×44 实际热区 */
+    :where([role='checkbox'], [role='switch'], [role='radio']) {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+    }
+    :where(button, a[href]:not(:has(button, a[href], input, select, textarea, [role='button'])), [role='button'], [role='tab'], [role='option'], [role='menuitem'], [role='checkbox'], [role='radio'], [role='switch'], summary, [data-slot='tab-item'], [data-interactive='true'])::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      transform: translate(-50%, -50%);
+    }
+  }
+
   .motion-enter {
     animation: motion-enter var(--motion-normal) var(--motion-ease-standard);
   }

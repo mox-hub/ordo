@@ -517,7 +517,7 @@ export function AIManagementPage() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <Badge className="bg-accent-green/10 text-accent-green">
+                  <Badge tone="success">
                     <Zap className="w-3 h-3 mr-1" />
                     Active
                   </Badge>
@@ -534,7 +534,7 @@ export function AIManagementPage() {
               <div className="bg-card border border-border rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-xs font-medium">{selectedProvider?.provider ? PROVIDER_INFO[selectedProvider.provider]?.name : 'Provider'} - Hourly</p>
-                  <Badge variant="outline" className="text-10 h-4 px-1.5">
+                  <Badge variant="outline" size="xs">
                     {Math.round((currentQuota.hourlyUsed / currentQuota.hourlyLimit) * 100)}%
                   </Badge>
                 </div>
@@ -548,7 +548,7 @@ export function AIManagementPage() {
               <div className="bg-card border border-border rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-xs font-medium">{selectedProvider?.provider ? PROVIDER_INFO[selectedProvider.provider]?.name : 'Provider'} - Weekly</p>
-                  <Badge variant="outline" className="text-10 h-4 px-1.5">
+                  <Badge variant="outline" size="xs">
                     {Math.round((currentQuota.weeklyUsed / currentQuota.weeklyLimit) * 100)}%
                   </Badge>
                 </div>
@@ -636,10 +636,8 @@ export function AIManagementPage() {
                   return (
                     <Card
                       key={provider.id}
-                      className={cn(
-                        'cursor-pointer transition-all relative',
-                        selectedProviderId === provider.id && 'ring-2 ring-primary'
-                      )}
+                      selected={selectedProviderId === provider.id}
+                      className="cursor-pointer transition-all relative"
                       onClick={() => handleProviderSelect(provider.id)}
                     >
                       <CardHeader className="pb-2">
@@ -660,8 +658,7 @@ export function AIManagementPage() {
                         <div className="absolute top-2 right-2">
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="h-6 w-6 p-0"
+                            size="icon-xs"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleTestConnection(provider);
@@ -752,7 +749,7 @@ export function AIManagementPage() {
                             <Link2 className="w-3.5 h-3.5 text-muted-foreground" />
                             Base URL
                             {isUsingDefault && (
-                              <Badge variant="outline" className="text-10 h-4 px-1.5 font-normal">default</Badge>
+                              <Badge variant="outline" size="xs" className="font-normal">default</Badge>
                             )}
                           </label>
                         </div>
@@ -772,19 +769,19 @@ export function AIManagementPage() {
                           />
                           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                             {saveStatus === 'saving' && (
-                              <Badge variant="secondary" className="text-xs gap-1 h-6">
+                              <Badge variant="secondary" size="md" className="gap-1">
                                 <Spinner className="w-3 h-3 text-inherit" />
                                 Saving
                               </Badge>
                             )}
                             {saveStatus === 'saved' && (
-                              <Badge className="bg-accent-green/10 text-accent-green text-xs gap-1 h-6">
+                              <Badge tone="success" size="md" className="gap-1">
                                 <CircleCheck className="w-3 h-3" />
                                 Saved
                               </Badge>
                             )}
                             {saveStatus === 'error' && (
-                              <Badge variant="destructive" className="text-xs gap-1 h-6">
+                              <Badge variant="destructive" size="md" className="gap-1">
                                 <CircleX className="w-3 h-3" />
                                 Error
                               </Badge>
@@ -793,16 +790,16 @@ export function AIManagementPage() {
                               <>
                                 <Button
                                   variant="ghost"
-                                  size="sm"
-                                  className="h-6 text-xs px-1.5 gap-1"
+                                  size="xs"
+                                  className="px-1.5 gap-1"
                                   onClick={() => handleResetBaseUrl(selectedProvider.id, providerKey)}
                                 >
                                   <RotateCcw className="w-3 h-3" />
                                 </Button>
                                 <Button
                                   variant="default"
-                                  size="sm"
-                                  className="h-6 text-xs px-2 gap-1"
+                                  size="xs"
+                                  className="gap-1"
                                   onClick={() => handleSaveBaseUrl(selectedProvider.id)}
                                 >
                                   <Save className="w-3 h-3" />
@@ -830,7 +827,7 @@ export function AIManagementPage() {
                       <Key className="w-3.5 h-3.5 text-muted-foreground" />
                       API Key
                       {selectedProvider?.hasApiKey && (
-                        <Badge variant="outline" className="text-10 h-4 px-1.5 font-normal text-accent-green border-accent-green/30">
+                        <Badge variant="outline" tone="success" size="xs" className="font-normal">
                           Saved
                         </Badge>
                       )}
@@ -847,25 +844,25 @@ export function AIManagementPage() {
                         />
                         <div className="absolute right-9 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none">
                           {apiKeySaveStatus === 'saving' && (
-                            <Badge variant="secondary" className="text-xs gap-1 h-6">
+                            <Badge variant="secondary" size="md" className="gap-1">
                               <Spinner className="w-3 h-3 text-inherit" />
                               Saving
                             </Badge>
                           )}
                           {apiKeySaveStatus === 'saved' && (
-                            <Badge className="bg-accent-green/10 text-accent-green text-xs gap-1 h-6">
+                            <Badge tone="success" size="md" className="gap-1">
                               <CircleCheck className="w-3 h-3" />
                               Saved
                             </Badge>
                           )}
                           {apiKeySaveStatus === 'deleting' && (
-                            <Badge variant="secondary" className="text-xs gap-1 h-6">
+                            <Badge variant="secondary" size="md" className="gap-1">
                               <Spinner className="w-3 h-3 text-inherit" />
                               Deleting
                             </Badge>
                           )}
                           {apiKeySaveStatus === 'error' && (
-                            <Badge variant="destructive" className="text-xs gap-1 h-6">
+                            <Badge variant="destructive" size="md" className="gap-1">
                               <CircleX className="w-3 h-3" />
                               Error
                             </Badge>
@@ -873,19 +870,19 @@ export function AIManagementPage() {
                           {apiKeySaveStatus === 'idle' && (
                             <>
                               {status === 'validating' && (
-                                <Badge variant="secondary" className="text-xs gap-1 h-6">
+                                <Badge variant="secondary" size="md" className="gap-1">
                                   <Spinner className="w-3 h-3 text-inherit" />
                                   Checking
                                 </Badge>
                               )}
                               {(status === 'valid' || (selectedProvider?.hasApiKey && status !== 'invalid')) && (
-                                <Badge className="bg-accent-green/10 text-accent-green text-xs gap-1 h-6">
+                                <Badge tone="success" size="md" className="gap-1">
                                   <CircleCheck className="w-3 h-3" />
                                   Valid
                                 </Badge>
                               )}
                               {status === 'invalid' && (
-                                <Badge variant="destructive" className="text-xs gap-1 h-6">
+                                <Badge variant="destructive" size="md" className="gap-1">
                                   <CircleX className="w-3 h-3" />
                                   Invalid
                                 </Badge>
@@ -1166,7 +1163,7 @@ function NeutralAccordionCard({
         <div className="flex items-center gap-3">
           <span className="text-muted-foreground">{icon}</span>
           <span className="font-semibold">{title}</span>
-          <Badge variant="secondary" className="text-xs">
+          <Badge variant="secondary">
             {badge}
           </Badge>
         </div>

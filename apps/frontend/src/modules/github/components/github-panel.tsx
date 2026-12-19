@@ -76,7 +76,7 @@ export function GithubPanel({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="font-mono text-10">
+            <Badge variant="outline" size="sm" className="font-mono">
               V3 Stage 2
             </Badge>
           </div>
@@ -102,7 +102,6 @@ export function GithubPanel({
               variant="outline"
               onClick={() => refetch()}
               disabled={!repo || isLoading}
-              className="h-8"
             >
               {isLoading ? (
                 <Spinner className="h-3 w-3 text-inherit" />
@@ -116,7 +115,6 @@ export function GithubPanel({
               variant="default"
               onClick={() => setShowCreate((v) => !v)}
               disabled={!repo}
-              className="h-8"
             >
               {showCreate ? <X className="h-3 w-3" /> : <GitPullRequest className="h-3 w-3" />}
               <span className="ml-1">新建 PR</span>
@@ -169,7 +167,6 @@ export function GithubPanel({
                 size="sm"
                 variant="ghost"
                 onClick={() => setShowCreate(false)}
-                className="h-8"
               >
                 取消
               </Button>
@@ -194,7 +191,6 @@ export function GithubPanel({
                   !createInput.head ||
                   !createInput.base
                 }
-                className="h-8"
               >
                 {createMut.isPending ? (
                   <Spinner className="h-3 w-3 mr-1 text-inherit" />
@@ -268,7 +264,7 @@ function PrRow({ pr }: { pr: Pr }) {
       </div>
       <div className="flex items-center gap-2">
         {pr.merged ? (
-          <Badge variant="default" className="bg-accent-purple hover:bg-accent-purple">
+          <Badge variant="default" tone="purple">
             <GitMerge className="h-3 w-3 mr-1" />
             merged
           </Badge>
@@ -278,7 +274,7 @@ function PrRow({ pr }: { pr: Pr }) {
             closed
           </Badge>
         ) : (
-          <Badge variant="default" className="bg-accent-green hover:bg-accent-green">
+          <Badge variant="default" tone="success">
             <CheckCircle2 className="h-3 w-3 mr-1" />
             open
           </Badge>
@@ -359,7 +355,6 @@ export function GithubPanelEmbedded({
       <Button
         variant="ghost"
         size="xs"
-        className="h-6 px-2"
         onClick={() => setShowCreate((v) => !v)}
         disabled={!repo}
       >
@@ -410,7 +405,6 @@ export function GithubPanelEmbedded({
           <div className="flex items-center justify-end pt-0.5">
             <Button
               size="xs"
-              className="h-6 px-2"
               onClick={async () => {
                 const [owner, repoName] = repo.split('/');
                 await createMut.mutateAsync({

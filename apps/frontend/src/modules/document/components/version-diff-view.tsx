@@ -108,7 +108,7 @@ export function VersionDiffView({ documentId, baseVersionId, targetVersionId }: 
               <span className="text-accent-red">-{summary.removed}</span>
             </span>
           </div>
-          <Button size="sm" variant="ghost" onClick={() => setView('unified')} className="h-6 gap-1 px-2 text-xs">
+          <Button size="xs" variant="ghost" onClick={() => setView('unified')} className="gap-1">
             <ArrowLeftRight size={12} /> 切换
           </Button>
         </div>
@@ -135,7 +135,7 @@ export function VersionDiffView({ documentId, baseVersionId, targetVersionId }: 
             <span className="text-accent-red">-{summary.removed}</span>
           </span>
         </div>
-        <Button size="sm" variant="ghost" onClick={() => setView('split')} className="h-6 gap-1 px-2 text-xs">
+        <Button size="xs" variant="ghost" onClick={() => setView('split')} className="gap-1">
           <ArrowLeftRight size={12} /> 切换
         </Button>
       </div>

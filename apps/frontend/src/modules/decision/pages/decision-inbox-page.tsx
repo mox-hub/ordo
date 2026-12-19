@@ -133,7 +133,7 @@ export function DecisionInboxPage() {
                   <Button
                     variant="default"
                     size="sm"
-                    className="h-8 gap-1.5 rounded-full px-3 text-xs font-semibold shadow-2xs"
+                    className="gap-1.5 rounded-full px-3 text-xs font-semibold shadow-2xs"
                     onClick={() => setIsReviewOpen(true)}
                   >
                     <Layers className="size-3.5" />
@@ -145,8 +145,8 @@ export function DecisionInboxPage() {
                 )}
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="size-8 rounded-full"
+                  size="icon-sm"
+                  className="rounded-full"
                   aria-label={t('common.refresh')}
                   title={t('common.refresh')}
                   onClick={() => refetch()}
@@ -213,9 +213,9 @@ export function DecisionInboxPage() {
                 </span>
                 <Button
                   variant="ghost"
-                  size="sm"
+                  size="md"
                   onClick={() => setIsReviewOpen(true)}
-                  className="h-7 gap-1.5 text-xs text-primary hover:text-primary"
+                  className="gap-1.5 text-primary hover:text-primary"
                 >
                   <Layers className="size-3.5" />
                   <span>{t('decision.review.modalTitle')}</span>

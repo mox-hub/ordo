@@ -237,7 +237,7 @@ export function TemplateManager() {
 
       <PageBody variant="standard" className="space-y-6">
         {showProjects && (
-            <Card className="border-border shadow-none">
+            <Card variant="flat">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <FolderKanban size={16} className="text-accent-blue" />
@@ -376,7 +376,7 @@ export function TemplateManager() {
           )}
 
           {showTasks && (
-            <Card className="border-border shadow-none">
+            <Card variant="flat">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <ListTodo size={16} className="text-accent-purple" />

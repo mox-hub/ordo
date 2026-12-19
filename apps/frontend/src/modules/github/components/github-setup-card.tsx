@@ -71,7 +71,6 @@ export function GithubSetupCard({
             <Button
               onClick={testInline}
               disabled={testResult.loading || !token.trim()}
-              className="h-9"
             >
               {testResult.loading ? (
                 <Spinner className="h-3 w-3 mr-1 text-inherit" />
@@ -105,7 +104,7 @@ export function GithubSetupCard({
         <div className="space-y-2 border-t pt-4">
           <div className="flex items-center justify-between">
             <Label className="text-xs">已存配置</Label>
-            <Badge variant="outline" className="font-mono text-10">
+            <Badge variant="outline" size="sm" className="font-mono">
               ID: {integrationId.slice(-6)}
             </Badge>
           </div>

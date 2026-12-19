@@ -72,7 +72,7 @@ export function UserCreateDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('admin.createUser', '创建成员账号')}</DialogTitle>
           <DialogDescription>

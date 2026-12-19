@@ -407,8 +407,8 @@ function DocumentCard({
             <div className="relative">
               <Button
                 variant="ghost"
-                size="icon"
-                className="size-7 opacity-0 transition-opacity group-hover:opacity-100"
+                size="icon-md"
+                className="opacity-0 transition-opacity group-hover:opacity-100"
                 aria-label={t('document.actions.more', '更多操作')}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -477,7 +477,7 @@ function DocumentCard({
             </span>
           )}
           {document.docRole && (
-            <Badge variant="outline" className="text-10 font-normal px-1.5 py-0">
+            <Badge variant="outline" size="sm" className="font-normal">
               {document.docRole}
             </Badge>
           )}
@@ -545,7 +545,7 @@ function DocumentListItem({
             {t(statusConfig.labelKey)}
           </StatusPill>
           {document.docRole && (
-            <Badge variant="outline" className="shrink-0 font-normal text-10 px-1.5 py-0">
+            <Badge variant="outline" size="sm" className="shrink-0 font-normal">
               {document.docRole}
             </Badge>
           )}
@@ -582,8 +582,7 @@ function DocumentListItem({
         <div className="relative">
           <Button
             variant="ghost"
-            size="icon"
-            className="size-7"
+            size="icon-md"
             aria-label={t('document.actions.more', '更多操作')}
             onClick={(e) => {
               e.stopPropagation();

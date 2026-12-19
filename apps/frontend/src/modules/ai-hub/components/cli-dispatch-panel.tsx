@@ -104,7 +104,7 @@ export function CliDispatchPanel({ issueId, taskTitle, onDispatchSuccess }: CliD
         <Play className="mr-2 h-4 w-4" />
         派发给 AI 执行
       </Button>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>派发给 CLI 执行</DialogTitle>
           <DialogDescription>

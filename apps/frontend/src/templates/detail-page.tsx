@@ -199,7 +199,7 @@ export function XxxDetailPage() {
         </div>
 
         {/* 右侧栏（320px，可收起） */}
-        <RightSidebar hidden={asideHidden} width={320}>
+        <RightSidebar hidden={asideHidden} width={320} onRequestClose={() => setAsideHidden(true)}>
           {/* 顶部操作条 */}
           <SidebarButtonGroup className="px-1">
             {/* TODO: 领域操作按钮 */}

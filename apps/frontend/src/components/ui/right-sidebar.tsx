@@ -1,18 +1,21 @@
 import type { ReactNode, ComponentProps } from 'react';
-import { PanelRight, PanelRightClose, type LucideIcon } from 'lucide-react';
+import { PanelRight, PanelRightClose, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
  * RightSidebar - 统一右侧栏容器
  *
- * 与主内容区完全左右并列（flex 行内），通过 `hidden` 实现侧边栏整体收起/展开，
- * 行为与任务详情页一致：收起时不占位（不是浮层/覆盖）。
+ * 桌面端（≥ md）：与主内容区完全左右并列（flex 行内），通过 `hidden` 整体收起/展开，收起不占位。
+ * 移动端（< md）：作为右侧固定抽屉覆盖显示（不挤占主内容），带遮罩与关闭按钮；
+ * 调用方通过 `onRequestClose` 收起（配合默认移动端隐藏初始态）。
  */
 export interface RightSidebarProps extends ComponentProps<'aside'> {
   /** 是否隐藏（收起）侧边栏 */
   hidden?: boolean;
   /** 宽度，默认 320px */
   width?: number | string;
+  /** 移动端抽屉关闭请求（点击遮罩 / 关闭按钮 / Esc）；不传则仅保持桌面行为 */
+  onRequestClose?: () => void;
 }
 
 export function RightSidebar({
@@ -20,20 +23,46 @@ export function RightSidebar({
   width = 320,
   className,
   children,
+  onRequestClose,
   ...rest
 }: RightSidebarProps) {
   return (
-    <aside
-      hidden={hidden}
-      style={typeof width === 'number' ? { width: `${width}px` } : { width }}
-      className={cn(
-        'shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md',
-        className,
-      )}
-      {...rest}
-    >
-      <div className="flex flex-col gap-3 px-3 py-3">{children}</div>
-    </aside>
+    <>
+      {!hidden && onRequestClose ? (
+        <button
+          type="button"
+          aria-label="关闭侧栏"
+          className="fixed inset-0 z-30 bg-black/30 md:hidden"
+          onClick={onRequestClose}
+        />
+      ) : null}
+      <aside
+        hidden={hidden}
+        style={{
+          ...(typeof width === 'number' ? { width: `${width}px` } : { width }),
+          maxWidth: '88vw',
+        }}
+        className={cn(
+          'shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md',
+          // 移动端抽屉：脱离文档流固定右侧，避免 320px 侧栏把主内容挤成窄条
+          'max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:bg-background max-md:shadow-xl',
+          className,
+        )}
+        {...rest}
+      >
+        {onRequestClose ? (
+          <button
+            type="button"
+            aria-label="关闭侧栏"
+            onClick={onRequestClose}
+            className="coarse-hit absolute top-2 right-2 z-10 inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
+          >
+            <X className="size-4" />
+          </button>
+        ) : null}
+        <div className="flex flex-col gap-3 px-3 py-3">{children}</div>
+      </aside>
+    </>
   );
 }
 
@@ -82,7 +111,7 @@ export function SidebarButton({
         aria-label={label}
         title={label}
         className={cn(
-          'inline-flex h-7 shrink-0 items-center gap-1 px-2.5 text-xs font-medium whitespace-nowrap rounded-full border border-border bg-transparent text-foreground transition-colors hover:bg-accent hover:text-foreground',
+          'inline-flex h-7 shrink-0 items-center gap-1 px-2.5 text-xs font-medium whitespace-nowrap rounded-full border border-border bg-transparent text-foreground transition-colors hover:bg-accent hover:text-foreground pointer-coarse:min-h-11',
           className,
         )}
         {...rest}
@@ -99,7 +128,7 @@ export function SidebarButton({
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',
+        'inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11',
         className,
       )}
       {...rest}

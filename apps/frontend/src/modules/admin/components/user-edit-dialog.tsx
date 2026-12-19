@@ -65,7 +65,7 @@ export function UserEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('admin.editUser', '编辑账号')}</DialogTitle>
           <DialogDescription>

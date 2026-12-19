@@ -843,7 +843,7 @@ export function ToolbarRow({
   return (
     <header
       className={cn(
-        "sticky top-10 z-10 grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-border bg-background px-6 py-2 md:px-7",
+        "sticky top-10 z-10 flex w-full shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border bg-background px-4 py-2 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center md:gap-3 md:px-7",
         className,
       )}
       data-ai-component={aiId ? `${aiId}.context-bar` : "ui.toolbar-row"}
@@ -870,7 +870,7 @@ export function ToolbarRow({
       </div>
 
       {viewStyle && styleLayout === "centered" ? (
-        <div className="justify-self-center">
+        <div className="order-last w-full min-w-0 overflow-x-auto md:order-none md:w-auto md:justify-self-center">
           <SegmentedControl
             variant="rect"
             value={viewStyle.value}
@@ -891,10 +891,10 @@ export function ToolbarRow({
           />
         </div>
       ) : (
-        <div />
+        <div className="hidden md:block" />
       )}
 
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
         {actions}
         {viewStyle && styleLayout === "dropdown" ? (
           <ViewStyleDropdown value={viewStyle.value} onChange={viewStyle.onChange} options={viewStyle.options} />

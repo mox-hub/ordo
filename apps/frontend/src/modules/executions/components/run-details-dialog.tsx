@@ -185,8 +185,8 @@ export function RunDetailsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        keepDefaultWidth={false}
-        className="flex h-[85vh] max-w-5xl flex-col gap-0 overflow-hidden p-0"
+        size="5xl"
+        className="flex h-[85vh] flex-col gap-0 overflow-hidden p-0"
       >
         {!data ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3">

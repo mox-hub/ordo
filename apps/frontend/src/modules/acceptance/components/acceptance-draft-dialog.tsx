@@ -130,7 +130,7 @@ export function AcceptanceDraftDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg" data-ai-component="acceptance.draft-dialog">
+      <DialogContent size="lg" data-ai-component="acceptance.draft-dialog">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <Sparkles className="size-4 text-accent-purple" />

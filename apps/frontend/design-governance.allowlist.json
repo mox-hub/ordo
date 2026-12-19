@@ -1,0 +1,2974 @@
+{
+  "$schema": "./eslint-rules/design-governance.allowlist.schema.json",
+  "version": 1,
+  "entries": [
+    {
+      "rule": "*",
+      "file": "src/modules/design-system/**",
+      "reason": "设计系统展示页（组件画廊 / token 对照表 / demo 展示台）按设计治理裁决整目录豁免：其存在意义就是陈列 token 与各档对照写法",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/App.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/acceptance/components/acceptance-draft-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/acceptance/components/acceptance-form-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/acceptance/pages/acceptance-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 7 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/acceptance/pages/acceptance-list-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/activity/components/activity-feed.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/activity/components/reaction-bar.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/admin/components/invite-create-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/admin/components/user-create-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/admin/components/user-edit-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-hub/pages/ai-management-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/components/central-watch-dial.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/components/cognitive-canvas.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/components/decision-queue-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/components/omni-dock.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/components/pipeline-lane-strip.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/components/project-vitality-canvas.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/components/radial-watch-deck.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/components/screenplay-controls.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/components/squad-capsule-orbit.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/components/surface-narration-bar.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/components/trust-orbital-lens.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/pages/ai-surface-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/ai-surface/pages/ai-surface-replay-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/assistant/components/anchor-qa-thread.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/assistant/components/assistant-colleague-slot.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/assistant/components/assistant-context-chip.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/assistant/components/assistant-message-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/assistant/components/assistant-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/assistant/components/assistant-tool-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/assistant/components/thinking-stream.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/auth/pages/login-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/boot/components/boot-toggle.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/core-config/components/status-manager.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/core-config/components/template-manager.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/decision/pages/decision-inbox-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/delivery/pages/delivery-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 20 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/desktop/components/BackendStatusBadge.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/desktop/components/desktop-log-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/desktop/pages/desktop-init-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/components/document-properties-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/components/document-task-links.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/components/document-tree.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 7 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/components/import-export-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/components/mdx-toolbar.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/components/section-navigation.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/components/section-reference.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/components/section-task-links-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/components/section-task-links.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/components/task-picker-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/pages/document-edit-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 11 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/pages/document-new-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 10 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/pages/document-view-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 10 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/document/pages/documents-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/executions/components/run-details-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/executions/components/run-event-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/executions/components/run-info-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/executions/components/run-overview-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/executions/components/step-detail-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/executions/pages/executions-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/git/components/branch-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/git/components/git-command-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/git/components/repository-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/git/components/workspace-config.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/git/pages/git-settings-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/git/pages/repository-list-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/git/pages/repository-settings-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/github/components/github-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/help/pages/help-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/intake/components/analysis-draft-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/intake/pages/requirement-intake-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/acceptance-criteria-preview.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/ai-assign-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/batch-create-tasks-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/batch-update-issues-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/completion-review.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/context-preview-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/custom-field-input.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/execution-items-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/global-task-export-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/issue-dependencies-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/task-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/task-detail-drawer.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 24 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/task-detail-tabs.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/task-import-export.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/task-rows.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/components/task-table-view.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/pages/bug-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/pages/bugs-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/pages/task-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/issue/pages/tasks-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/linear/components/linear-conflict-resolver.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/linear/components/linear-projects-table.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/linear/components/linear-sync-log-drawer.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/notification/pages/notification-center-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/office/components/collaboration-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/onboarding/pages/onboarding-wizard.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project-role/components/project-roles-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project/components/dashboard/project-right-sidebar.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project/components/grill/grill-interview.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project/components/import/project-entry-wizard.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project/components/playbook/interview-chat.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project/components/playbook/interview-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project/components/project-module-manager.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project/components/project-team-bindings.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project/components/sprint-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project/pages/project-milestones-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project/pages/project-settings-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/project/pages/project-tasks-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/release/components/release-deliverables-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/release/components/release-trace-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/release/pages/release-list-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/search/pages/search-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/components/ai/mcp-tab.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/components/ai/models-tab.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/components/ai/overview-tab.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/components/ai/skills-tab.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/components/ai/tools-tab.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/components/storage-settings.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 7 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/pages/sections/ai-execution-center-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/pages/sections/appearance-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/pages/sections/checklists-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/pages/sections/git-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/pages/sections/integrations-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/pages/sections/issue-type-detail-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 19 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/pages/sections/issue-types-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 9 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/pages/sections/runtime-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/pages/sections/short-id-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/settings/pages/sections/terminal-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/team-member/components/member-card-popover.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/team-member/components/member-chip.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/team-member/components/member-create-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 24 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/team-member/components/member-picker.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/team-member/components/mention-textarea.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/team-member/components/team-create-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/team-member/components/team-prompt-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/team-member/pages/member-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/team-member/pages/team-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/workflow/components/workflow-node-palette.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/workflow/pages/workflow-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/modules/workflow/pages/workflow-list-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/ai-slot/ai-slot-layer.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/board-view/board-view.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/bottom-dock/bottom-dock.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/bottom-dock/dock-user-popover.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/create-dialog/acceptance-criteria-field.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/create-dialog/agent-presence-banner.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/create-dialog/entity-templates/bug-template-helper.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/create-dialog/entity-templates/doc-category-chips.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/create-dialog/entity-templates/project-source-tabs.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/create-dialog/mode-shuttle-button.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/create-dialog/property-pills-bar.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/create-dialog/suggestions-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/create-dialog/unified-create-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 9 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/emoji-picker/emoji-picker.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/expandable-search.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/favorite-toggle.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/floating-actions.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/gantt-chart.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/components/markdown-view.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/decision-card/decision-card-shell.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 7 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/decision-card/decision-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/layout/shell-layout.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/mdx/components/mdx-heading.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/mdx/components/mdx-table.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/mdx/components/mdx-task-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/pages/error-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/subscription/subscribe-button.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/shared/ui/filter-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/templates/detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-naked-controls",
+      "file": "src/templates/form-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-naked-controls 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：迁移到 ui/button · ui/input · ui/label 等原子组件或 moxhub 包装件",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/acceptance/components/acceptance-draft-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/acceptance/components/acceptance-form-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/acceptance/components/audit-report-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/acceptance/pages/acceptance-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 15 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/acceptance/pages/acceptance-list-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 16 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/activity/components/activity-comment.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/activity/components/comment-input.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/activity/components/reaction-bar.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/admin/components/generated-password-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/admin/components/invite-create-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/admin/components/invites-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/admin/components/members-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/admin/components/user-accounts-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/ai-hub/components/cli-dispatch-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/ai-hub/pages/ai-management-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 28 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/analytics/pages/analytics-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 55 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/assistant/components/anchor-qa-thread.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/assistant/components/assistant-decision-strip.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/assistant/components/assistant-history-menu.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/assistant/components/assistant-message-input.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/assistant/components/assistant-message-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/assistant/components/assistant-model-picker.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/assistant/components/assistant-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/assistant/components/assistant-quick-prompts.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/assistant/components/assistant-run-line.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/assistant/components/assistant-tool-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/auth/pages/invite-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/auth/pages/login-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/auth/pages/register-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/boot/components/boot-checklist.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/boot/components/boot-toggle.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/boot/pages/boot-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/contract/components/contract-bindings-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/core-config/components/role-manager.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 10 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/core-config/components/status-manager.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 17 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/core-config/components/tag-manager.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 10 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/core-config/components/template-manager.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/decision/components/decision-review-modal.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/decision/pages/decision-inbox-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 7 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/desktop/components/desktop-log-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/desktop/components/desktop-preferences-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/desktop/components/process-monitor-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/desktop/pages/desktop-init-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/components/document-form.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/components/document-properties-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 10 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/components/document-task-links.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/components/section-reference.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/components/section-task-links-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/components/section-task-links.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/components/task-picker-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/components/version-diff-view.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/components/version-history-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/pages/document-edit-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/pages/document-new-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/pages/document-view-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/document/pages/documents-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/executions/components/run-details-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/executions/components/run-diagnosis-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/executions/components/run-event-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/executions/components/run-overview-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/executions/pages/executions-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/git/components/bind-repository-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/git/components/branch-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/git/components/git-command-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/git/components/pull-request-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/git/components/workspace-config.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/git/pages/git-settings-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/git/pages/repository-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/git/pages/repository-list-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/git/pages/repository-settings-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/github/components/github-config-form.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/github/components/github-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 27 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/github/components/github-setup-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 7 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/github/pages/github-integration-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 23 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/help/pages/help-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 7 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/intake/components/analysis-draft-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/ai-assign-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/batch-create-tasks-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 9 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/batch-update-issues-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/board-presets.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/bug-simple-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/completion-review.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/context-preview-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/custom-field-input.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/execution-items-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/issue-type-switcher.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/iteration-form-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/task-detail-drawer.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 10 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/task-detail-tabs.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 13 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/task-import-export.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/components/task-simple-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/pages/bug-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/pages/bugs-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/pages/task-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 9 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/pages/task-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/issue/pages/tasks-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/linear/components/linear-conflict-resolver.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/linear/components/linear-projects-table.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/linear/components/linear-provider-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/linear/components/linear-sync-log-drawer.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/linear/components/linear-sync-log.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/linear/components/sync-progress-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/linear/components/task-linear-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/linear/pages/linear-integration-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/notification/components/notification-button.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/notification/components/notification-center.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/notification/components/notification-settings-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/notification/pages/notification-center-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/office/components/collaboration-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/office/components/colleague-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/office/pages/office-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/onboarding/pages/onboarding-wizard.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 16 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project-role/components/project-roles-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/api-doc-links-manager.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/dashboard/ai-insight-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/dashboard/health-score-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/dashboard/integration-status-strip.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/dashboard/project-health-score-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/dashboard/project-overview-charts.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/dashboard/project-right-sidebar.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/doc-links-manager.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/external-links-manager.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/grill/grill-interview.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/import/project-entry-wizard.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/playbook/interview-chat.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/playbook/interview-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/profile/profile-atom-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/profile/profile-slot-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/project-board.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/project-linear-sync-status.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/project-module-manager.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 16 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/project-property-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/project-simple-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/components/project-team-bindings.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/pages/dashboard-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 31 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/pages/project-dashboard-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 12 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/pages/project-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/pages/project-init-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 10 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/pages/project-list-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/pages/project-milestones-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/pages/project-settings-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 18 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/pages/project-tasks-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/project/pages/project-team-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/release/components/release-deliverables-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/release/components/release-trace-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/release/pages/release-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 13 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/release/pages/release-list-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 18 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/search/pages/search-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/components/ai/mcp-tab.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/components/ai/models-tab.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 38 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/components/ai/overview-tab.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 7 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/components/ai/skills-tab.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/components/ai/tools-tab.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/components/storage-settings.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/access-tokens-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/ai-execution-center-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 25 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/ai-management-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/appearance-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 10 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/checklists-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 10 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/dock-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/git-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/github-integration-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 23 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/integrations-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/issue-type-detail-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/issue-types-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/linear-integration-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/manager-sections.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/memory-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/profile-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/runtime-machine-detail-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/runtime-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/short-id-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/shortcuts-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/sections/terminal-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/settings/pages/settings-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/task-template/components/task-template-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/components/member-card-popover.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/components/member-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/components/member-create-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/components/member-picker.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/components/member-tool-grants.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/components/team-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/components/team-hierarchy-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/components/team-prompt-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/components/team-stats-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 51 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/pages/member-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/pages/members-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/pages/team-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 55 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/team-member/pages/teams-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/workflow/components/workflow-step-editor.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 26 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/workflow/pages/workflow-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/workflow/pages/workflow-list-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 10 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/modules/workspace/pages/new-workspace-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 5 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/command-palette/command-palette-provider.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 9 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/ai-execution-badge.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/board-view/board-view.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/bottom-dock/dock-user-popover.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/create-dialog/acceptance-criteria-field.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/create-dialog/agent-presence-banner.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/create-dialog/property-pills-bar.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/create-dialog/suggestions-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/create-dialog/unified-create-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 8 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/emoji-picker/emoji-picker.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/error-boundary.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/floating-actions.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/gantt-chart.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/markdown-view.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/components/page-error-fallback.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/decision-card/decision-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/layout/shell-layout.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/route-preview/previews/project-preview-body.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/route-preview/previews/repository-preview-body.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/runtime/heartbeat-monitor.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/subscription/subscribe-button.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 6 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/ui/filter-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/shared/ui/filter-toolbar.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/templates/detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-visual-override",
+      "file": "src/templates/form-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/components/moxhub/ai-figures.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/components/ui/status-pill.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/acceptance/components/acceptance-draft-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/acceptance/components/audit-report-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/acceptance/pages/acceptance-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/assistant/components/assistant-status-dot.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/contract/components/contract-bindings-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/delivery/pages/delivery-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/document/components/document-tree.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/executions/components/run-event-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/executions/components/run-overview-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/executions/components/run-timeline.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/issue/components/acceptance-criteria-preview.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/issue/components/board-presets.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/issue/components/completion-review.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/issue/components/execution-items-panel.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/issue/components/iteration-detail-dialog.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/issue/components/task-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/issue/components/task-rows.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/issue/components/task-simple-list.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/issue/pages/bug-detail-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/issue/pages/bugs-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/linear/components/linear-status-badge.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/office/components/collaboration-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/office/components/colleague-card.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 2 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/project/components/project-gantt.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/project/pages/project-milestones-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/project/pages/project-tasks-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/release/pages/release-list-page.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/settings/pages/sections/ai-execution-center-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/settings/pages/sections/memory-section.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/modules/team-member/components/member-card-popover.tsx",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/shared/components/bottom-dock/use-dock-ai-colleagues.ts",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 1 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    },
+    {
+      "rule": "no-adhoc-tone",
+      "file": "src/shared/status/status-visuals.ts",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-adhoc-tone 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：改用 shared/status/status-visuals 统一状态色映射或 Badge tone",
+      "owner": "Ordo 前端设计治理",
+      "expiresAt": "2027-03-10"
+    }
+  ]
+}

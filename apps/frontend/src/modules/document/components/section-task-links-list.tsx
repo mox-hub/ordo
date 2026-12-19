@@ -277,10 +277,10 @@ function SectionGroupCard({
           </p>
         </div>
         <Button
-          size="sm"
+          size="xs"
           variant="ghost"
           onClick={onAdd}
-          className="h-6 gap-1 px-2 text-11"
+          className="gap-1 text-11"
         >
           <Plus size={11} /> 添加
         </Button>

@@ -433,8 +433,7 @@ export function ExecutionItemsPanel({ issueId, projectId }: ExecutionItemsPanelP
               className="h-7 w-16 text-xs"
             />
             <Button
-              size="xs"
-              className="h-7"
+              size="md"
               disabled={!title.trim() || !subjectId || busy}
               onClick={() => void handleCreate()}
             >

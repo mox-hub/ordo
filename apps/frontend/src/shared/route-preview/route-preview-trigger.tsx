@@ -38,6 +38,44 @@ export interface RoutePreviewTriggerProps
   className?: string;
 }
 
+export interface RoutePreviewContentProps {
+  path: string;
+  title?: string;
+  icon?: LucideIcon;
+  side?: 'top' | 'bottom' | 'left' | 'right';
+  align?: 'start' | 'center' | 'end';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  className?: string;
+}
+
+/**
+ * RoutePreviewContent - 仅渲染悬停预览卡片内容（HoverCardContent）。
+ *
+ * 供 moxhub `ActionTrigger` 的 `preview` 槽使用（如 tab-bar：右键菜单 + 悬停预览
+ * 共挂同一触发器，由 ActionTrigger 统一合并 ref 与嵌套顺序），与
+ * `RoutePreviewTrigger` 共用同一份卡片内容与尺寸分发规则。
+ */
+export function RoutePreviewContent({
+  path,
+  title,
+  icon,
+  side = 'bottom',
+  align = 'start',
+  size,
+  className,
+}: RoutePreviewContentProps) {
+  const match = resolveRoutePreview(path);
+  const resolvedSize =
+    size ?? (match.type === 'acceptance' || match.type === 'execution' ? 'xl' : 'lg');
+
+  return (
+    <HoverCardContent side={side} align={align} size={resolvedSize} className={cn('p-3.5', className)}>
+      <HoverCardArrow />
+      <RoutePreviewCard path={path} fallbackTitle={title} fallbackIcon={icon} />
+    </HoverCardContent>
+  );
+}
+
 export function RoutePreviewTrigger({
   path,
   title,
@@ -50,17 +88,18 @@ export function RoutePreviewTrigger({
   className,
   ...rest
 }: RoutePreviewTriggerProps) {
-  const match = resolveRoutePreview(path);
-  const resolvedSize =
-    size ?? (match.type === 'acceptance' || match.type === 'execution' ? 'xl' : 'lg');
-
   return (
     <HoverCard>
       <HoverCardTrigger delay={delay} closeDelay={150} render={children} {...rest} />
-      <HoverCardContent side={side} align={align} size={resolvedSize} className={cn('p-3.5', className)}>
-        <HoverCardArrow />
-        <RoutePreviewCard path={path} fallbackTitle={title} fallbackIcon={icon} />
-      </HoverCardContent>
+      <RoutePreviewContent
+        path={path}
+        title={title}
+        icon={icon}
+        side={side}
+        align={align}
+        size={size}
+        className={className}
+      />
     </HoverCard>
   );
 }

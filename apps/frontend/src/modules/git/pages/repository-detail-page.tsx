@@ -59,7 +59,7 @@ export function RepositoryDetailPage() {
   const confirmAction = useConfirm();
 
   const [activeTab, setActiveTab] = useState<string>('commits');
-  const [asideHidden, setAsideHidden] = useState(false);
+  const [asideHidden, setAsideHidden] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches);
   const [propsCollapsed, setPropsCollapsed] = useState(false);
 
   const { data: repository, isLoading, error, refetch } = useRepository(repoId ?? '');
@@ -287,7 +287,7 @@ export function RepositoryDetailPage() {
         </div>
 
         {/* 右侧栏（320px，可收起） */}
-        <RightSidebar hidden={asideHidden} width={320}>
+        <RightSidebar hidden={asideHidden} width={320} onRequestClose={() => setAsideHidden(true)}>
           <SidebarButtonGroup className="px-1">
             <SidebarButton
               icon={RefreshCw}

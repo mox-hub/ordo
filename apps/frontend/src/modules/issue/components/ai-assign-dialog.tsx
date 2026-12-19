@@ -223,7 +223,7 @@ export function AiAssignDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Bot size={16} className="text-accent-purple" />
@@ -307,21 +307,21 @@ export function AiAssignDialog({
                         </p>
                         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                           {m.defaultExecutionRole && (
-                            <Badge variant="secondary" className="text-xs">
+                            <Badge variant="secondary">
                               {m.defaultExecutionRole}
                             </Badge>
                           )}
                           {role?.defaultCliProviderId && (
                             <Badge
                               variant="outline"
-                              className="text-xs gap-1"
+                              className="gap-1"
                             >
                               <Terminal className="h-3 w-3" />
                               {role.defaultCliProviderId}
                             </Badge>
                           )}
                           {m.defaultCliProviderId && (
-                            <Badge className="text-xs gap-1">
+                            <Badge className="gap-1">
                               <Terminal className="h-3 w-3" />
                               {m.defaultCliProviderId} (override)
                             </Badge>
@@ -330,12 +330,12 @@ export function AiAssignDialog({
                       </div>
                     </div>
                     {m.status === 'active' ? (
-                      <Badge className="border-0 bg-accent-green-light/50 text-accent-green text-xs">
+                      <Badge tone="success">
                         <Radio size={10} className="mr-1" />
                         Active
                       </Badge>
                     ) : (
-                      <Badge className="border-0 bg-muted text-muted-foreground text-xs">
+                      <Badge tone="neutral">
                         {m.status}
                       </Badge>
                     )}

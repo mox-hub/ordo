@@ -120,8 +120,8 @@ export function AnchorQaThread({
                   <Button
                     key={action.action}
                     variant="outline"
-                    size="sm"
-                    className="h-6 px-2 text-11"
+                    size="xs"
+                    className="text-11"
                     disabled={applied || applying !== null || !onApplyAction}
                     onClick={() => applyAction(index, action)}
                     data-ai-action="assistant.anchor-qa.apply.click"
@@ -162,8 +162,8 @@ export function AnchorQaThread({
         />
         <Button
           variant="ghost"
-          size="sm"
-          className="h-6 w-6 shrink-0 p-0"
+          size="icon-xs"
+          className="shrink-0"
           disabled={!question.trim() || anchorQa.isPending}
           onClick={ask}
           data-ai-action="assistant.anchor-qa.send.click"
@@ -173,8 +173,8 @@ export function AnchorQaThread({
         </Button>
         <Button
           variant="ghost"
-          size="sm"
-          className="h-6 w-6 shrink-0 p-0"
+          size="icon-xs"
+          className="shrink-0"
           onClick={() => onOpenChange?.(false)}
           aria-label={t('common.close')}
         >

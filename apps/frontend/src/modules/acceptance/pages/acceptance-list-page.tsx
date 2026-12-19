@@ -436,7 +436,7 @@ export function AcceptanceListPage() {
           <span className="flex max-w-60 items-center gap-1.5 truncate">
             <span className="truncate">{row.original.title || t('acceptance.title')}</span>
             {isActiveAcceptance(row.original) && (
-              <Badge variant="secondary" className="shrink-0 text-10">
+              <Badge variant="secondary" size="sm" className="shrink-0">
                 {t('acceptance.activeBadge')}
               </Badge>
             )}
@@ -700,8 +700,7 @@ export function AcceptanceListPage() {
               <span className="flex items-center gap-2">
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className="size-7 p-0"
+                  size="icon-md"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
@@ -714,8 +713,7 @@ export function AcceptanceListPage() {
                 })}
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className="size-7 p-0"
+                  size="icon-md"
                   disabled={page >= meta.totalPages}
                   onClick={() => setPage((p) => p + 1)}
                 >
@@ -797,7 +795,7 @@ export function AcceptanceListPage() {
                   </span>
                   <StatusBadge status={acceptance.status} />
                   {isActiveAcceptance(acceptance) && (
-                    <Badge variant="secondary" className="shrink-0 text-10">
+                    <Badge variant="secondary" size="sm" className="shrink-0">
                       {t('acceptance.activeBadge')}
                     </Badge>
                   )}

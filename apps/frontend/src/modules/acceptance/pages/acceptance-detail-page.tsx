@@ -354,21 +354,21 @@ export function AcceptanceDetailPage() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm">{c.content}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-10 text-muted-foreground">
-                    <Badge variant="outline" className="text-10 py-0">
+                    <Badge variant="outline" size="sm">
                       {t(`acceptance.severity.${c.severity}`, c.severity)}
                     </Badge>
                     <span>{t(`acceptance.criterionStatus.${c.status}`, c.status)}</span>
                     {typeof c.revision === 'number' && c.revision > 1 && (
                       <Badge
                         variant="outline"
-                        className="text-10 py-0"
+                        size="sm"
                         title={c.revisedAt ? new Date(c.revisedAt).toLocaleString() : undefined}
                       >
                         v{c.revision}
                       </Badge>
                     )}
                     {hasStaleEvidenceOnly(c) && (
-                      <Badge className="border-accent-yellow/50 bg-accent-yellow/15 py-0 text-10 text-accent-yellow">
+                      <Badge tone="warning" size="sm">
                         <AlertTriangle className="mr-0.5 size-2.5" />
                         {t('acceptanceDetail.criteria.evidenceStale')}
                       </Badge>
@@ -393,7 +393,7 @@ export function AcceptanceDetailPage() {
                             : ev.storageRef;
                         return (
                           <li key={ev.id} className="flex items-center gap-1.5 text-10 text-muted-foreground">
-                            <Badge variant="outline" className="text-10 py-0">
+                            <Badge variant="outline" size="sm">
                               {t(`acceptanceDetail.evidenceType.${ev.evidenceType}`, ev.evidenceType)}
                             </Badge>
                             <span className="truncate">{ev.content ?? ev.evidenceType}</span>
@@ -529,7 +529,7 @@ export function AcceptanceDetailPage() {
                     </Link>
                   )}
                   {active && (
-                    <Badge variant="secondary" className="text-10">
+                    <Badge variant="secondary" size="sm">
                       {t('acceptance.activeBadge')}
                     </Badge>
                   )}

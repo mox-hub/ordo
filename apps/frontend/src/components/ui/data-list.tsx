@@ -282,7 +282,8 @@ function Row<T extends DataListItem>({
     <div
       data-row-id={item.id}
       className={cn(
-        'group flex items-center gap-2.5 px-2 py-2 transition-colors',
+        // 移动端：标题行优先占满、尾部元信息换到第二行（避免多列 shrink-0 在 375px 下挤没标题/互相重叠）
+        'group flex flex-wrap items-center gap-x-2.5 gap-y-1 px-2 py-2 transition-colors md:flex-nowrap',
         indent ? 'bg-muted/5 pl-7' : '',
         onItemClick ? 'cursor-pointer hover:bg-accent/20' : 'hover:bg-accent/10',
         isActive && 'bg-accent',
@@ -294,7 +295,9 @@ function Row<T extends DataListItem>({
         {renderLeading ? renderLeading(item) : null}
       </div>
       {renderTrailing ? (
-        <div className="flex shrink-0 items-center gap-2">{renderTrailing(item)}</div>
+        <div className="flex shrink-0 items-center gap-2 max-md:w-full max-md:flex-wrap max-md:justify-end">
+          {renderTrailing(item)}
+        </div>
       ) : null}
     </div>
   );

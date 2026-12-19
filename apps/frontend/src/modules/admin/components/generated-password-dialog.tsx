@@ -31,7 +31,7 @@ export function GeneratedPasswordDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <KeyRound size={16} className="text-accent-yellow" />

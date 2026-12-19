@@ -59,10 +59,10 @@ export function SectionTaskLinks({ documentId, sectionId, projectId }: SectionTa
           段落关联任务 ({links.length})
         </span>
         <Button
-          size="sm"
+          size="xs"
           variant="ghost"
           onClick={() => setPickerOpen(true)}
-          className="h-6 gap-1 px-2 text-11"
+          className="gap-1 text-11"
         >
           <Plus size={11} /> 添加关联
         </Button>

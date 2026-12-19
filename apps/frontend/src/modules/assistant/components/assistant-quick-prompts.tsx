@@ -40,7 +40,7 @@ export function AssistantQuickPrompts({
           variant="outline"
           disabled={disabled}
           onClick={() => onSend(prompt)}
-          className="h-6 rounded-full px-2.5 text-11 font-normal text-content-text-secondary"
+          size="xs" className="rounded-full px-2.5 text-11 font-normal text-content-text-secondary"
         >
           {prompt}
         </Button>

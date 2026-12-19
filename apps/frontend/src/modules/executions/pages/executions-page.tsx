@@ -330,8 +330,8 @@ export function ExecutionsPage() {
         ) : null}
         <Button
           variant="ghost"
-          size="sm"
-          className="size-7 shrink-0 p-0"
+          size="icon-md"
+          className="shrink-0"
           title={t('runDetails.viewDetail')}
           onClick={(event) => {
             event.stopPropagation();

@@ -14,6 +14,7 @@ import {
   SyncProgressDialog,
 } from '@/modules/linear/components/sync-progress-dialog';
 import { HeaderActionButton } from '@/components/ui/header-action-button';
+import { Button } from '@/components/ui/button';
 import { CommandPaletteProvider, type CommandPaletteItem } from '@/shared/command-palette/command-palette-provider';
 import { commandEntries, COMMAND_GROUP_LABEL_KEYS, type CommandActionId } from '@/shared/command-palette/commands';
 import { BottomDock } from '@/shared/components/bottom-dock';
@@ -386,16 +387,22 @@ export function ShellLayout() {
             />
           ) : null}
 
-          {/* Sidebar - Codex 磨砂一体化底座 */}
+          {/* Sidebar - Codex 磨砂一体化底座
+              移动端（< md）固定抽屉：脱离文档流，收起时不再占用 w-56 把主内容挤扁；
+              md+ 回到相对定位参与横向 flex，展开/收起仍占位。 */}
           <aside
             className={cn(
               'flex flex-col h-full bg-sidebar/85 backdrop-blur-xl transition-all duration-200',
-              mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0 md:relative',
+              'fixed inset-y-0 left-0 z-40 md:relative md:inset-auto md:z-auto',
+              mobileSidebarOpen
+                ? 'translate-x-0 shadow-xl md:shadow-none'
+                : '-translate-x-full md:translate-x-0',
               sidebarCollapsed ? 'w-16' : 'w-56',
             )}
             aria-label={t('shell.mainNav')}
             data-ai-component="layout.sidebar"
             data-ai-role="nav"
+            data-mobile-open={mobileSidebarOpen ? 'true' : 'false'}
           >
             <TooltipProvider>
               {/* Logo / App Header - 与菜单图标严格垂直对齐与居中 */}
@@ -558,7 +565,7 @@ export function ShellLayout() {
                                   to={to}
                                   end={to !== '/app/projects'}
                                   className={cn(
-                                    'flex items-center rounded-lg text-xs font-medium transition-colors relative',
+                                    'coarse-hit flex items-center rounded-lg text-xs font-medium transition-colors relative',
                                     active
                                       ? 'bg-sidebar-accent text-sidebar-foreground shadow-2xs border border-sidebar-border/40'
                                       : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground border border-transparent',
@@ -732,23 +739,29 @@ export function ShellLayout() {
 
           {/* Main content area */}
           <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-sidebar/85 backdrop-blur-xl">
-            {/* TabBar - 与侧边栏连通的一体化磨砂画布 */}
-            <div className="bg-transparent">
+            {/* TabBar - 与侧边栏连通的一体化磨砂画布（桌面专属；移动端由 Mobile header + 抽屉导航接管，避免双顶栏重叠） */}
+            <div className="hidden bg-transparent md:block" data-slot="tabbar-host">
               <TabBar />
             </div>
 
             {/* Mobile header */}
-            <div className="flex items-center gap-2 bg-sidebar/85 backdrop-blur-md px-3 py-2 md:hidden">
-              <button
-                type="button"
-                className="rounded-md bg-transparent p-2 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            <div
+              className="flex min-h-12 items-center gap-2 border-b border-sidebar-border/50 bg-sidebar/85 px-3 backdrop-blur-md md:hidden"
+              data-slot="mobile-header"
+            >
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="text-sidebar-foreground/80"
                 onClick={() => setMobileSidebarOpen(true)}
                 aria-label={t('shell.openSidebar')}
                 aria-expanded={mobileSidebarOpen}
               >
                 <Menu size={18} aria-hidden="true" />
-              </button>
-              <span className="text-sm font-medium text-sidebar-foreground">{t('shell.appName')}</span>
+              </Button>
+              <span className="min-w-0 truncate text-sm font-medium text-sidebar-foreground">
+                {t('shell.appName')}
+              </span>
             </div>
 
             {/* Content area with rounded rectangle - 悬浮在磨砂画布上的工作台卡片 */}
@@ -833,7 +846,10 @@ function PipelineFocusFilter() {
 }
 
 function ShellSidebarProvider({ children }: { children: ReactNode }) {
-  const [hidden, setHidden] = useState(false);
+  // 移动端默认收起项目右侧栏（< md 时作为覆盖抽屉按需展开，避免挤扁主内容）
+  const [hidden, setHidden] = useState(
+    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches,
+  );
   const [width, setWidth] = useState(PROJECT_SIDEBAR_DEFAULT_WIDTH);
   return (
     <ProjectSidebarProvider

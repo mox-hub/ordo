@@ -123,7 +123,7 @@ export function GlobalTaskExportDialog({
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onOpenChange(false)}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Download size={16} className="text-accent-blue" />

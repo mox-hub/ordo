@@ -4,6 +4,8 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
+import designGovernance from './eslint-rules/design-governance.js'
+import fClassGovernance from './eslint-rules/f-class-governance.js'
 
 export default defineConfig([
   globalIgnores([
@@ -46,6 +48,29 @@ export default defineConfig([
     files: ['e2e/**/*.ts'],
     rules: {
       'react-hooks/rules-of-hooks': 'off',
+    },
+  },
+  // ══ Phase 2：设计门禁 AST 规则（design-governance + f-class-governance）══════════
+  // 规则实现移植自 origin/develop（eslint-rules/design-governance.js / f-class-governance.js），
+  // 按 Phase 2 规范升档为 error（新增代码零容忍）：
+  //   design-governance：no-naked-controls / no-visual-override / no-adhoc-tone
+  //   f-class-governance：no-dialog-width-escape / no-card-nesting / no-overlay-nesting
+  // 尚未迁移完的旧文件逐条登记在 design-governance.allowlist.json（reason/owner/expiresAt，
+  // 到期自动失效）；components/ui/**（原子层实现处）与测试文件由规则内豁免。
+  // 布局间隔类（m-* / gap-* / flex / grid）按规范放开（见 design-governance.js 禁止前缀表）。
+  {
+    files: ['**/*.{ts,tsx}'],
+    plugins: {
+      'design-governance': designGovernance,
+      'f-class-governance': fClassGovernance,
+    },
+    rules: {
+      'design-governance/no-naked-controls': 'error',
+      'design-governance/no-visual-override': 'error',
+      'design-governance/no-adhoc-tone': 'error',
+      'f-class-governance/no-dialog-width-escape': 'error',
+      'f-class-governance/no-card-nesting': 'error',
+      'f-class-governance/no-overlay-nesting': 'error',
     },
   },
 ])

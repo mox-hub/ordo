@@ -37,24 +37,45 @@ function DialogOverlay({
   )
 }
 
+/** 弹窗宽度语义档位（F3.1 五档扩展：sm/md/lg/xl/2xl + 3xl~5xl 特例 + full） */
+export type DialogSize = "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "full";
+
+const dialogSizeClasses: Record<DialogSize, string> = {
+  sm: "sm:max-w-sm",
+  md: "sm:max-w-md",
+  lg: "sm:max-w-lg",
+  xl: "sm:max-w-xl",
+  "2xl": "sm:max-w-2xl",
+  "3xl": "sm:max-w-3xl",
+  "4xl": "sm:max-w-4xl",
+  "5xl": "sm:max-w-5xl",
+  full: "max-w-dialog sm:max-w-dialog-wide",
+};
+
 function DialogContent({
   className,
   children,
   showCloseButton = true,
   keepDefaultWidth = true,
+  size,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
   keepDefaultWidth?: boolean
+  /** 宽度语义档位；优先于 keepDefaultWidth，业务侧不再手写 max-w-* */
+  size?: DialogSize
 }) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        data-size={size}
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-xl bg-popover/95 backdrop-blur-xl p-6 text-sm text-popover-foreground border border-border/70 shadow-2xl ring-1 ring-border/40 duration-150 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          keepDefaultWidth && "sm:max-w-md",
+          // < md（手机 H5）：居中弹窗切换为底部上滑全宽 Sheet，避免窄屏居中弹窗贴边与操作不便
+          "max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:left-0 max-md:translate-x-0 max-md:translate-y-0 max-md:w-full max-md:max-w-none max-md:max-h-[85vh] max-md:overflow-y-auto max-md:rounded-b-none max-md:rounded-t-2xl max-md:p-4 max-md:slide-in-from-bottom-2",
+          size ? dialogSizeClasses[size] : keepDefaultWidth && "sm:max-w-md",
           className
         )}
         {...props}

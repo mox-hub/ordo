@@ -252,13 +252,14 @@ export function DataTable<T>({
       {/* 卡片式外壳（coss CardFrame 结构）：表格 + border-t 分隔 footer */}
       <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
         <div
+          data-slot="list-scroll"
           className={cn(
             "w-full overflow-x-auto",
             maxHeight ? "overflow-y-auto" : "",
           )}
           style={maxHeight ? { maxHeight } : undefined}
         >
-          <Table>
+          <Table containerClassName="overflow-visible">
             <TableHeader
               className={cn(
                 "bg-muted/40",
