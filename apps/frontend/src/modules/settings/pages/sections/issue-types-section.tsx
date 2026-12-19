@@ -313,7 +313,7 @@ function CreateTypeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('settings.issueTypesCreateTitle', '创建任务类型')}</DialogTitle>
           <DialogDescription>

@@ -189,7 +189,7 @@ export function ShortcutsSettingsSection() {
       className="bg-background text-foreground"
       contentClassName="space-y-6"
     >
-      <Card className="border-border shadow-none">
+      <Card variant="flat">
         <CardHeader className="flex-row items-center gap-2">
           <Keyboard className="size-4 text-muted-foreground" />
           <div className="flex-1">
@@ -216,7 +216,7 @@ export function ShortcutsSettingsSection() {
         </CardContent>
       </Card>
 
-      <Card className="border-border shadow-none">
+      <Card variant="flat">
         <CardHeader>
           <CardTitle className="text-base">{t('settings.shortcutsContextTitle')}</CardTitle>
           <CardDescription>{t('settings.shortcutsContextDesc')}</CardDescription>

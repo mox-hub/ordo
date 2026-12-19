@@ -74,7 +74,7 @@ export function StorageSettings() {
 
   if (isLoading) {
     return (
-      <Card className="border-border shadow-none">
+      <Card variant="flat">
         <CardContent className="flex items-center gap-2 p-6 text-muted-foreground">
           <RefreshCw className="h-4 w-4 animate-spin" />
           {t('settings.storageLoading')}
@@ -85,7 +85,7 @@ export function StorageSettings() {
 
   return (
     <div className="space-y-6">
-      <Card className="border-border shadow-none">
+      <Card variant="flat">
         <CardHeader>
           <div className="flex items-center gap-2">
             <FolderOpen size={16} className="text-accent-yellow" />
@@ -205,7 +205,7 @@ export function StorageSettings() {
       </Card>
 
       {/* 已同步文件列表 */}
-      <Card className="border-border shadow-none">
+      <Card variant="flat">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">

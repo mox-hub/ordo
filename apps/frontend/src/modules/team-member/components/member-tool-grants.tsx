@@ -184,7 +184,7 @@ export function MemberToolGrants({ memberId }: { memberId: string }) {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="w-72 justify-between px-2.5 font-normal"
+                        className="w-72 justify-between font-normal"
                       >
                         <span className="inline-flex min-w-0 items-center gap-1.5">
                           {selectedMeta && SelectedIcon && (

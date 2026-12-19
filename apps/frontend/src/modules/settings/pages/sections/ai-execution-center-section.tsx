@@ -228,7 +228,7 @@ function ExecutionQueueTab() {
   return (
     <div className="space-y-6">
       {running.length > 0 && (
-        <Card className="border-border shadow-none">
+        <Card variant="flat">
           <CardHeader className="py-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <Play size={16} className="text-accent-blue" />
@@ -244,7 +244,7 @@ function ExecutionQueueTab() {
       )}
 
       {pending.length > 0 && (
-        <Card className="border-border shadow-none">
+        <Card variant="flat">
           <CardHeader className="py-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <Clock size={16} className="text-accent-yellow" />
@@ -259,7 +259,7 @@ function ExecutionQueueTab() {
         </Card>
       )}
 
-      <Card className="border-border shadow-none">
+      <Card variant="flat">
         <CardHeader className="py-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <Activity size={16} className="text-muted-foreground" />
@@ -333,7 +333,7 @@ function ExecutionDetailDialog({
   const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent size="2xl">
         <DialogHeader>
           <DialogTitle>{t('settings.aiExecutionCenter.executionDetails')}</DialogTitle>
           <DialogDescription>{runTitle(run, t)}</DialogDescription>
@@ -463,7 +463,7 @@ function ApprovalCenterTab() {
 
   return (
     <div className="space-y-4">
-      <Card className="border-border shadow-none">
+      <Card variant="flat">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 py-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <CheckCircle size={16} className="text-accent-yellow" />
@@ -611,7 +611,7 @@ function ExecutionReplayTab() {
 
       <div className="min-w-0 flex-1">
         {selectedRun ? (
-          <Card className="border-border shadow-none">
+          <Card variant="flat">
             <CardHeader>
               <CardTitle className="text-base">{runTitle(selectedRun, t)}</CardTitle>
             </CardHeader>
@@ -693,7 +693,7 @@ function TrustTierCard({ tier }: { tier: MemberTrustTierDef }) {
   const { t } = useTranslation();
   const Icon = TIER_ICON[tier.level];
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
           <Icon size={16} className={TIER_ICON_COLOR[tier.level]} />
@@ -775,7 +775,7 @@ function AdjustTrustDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('trust.adjustTitle', { name: profile.agentName })}</DialogTitle>
           <DialogDescription>{t('trust.adjustDesc')}</DialogDescription>
@@ -838,7 +838,7 @@ function AgentTrustCard({ profile }: { profile: AgentTrustProfile }) {
   const def = tier !== null ? MEMBER_TRUST_TIERS[tier - 1] : null;
 
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2 text-base">

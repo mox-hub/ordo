@@ -141,7 +141,7 @@ function ProviderBalanceCard({
     body = (
       <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed border-border px-3 py-2.5">
         <p className="text-xs text-muted-foreground">{t('aiHub.balanceLoadFailed')}</p>
-        <Button variant="outline" size="sm" className="h-7 gap-1 px-2 text-xs" onClick={() => refetch()}>
+        <Button variant="outline" size="md" className="gap-1 px-2" onClick={() => refetch()}>
           <RefreshCw className="size-3" />
           {t('aiHub.balanceRetry')}
         </Button>
@@ -160,7 +160,7 @@ function ProviderBalanceCard({
           <span className="text-muted-foreground">
             {t('aiHub.balanceRemainingLabel')}
             {data.isAvailable === false && (
-              <Badge variant="destructive" className="ml-2 h-4 px-1.5 text-10">
+              <Badge variant="destructive" size="xs" className="ml-2">
                 {t('aiHub.balanceUnavailable')}
               </Badge>
             )}
@@ -221,8 +221,7 @@ function ProviderBalanceCard({
         {!isLoading && !isError && (
           <Button
             variant="ghost"
-            size="sm"
-            className="h-6 w-6 p-0"
+            size="icon-xs"
             onClick={() => refetch()}
             disabled={isRefetching}
             title={t('aiHub.balanceRefresh')}
@@ -275,7 +274,7 @@ function PricingSourceCard() {
   };
 
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardContent className="space-y-1 p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -308,14 +307,13 @@ function PricingSourceCard() {
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {data?.stale && (
-              <Badge variant="outline" className="h-5 px-1.5 text-10">
+              <Badge variant="outline" size="sm">
                 {t('aiHub.pricingSourceStale')}
               </Badge>
             )}
             <Button
               variant="ghost"
-              size="sm"
-              className="h-7 w-7 p-0"
+              size="icon-md"
               onClick={handleRefresh}
               disabled={refreshMutation.isPending}
               title={t('aiHub.pricingSourceRefresh')}
@@ -762,7 +760,7 @@ export function ModelsTab() {
   return (
     <div className="space-y-6">
       {/* Default Model Card（工作区内置模型：持久化，AI 调用链默认目标） */}
-      <Card className="border-border shadow-none">
+      <Card variant="flat">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 py-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <Cpu size={16} className="text-accent-purple" />
@@ -849,7 +847,7 @@ export function ModelsTab() {
               ) : (
                 !isDirty &&
                 saved && (
-                  <Badge className="bg-accent-green/10 text-accent-green">
+                  <Badge tone="success">
                     <Zap className="mr-1 size-3" />
                     {t('aiHub.defaultModelBadge')}
                   </Badge>
@@ -907,10 +905,8 @@ export function ModelsTab() {
               return (
                 <Card
                   key={provider.id}
-                  className={cn(
-                    'relative cursor-pointer transition-colors',
-                    selectedProviderId === provider.id && 'ring-2 ring-primary',
-                  )}
+                  selected={selectedProviderId === provider.id}
+                  className="relative cursor-pointer transition-colors"
                   onClick={() => handleProviderSelect(provider.id)}
                 >
                   <CardHeader className="pb-2">
@@ -928,8 +924,7 @@ export function ModelsTab() {
                     <div className="absolute right-2 top-2">
                       <Button
                         variant="ghost"
-                        size="sm"
-                        className="h-6 w-6 p-0"
+                        size="icon-xs"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleTestConnection(provider);
@@ -955,7 +950,7 @@ export function ModelsTab() {
 
       {/* Selected Provider Details */}
       {selectedProvider && (
-        <Card className="border-border shadow-none">
+        <Card variant="flat">
           <CardHeader>
             <div className="flex items-center gap-3">
               <div className="flex size-12 items-center justify-center">
@@ -986,8 +981,8 @@ export function ModelsTab() {
                 </label>
                 <Button
                   variant="outline"
-                  size="sm"
-                  className="h-7 gap-1 px-2 text-xs"
+                  size="md"
+                  className="gap-1 px-2"
                   onClick={handleDetectModels}
                   disabled={detectModelsMutation.isPending || !selectedProvider.hasApiKey}
                   title={t('aiHub.detectModelsHint')}
@@ -1056,7 +1051,7 @@ export function ModelsTab() {
                       <Link2 className="size-3.5 text-muted-foreground" />
                       {t('aiHub.baseUrl')}
                       {isUsingDefault && (
-                        <Badge variant="outline" className="h-4 px-1.5 text-xs font-normal">
+                        <Badge variant="outline" size="xs" className="font-normal">
                           {t('aiHub.default')}
                         </Badge>
                       )}
@@ -1078,19 +1073,19 @@ export function ModelsTab() {
                     />
                     <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
                       {saveStatus === 'saving' && (
-                        <Badge variant="secondary" className="h-6 gap-1 text-xs">
+                        <Badge variant="secondary" size="md" className="gap-1">
                           <Spinner className="size-3 text-inherit" />
                           {t('aiHub.saving')}
                         </Badge>
                       )}
                       {saveStatus === 'saved' && (
-                        <Badge className="h-6 gap-1 bg-accent-green/10 text-xs text-accent-green">
+                        <Badge tone="success" size="md" className="gap-1">
                           <CircleCheck className="size-3" />
                           {t('aiHub.saved')}
                         </Badge>
                       )}
                       {saveStatus === 'error' && (
-                        <Badge variant="destructive" className="h-6 gap-1 text-xs">
+                        <Badge variant="destructive" size="md" className="gap-1">
                           <CircleX className="size-3" />
                           {t('aiHub.error')}
                         </Badge>
@@ -1099,16 +1094,16 @@ export function ModelsTab() {
                         <>
                           <Button
                             variant="ghost"
-                            size="sm"
-                            className="h-6 gap-1 px-1.5 text-xs"
+                            size="xs"
+                            className="gap-1 px-1.5"
                             onClick={() => handleResetBaseUrl(selectedProvider.id, providerKey)}
                           >
                             <RotateCcw className="size-3" />
                           </Button>
                           <Button
                             variant="default"
-                            size="sm"
-                            className="h-6 gap-1 px-2 text-xs"
+                            size="xs"
+                            className="gap-1"
                             onClick={() => handleSaveBaseUrl(selectedProvider.id)}
                           >
                             <Save className="size-3" />
@@ -1134,7 +1129,7 @@ export function ModelsTab() {
                 <Key className="size-3.5 text-muted-foreground" />
                 {t('aiHub.apiKey')}
                 {selectedProvider.hasApiKey && (
-                  <Badge variant="outline" className="h-4 border-accent-green/30 px-1.5 text-xs font-normal text-accent-green">
+                  <Badge variant="outline" tone="success" size="xs" className="font-normal">
                     {t('aiHub.saved')}
                   </Badge>
                 )}
@@ -1151,25 +1146,25 @@ export function ModelsTab() {
                   />
                   <div className="pointer-events-none absolute right-9 top-1/2 flex -translate-y-1/2 items-center gap-1">
                     {apiKeySaveStatus === 'saving' && (
-                      <Badge variant="secondary" className="h-6 gap-1 text-xs">
+                      <Badge variant="secondary" size="md" className="gap-1">
                         <Spinner className="size-3 text-inherit" />
                         {t('aiHub.saving')}
                       </Badge>
                     )}
                     {apiKeySaveStatus === 'saved' && (
-                      <Badge className="h-6 gap-1 bg-accent-green/10 text-xs text-accent-green">
+                      <Badge tone="success" size="md" className="gap-1">
                         <CircleCheck className="size-3" />
                         {t('aiHub.saved')}
                       </Badge>
                     )}
                     {apiKeySaveStatus === 'deleting' && (
-                      <Badge variant="secondary" className="h-6 gap-1 text-xs">
+                      <Badge variant="secondary" size="md" className="gap-1">
                         <Spinner className="size-3 text-inherit" />
                         {t('aiHub.deleting')}
                       </Badge>
                     )}
                     {apiKeySaveStatus === 'error' && (
-                      <Badge variant="destructive" className="h-6 gap-1 text-xs">
+                      <Badge variant="destructive" size="md" className="gap-1">
                         <CircleX className="size-3" />
                         {t('aiHub.error')}
                       </Badge>
@@ -1177,19 +1172,19 @@ export function ModelsTab() {
                     {apiKeySaveStatus === 'idle' && (
                       <>
                         {status === 'validating' && (
-                          <Badge variant="secondary" className="h-6 gap-1 text-xs">
+                          <Badge variant="secondary" size="md" className="gap-1">
                             <Spinner className="size-3 text-inherit" />
                             {t('aiHub.checking')}
                           </Badge>
                         )}
                         {(status === 'valid' || (selectedProvider.hasApiKey && status !== 'invalid')) && (
-                          <Badge className="h-6 gap-1 bg-accent-green/10 text-xs text-accent-green">
+                          <Badge tone="success" size="md" className="gap-1">
                             <CircleCheck className="size-3" />
                             {t('aiHub.valid')}
                           </Badge>
                         )}
                         {status === 'invalid' && (
-                          <Badge variant="destructive" className="h-6 gap-1 text-xs">
+                          <Badge variant="destructive" size="md" className="gap-1">
                             <CircleX className="size-3" />
                             {t('aiHub.invalid')}
                           </Badge>

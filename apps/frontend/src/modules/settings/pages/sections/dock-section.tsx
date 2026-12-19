@@ -86,7 +86,7 @@ function DockDisplayCard() {
   const setDockAlwaysVisible = useAppStore((s) => s.setDockAlwaysVisible);
 
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardHeader>
         <div className="flex items-center gap-2">
           <PanelBottom size={16} className="text-accent-green" />
@@ -120,7 +120,7 @@ function DockPreviewCard() {
   const { t } = useTranslation();
 
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardHeader>
         <div className="flex items-center gap-2">
           <Eye size={16} className="text-accent-purple" />
@@ -156,7 +156,7 @@ function DockActionsCard() {
   const resetDockSettings = useAppStore((s) => s.resetDockSettings);
 
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardHeader>
         <div className="flex items-center gap-2">
           <LayoutList size={16} className="text-accent-blue" />
@@ -190,8 +190,7 @@ function DockActionsCard() {
                 </span>
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className="size-7 p-0"
+                  size="icon-md"
                   disabled={!visible || index <= 0}
                   onClick={() => moveDockItem(id, -1)}
                   title={t('settings.dockMoveUp')}
@@ -202,8 +201,7 @@ function DockActionsCard() {
                 </Button>
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className="size-7 p-0"
+                  size="icon-md"
                   disabled={!visible || index === dockItems.length - 1}
                   onClick={() => moveDockItem(id, 1)}
                   title={t('settings.dockMoveDown')}
@@ -269,7 +267,7 @@ function DockAiColleaguesCard() {
   };
 
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardHeader>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -279,8 +277,7 @@ function DockAiColleaguesCard() {
           {hiddenIds.length > 0 && (
             <Button
               variant="ghost"
-              size="sm"
-              className="h-7 text-xs"
+              size="md"
               onClick={() => setHiddenIds([])}
               data-testid="dock-ai-show-all"
             >

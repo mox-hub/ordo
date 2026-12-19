@@ -83,7 +83,7 @@ export function MemberCard({ member, isAdmin, onDeactivate }: MemberCardProps) {
 
         <div className="mt-2 flex flex-wrap gap-1">
           {(member.tags ?? []).slice(0, 3).map((tag) => (
-            <Badge key={tag} variant="secondary" className="px-1.5 py-0 text-10">
+            <Badge key={tag} variant="secondary" size="sm">
               {tag}
             </Badge>
           ))}

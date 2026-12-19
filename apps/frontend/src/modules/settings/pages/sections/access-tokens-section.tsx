@@ -203,7 +203,7 @@ export function AccessTokensSettingsSection() {
           </AsyncState>
         </SectionCard>
 
-        <Card className="border-border shadow-none">
+        <Card variant="flat">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Terminal size={16} className="text-accent-yellow" />

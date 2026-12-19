@@ -184,7 +184,7 @@ export function WorkflowListPage() {
                         <span className="truncate text-sm font-medium hover:underline">
                           {wf.name}
                         </span>
-                        <Badge variant="secondary" className="shrink-0 text-10">
+                        <Badge variant="secondary" size="sm" className="shrink-0">
                           v{wf.version}
                         </Badge>
                         <code className="font-mono text-11 text-muted-foreground/60">
@@ -198,9 +198,9 @@ export function WorkflowListPage() {
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <Button
-                      size="sm"
+                      size="md"
                       variant="outline"
-                      className="h-7 gap-1.5 px-2.5 text-xs"
+                      className="gap-1.5"
                       onClick={(e) => {
                         e.stopPropagation();
                         setTriggerTarget(wf);
@@ -249,9 +249,9 @@ export function WorkflowListPage() {
                   <div className="mt-auto flex items-center justify-between pt-1">
                     <code className="truncate text-11 text-muted-foreground/60">{wf.key}</code>
                     <Button
-                      size="sm"
+                      size="md"
                       variant="outline"
-                      className="h-7 gap-1.5 px-2.5 text-xs"
+                      className="gap-1.5"
                       onClick={() => setTriggerTarget(wf)}
                     >
                       <Play className="size-3" />
@@ -347,7 +347,7 @@ function CreateWorkflowDialog({
         }
       }}
     >
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent size="lg" className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('workflow.createDialog.title')}</DialogTitle>
           <DialogDescription>{t('workflow.createDialog.desc')}</DialogDescription>
@@ -374,8 +374,7 @@ function CreateWorkflowDialog({
               </span>
               <Button
                 variant="outline"
-                size="sm"
-                className="h-7 text-xs"
+                size="md"
                 disabled={draft.isPending || !aiPrompt.trim()}
                 onClick={handleDraft}
                 data-ai="workflow.aiDraft"
@@ -487,7 +486,7 @@ function TriggerDialog({
 
   return (
     <Dialog open={Boolean(target)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('workflow.runDialogTitle', { name: target?.name ?? '' })}</DialogTitle>
           <DialogDescription>{t('workflow.runDialogHint')}</DialogDescription>

@@ -99,7 +99,7 @@ export function WorkflowDetailPage() {
   const urlRunId = searchParams.get('runId');
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const activeRunId = selectedRunId ?? urlRunId;
-  const [asideHidden, setAsideHidden] = useState(false);
+  const [asideHidden, setAsideHidden] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches);
 
   // ── 编辑模式：definition 步骤副本 + 选中步骤属性面板 + 左侧节点库 ──
   const updateMutation = useUpdateWorkflow(id);
@@ -191,7 +191,7 @@ export function WorkflowDetailPage() {
         actions={
           <>
             {workflow ? (
-              <Badge variant="secondary" className="shrink-0 text-10">
+              <Badge variant="secondary" size="sm" className="shrink-0">
                 v{workflow.version}
               </Badge>
             ) : null}
@@ -199,8 +199,8 @@ export function WorkflowDetailPage() {
               <>
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className="h-7 px-2.5 text-xs text-muted-foreground"
+                  size="md"
+                  className="text-muted-foreground"
                   onClick={() => setEditing(false)}
                 >
                   {t('workflow.editor.cancel')}
@@ -267,7 +267,7 @@ export function WorkflowDetailPage() {
           </div>
 
           {/* 右侧栏：非编辑=运行历史；编辑=选中步骤属性面板 */}
-          <RightSidebar hidden={asideHidden} className="overflow-hidden">
+          <RightSidebar hidden={asideHidden} className="overflow-hidden" onRequestClose={() => setAsideHidden(true)}>
             {editing ? (
               <div className="flex h-full min-h-0 flex-col p-3">
                 {selectedStep && selectedIndex >= 0 ? (
@@ -419,9 +419,8 @@ function RunDetailPanel({ runId }: { runId: string }) {
             />
             <div className="flex justify-end gap-1.5">
               <Button
-                size="sm"
+                size="md"
                 variant="outline"
-                className="h-7 text-xs"
                 disabled={resume.isPending}
                 onClick={() =>
                   resume.mutate(
@@ -433,8 +432,7 @@ function RunDetailPanel({ runId }: { runId: string }) {
                 {t('workflow.reject')}
               </Button>
               <Button
-                size="sm"
-                className="h-7 text-xs"
+                size="md"
                 disabled={resume.isPending}
                 onClick={() =>
                   resume.mutate(

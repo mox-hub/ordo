@@ -58,7 +58,7 @@ function CliToolCard({
     disabled: t('aiHub.disabled'),
   } as const;
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardHeader>
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">

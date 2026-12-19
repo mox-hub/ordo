@@ -91,7 +91,7 @@ function McpServerCard({
 }) {
   const { t } = useTranslation();
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardHeader>
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="flex min-w-0 items-center gap-2 text-base">
@@ -99,7 +99,7 @@ function McpServerCard({
             <span className="truncate">{server.name}</span>
           </CardTitle>
           <div className="flex shrink-0 items-center gap-1.5">
-            <Badge variant="outline" className="text-xs uppercase">{server.transport}</Badge>
+            <Badge variant="outline" className="uppercase">{server.transport}</Badge>
             <McpStatusBadge status={mcpServerStatus(server)} />
           </div>
         </div>
@@ -200,7 +200,7 @@ function McpServerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{server ? t('aiHub.editServerTitle') : t('aiHub.addServerTitle')}</DialogTitle>
           <DialogDescription>{t('aiHub.mcpDialogDesc')}</DialogDescription>

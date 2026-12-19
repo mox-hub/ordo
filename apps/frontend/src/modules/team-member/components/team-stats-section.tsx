@@ -169,7 +169,7 @@ export function TeamStatsSection({ teamId }: { teamId: string }) {
                     <TableCell className="p-2 text-right">
                       {fenToYuan(r.rateCents)}
                       {r.rateIsDefault && (
-                        <Badge variant="secondary" className="ml-1 text-10">默认</Badge>
+                        <Badge variant="secondary" size="sm" className="ml-1">默认</Badge>
                       )}
                     </TableCell>
                     <TableCell className="p-2 text-right font-medium">
@@ -208,7 +208,7 @@ export function TeamStatsSection({ teamId }: { teamId: string }) {
                   <TableRow key={r.memberId} className="border-b border-border/50 last:border-0">
                     <TableCell className="p-2">{r.name}</TableCell>
                     <TableCell className="p-2">
-                      <Badge variant="outline" className="text-10">
+                      <Badge variant="outline" size="sm">
                         {r.type === 'ai_agent' ? 'AI' : '人类'}
                       </Badge>
                     </TableCell>
@@ -297,7 +297,7 @@ export function TeamStatsSection({ teamId }: { teamId: string }) {
                         </Link>
                       </TableCell>
                       <TableCell className="p-2">
-                        <Badge variant="outline" className="text-10">
+                        <Badge variant="outline" size="sm">
                           {t(`project.sidebar.statusLabel.${p.status}`, p.status)}
                         </Badge>
                       </TableCell>

@@ -68,7 +68,7 @@ function TerminalToolStatusCard() {
   };
 
   return (
-    <Card className="border-border shadow-none">
+    <Card variant="flat">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -247,7 +247,7 @@ export function TerminalSettingsSection() {
 
           {/* 终端配置卡片 */}
           <Card
-            className="border-border shadow-none"
+            variant="flat"
             data-ai-component="settings.global-settings.terminal-card"
           >
             <CardHeader>

@@ -126,7 +126,7 @@ export default function TeamDetailPage() {
   }, [teamsData, teamId, navigate]);
 
   const [activeTab, setActiveTab] = useState<DetailTab>('members');
-  const [asideHidden, setAsideHidden] = useState(false);
+  const [asideHidden, setAsideHidden] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches);
   const [propsCollapsed, setPropsCollapsed] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
 
@@ -327,7 +327,7 @@ export default function TeamDetailPage() {
               <span className="font-mono">@{team.slug}</span>
               <span className="opacity-50">•</span>
               {team.status === 'archived' ? (
-                <Badge variant="secondary" className="text-10">
+                <Badge variant="secondary" size="sm">
                   {t('teams.status.archived', '已归档')}
                 </Badge>
               ) : (
@@ -347,7 +347,7 @@ export default function TeamDetailPage() {
               {(team.tags ?? []).length > 0 && (
                 <span className="flex flex-wrap items-center gap-1">
                   {(team.tags ?? []).map((tag) => (
-                    <Badge key={tag} variant="secondary" className="px-1.5 py-0 text-10">
+                    <Badge key={tag} variant="secondary" size="sm">
                       {tag}
                     </Badge>
                   ))}
@@ -459,15 +459,15 @@ export default function TeamDetailPage() {
                             </TableCell>
                             <TableCell className="p-2">
                               {tm.member?.type === 'ai_agent' ? (
-                                <Badge variant="secondary" className="text-10">AI</Badge>
+                                <Badge variant="secondary" size="sm">AI</Badge>
                               ) : (
-                                <Badge variant="outline" className="text-10">
+                                <Badge variant="outline" size="sm">
                                   {t('members.filter.human', '人类')}
                                 </Badge>
                               )}
                             </TableCell>
                             <TableCell className="p-2">
-                              <Badge variant="outline" className="text-10">{tm.role}</Badge>
+                              <Badge variant="outline" size="sm">{tm.role}</Badge>
                             </TableCell>
                             <TableCell className="p-2 text-xs text-muted-foreground">
                               {new Date(tm.joinedAt).toLocaleDateString()}
@@ -475,9 +475,9 @@ export default function TeamDetailPage() {
                             <TableCell className="p-2 text-right">
                               <Button
                                 variant="ghost"
-                                size="sm"
+                                size="icon-xs"
                                 onClick={() => removeMember.mutate(tm.memberId)}
-                                className="size-6 p-0 text-accent-red"
+                                className="text-accent-red"
                               >
                                 <Trash2 className="size-3" />
                               </Button>
@@ -740,7 +740,7 @@ export default function TeamDetailPage() {
                             <TableRow key={inv.id}>
                               <TableCell className="p-2">{inv.email || '—'}</TableCell>
                               <TableCell className="p-2">
-                                <Badge variant="outline" className="text-10">{inv.role}</Badge>
+                                <Badge variant="outline" size="sm">{inv.role}</Badge>
                               </TableCell>
                               <TableCell className="p-2">
                                 <Badge
@@ -778,8 +778,8 @@ export default function TeamDetailPage() {
                                 {!dead && (
                                   <Button
                                     variant="ghost"
-                                    size="sm"
-                                    className="h-6 px-2 text-11 text-accent-red"
+                                    size="xs"
+                                    className="text-11 text-accent-red"
                                     onClick={async () => {
                                       await revokeTeamInvite(teamId!, inv.id);
                                       refetchInvites();
@@ -857,7 +857,7 @@ export default function TeamDetailPage() {
         </div>
 
         {/* 右侧栏（320px，可收起） */}
-        <RightSidebar hidden={asideHidden} width={320}>
+        <RightSidebar hidden={asideHidden} width={320} onRequestClose={() => setAsideHidden(true)}>
           <SidebarButtonGroup className="px-1">
             <SidebarButton
               variant="capsule"

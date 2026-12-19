@@ -309,7 +309,7 @@ export function RuntimeSettingsSection() {
                         <span className="truncate text-sm font-medium">
                           {machineDisplayName(machine)}
                         </span>
-                        <Badge variant="outline" className="text-xs uppercase">
+                        <Badge variant="outline" className="uppercase">
                           {machine.hostPlatform}
                         </Badge>
                       </span>

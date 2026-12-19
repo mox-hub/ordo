@@ -293,7 +293,7 @@ export function WorkflowStepEditor({
       ) : null}
 
       <div className="mt-auto flex items-center justify-between pt-2">
-        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={onInsertAfter}>
+        <Button variant="outline" size="md" onClick={onInsertAfter}>
           <Plus className="mr-1 size-3" />
           {t('workflow.editor.insertAfter')}
         </Button>
