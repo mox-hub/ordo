@@ -101,12 +101,12 @@ export function MemberAvatar({
 // ============================================================================
 
 export function Capsule({
-  active: _active,
+  active,
   onClick,
   children,
   className,
 }: {
-  /** 历史 API：旧手写胶囊用 active 绘制常驻边框；moxhub CapsuleField 在属性栏内常态无框，保留入参以兼容调用方 */
+  /** 已设置高亮语义：传递给 moxhub CapsuleField（inline 表面仅加深底色、保持常态无框） */
   active?: boolean;
   onClick?: () => void;
   children: React.ReactNode;
@@ -116,6 +116,7 @@ export function Capsule({
   return (
     <CapsuleField
       size="sm"
+      active={active}
       showChevron
       onClick={onClick}
       className={className}
@@ -161,6 +162,7 @@ export function DateCapsuleField({
       trigger={
         <CapsuleField
           size="sm"
+          active={!!value}
           showChevron
           icon={<CalendarIcon className="size-3 shrink-0 opacity-70" />}
           className="max-w-32.5"
@@ -201,14 +203,14 @@ export function CapsuleSelect({
   value,
   options,
   onChange,
-  active: _active,
+  active,
   placeholder = 'None',
   contentClassName,
 }: {
   value: string;
   options: CapsuleSelectOption[];
   onChange: (v: string) => void;
-  /** 历史 API：旧手写下拉常驻边框；moxhub CapsuleSelect 属性栏内常态无框（打开/聚焦时显边框） */
+  /** 已设置高亮语义：传递给 moxhub CapsuleSelect（inline 表面仅加深底色、保持常态无框） */
   active?: boolean;
   placeholder?: string;
   contentClassName?: string;
@@ -220,6 +222,7 @@ export function CapsuleSelect({
       value={value}
       options={options}
       onChange={onChange}
+      active={active}
       placeholder={placeholder}
       contentClassName={cn('w-50 max-h-65', contentClassName)}
     />
@@ -366,7 +369,7 @@ export function SubTaskCard({
           variant="ghost"
           size="xs"
           onClick={onOpen}
-          className="w-full justify-start text-muted-foreground"
+          className="w-full justify-start"
         >
           <Plus className="size-3.5" />
           <span>Add sub-task</span>

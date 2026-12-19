@@ -534,6 +534,29 @@
     }
   }
 
+  /* moxhub 胶囊在 inline 表面（属性栏 / 表格行）的 active 语义：
+     仅以更深底色表示「已设置」，保持常态无框契约；hover / focus-visible 仍显 1px 边框。 */
+  button[data-surface='inline'][data-active='true'] {
+    border-color: transparent;
+  }
+  button[data-surface='inline'][data-active='true']:hover {
+    border-color: hsl(var(--border));
+  }
+  button[data-surface='inline'][data-active='true']:focus-visible {
+    border-color: hsl(var(--ring));
+  }
+
+  @media (max-width: 767px) {
+    /* 移动抽屉（左导航 / 右属性栏）打开时：隐藏 BottomDock（z-40 且 DOM 在抽屉之后，
+       否则叠压抽屉底部导航项 / 内容）并锁定背景滚动；关闭抽屉后自动恢复。 */
+    html[data-mobile-drawer-open='true'] [data-dock-root] {
+      display: none;
+    }
+    html[data-mobile-drawer-open='true'] body {
+      overflow: hidden;
+    }
+  }
+
   .motion-enter {
     animation: motion-enter var(--motion-normal) var(--motion-ease-standard);
   }

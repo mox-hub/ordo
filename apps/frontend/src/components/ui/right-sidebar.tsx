@@ -1,6 +1,7 @@
-import type { ReactNode, ComponentProps } from 'react';
+import { useEffect, useId, useRef, type ReactNode, type ComponentProps } from 'react';
 import { PanelRight, PanelRightClose, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useMobileDrawerOverlay } from '@/shared/lib/mobile-drawer-overlay';
 
 /**
  * RightSidebar - 统一右侧栏容器
@@ -8,6 +9,11 @@ import { cn } from '@/lib/utils';
  * 桌面端（≥ md）：与主内容区完全左右并列（flex 行内），通过 `hidden` 整体收起/展开，收起不占位。
  * 移动端（< md）：作为右侧固定抽屉覆盖显示（不挤占主内容），带遮罩与关闭按钮；
  * 调用方通过 `onRequestClose` 收起（配合默认移动端隐藏初始态）。
+ *
+ * 移动端打开态：z-50（高于 BottomDock z-40，且通过共享标记在 < md 下隐藏 BottomDock）、
+ * 遮罩点击 / 关闭按钮 / Esc 关闭、焦点移入抽屉并在关闭后还原、背景滚动锁定、role=dialog + aria-modal。
+ * 已知限制：`fixed` 抽屉位于带 backdrop-filter 的 content-card 祖先内，按 CSS 规范以其为包含块
+ * （rect 约为内容卡坐标系 x=44/y=49/w=320/h=752 而非整视口）；彻底全视口需 Portal 重构，留待后续。
  */
 export interface RightSidebarProps extends ComponentProps<'aside'> {
   /** 是否隐藏（收起）侧边栏 */
@@ -26,26 +32,57 @@ export function RightSidebar({
   onRequestClose,
   ...rest
 }: RightSidebarProps) {
+  const drawerId = useId();
+  const isMobileDrawer = useMobileDrawerOverlay(drawerId, !hidden && !!onRequestClose);
+  const asideRef = useRef<HTMLElement | null>(null);
+  const closeRef = useRef(onRequestClose);
+
+  useEffect(() => {
+    closeRef.current = onRequestClose;
+  }, [onRequestClose]);
+
+  useEffect(() => {
+    if (!isMobileDrawer) return;
+    const prev = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
+    asideRef.current?.focus({ preventScroll: true });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeRef.current?.();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prev?.focus?.({ preventScroll: true });
+    };
+  }, [isMobileDrawer]);
+
   return (
     <>
       {!hidden && onRequestClose ? (
         <button
           type="button"
           aria-label="关闭侧栏"
-          className="fixed inset-0 z-30 bg-black/30 md:hidden"
+          className="fixed inset-0 z-50 bg-black/30 md:hidden"
           onClick={onRequestClose}
         />
       ) : null}
       <aside
+        ref={asideRef}
         hidden={hidden}
+        tabIndex={isMobileDrawer ? -1 : undefined}
+        role={isMobileDrawer ? 'dialog' : undefined}
+        aria-modal={isMobileDrawer ? true : undefined}
+        aria-label={(rest['aria-label'] as string | undefined) ?? (isMobileDrawer ? '属性面板' : undefined)}
         style={{
           ...(typeof width === 'number' ? { width: `${width}px` } : { width }),
           maxWidth: '88vw',
         }}
         className={cn(
           'shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md',
-          // 移动端抽屉：脱离文档流固定右侧，避免 320px 侧栏把主内容挤成窄条
-          'max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:bg-background max-md:shadow-xl',
+          // 移动端抽屉：脱离文档流固定右侧，避免 320px 侧栏把主内容挤成窄条；z-50 高于 BottomDock
+          'max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-50 max-md:bg-background max-md:shadow-xl max-md:outline-none',
           className,
         )}
         {...rest}
@@ -60,7 +97,7 @@ export function RightSidebar({
             <X className="size-4" />
           </button>
         ) : null}
-        <div className="flex flex-col gap-3 px-3 py-3">{children}</div>
+        <div className="flex flex-col gap-3 px-3 pt-3 pb-6">{children}</div>
       </aside>
     </>
   );

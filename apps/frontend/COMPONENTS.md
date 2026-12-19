@@ -66,7 +66,7 @@
 | ToolbarRow + useToolbarViews | ui/toolbar-row.tsx | 列表页工具栏（已保存视图+样式切换+筛选/显示/下载下拉）+视图快照持久化 hook；**views 整体不传（undefined）即隐藏左侧视图管理区——纯样式切换页（居中页签无视图功能）的合规形态** | views?(可选省略), viewStyle, filterMenu, displayMenu, downloadMenu, extraActions(支持 render 自定义动作件), actions；hook: key, defaults, onApply |
 | ViewDisplayPopover | ui/view-display-popover.tsx | Linear 风格视图显示弹窗（视图切换+Grouping+Ordering+Completed 过滤+子项开关+Display properties 胶囊） | viewMode, onViewModeChange, groupBy, onGroupByChange, orderBy, onOrderByChange, completedFilter, displayProperties |
 | SubPageToolbar | ui/sub-page-toolbar.tsx | 二级页工具栏（返回+面包屑+居中页签+翻页+侧栏开关） | breadcrumbs, tabs, pager, actions, sidebar, onBack |
-| RightSidebar / SidebarButtonGroup / SidebarButton / SidebarToggle | ui/right-sidebar.tsx | 详情页右侧栏容器与按钮组（flex 并列可收起）；`< md` 自动变为右侧固定抽屉（z-40 + 遮罩 + 关闭按钮），`onRequestClose` 由详情页收起 | hidden, width, onRequestClose；SidebarButton: icon, label, variant |
+| RightSidebar / SidebarButtonGroup / SidebarButton / SidebarToggle | ui/right-sidebar.tsx | 详情页右侧栏容器与按钮组（flex 并列可收起）；`< md` 自动变为右侧固定抽屉（`z-50` + 遮罩 + 44px 关闭按钮），`onRequestClose` 由详情页收起；移动抽屉打开时通过 `useMobileDrawerOverlay` 隐藏 BottomDock、锁定背景滚动，支持 Esc 关闭、焦点移入/还原与 `role=dialog`/`aria-modal`；已知限制：受 backdrop-filter 祖先 content-card 约束，抽屉定位在内容卡坐标系（非全视口），彻底修复需 Portal 重构 | hidden, width, onRequestClose；SidebarButton: icon, label, variant |
 | SidebarPanel | ui/sidebar-panel.tsx | 右侧栏折叠面板（圆角矩形↔胶囊） | title, icon, collapsed, onToggle, action |
 | Sidebar 套件 | ui/sidebar.tsx | 应用侧栏骨架 | children, SidebarMenuButton: isActive, onClick |
 | SectionCard | ui/section-card.tsx | 带标题/描述/操作区的 Card 封装 | title, description, actions, children |
@@ -105,7 +105,7 @@
 | SegmentedControl | ui/segmented-control.tsx | 分段切换（pill/rect 滑块，语义色调） | value, options, onChange, variant(pill/rect), tone |
 | Stepper 套件 | ui/stepper.tsx | 复合式步骤条（reui base-nova 移植：向导可点击导航 / 状态机纯展示 / 纵向清单三形态；inactive=muted、标题随状态变色、指示器 motion-shift） | Stepper: value, defaultValue, onValueChange, orientation, indicators({active/completed/inactive/loading})；StepperItem: step, completed, disabled, loading；Trigger/Indicator/Separator/Title/Description/Nav/Panel/Content |
 | AvatarPickerField | ui/avatar-picker-field.tsx | 头像选择组合件（Popover 弹层：内置 12 头像网格 + 随机生成种子 + 自定义 URL 预览 + 清除；触发器显示当前头像；`nice-avatar:`/`avvvatars:` 前缀对任意种子确定性出图） | value, onValueChange, memberType(human/ai/all) |
-| PropertyPanel 套件（CapsuleSelect/DateCapsuleField/AutoSizeTextarea/PropertyRow/PropsCard 等） | ui/property-panel.tsx | 详情页属性面板（Linear 风格可编辑胶囊+属性行+折叠卡）；Phase 2 起内嵌控件由 moxhub `CapsuleField`/`CapsuleSelect`/`InlineInput` 承接（`SurfaceProvider variant="inline"`，常态无框、hover/聚焦显 1px 边框、粗指针 44px 热区）；历史 `active` 入参保留兼容但不再绘制常驻边框 | CapsuleSelect: value, options, onChange, placeholder, contentClassName；PropsCard: title, icon, collapsed；DateCapsuleField: placeholder, clearLabel |
+| PropertyPanel 套件（CapsuleSelect/DateCapsuleField/AutoSizeTextarea/PropertyRow/PropsCard 等） | ui/property-panel.tsx | 详情页属性面板（Linear 风格可编辑胶囊+属性行+折叠卡）；Phase 2 起内嵌控件由 moxhub `CapsuleField`/`CapsuleSelect`/`InlineInput` 承接（`SurfaceProvider variant="inline"`，常态无框、hover/聚焦显 1px 边框、粗指针 44px 热区）；`active` 入参透传到 moxhub 组件：inline 表面仅以更深底色表达「已设置」、保持常态无框（hover/focus 仍显边框），非 inline 保留 moxhub active 边框语义 | CapsuleSelect: value, options, onChange, active, placeholder, contentClassName；PropsCard: title, icon, collapsed；DateCapsuleField: placeholder, clearLabel |
 
 #### Select label 契约（2026-09-11 定案，写下拉框前必读）
 
@@ -217,3 +217,4 @@ base-ui 的 `Select.Value` **只在 Root 收到 `items` 时**才能把 value 映
 - sonner 依赖：**已删除**（2026-08，coss toast 迁移），统一使用 `ui/toast.tsx` 的 `ToastProvider` + `toast()`（lint:ui-governance 强制禁止 `from "sonner"`）。
 - `components/kibo-ui/`：**已整体删除**（2026-08，纯转发层无实际价值）；`language-switcher` 迁至 `shared/components/language-switcher.tsx`。`ui/index.ts` barrel 同步删除，一律按文件路径导入。
 - `ui/index.ts` barrel：无人使用，导入请按文件路径。
+- 设计治理 ESLint（`eslint-rules/`）：当前 `eslint.config.js` 接线 6 条 `error`（design-governance 3 条 + f-class-governance 的 `no-dialog-width-escape` / `no-card-nesting` / `no-overlay-nesting`），存量豁免走 `design-governance.allowlist.json`（424 条、TTL 2027-03-10）；`f-class-governance` 其余 4 条（`no-page-handwritten-maxw` / `no-section-card-in-dialog` / `require-page-header-icon` / `no-standalone-form`）**暂未接线**（存量面大，贸然启用会大面积失败），后续逐条建立负向探针与白名单后再以 error 接入。

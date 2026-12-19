@@ -84,6 +84,15 @@ describe('design-governance/no-visual-override 自由度边界', () => {
     expect(messages[0].severity).toBe(2)
     expect(messages[0].message).toContain('bg-primary')
   })
+
+  it('moxhub 包装层导入的组件同样受保护（不再只识别 components/ui）', () => {
+    const code =
+      "import { CapsuleField } from '@/components/moxhub/capsule-field'\nexport function Probe() {\n  return <CapsuleField className=\"bg-primary h-6\">x</CapsuleField>\n}\n"
+    const messages = verify(code, 'src/modules/example/probe.tsx', { 'design-governance/no-visual-override': 'error' })
+    expect(messages.length).toBeGreaterThan(0)
+    expect(messages[0].severity).toBe(2)
+    expect(messages[0].message).toContain('bg-primary')
+  })
 })
 
 describe('eslint.config.js severity 接线（Phase 2：warn → error）', () => {

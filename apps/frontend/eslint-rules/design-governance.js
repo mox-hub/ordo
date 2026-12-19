@@ -8,13 +8,15 @@
  *   - `no-visual-override` §19.4 D2 禁止用 className 改写组件核心视觉
  *   - `no-adhoc-tone`      §19.5 禁止页面/模块自造 status→颜色 映射对象
  *
- * ## 本轮口径：一律 `warn`，零 `error`
+ * ## 口径（Phase 2 · ordo-main 对齐已升档为 `error`）
  *
- * 方案 §六 批 5：「先 warn 一轮，再转 error」。存量命中量大（见各规则的命中统计），
- * 先以 warn 暴露全貌、由人来决定分批清剿顺序，**不缩窄规则去换绿色**。
- * 转 error 的前提是存量清零；豁免机制（`design-governance.allowlist.json`，见
- * `./allowlist.js`）已于 2026-09-28 落地——存量中「不可迁移但可解释」的范围
- * （如设计系统展示页，宪法附录 A.1）逐条登记豁免，其余迁移或裁决。
+ * 3 条规则在 `eslint.config.js` 中全部配置为 `error`（零 `warn`），并由
+ * `design-governance.allowlist.json`（`./allowlist.js` 读取，fail-closed schema +
+ * 90 天 TTL）承载存量文件级豁免（design-system 展示页范围豁免 + 存量按 (rule,file)
+ * 逐条登记），新增代码零容忍。规则只识别 `@/components/ui/*` 与
+ * `@/components/moxhub/*`（Phase 1/2 包装层）导入的组件宿主；非字面量
+ * `className={expr}` 静态不可判、不报，属已知边界（负向自测见
+ * `design-governance.test.mjs`）。
  *
  * ## 与既有脚本的关系：并存，不替代
  *
@@ -176,7 +178,7 @@ const staticClassName = (attrValue) => {
   return null;
 };
 
-const UI_IMPORT_RE = /(^@\/components\/ui\/)|(\/components\/ui\/)/;
+const UI_IMPORT_RE = /(^@\/components\/(?:ui|moxhub)\/)|(\/components\/(?:ui|moxhub)\/)/;
 
 const noVisualOverride = {
   meta: {

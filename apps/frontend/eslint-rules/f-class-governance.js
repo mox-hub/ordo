@@ -13,16 +13,19 @@
  *   - `require-page-header-icon`  F2.5①  L1 页面标题必带图标（骨架头豁免）
  *   - `no-standalone-form`        F3.6   实体表单必须以 Dialog 为容器（祖先链判定）
  *
- * ## 口径
+ * ## 口径（Phase 2 · ordo-main 对齐已升档，与早年「一律 warn」注释不同）
  *
- * - 一律 `warn`，零 `error`：与 design-governance 同款「先 warn 一轮，存量清零后转
- *   error」。lint 门禁不带 --max-warnings，warn 不弄红 CI。
- * - 豁免走**文件级内联白名单**（本文件常量，逐条带理由）：E 类的
- *   design-governance.allowlist.json 词表与 90 天 TTL 是 E 插件专属机制，F 类
- *   存量豁免均为「待迁移/展示页」性质，以源码常量 + 方案附录双登记承载；
- *   迁移完成后从白名单删行即可收紧。
- * - 测试文件不参与（与 design-governance 同口径）；`src/components/ui/**` 是
- *   原子层实现处，全部规则豁免。
+ * - `eslint.config.js` 中当前接线并生效的 3 条规则（`no-dialog-width-escape` /
+ *   `no-card-nesting` / `no-overlay-nesting`）全部配置为 **`error`**，存量豁免走
+ *   `design-governance.allowlist.json`（`./allowlist.js`，fail-closed schema +
+ *   90 天 TTL），新增代码零容忍；
+ * - 其余 4 条（`no-page-handwritten-maxw` / `no-section-card-in-dialog` /
+ *   `require-page-header-icon` / `no-standalone-form`）在本轮**未接线、未生效**：
+ *   存量命中面大、需单独清账批次，贸然启用会导致大面积失败；后续计划为逐条
+ *   建立负向探针 + 白名单后再在 `eslint.config.js` 以 error 接入（见
+ *   COMPONENTS.md / CHANGELOG.md 说明）；
+ * - 测试文件不参与（与 design-governance 同口径）；`src/components/ui/**` 与
+ *   `src/components/moxhub/**` 是原子层/包装层实现处，全部规则豁免。
  */
 
 import { isExempt } from './allowlist.js';

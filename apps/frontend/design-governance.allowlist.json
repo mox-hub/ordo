@@ -2672,7 +2672,7 @@
     {
       "rule": "no-visual-override",
       "file": "src/shared/layout/shell-layout.tsx",
-      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 4 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
+      "reason": "存量历史文件（main 线 @mox-hub/ui 切换前的遗留，共 3 处 no-visual-override 命中）；本 PR 起新增文件零容忍，该文件待后续批次迁移：按类型改用组件 variant / size / tone props 或受支持变体",
       "owner": "Ordo 前端设计治理",
       "expiresAt": "2027-03-10"
     },

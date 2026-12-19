@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate, useLocation, useMatches } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMobileDrawerOverlay } from '@/shared/lib/mobile-drawer-overlay';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import { useAppStore } from '@/infrastructure/store/app-store';
@@ -121,6 +122,8 @@ export function ShellLayout() {
   const favoritePages = useAppStore((s) => s.favoritePages);
   const { mode, toggleTheme } = useTheme();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  // 移动左抽屉打开时：<html> 标记 → < md 下隐藏 BottomDock / 锁定背景滚动
+  useMobileDrawerOverlay('shell-sidebar', mobileSidebarOpen);
   // 管理后台入口仅对全局 admin 角色可见
   const isAdminRole = roles.some(
     (r) => r.scopeType === 'global' && r.role === 'admin',
@@ -381,7 +384,7 @@ export function ShellLayout() {
           {mobileSidebarOpen ? (
             <button
               type="button"
-              className="fixed inset-0 z-30 bg-black/40 md:hidden"
+              className="fixed inset-0 z-50 bg-black/40 md:hidden"
               onClick={() => setMobileSidebarOpen(false)}
               aria-label={t('shell.closeSidebar')}
             />
@@ -393,7 +396,7 @@ export function ShellLayout() {
           <aside
             className={cn(
               'flex flex-col h-full bg-sidebar/85 backdrop-blur-xl transition-all duration-200',
-              'fixed inset-y-0 left-0 z-40 md:relative md:inset-auto md:z-auto',
+              'fixed inset-y-0 left-0 z-50 md:relative md:inset-auto md:z-auto',
               mobileSidebarOpen
                 ? 'translate-x-0 shadow-xl md:shadow-none'
                 : '-translate-x-full md:translate-x-0',
@@ -434,7 +437,7 @@ export function ShellLayout() {
                           to="/app/search"
                           className={({ isActive }) =>
                             cn(
-                              'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                              'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11',
                               isActive && 'bg-sidebar-accent text-sidebar-foreground',
                             )
                           }
@@ -453,7 +456,7 @@ export function ShellLayout() {
                           to="/app/notifications"
                           className={({ isActive }) =>
                             cn(
-                              'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                              'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11',
                               isActive && 'bg-sidebar-accent text-sidebar-foreground',
                             )
                           }
@@ -477,7 +480,7 @@ export function ShellLayout() {
               </div>
 
               {/* 可滚动内容区：主导航 + 项目列表（页签固定/收藏过多时可滚动） */}
-              <div className="flex-1 min-h-0 overflow-y-auto">
+              <div className="flex-1 min-h-0 overflow-y-auto pb-4">
               {/* Navigation */}
               <nav className="py-1">
                 {NAV_GROUPS.map((group, groupIndex) => {
@@ -570,8 +573,8 @@ export function ShellLayout() {
                                       ? 'bg-sidebar-accent text-sidebar-foreground shadow-2xs border border-sidebar-border/40'
                                       : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground border border-transparent',
                                     sidebarCollapsed
-                                      ? 'justify-center size-10'
-                                      : 'gap-2 px-2.5 py-1.5 h-8 w-full',
+                                      ? 'justify-center size-10 pointer-coarse:min-h-11 pointer-coarse:min-w-11'
+                                      : 'gap-2 px-2.5 py-1.5 h-8 w-full pointer-coarse:min-h-11',
                                   )}
                                   onClick={() => setMobileSidebarOpen(false)}
                                 >
@@ -679,7 +682,7 @@ export function ShellLayout() {
                         to="/app/search"
                         className={({ isActive }) =>
                           cn(
-                            'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                            'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11',
                             isActive && 'bg-sidebar-accent text-sidebar-foreground',
                           )
                         }
@@ -698,7 +701,7 @@ export function ShellLayout() {
                         to="/app/notifications"
                         className={({ isActive }) =>
                           cn(
-                            'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                            'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground pointer-coarse:min-h-11 pointer-coarse:min-w-11',
                             isActive && 'bg-sidebar-accent text-sidebar-foreground',
                           )
                         }
@@ -752,7 +755,6 @@ export function ShellLayout() {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="text-sidebar-foreground/80"
                 onClick={() => setMobileSidebarOpen(true)}
                 aria-label={t('shell.openSidebar')}
                 aria-expanded={mobileSidebarOpen}
