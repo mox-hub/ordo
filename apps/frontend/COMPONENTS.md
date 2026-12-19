@@ -66,7 +66,7 @@
 | ToolbarRow + useToolbarViews | ui/toolbar-row.tsx | 列表页工具栏（已保存视图+样式切换+筛选/显示/下载下拉）+视图快照持久化 hook；**views 整体不传（undefined）即隐藏左侧视图管理区——纯样式切换页（居中页签无视图功能）的合规形态** | views?(可选省略), viewStyle, filterMenu, displayMenu, downloadMenu, extraActions(支持 render 自定义动作件), actions；hook: key, defaults, onApply |
 | ViewDisplayPopover | ui/view-display-popover.tsx | Linear 风格视图显示弹窗（视图切换+Grouping+Ordering+Completed 过滤+子项开关+Display properties 胶囊） | viewMode, onViewModeChange, groupBy, onGroupByChange, orderBy, onOrderByChange, completedFilter, displayProperties |
 | SubPageToolbar | ui/sub-page-toolbar.tsx | 二级页工具栏（返回+面包屑+居中页签+翻页+侧栏开关） | breadcrumbs, tabs, pager, actions, sidebar, onBack |
-| RightSidebar / SidebarButtonGroup / SidebarButton / SidebarToggle | ui/right-sidebar.tsx | 详情页右侧栏容器与按钮组（flex 并列可收起） | hidden, width；SidebarButton: icon, label, variant |
+| RightSidebar / SidebarButtonGroup / SidebarButton / SidebarToggle | ui/right-sidebar.tsx | 详情页右侧栏容器与按钮组（flex 并列可收起）；`< md` 自动变为右侧固定抽屉（z-40 + 遮罩 + 关闭按钮），`onRequestClose` 由详情页收起 | hidden, width, onRequestClose；SidebarButton: icon, label, variant |
 | SidebarPanel | ui/sidebar-panel.tsx | 右侧栏折叠面板（圆角矩形↔胶囊） | title, icon, collapsed, onToggle, action |
 | Sidebar 套件 | ui/sidebar.tsx | 应用侧栏骨架 | children, SidebarMenuButton: isActive, onClick |
 | SectionCard | ui/section-card.tsx | 带标题/描述/操作区的 Card 封装 | title, description, actions, children |
@@ -105,7 +105,7 @@
 | SegmentedControl | ui/segmented-control.tsx | 分段切换（pill/rect 滑块，语义色调） | value, options, onChange, variant(pill/rect), tone |
 | Stepper 套件 | ui/stepper.tsx | 复合式步骤条（reui base-nova 移植：向导可点击导航 / 状态机纯展示 / 纵向清单三形态；inactive=muted、标题随状态变色、指示器 motion-shift） | Stepper: value, defaultValue, onValueChange, orientation, indicators({active/completed/inactive/loading})；StepperItem: step, completed, disabled, loading；Trigger/Indicator/Separator/Title/Description/Nav/Panel/Content |
 | AvatarPickerField | ui/avatar-picker-field.tsx | 头像选择组合件（Popover 弹层：内置 12 头像网格 + 随机生成种子 + 自定义 URL 预览 + 清除；触发器显示当前头像；`nice-avatar:`/`avvvatars:` 前缀对任意种子确定性出图） | value, onValueChange, memberType(human/ai/all) |
-| PropertyPanel 套件（CapsuleSelect/DateCapsuleField/AutoSizeTextarea/PropertyRow/PropsCard 等） | ui/property-panel.tsx | 详情页属性面板（Linear 风格可编辑胶囊+属性行+折叠卡） | CapsuleSelect: value, options, onChange, active；PropsCard: title, icon, collapsed；DateCapsuleField: placeholder, clearLabel |
+| PropertyPanel 套件（CapsuleSelect/DateCapsuleField/AutoSizeTextarea/PropertyRow/PropsCard 等） | ui/property-panel.tsx | 详情页属性面板（Linear 风格可编辑胶囊+属性行+折叠卡）；Phase 2 起内嵌控件由 moxhub `CapsuleField`/`CapsuleSelect`/`InlineInput` 承接（`SurfaceProvider variant="inline"`，常态无框、hover/聚焦显 1px 边框、粗指针 44px 热区）；历史 `active` 入参保留兼容但不再绘制常驻边框 | CapsuleSelect: value, options, onChange, placeholder, contentClassName；PropsCard: title, icon, collapsed；DateCapsuleField: placeholder, clearLabel |
 
 #### Select label 契约（2026-09-11 定案，写下拉框前必读）
 
@@ -123,13 +123,13 @@ base-ui 的 `Select.Value` **只在 Root 收到 `items` 时**才能把 value 映
 
 | 组件 | 路径 | 用途 | 关键 props |
 |------|------|------|-----------|
-| Table 套件 | ui/table.tsx | 原生 table 样式化套件（禁止业务代码裸写 `<table>`） | children |
+| Table 套件 | ui/table.tsx | 原生 table 样式化套件（禁止业务代码裸写 `<table>`）；`containerClassName` 可放开内层横向滚动（DataTable 用 `overflow-visible` 让 sticky 表头只由外层滚动容器承接） | children, containerClassName |
 | DataTableShell | ui/data-table-shell.tsx | 表格外壳容器（圆角边框卡片） | children, className |
-| DataTable | ui/data-table.tsx | 通用数据表（coss p-table-8 形态：TanStack 排序表头/可选行选择列/客户端或 manual 服务端分页 + footer 区间翻页） | columns, data, getRowId, onRowClick, enableSelection, selectedIds, onSelectedIdsChange, manualPagination, pageSize, emptyContent |
+| DataTable | ui/data-table.tsx | 通用数据表（coss p-table-8 形态：TanStack 排序表头/可选行选择列/客户端或 manual 服务端分页 + footer 区间翻页）；外层滚动容器 `data-slot="list-scroll"`，表头 sticky 吸附顶部（N-2：内层 table-container 不再 overflow 截断） | columns, data, getRowId, onRowClick, enableSelection, selectedIds, onSelectedIdsChange, manualPagination, pageSize, emptyContent |
 | DataList + 单元格（ListText/Chip/Date/Icon/Avatar/ActionButton） | ui/data-list.tsx | 通用列表（多选/分组手风琴/右键菜单/悬浮批量操作；空态走 EmptyState 规范形态；emptyMessage 传完整空态元素时直接渲染不套壳，可带 page 变体） | items, renderLeading, renderTrailing, groupBy, onItemContextMenu, emptyMessage, emptyIcon |
-| Card 套件 | ui/card.tsx | 卡片容器（支持 sm 尺寸与 CardAction 槽） | size(default/sm), children |
+| Card 套件 | ui/card.tsx | 卡片容器（支持 sm 尺寸与 CardAction 槽）；`variant="flat"` 去阴影、`interactive` hover 抬升、`selected` 主色选中环；嵌套 Card 自动降权（`in-data-[slot=card]:shadow-none/ring-0/bg-muted/20`，N-1 契约） | size(default/sm), variant(default/flat), interactive, selected, children |
 | Item 套件 | ui/item.tsx | 通用行条目（cva variant/size） | variant(default/outline/muted), size, render |
-| Badge | ui/badge.tsx | 徽标（cva variant，已接入 `@moxhub/badge`） | variant, children |
+| Badge | ui/badge.tsx | 徽标（cva variant + tone + size，已接入 `@moxhub/badge`）；`tone` 语义色（neutral/info/success/warning/error/purple/orange/brand）、`size`（xs/sm/default/md/lg）取代手写配色/高度类 | variant, tone, size, children |
 | StatusPill | ui/status-pill.tsx | 状态胶囊（语义色调文字） | tone(success/warning/danger/default), children |
 | Avatar 套件（含 Group/Badge） | ui/avatar.tsx | 头像与头像组 | size(sm/default/lg), AvatarGroup 多头像 |
 | Kbd / KbdGroup | ui/kbd.tsx | 键位徽标与组合 | children |
@@ -146,12 +146,16 @@ base-ui 的 `Select.Value` **只在 Root 收到 `items` 时**才能把 value 映
 | AttentionRail | ui/attention-rail.tsx | 「需要关注」侧栏（通知/逾期任务/风险项目聚合） | projectId, notifications, overdueTasks, atRiskProjects |
 | CostFigure / ConfidenceBar / ContextUsage | moxhub/ai-figures.tsx | `@moxhub/ai-semantic` AI 语义度量组件（金额/Token 双轨、置信度条、上下文分区占用） | amount, tokens, value, segments |
 | ApprovalCard / ApprovalGates | moxhub/approval.tsx | `@moxhub/ai-semantic` AI 审批卡与审批门堆叠容器（状态机、意见、审计记录） | title, status, actions, gates, onResolve |
+| ActionTrigger | moxhub/action-trigger.tsx | Phase 2 嵌套触发器收敛（移植自 ordo-ui Phase 1）：外层 ContextMenuTrigger → 内层 HoverCardTrigger（RoutePreviewTrigger 等价）→ Tooltip，合并子元素 ref，支持 Shift+F10 / ContextMenu 键派发右键菜单 | contextMenu, preview, previewDelay, previewCloseDelay, children |
+| CapsuleField / CapsuleSelect | moxhub/capsule-field.tsx | Phase 2 属性栏极简胶囊（移植自 ordo-ui Phase 1）：常态无框+微弱底、hover/focus 显 1px 边框、粗指针 44px 伪元素热区；CapsuleSelect 基于 Popover，`role=listbox/option` + 方向键/Home/End/Esc | CapsuleField: size(sm/default), active, showChevron, icon, trailing, surface；CapsuleSelect: value, defaultValue, options, onChange, onValueChange, placeholder, clearable, size, contentClassName |
+| InlineInput（AutoSizeTextarea 别名） | moxhub/inline-input.tsx | Phase 2 无框自动增高文本域（移植自 ordo-ui Phase 1）：field-sizing-content + scrollHeight 兜底、maxRows、聚焦显 1px 边框、粗指针 min-h-11 | value/defaultValue, onChange, autoSize, rows, maxRows, surface |
+| SurfaceProvider / useSurface | moxhub/surface-context.tsx | Phase 2 表面变体上下文（default/inline/capsule），属性栏 `PropertyRow` 用 `variant="inline"` 包裹子控件，驱动 N-3 无框紧凑形态 | variant, className, children |
 
 ### 反馈 overlay
 
 | 组件 | 路径 | 用途 | 关键 props |
 |------|------|------|-----------|
-| Dialog 套件 | ui/dialog.tsx | 模态对话框（base-ui） | open, onOpenChange；DialogContent: showCloseButton, keepDefaultWidth |
+| Dialog 套件 | ui/dialog.tsx | 模态对话框（base-ui）；`< md` 下 DialogContent 自动切换为底部上滑全宽 Sheet（圆角仅顶部、`max-h-[85vh]` 可滚动） | open, onOpenChange；DialogContent: showCloseButton, keepDefaultWidth, **size(sm/md/lg/xl/2xl/3xl/4xl/5xl/full)**（禁止业务手写 max-w-*） |
 | AlertDialog 套件 | ui/alert-dialog.tsx | 确认对话框（基于 Dialog 复用的套件） | open, onOpenChange, children |
 | Sheet 套件 | ui/sheet.tsx | 侧滑面板（base-ui 官方配方） | open, onOpenChange, side, children |
 | Drawer 套件 | ui/drawer.tsx | 底部抽屉（base-ui Drawer 官方配方） | open, onOpenChange, children |
@@ -190,7 +194,7 @@ base-ui 的 `Select.Value` **只在 Root 收到 `items` 时**才能把 value 映
 | DropdownMenu 套件 | ui/dropdown-menu.tsx | 下拉菜单（base-ui 官方配方） | children |
 | Menubar 套件 | ui/menubar.tsx | 顶部菜单栏（base-ui 官方配方） | children |
 | NavigationMenu 套件 | ui/navigation-menu.tsx | 横向导航菜单（base-ui 官方配方） | children, href |
-| TabBar | ui/tab-bar.tsx | 浏览器式多标签栏（读 tabs-context，右键菜单） | className |
+| TabBar | ui/tab-bar.tsx | 浏览器式多标签栏（读 tabs-context，右键菜单）；Phase 2 改由 `ActionTrigger` 统一右键菜单 + 路由预览触发（不再手工嵌套 ref），标签项 `role=tab` 可聚焦、Enter/Space 切换、Shift+F10 开菜单；标题 `max-w-35 truncate` 防长文撑破 | className |
 | ChapterScrubber | ui/chapter-scrubber.tsx | 章节刻度导航轨（motion/react：hover 余弦放大波 + 预览卡贴边换向，listbox 键盘可达；Chapter.level 1-6 静息长度递减 + 预览卡 H{n} 角标，文档详情正文左缘作文章内导航） | chapters(Chapter[]: id/title/description?/meta?/level?), currentIndex, side, peakLength/restLength/rowHeight/radius, onActiveChange, onSelect, label |
 | FloatingDock | ui/floating-dock.tsx | 浮动 Dock（motion/react：桌面 hover 磁性放大 + tooltip，移动端纵向展开按钮） | items(DockItem: title/icon/href), desktopClassName, mobileClassName |
 
@@ -198,7 +202,7 @@ base-ui 的 `Select.Value` **只在 Root 收到 `items` 时**才能把 value 映
 
 | 组件 | 路径 | 用途 | 关键 props |
 |------|------|------|-----------|
-| Button / PillButton | ui/button.tsx | 主按钮（cva variant/size）与胶囊按钮 | variant, size, asChild |
+| Button / PillButton | ui/button.tsx | 主按钮（cva variant/size；`variant="danger"` 危险语义；`loading` 保留子节点占位防宽度跳变 + `aria-busy` + disabled）；尺寸档 `xs/sm/default/md/lg/icon-2xs/icon-sm/icon-md/icon-lg/icon`；粗指针下 `coarse-hit` + `pointer-coarse:min-h-11/min-w-11` 保证 44px 热区且桌面视觉不变胖 | variant, size, loading, asChild |
 | ButtonGroup 套件 | ui/button-group.tsx | 按钮组容器（带分隔/文本区） | orientation, children |
 | HeaderActionButton | ui/header-action-button.tsx | 页头操作按钮（圆形仅图标，hover 展开胶囊） | icon, label, variant, pinned, trailing |
 | Separator | ui/separator.tsx | 分隔线 | orientation |
