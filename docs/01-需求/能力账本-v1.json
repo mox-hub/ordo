@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "source": "docs/01-需求/能力清单-v1.md",
-  "sourceSha256": "3880d865d906dc155ff2adfdc5355f856cbe0065c2deb2e0408d4eb0d528ccb1",
+  "sourceSha256": "c3c92efd8ca4a0e762a6e6d2bcfda653bcfee5161d8468ea4f09d1f0cda623e9",
   "total": 71,
   "statusTotals": {
-    "done": 23,
-    "doing": 30,
-    "planned": 15,
-    "gap": 0,
+    "done": 17,
+    "doing": 18,
+    "planned": 18,
+    "gap": 15,
     "structure": 3
   },
   "areas": [
@@ -15,30 +15,30 @@
       "key": "A",
       "label": "A 底盘线",
       "total": 32,
-      "done": 15,
-      "doing": 16,
-      "planned": 1,
-      "gap": 0,
+      "done": 12,
+      "doing": 10,
+      "planned": 5,
+      "gap": 5,
       "structure": 0
     },
     {
       "key": "B",
       "label": "B 治理线",
       "total": 10,
-      "done": 6,
+      "done": 4,
       "doing": 4,
       "planned": 0,
-      "gap": 0,
+      "gap": 2,
       "structure": 0
     },
     {
       "key": "C",
       "label": "C 同事线",
       "total": 8,
-      "done": 1,
-      "doing": 5,
-      "planned": 2,
-      "gap": 0,
+      "done": 0,
+      "doing": 1,
+      "planned": 0,
+      "gap": 7,
       "structure": 0
     },
     {
@@ -46,9 +46,9 @@
       "label": "D 契约知识线",
       "total": 3,
       "done": 0,
-      "doing": 3,
+      "doing": 2,
       "planned": 0,
-      "gap": 0,
+      "gap": 1,
       "structure": 0
     },
     {
@@ -66,8 +66,8 @@
       "label": "规划卡",
       "total": 1,
       "done": 0,
-      "doing": 1,
-      "planned": 0,
+      "doing": 0,
+      "planned": 1,
       "gap": 0,
       "structure": 0
     },
@@ -105,7 +105,7 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "用户 / 团队 / 成员",
-      "status": "doing"
+      "status": "planned"
     },
     {
       "id": "CAP-A-03",
@@ -133,7 +133,7 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "文档管理（基础面）",
-      "status": "done"
+      "status": "gap"
     },
     {
       "id": "CAP-A-07",
@@ -168,7 +168,7 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "workflow 执行引擎基座 †供血 C 线 AI 同事（候补「AI 自编排工作流」的升格前置）",
-      "status": "doing"
+      "status": "planned"
     },
     {
       "id": "CAP-A-12",
@@ -189,7 +189,7 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "桌面壳发布级打包与运作（桌面安装包：装上即用；壳技术栈 Electron 定版，ADR-014；Tauri 遗产已剔除）",
-      "status": "doing"
+      "status": "planned"
     },
     {
       "id": "CAP-A-15",
@@ -231,7 +231,7 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "AI 管理页概览配置面与供应商模型真实查询",
-      "status": "done"
+      "status": "gap"
     },
     {
       "id": "CAP-A-21",
@@ -259,7 +259,7 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "提示词治理：系统内置提示词 + 分层提示词编辑 + 注入开关 + 执行完整 Prompt 透出",
-      "status": "done"
+      "status": "gap"
     },
     {
       "id": "CAP-A-25",
@@ -280,7 +280,7 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "AI 快速判断通道（quick-judge）与治理初审接入 †供血 B-03/B-01（审批风险定级供血审批链、证据预审供血验收门禁）",
-      "status": "doing"
+      "status": "gap"
     },
     {
       "id": "CAP-A-28",
@@ -301,14 +301,14 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "环境自足：git/node 随包与 AI CLI 首用按需装（开箱即用二期，2026-10-17 新立）",
-      "status": "doing"
+      "status": "planned"
     },
     {
       "id": "CAP-A-31",
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "实机测试模式：壳内抓现场建单（in-app bug reporter，2026-10-25 新立）",
-      "status": "doing"
+      "status": "gap"
     },
     {
       "id": "CAP-A-32",
@@ -343,14 +343,14 @@
       "area": "B",
       "areaLabel": "B 治理线",
       "title": "本地运行时",
-      "status": "done"
+      "status": "gap"
     },
     {
       "id": "CAP-B-05",
       "area": "B",
       "areaLabel": "B 治理线",
       "title": "CLI 派发与 Provider",
-      "status": "done"
+      "status": "gap"
     },
     {
       "id": "CAP-B-06",
@@ -392,21 +392,21 @@
       "area": "C",
       "areaLabel": "C 同事线",
       "title": "AI 助手 / 同事会话 †供血 B 全线（②拆解的执行载体）",
-      "status": "done"
+      "status": "gap"
     },
     {
       "id": "CAP-C-02",
       "area": "C",
       "areaLabel": "C 同事线",
       "title": "项目档案与考古导入 †供血 B-01/B-02（档案=治理条件的素材库）",
-      "status": "planned"
+      "status": "gap"
     },
     {
       "id": "CAP-C-03",
       "area": "C",
       "areaLabel": "C 同事线",
       "title": "剧本（Playbook） †供血 B-02（访谈向导=需求→标准的转化器，主线①②的雏形）",
-      "status": "doing"
+      "status": "gap"
     },
     {
       "id": "CAP-C-04",
@@ -420,28 +420,28 @@
       "area": "C",
       "areaLabel": "C 同事线",
       "title": "记忆与专长度 †供血 B-02（记忆=审计的经验底料）",
-      "status": "planned"
+      "status": "gap"
     },
     {
       "id": "CAP-C-06",
       "area": "C",
       "areaLabel": "C 同事线",
       "title": "简报与健康分析 †供血 B 全线（管家简报=治理状态的每日触达）",
-      "status": "doing"
+      "status": "gap"
     },
     {
       "id": "CAP-C-07",
       "area": "C",
       "areaLabel": "C 同事线",
       "title": "局部侵入问答（AISlot） †供血 B-01/B-02（治理条件与审计结果的就地可解释性）",
-      "status": "doing"
+      "status": "gap"
     },
     {
       "id": "CAP-C-08",
       "area": "C",
       "areaLabel": "C 同事线",
       "title": "AI 表面（实时盯盘 · 代理 · 叙述 · 演示） †供血 B 全线（治理状态的实时可观察性与可理解性）",
-      "status": "doing"
+      "status": "gap"
     },
     {
       "id": "CAP-K-01",
@@ -455,7 +455,7 @@
       "area": "K",
       "areaLabel": "D 契约知识线",
       "title": "文档知识层",
-      "status": "doing"
+      "status": "gap"
     },
     {
       "id": "CAP-K-03",
@@ -490,7 +490,7 @@
       "area": "P",
       "areaLabel": "规划卡",
       "title": "需求承接与拆解管道（主线）",
-      "status": "doing"
+      "status": "planned"
     },
     {
       "id": "CAP-S-01",
