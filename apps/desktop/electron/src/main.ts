@@ -1,11 +1,12 @@
 /**
  * Electron 主进程入口（由旧 Tauri 壳 lib.rs 的编排职责）。
  * 启动顺序：目录/密钥（同步毫秒级）→ 窗口（品牌启动屏）→ 后台 db push →
- * 自动拉起 server → 健康检查通过 → 自动拉起 ordo-runtime 守护进程 → 切换到正式页面。
+ * 自动拉起 server → 健康检查通过 → 切换到正式页面。ordo-runtime 守护进程已随 ADR-023
+ * （2026-12-22）退役，壳不再拉起 AI 执行面（执行侧改由用户自有 agent 经 MCP 接入）。
  * 窗口加载源：dev 优先 vite（5173，HMR）；否则 server 静态托管的前端（同源免 CORS，
  * server 侧自带 SPA history fallback）。
  * 生命周期强化（ADR-015）：单实例锁防双开抢 ~/.ordo；关窗最小化到托盘（服务保活）；
- * server/daemon 意外退出自动重启（指数退避+熔断）；渲染进程崩溃白屏自动重载。
+ * server 意外退出自动重启（指数退避+熔断）；渲染进程崩溃白屏自动重载。
  */
 import { app, BrowserWindow, ipcMain, powerMonitor } from 'electron';
 import os from 'node:os';
@@ -17,7 +18,6 @@ import { bootErrorScript, bootScreenUrl, bootStatusScript } from './loading';
 import { runLegacyDataStartup } from './legacy-migration';
 import { initLogger, logger } from './logger';
 import { installApplicationMenu } from './menu';
-import { startRuntimeDaemon, stopRuntimeDaemon } from './runtime-daemon';
 import {
   detectFirstInstall,
   ensureSecrets,
@@ -28,7 +28,6 @@ import { createTray, hasTray } from './tray';
 import { checkForUpdates, initAutoUpdater, setUpdateStatusBroadcaster } from './updater';
 import { setInitError, state, stopAllProcesses } from './state';
 import { loadDesktopState, saveDesktopState } from './desktop-state';
-import { runTestModeSpike, shouldRunTestModeSpike } from './test-mode-spike';
 import { hardenWebContents, resolveFrontendTarget } from './windows';
 
 const DEEP_LINK_SCHEME = 'ordo';
@@ -205,22 +204,7 @@ async function loadAppSurface(): Promise<void> {
   logger.info(`窗口已加载: ${target}`);
 }
 
-/** server 健康后自动拉起 ordo-runtime 守护进程；失败仅记日志，不阻断主流程（设置页可手动重试）。 */
-async function autoStartRuntimeDaemon(): Promise<void> {
-  const port = state.backend?.info.port;
-  if (!port) {
-    return;
-  }
-  try {
-    await startRuntimeDaemon(port);
-  } catch (err) {
-    logger.warn(
-      `守护进程自动启动失败（不影响本地服务主流程）: ${err instanceof Error ? err.message : String(err)}`,
-    );
-  }
-}
-
-/** 系统唤醒自愈（ADR-015 P2）：休眠期间 server 可能失联/被回收，探活失败即整组重启。 */
+/** 系统唤醒自愈（ADR-015 P2）：休眠期间 server 可能失联/被回收，探活失败即重启本地服务。 */
 async function reviveAfterResume(): Promise<void> {
   if (!state.backend) {
     return;
@@ -230,14 +214,10 @@ async function reviveAfterResume(): Promise<void> {
     logger.info('系统唤醒：本地服务存活');
     return;
   }
-  logger.warn('系统唤醒：本地服务失联，自动重启（服务与守护进程）');
+  logger.warn('系统唤醒：本地服务失联，自动重启');
   try {
-    if (state.daemon) {
-      await stopRuntimeDaemon();
-    }
     await commandHandlers.restart_backend();
-    await autoStartRuntimeDaemon();
-    logger.info('唤醒后服务组重启完成');
+    logger.info('唤醒后本地服务重启完成');
   } catch (err) {
     logger.error(`唤醒后重启失败: ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -261,11 +241,6 @@ async function bootstrapServer(): Promise<void> {
 
     setBootStatus('正在启动本地服务…', '首次启动需要初始化数据库，可能需要一小会儿');
     await commandHandlers.start_all_services();
-
-    // 守护进程后台拉起（2026-10-22 启动提速）：AI 执行面非首屏依赖，且 daemon
-    // 自身有一段 node 冷启（秒级），不再串行阻塞前端加载；失败已在函数内记日志
-    // （设置页可手动重试），不影响 UI 主流程
-    void autoStartRuntimeDaemon();
 
     setBootStatus('正在加载界面…');
     await loadAppSurface();
@@ -383,16 +358,11 @@ function bootstrap(): void {
   });
   registerIpc();
   registerGlobalErrorHandlers();
-  // CAP-A-31 批 0 spike：ORDO_TEST_MODE_SPIKE=1 走五验证点流程，替代常规启动（不拉后端）
-  if (shouldRunTestModeSpike()) {
-    void runTestModeSpike();
-    return;
-  }
   createWindow();
   void bootstrapServer();
 }
 
-// 单实例锁（ADR-015）：双开会各自拉起 server 抢同一 ~/.ordo（SQLite 锁/守护进程锁/
+// 单实例锁（ADR-015）：双开会各自拉起 server 抢同一 ~/.ordo（SQLite 锁/
 // 端口漂移第二套服务），必须拒绝——第二实例直接退出，并唤起已有实例窗口
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -428,7 +398,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.on('before-quit', () => {
     state.isQuitting = true;
-    // 退出时杀掉全部托管子进程（server + 守护进程），避免任务管理器残留
+    // 退出时杀掉全部托管子进程（server 等），避免任务管理器残留
     void stopAllProcesses();
   });
 }

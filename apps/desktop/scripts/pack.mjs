@@ -4,8 +4,10 @@
  * 产出到 build/desktop-pack/（electron-builder extraResources 原样拷进安装包 resources/）：
  *   server/    自包含的 server 运行时（npm 平铺 node_modules + dist + prisma + 预生成客户端）
  *   frontend/  前端构建产物（server 静态托管用）
- *   cli/       ordo-runtime 守护进程自包含运行时（@ordo/shared 以 file: 引用随装；壳自动拉起）
  *   bin/node.exe  Node 运行时（server 承载路径 A 降级兜底用）
+ *
+ * ordo-runtime 守护进程（cli/）随 ADR-023（2026-12-22）退役，不再随包；桌面壳为冻结项，
+ * 本脚本保留以备解冻时可用。
  *
  * 路径放在 build/desktop-pack/（构建产物区，gitignore；旧 Tauri 壳时代曾落在
  * src-tauri/target/ 下，ADR-014 定版 Electron 后迁出）：独立稳定路径可避开历史产物上
@@ -184,59 +186,6 @@ rmSync(path.join(serverStaging, 'node_modules', '@prisma', 'engines'), {
 
 // 4d. 非运行时文件剥离（.d.ts/.map/.md/_types/examples）——覆盖含 prisma generate 产物
 stripNonRuntime(path.join(serverStaging, 'node_modules'));
-
-// 3c. ordo-runtime 守护进程（apps/cli）自包含产物——AI 执行面随包（壳自动拉起 + 设置页可控制）。
-//     @ordo/shared 是 workspace 包，npm 无法解析 workspace: 协议——随 staging 以 file: 引用自带
-//     （shared 的 axios/zod 由 npm 一并解析安装），与 server staging 同一套「剥 devDeps 再裸装」模式。
-run('pnpm', ['--filter', '@ordo/cli', 'build'], { cwd: repoRoot });
-const cliSrc = path.join(repoRoot, 'apps', 'cli');
-const cliStaging = path.join(packRoot, 'cli');
-const sharedSrc = path.join(repoRoot, 'packages', 'ordo-shared');
-if (!existsSync(path.join(cliSrc, 'dist', 'runtime', 'index.js'))) {
-  throw new Error('cli dist/runtime/index.js 不存在，@ordo/cli build 疑似失败');
-}
-if (!existsSync(path.join(sharedSrc, 'dist', 'index.js'))) {
-  throw new Error('shared dist/index.js 不存在，@ordo/shared build 疑似失败');
-}
-cpSync(path.join(cliSrc, 'dist'), path.join(cliStaging, 'dist'), { recursive: true });
-cpSync(path.join(sharedSrc, 'dist'), path.join(cliStaging, 'shared', 'dist'), { recursive: true });
-const cliPkg = JSON.parse(readFileSync(path.join(cliSrc, 'package.json'), 'utf-8'));
-const sharedPkg = JSON.parse(readFileSync(path.join(sharedSrc, 'package.json'), 'utf-8'));
-// shared staging 的 package.json 保留 prod dependencies（axios/zod），剥掉 private 之外的 dev 字段
-writeFileSync(
-  path.join(cliStaging, 'shared', 'package.json'),
-  JSON.stringify(
-    {
-      name: sharedPkg.name,
-      version: sharedPkg.version,
-      main: sharedPkg.main,
-      types: sharedPkg.types,
-      dependencies: sharedPkg.dependencies,
-    },
-    null,
-    2,
-  ),
-);
-writeFileSync(
-  path.join(cliStaging, 'package.json'),
-  JSON.stringify(
-    {
-      name: cliPkg.name,
-      version: cliPkg.version,
-      private: true,
-      dependencies: {
-        '@ordo/shared': 'file:./shared',
-        commander: cliPkg.dependencies.commander,
-        'socket.io-client': cliPkg.dependencies['socket.io-client'],
-      },
-    },
-    null,
-    2,
-  ),
-);
-run('npm', ['install', '--omit=dev', '--no-audit', '--no-fund', '--legacy-peer-deps', '--loglevel=error'], {
-  cwd: cliStaging,
-});
 
 // 5. Node 运行时 + 前端 dist
 cpSync(process.execPath, path.join(binStaging, 'node.exe'));

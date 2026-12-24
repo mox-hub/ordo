@@ -2,9 +2,9 @@
  * 桌面端应用配置（由旧 Tauri 壳 config.rs + lib.rs create_app_config）。
  * 路径布局与旧壳一致（bin/server/frontend 资源 + 用户数据目录三件套）。
  * 用户数据根固定在 ~/.ordo（与手动 CLI 的 config.json 同根）：项目数据（库/日志/上传/
- * 密钥/会话状态）全部收敛于此，升级安装数据天然保留；守护进程配置与单实例锁放
- * ~/.ordo/desktop/ 子目录——锁文件 runtime.lock 若落 ~/.ordo 根会与手动 CLI 守护进程
- * 的锁互抢（CLI 锁 = 配置文件同目录，见 apps/cli/src/runtime/lock.ts）。
+ * 密钥/会话状态）全部收敛于此，升级安装数据天然保留；ordoConfigPath 指向
+ * ~/.ordo/desktop/ordo-config.json（ordo-runtime 守护进程退役前的配置文件，ADR-023 后
+ * 仅诊断信息只读消费）。
  */
 import { app } from 'electron';
 import os from 'node:os';
@@ -14,13 +14,11 @@ export interface AppConfig {
   serverEntry: string;
   serverCwd: string;
   frontendDist: string;
-  /** ordo-runtime 守护进程入口（apps/cli 构建产物）；dev 未构建时报可操作错误 */
-  cliEntry: string;
   userDataDir: string;
   logsDir: string;
   databasePath: string;
   uploadDir: string;
-  /** 守护进程配置文件（ORDO_CONFIG_PATH 指向）——与用户手动 CLI 的 ~/.ordo 隔离 */
+  /** 守护进程退役前的配置文件（ADR-023 后仅诊断信息只读消费） */
   ordoConfigPath: string;
   jwtSecret: string;
   integrationKey: string;
@@ -55,7 +53,6 @@ export function resolveAppConfig(): AppConfig {
 
   let serverCwd: string;
   let frontendDist: string;
-  let cliEntry: string;
   let nodeExe: string | null = null;
   let bundledGitBinDir: string | null = null;
   let bundledNpmCli: string | null = null;
@@ -64,13 +61,11 @@ export function resolveAppConfig(): AppConfig {
     const root = resolveWorkspaceRoot();
     serverCwd = path.join(root, 'apps', 'server');
     frontendDist = path.join(root, 'apps', 'frontend', 'dist');
-    cliEntry = path.join(root, 'apps', 'cli', 'dist', 'runtime', 'index.js');
   } else {
     // Release：运行时资产经 electron-builder extraResources 落在 <安装目录>/resources/ 下
     const resources = process.resourcesPath;
     serverCwd = path.join(resources, 'server');
     frontendDist = path.join(resources, 'frontend');
-    cliEntry = path.join(resources, 'cli', 'dist', 'runtime', 'index.js');
     nodeExe = path.join(resources, 'bin', process.platform === 'win32' ? 'node.exe' : 'node');
     // 环境自足随包（CAP-A-30）：MinGit 仅 Windows 发行版随包（打包目标 x64 nsis）
     if (process.platform === 'win32') {
@@ -86,7 +81,6 @@ export function resolveAppConfig(): AppConfig {
     serverEntry,
     serverCwd,
     frontendDist,
-    cliEntry,
     userDataDir,
     logsDir,
     databasePath,
