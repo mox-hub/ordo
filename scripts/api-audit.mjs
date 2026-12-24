@@ -101,10 +101,26 @@ function main() {
     else g.uncovered.push(ep);
   }
 
+  const generatedAt = new Date().toISOString();
+  // 报告自 2026-10-28 起是入库的受管文档（check:docs-sync 要求 title/description/status
+  // frontmatter）——滚动覆盖时必须连同 frontmatter 一起写，否则门禁链末尾的
+  // check:docs-sync 在任何一次 api:audit 之后都会红（2026-12-24 修剪批门禁实跑发现）
+  const frontmatter = [
+    '---',
+    'title: "API 完成度与 e2e 覆盖审计"',
+    `description: "生成：${generatedAt} | 事实来源：openapi.json + apps/server/test/*.e2e-spec.ts | 命令：\`pnpm api:audit\`"`,
+    'category: roadmap',
+    'status: reference',
+    'version: 1.0.0',
+    'created: 2026-10-28',
+    'modified: 2026-10-28',
+    '---',
+  ];
   const lines = [
+    ...frontmatter,
     '# API 完成度与 e2e 覆盖审计',
     '',
-    `> 生成：${new Date().toISOString()}　|　事实来源：openapi.json + apps/server/test/*.e2e-spec.ts　|　命令：\`pnpm api:audit\``,
+    `> 生成：${generatedAt}　|　事实来源：openapi.json + apps/server/test/*.e2e-spec.ts　|　命令：\`pnpm api:audit\``,
     '',
     `**Endpoint 总数 ${endpoints.length}，e2e 已覆盖 ${covered.length}（${pct}%），未覆盖 ${uncovered.length}**`,
     '',
