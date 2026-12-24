@@ -1687,7 +1687,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List artifact versions (document kind proxies DocumentVersion) */
+        /** List artifact versions */
         get: operations["ArtifactController_listVersions"];
         put?: never;
         /** Upload a new version for an existing artifact */
@@ -2633,2370 +2633,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/_api/ai/issues/{issueId}/dispatch-cli": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Dispatch task to CLI for AI execution */
-        post: operations["CliDispatchController_dispatchToCli"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/issues/{issueId}/prompt-preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Dry-run prompt preview: assemble the complete dispatch prompt via the same assembly chain as dispatch (no dispatch, no execution created) */
-        get: operations["CliDispatchController_previewPrompt"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/cli-providers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get available CLI providers on this machine */
-        get: operations["CliDispatchController_getCliProviders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/cli-providers/detect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Re-detect CLI providers */
-        get: operations["CliDispatchController_detectProviders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/execution-runs/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel a CLI execution (falls back to execution-record cancel when no CLI binding exists) */
-        post: operations["CliDispatchController_cancelExecution"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/execution-runs/{id}/retry": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Re-execute a failed/blocked/superseded execution as a new execution (clone + lineage + same dispatch flow) */
-        post: operations["CliDispatchController_retryExecution"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/execution-runs/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get CLI execution status */
-        get: operations["CliDispatchController_getExecutionStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 查询验收契约列表 */
-        get: operations["AcceptanceController_findAll"];
-        put?: never;
-        /** 创建验收契约 */
-        post: operations["AcceptanceController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取验收契约详情 */
-        get: operations["AcceptanceController_findOne"];
-        put?: never;
-        post?: never;
-        /** 删除验收契约 */
-        delete: operations["AcceptanceController_delete"];
-        options?: never;
-        head?: never;
-        /** 更新验收契约 */
-        patch: operations["AcceptanceController_update"];
-        trace?: never;
-    };
-    "/_api/acceptance/{id}/criteria": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取验收标准列表 */
-        get: operations["AcceptanceController_getCriteria"];
-        put?: never;
-        /** 添加验收标准 */
-        post: operations["AcceptanceController_addCriteria"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/{id}/criteria/batch": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 批量添加验收标准 */
-        post: operations["AcceptanceController_addCriteriaBatch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/{id}/criteria/probability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** AI 预估验收标准达成概率（CAP-A-27 扩展批，advisory） */
-        post: operations["AcceptanceController_judgeCriteriaProbability"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/criteria/{criteriaId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** 删除验收标准 */
-        delete: operations["AcceptanceController_deleteCriteria"];
-        options?: never;
-        head?: never;
-        /** 更新验收标准（状态判定自动落 human_approval 证据） */
-        patch: operations["AcceptanceController_updateCriteria"];
-        trace?: never;
-    };
-    "/_api/acceptance/criteria/{criteriaId}/evidence": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 为验收标准追加证据（CI/PR/模型/人工） */
-        post: operations["AcceptanceController_addCriteriaEvidence"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/{id}/audit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 触发完整性审计 */
-        post: operations["AcceptanceController_audit"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/{id}/audit-report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取审计报告 */
-        get: operations["AcceptanceController_getAuditReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/{id}/apply-suggestions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 采纳审计提议 */
-        post: operations["AcceptanceController_applySuggestions"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/checklists/all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取所有可用清单 */
-        get: operations["AcceptanceController_getAllChecklists"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/checklists/system": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取系统预置清单 */
-        get: operations["AcceptanceController_getSystemChecklists"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/checklists/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取清单详情 */
-        get: operations["AcceptanceController_getChecklist"];
-        put?: never;
-        post?: never;
-        /** 删除团队自定义清单（系统预置不可删） */
-        delete: operations["AcceptanceController_removeChecklist"];
-        options?: never;
-        head?: never;
-        /** 更新团队自定义清单（系统预置不可改，version 自增） */
-        patch: operations["AcceptanceController_updateChecklist"];
-        trace?: never;
-    };
-    "/_api/acceptance/checklists": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 创建团队自定义清单 */
-        post: operations["AcceptanceController_createChecklist"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/checklists/{id}/apply": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 将清单应用到验收契约 */
-        post: operations["AcceptanceController_applyChecklist"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/issue/{issueId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取任务的所有验收契约 */
-        get: operations["AcceptanceController_getByTask"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/issue/{issueId}/apply-criteria": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** AI 代写验收标准落库（人确认后调用，增量写入同文去重） */
-        post: operations["AcceptanceController_applyCriteriaForIssue"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/{id}/validate-completion": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 校验完成证据（按契约类型） */
-        post: operations["AcceptanceController_validateCompletion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/{id}/accept-completion": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 接收完成（聚合校验后标为 passed） */
-        post: operations["AcceptanceController_acceptCompletion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/{id}/reject-completion": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 驳回完成（标 failed + 记录原因） */
-        post: operations["AcceptanceController_rejectCompletion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/{id}/waive": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 豁免验收（跳过接收直接放行，reason 必填） */
-        post: operations["AcceptanceController_waiveCompletion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/acceptance/issue/{issueId}/audit-gate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 执行前审计门禁检查 */
-        get: operations["AcceptanceController_auditGate"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Runtime 注册 */
-        post: operations["RuntimeController_register"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/{runtimeId}/capabilities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Runtime 能力上报 */
-        put: operations["RuntimeController_updateCapabilities"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/{runtimeId}/heartbeat": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Runtime 心跳上报 */
-        post: operations["RuntimeController_heartbeat"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/{runtimeId}/dispatches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 拉取待执行任务派发 */
-        get: operations["RuntimeController_getDispatches"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/executions/{executionRunId}/context": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取执行上下文 */
-        get: operations["RuntimeController_getExecutionContext"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/executions/{executionRunId}/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 提交执行事件 */
-        post: operations["RuntimeController_submitExecutionEvent"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/executions/{executionRunId}/result": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 提交执行结果 */
-        post: operations["RuntimeController_submitExecutionResult"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/executions/{executionRunId}/approval-request": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 提交审批请求 */
-        post: operations["RuntimeController_requestApproval"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/control/dispatches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 控制面创建执行派发并推送给 Runtime */
-        post: operations["RuntimeControlController_createDispatch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/control/approvals/{approvalRequestId}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 控制面审批决议并回传 Runtime */
-        post: operations["RuntimeControlController_resolveApproval"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/control/executions/{executionRunId}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 控制面取消执行并通知 Runtime */
-        post: operations["RuntimeControlController_cancelExecution"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/registrations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 列出全部 runtime 注册（脱敏） */
-        get: operations["RuntimeQueryController_listRegistrations"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/local-daemon/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 本机 daemon 状态（锁持有者探活；standalone 限定） */
-        get: operations["RuntimeQueryController_getLocalDaemonStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/local-daemon/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 拉起本机 daemon（detached spawn；standalone 限定） */
-        post: operations["RuntimeQueryController_startLocalDaemon"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/local-daemon/stop": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 停止本机 daemon（进程树强杀；standalone 限定） */
-        post: operations["RuntimeQueryController_stopLocalDaemon"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/approvals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 列出 runtime 审批（可按状态过滤） */
-        get: operations["RuntimeQueryController_listApprovals"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/dispatches/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 派发活跃度摘要（同事位轮询轻端点） */
-        get: operations["RuntimeQueryController_getDispatchesSummary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/runtime/dispatches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 列出派发记录（prompt 截断） */
-        get: operations["RuntimeQueryController_listDispatches"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/chat": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send chat message to AI */
-        post: operations["AiHubController_chat"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/conversations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get conversations */
-        get: operations["AiHubController_getConversations"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/conversations/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get conversation by ID */
-        get: operations["AiHubController_getConversation"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/usage": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** AI 用量统计（总量/按模型/按日） */
-        get: operations["AiHubController_getUsage"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/usage/acceptance-attribution": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 验收归因成本（CAP-C-06）：执行链成本按验收单/工单类型归因 */
-        get: operations["AiHubController_getAcceptanceAttribution"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get available AI models */
-        get: operations["AiHubController_getModels"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/providers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all AI providers */
-        get: operations["AiHubController_listProviders"];
-        put?: never;
-        /** Create AI provider configuration */
-        post: operations["AiHubController_createProvider"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/providers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get AI provider by ID */
-        get: operations["AiHubController_getProvider"];
-        put?: never;
-        post?: never;
-        /** Delete AI provider configuration */
-        delete: operations["AiHubController_deleteProvider"];
-        options?: never;
-        head?: never;
-        /** Update AI provider configuration */
-        patch: operations["AiHubController_updateProvider"];
-        trace?: never;
-    };
-    "/_api/ai/providers/validate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Validate provider credentials (not persisted) */
-        post: operations["AiHubController_validateProvider"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/providers/validate-model": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Validate a specific provider+model really responds (reads saved key; for default-model save gate) */
-        post: operations["AiHubController_validateModel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/providers/{id}/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Test connection for a saved provider (updates status) */
-        post: operations["AiHubController_testProvider"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/providers/{id}/detect-models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Query provider model list from its /models endpoint (persists to AIModelConfig) */
-        post: operations["AiHubController_detectModels"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/providers/{id}/balance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Query provider balance (proxied, normalized; prepaid vs subscription) */
-        get: operations["AiHubController_getProviderBalance"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/pricing-source": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get models.dev pricing source status */
-        get: operations["AiHubController_getPricingSourceStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/quick-judge/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get quick-judge channel settings (CAP-A-27) */
-        get: operations["AiHubController_getQuickJudgeSettings"];
-        /** Update quick-judge channel settings (admin only) */
-        put: operations["AiHubController_updateQuickJudgeSettings"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/quick-judge/logs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List quick-judge decision logs (admin only) */
-        get: operations["AiHubController_listQuickJudgeLogs"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/pricing-source/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Force refresh models.dev pricing catalog */
-        post: operations["AiHubController_refreshPricingSource"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/default-model": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get workspace default AI model (内置模型) */
-        get: operations["AiHubController_getDefaultModel"];
-        /** Set workspace default AI model (内置模型) */
-        put: operations["AiHubController_setDefaultModel"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/assign-issue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Assign a task to an AI member (V3: Member.id) */
-        post: operations["AiHubController_assignTaskToAI"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/assistant/conversations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List main AI conversations for current scope */
-        get: operations["AssistantController_listConversations"];
-        put?: never;
-        /** Create a new main AI conversation for current scope */
-        post: operations["AssistantController_createConversation"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/assistant/conversations/current": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the current main AI session (latest updatedAt), or a specific conversation via conversationId */
-        get: operations["AssistantController_getCurrentConversation"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/assistant/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send a message to the main AI session */
-        post: operations["AssistantController_sendMessage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/assistant/models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Selectable models: online CLI runtime channels + enabled LLM providers */
-        get: operations["AssistantController_listModels"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/assistant/tools": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Assistant system tool catalog (HTTP form for CLI/PAT loop + server tools) */
-        get: operations["AssistantController_listTools"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/assistant/dispatches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Dispatch a message to the CLI runtime as an execution run */
-        post: operations["AssistantController_dispatch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/ai/assistant/silent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Unified silent AI channel: run a registered scenario and return structured JSON */
-        post: operations["AssistantController_silent"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get all documents with pagination */
-        get: operations["DocumentController_findAll"];
-        put?: never;
-        /** Create a new document */
-        post: operations["DocumentController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get document statistics */
-        get: operations["DocumentController_getStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a document by ID */
-        get: operations["DocumentController_findOne"];
-        /** Update a document */
-        put: operations["DocumentController_update"];
-        post?: never;
-        /** Delete a document (soft delete) */
-        delete: operations["DocumentController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{id}/restore": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Restore a deleted document */
-        post: operations["DocumentController_restore"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/folders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取文件夹列表 */
-        get: operations["FolderController_findAll"];
-        put?: never;
-        /** 创建文件夹 */
-        post: operations["FolderController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/folders/tree": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取文件夹树结构 */
-        get: operations["FolderController_getTree"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/folders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取文件夹详情 */
-        get: operations["FolderController_findOne"];
-        /** 更新文件夹 */
-        put: operations["FolderController_update"];
-        post?: never;
-        /** 删除文件夹 */
-        delete: operations["FolderController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/approval": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 提交文档审阅 */
-        post: operations["ApprovalController_submitForReview"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/approvals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取审批列表 */
-        get: operations["ApprovalController_findAll"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/approvals/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取当前用户待审批 */
-        get: operations["ApprovalController_getPendingApprovals"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/approvals/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取审批详情 */
-        get: operations["ApprovalController_findOne"];
-        put?: never;
-        post?: never;
-        /** 取消审批 */
-        delete: operations["ApprovalController_cancel"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/approvals/{id}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 解决审批 */
-        post: operations["ApprovalController_resolve"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/document-bindings/document/{documentId}/authors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 文档作者/协作者列表 */
-        get: operations["DocumentMemberController_listAuthors"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/document-bindings/authors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 添加文档作者/协作者 */
-        post: operations["DocumentMemberController_addAuthor"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/document-bindings/document/{documentId}/authors/{memberId}/role/{role}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** 移除文档作者 */
-        delete: operations["DocumentMemberController_removeAuthor"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/document-bindings/document/{documentId}/reviewers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 文档审阅人列表 */
-        get: operations["DocumentMemberController_listReviewers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/document-bindings/reviewers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 添加文档审阅人 */
-        post: operations["DocumentMemberController_addReviewer"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/document-bindings/reviewers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** 移除文档审阅人 */
-        delete: operations["DocumentMemberController_removeReviewer"];
-        options?: never;
-        head?: never;
-        /** 更新文档审阅人状态 */
-        patch: operations["DocumentMemberController_updateReviewer"];
-        trace?: never;
-    };
-    "/_api/document-bindings/doc-task-link/{linkId}/assignees": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 文档任务链接负责人列表 */
-        get: operations["DocumentMemberController_listLinkAssignees"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/document-bindings/doc-task-link/assignees": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 添加文档任务链接负责人 */
-        post: operations["DocumentMemberController_addLinkAssignee"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/document-bindings/doc-task-link/assignees/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** 移除文档任务链接负责人 */
-        delete: operations["DocumentMemberController_removeLinkAssignee"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/revision-impact": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 需求修订影响状态（卡待决则返回 pending_decision；已确认则幂等应用待复核标记后返回 applied） */
-        get: operations["RevisionImpactController_getStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/revision-impact/analyze": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 手动触发一次需求修订影响分析（正常由文档更新事件自动触发；已有待决卡时跳过） */
-        post: operations["RevisionImpactController_analyze"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/sections": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取文档的所有章节 */
-        get: operations["DocumentSectionController_getSections"];
-        put?: never;
-        /** 创建章节 */
-        post: operations["DocumentSectionController_createSection"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/sections/tree": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取章节嵌套结构 */
-        get: operations["DocumentSectionController_getSectionsTree"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/sections/{sectionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取单个章节 */
-        get: operations["DocumentSectionController_getSection"];
-        /** 更新章节 */
-        put: operations["DocumentSectionController_updateSection"];
-        post?: never;
-        /** 删除章节 */
-        delete: operations["DocumentSectionController_deleteSection"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/sections/anchor/{anchor}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 根据锚点获取章节 */
-        get: operations["DocumentSectionController_getSectionByAnchor"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/sections/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 从 Markdown 内容刷新章节索引 */
-        post: operations["DocumentSectionController_refreshSections"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/links": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取文档关联的任务 */
-        get: operations["DocumentTaskLinkController_getLinksByDocument"];
-        put?: never;
-        /** 添加任务关联 */
-        post: operations["DocumentTaskLinkController_createLink"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/links/{linkId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** 删除任务关联 */
-        delete: operations["DocumentTaskLinkController_deleteLink"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/links/{linkId}/type": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** 更新关联类型 */
-        put: operations["DocumentTaskLinkController_updateLinkType"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/sections/{sectionId}/links": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取章节关联的任务 */
-        get: operations["DocumentTaskLinkController_getLinksBySection"];
-        put?: never;
-        /** 添加章节任务关联 */
-        post: operations["DocumentTaskLinkController_createSectionLink"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/sections/links/{linkId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** 删除章节任务关联 */
-        delete: operations["DocumentTaskLinkController_deleteSectionLink"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/issues/{issueId}/document-links": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取任务关联的文档 */
-        get: operations["DocumentTaskLinkController_getLinksByTask"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/document-links": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取项目关联的文档 */
-        get: operations["DocumentTaskLinkController_getLinksByProject"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/links/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取文档关联统计 */
-        get: operations["DocumentTaskLinkController_getLinkStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/links/by-section": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 按章节聚合文档关联的任务 */
-        get: operations["DocumentTaskLinkController_getLinksBySectionGrouped"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/links/batch": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 批量创建关联 */
-        post: operations["DocumentTaskLinkController_createLinksBatch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/versions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取版本历史 */
-        get: operations["DocumentVersionController_getVersions"];
-        put?: never;
-        /** 创建新版本 */
-        post: operations["DocumentVersionController_createVersion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/versions/latest": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取最新版本 */
-        get: operations["DocumentVersionController_getLatestVersion"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/versions/{versionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取特定版本 */
-        get: operations["DocumentVersionController_getVersion"];
-        /** 重命名版本 */
-        put: operations["DocumentVersionController_renameVersion"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/versions/rollback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 回滚到指定版本 */
-        post: operations["DocumentVersionController_rollback"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/versions/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取版本统计 */
-        get: operations["DocumentVersionController_getVersionStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/references": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取文档的所有引用 */
-        get: operations["DocumentReferenceController_getReferences"];
-        put?: never;
-        /** 创建引用 */
-        post: operations["DocumentReferenceController_createReference"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/references/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取引用统计 */
-        get: operations["DocumentReferenceController_getReferenceStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{documentId}/references/{referenceId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** 删除引用 */
-        delete: operations["DocumentReferenceController_deleteReference"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/references/source/{sourceType}/{sourceId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 根据来源获取引用 */
-        get: operations["SourceReferenceController_getReferencesBySource"];
-        put?: never;
-        post?: never;
-        /** 删除来源的所有引用 */
-        delete: operations["SourceReferenceController_deleteReferencesBySource"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/references/section/{sectionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 根据章节获取引用 */
-        get: operations["SourceReferenceController_getReferencesBySection"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/references/parse": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 解析引用字符串 */
-        get: operations["SourceReferenceController_parseReference"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/references/generate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 生成引用字符串 */
-        get: operations["SourceReferenceController_generateReference"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/mdx/parse": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Parse MDX content and extract frontmatter + headings */
-        post: operations["MdxToolController_parse"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/mdx/validate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Validate MDX syntax */
-        post: operations["MdxToolController_validate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/mdx/export-html": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Export MDX as HTML */
-        post: operations["MdxToolController_exportHtml"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/storage/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get document storage configuration */
-        get: operations["DocumentStorageController_getConfig"];
-        /** Update document storage configuration */
-        put: operations["DocumentStorageController_updateConfig"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/storage/default-path": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Detect default storage path */
-        get: operations["DocumentStorageController_getDefaultPath"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/storage/files": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all storage files */
-        get: operations["DocumentStorageController_listFiles"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{id}/storage": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Load document markdown from local storage */
-        get: operations["DocumentFileController_load"];
-        put?: never;
-        /** Save document markdown to local storage */
-        post: operations["DocumentFileController_save"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{id}/storage/delete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Delete document storage file */
-        post: operations["DocumentFileController_delete"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/sync/warnings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List documents whose local-file sync is failing */
-        get: operations["DocumentSyncController_listWarnings"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/sync/warnings/{id}/clear": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Acknowledge / clear a sync warning for a document */
-        post: operations["DocumentSyncController_clearWarning"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/tags": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all tags */
-        get: operations["DocumentTagController_list"];
-        put?: never;
-        /** Create a tag */
-        post: operations["DocumentTagController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/tags/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update a tag */
-        put: operations["DocumentTagController_update"];
-        post?: never;
-        /** Delete a tag */
-        delete: operations["DocumentTagController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{id}/tags": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List tags attached to a document */
-        get: operations["DocumentTagLinkController_list"];
-        put?: never;
-        /** Attach a tag to a document */
-        post: operations["DocumentTagLinkController_attach"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/documents/{id}/tags/{tagId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Detach a tag from a document */
-        delete: operations["DocumentTagLinkController_detach"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/_api/admin/mail": {
         parameters: {
             query?: never;
@@ -5023,437 +2659,6 @@ export interface paths {
         };
         /** SMTP 配置状态 */
         get: operations["MailController_smtpStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/memory/recall": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 召回活跃记忆（scope 隔离，查无结果返回空） */
-        get: operations["MemoryController_recall"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/memory/brief": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 交接摘要（钉住优先 + 最新记忆 + 计数） */
-        get: operations["MemoryController_brief"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/memory": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 人可检视列表（含 archived，不含 pruned） */
-        get: operations["MemoryController_list"];
-        put?: never;
-        /** 记录一条记忆原子（人写；重复提升置信度不重复插入） */
-        post: operations["MemoryController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/memory/expertise": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 专长度档位（人 × 领域；无记录领域返回默认 detailed） */
-        get: operations["MemoryController_getExpertise"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/memory/expertise/feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 档位学习信号：ignored 折叠忽略（≥3 次降 terse）/ asked 追问回升 / suppress 别再解释 / reset 恢复 */
-        post: operations["MemoryController_feedback"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/memory/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** 遗忘（软删 pruned，证据可查不注入） */
-        delete: operations["MemoryController_remove"];
-        options?: never;
-        head?: never;
-        /** 人工修正（置信度/钉住/归档/正文） */
-        patch: operations["MemoryController_update"];
-        trace?: never;
-    };
-    "/_api/collaboration": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 协作卡列表（可按项目/状态过滤） */
-        get: operations["CollaborationController_list"];
-        put?: never;
-        /** 发起接口协作卡（requested） */
-        post: operations["CollaborationController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/collaboration/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 协作卡详情（含流转日志） */
-        get: operations["CollaborationController_get"];
-        put?: never;
-        post?: never;
-        /** 取消协作卡（终态不可取消） */
-        delete: operations["CollaborationController_cancel"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/collaboration/{id}/respond": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** 提供方答复：承诺 / 拒绝 / 需澄清（超轮次自动升级） */
-        patch: operations["CollaborationController_respond"];
-        trace?: never;
-    };
-    "/_api/collaboration/{id}/deliver": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** 提供方交付（spec+实现+契约测试绿） */
-        patch: operations["CollaborationController_deliver"];
-        trace?: never;
-    };
-    "/_api/collaboration/{id}/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** 请求方验证：verified 关闭 / changes_requested 打回 */
-        patch: operations["CollaborationController_verify"];
-        trace?: never;
-    };
-    "/_api/notifications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get notifications */
-        get: operations["NotificationController_getNotifications"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/notifications/unread-count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get unread notification count */
-        get: operations["NotificationController_getUnreadCount"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/notifications/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mark notifications as read */
-        post: operations["NotificationController_markNotificationsRead"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/notifications/preferences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get notification preferences */
-        get: operations["NotificationController_getNotificationPreferences"];
-        /** Update notification preferences */
-        put: operations["NotificationController_updateNotificationPreferences"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/profile/schema": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 内置档案槽位注册表（只读） */
-        get: operations["ProfileController_getSchema"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 项目档案聚合（槽位分组 + 完备度 + 待审草稿） */
-        get: operations["ProfileController_getProfile"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/profile/atoms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 新增档案原子（人写直接生效，同内容去重提升置信度） */
-        post: operations["ProfileController_createAtom"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/profile/atoms/{atomId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** 删除已生效档案原子（consolidated → pruned，活动流留痕） */
-        delete: operations["ProfileController_deleteAtom"];
-        options?: never;
-        head?: never;
-        /** 编辑档案原子（生效侧新建替换，旧值留痕可溯源） */
-        patch: operations["ProfileController_editAtom"];
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/profile/atoms/{atomId}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 批准 AI 草稿（working → consolidated） */
-        post: operations["ProfileController_approveAtom"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/profile/atoms/{atomId}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 驳回 AI 草稿（working → archived，证据可查） */
-        post: operations["ProfileController_rejectAtom"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/profile/archaeology": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 触发项目考古（建内部 issue + 派 CLI Agent 只读扫描仓库） */
-        post: operations["ProfileController_startArchaeology"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/profile/archaeology/{executionId}/ingest": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 考古产物入库（拉取式：执行完成后调用，产物落 working 草稿待人批准） */
-        post: operations["ProfileController_ingestArchaeology"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/briefing": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 项目简报（事实现查 + 生效档案原子，管家装配基底） */
-        get: operations["ProfileController_getBriefing"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 全局搜索（工单/文档/项目，按项目成员可见性过滤） */
-        get: operations["SearchController_search"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5670,144 +2875,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/_api/workflows": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 工作流定义列表 */
-        get: operations["WorkflowController_getWorkflows"];
-        put?: never;
-        /** 创建工作流定义（画布编辑保存；人直接编辑不走决策卡） */
-        post: operations["WorkflowController_createWorkflow"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/workflows/actions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 产品动作目录（CAP-A-12 节点库单一真相） */
-        get: operations["WorkflowController_listActions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/workflows/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 工作流定义详情 */
-        get: operations["WorkflowController_getWorkflow"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** 更新工作流定义（definition 变更时 version 自增） */
-        patch: operations["WorkflowController_updateWorkflow"];
-        trace?: never;
-    };
-    "/_api/workflows/{id}/run": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 触发工作流运行（异步执行） */
-        post: operations["WorkflowController_triggerRun"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/workflow-runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 工作流运行分页列表 */
-        get: operations["WorkflowController_getWorkflowRuns"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/workflow-runs/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 工作流运行详情（含步骤状态） */
-        get: operations["WorkflowController_getRun"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/workflow-runs/{id}/resume": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 恢复被人工确认暂停的工作流运行 */
-        post: operations["WorkflowController_resumeRun"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/workflow-runs/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 取消工作流运行（v2 引擎；running/suspended 可取消） */
-        post: operations["WorkflowController_cancelRun"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/_api/integrations": {
         parameters: {
             query?: never;
@@ -5874,142 +2941,6 @@ export interface paths {
         get: operations["IntegrationController_getSyncLogs"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/integrations/linear/test/{integrationId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Test connection + return viewer info */
-        get: operations["LinearController_test"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/integrations/linear/test-inline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Test connection with a raw API key (used in setup wizard) */
-        post: operations["LinearController_testInline"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/integrations/linear/{integrationId}/projects": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Linear remote projects */
-        get: operations["LinearController_listProjects"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/integrations/linear/{integrationId}/sync-logs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List sync logs for this integration */
-        get: operations["LinearController_listLogs"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/integrations/linear/sync/project": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Pull a Linear project (optionally to a local project) — single direction (Linear -> Ordo) */
-        post: operations["LinearController_syncProject"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/integrations/linear/sync/issues": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Sync all tasks in a project (two-way / pull / push) */
-        post: operations["LinearController_syncTasks"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/integrations/linear/sync/issue/push-create": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Push-create a Linear issue from a local task */
-        post: operations["LinearController_pushCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/integrations/linear/sync/issue/{issueId}/resolve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Resolve a sync conflict on a task */
-        post: operations["LinearController_resolveConflict"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6113,6 +3044,75 @@ export interface paths {
         put?: never;
         /** GitHub webhook receiver (HMAC signed) */
         post: operations["GitHubController_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get notifications */
+        get: operations["NotificationController_getNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get unread notification count */
+        get: operations["NotificationController_getUnreadCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark notifications as read */
+        post: operations["NotificationController_markNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/notifications/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get notification preferences */
+        get: operations["NotificationController_getNotificationPreferences"];
+        /** Update notification preferences */
+        put: operations["NotificationController_updateNotificationPreferences"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6550,129 +3550,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/_api/plugins": {
+    "/_api/documents/storage/config": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** 获取插件列表 */
-        get: operations["PluginController_findAll"];
-        put?: never;
-        /** 安装插件 */
-        post: operations["PluginController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/plugins/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 获取插件详情 */
-        get: operations["PluginController_findOne"];
-        /** 更新插件 */
-        put: operations["PluginController_update"];
+        /** Get document storage configuration */
+        get: operations["StorageConfigController_getConfig"];
+        /** Update document storage configuration */
+        put: operations["StorageConfigController_updateConfig"];
         post?: never;
-        /** 卸载插件 */
-        delete: operations["PluginController_remove"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/plugins/{id}/permissions/grant": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 授予插件权限 */
-        post: operations["PluginController_grantPermission"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/_api/plugins/{id}/permissions/revoke": {
+    "/_api/documents/storage/default-path": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Detect default storage path */
+        get: operations["StorageConfigController_getDefaultPath"];
         put?: never;
-        /** 撤销插件权限 */
-        post: operations["PluginController_revokePermission"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/_api/plugins/{id}/enable": {
+    "/_api/documents/storage/files": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List all storage files */
+        get: operations["StorageConfigController_listFiles"];
         put?: never;
-        /** 启用插件 */
-        post: operations["PluginController_enable"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/_api/plugins/{id}/disable": {
+    "/_api/acceptance": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** 查询验收契约列表 */
+        get: operations["AcceptanceController_findAll"];
         put?: never;
-        /** 禁用插件 */
-        post: operations["PluginController_disable"];
+        /** 创建验收契约 */
+        post: operations["AcceptanceController_create"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/_api/plugins/{id}/permissions/grant-all": {
+    "/_api/acceptance/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** 获取验收契约详情 */
+        get: operations["AcceptanceController_findOne"];
         put?: never;
-        /** 授予插件全部权限 */
-        post: operations["PluginController_grantAllPermissions"];
+        post?: never;
+        /** 删除验收契约 */
+        delete: operations["AcceptanceController_delete"];
+        options?: never;
+        head?: never;
+        /** 更新验收契约 */
+        patch: operations["AcceptanceController_update"];
+        trace?: never;
+    };
+    "/_api/acceptance/{id}/criteria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取验收标准列表 */
+        get: operations["AcceptanceController_getCriteria"];
+        put?: never;
+        /** 添加验收标准 */
+        post: operations["AcceptanceController_addCriteria"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/_api/plugins/{id}/permissions/revoke-all": {
+    "/_api/acceptance/{id}/criteria/batch": {
         parameters: {
             query?: never;
             header?: never;
@@ -6681,8 +3666,368 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** 撤销插件全部权限 */
-        post: operations["PluginController_revokeAllPermissions"];
+        /** 批量添加验收标准 */
+        post: operations["AcceptanceController_addCriteriaBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/{id}/criteria/probability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** AI 预估验收标准达成概率（CAP-A-27 扩展批，advisory） */
+        post: operations["AcceptanceController_judgeCriteriaProbability"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/criteria/{criteriaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 删除验收标准 */
+        delete: operations["AcceptanceController_deleteCriteria"];
+        options?: never;
+        head?: never;
+        /** 更新验收标准（状态判定自动落 human_approval 证据） */
+        patch: operations["AcceptanceController_updateCriteria"];
+        trace?: never;
+    };
+    "/_api/acceptance/criteria/{criteriaId}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 为验收标准追加证据（CI/PR/模型/人工） */
+        post: operations["AcceptanceController_addCriteriaEvidence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/{id}/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 触发完整性审计 */
+        post: operations["AcceptanceController_audit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/{id}/audit-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取审计报告 */
+        get: operations["AcceptanceController_getAuditReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/{id}/apply-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 采纳审计提议 */
+        post: operations["AcceptanceController_applySuggestions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/checklists/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取所有可用清单 */
+        get: operations["AcceptanceController_getAllChecklists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/checklists/system": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取系统预置清单 */
+        get: operations["AcceptanceController_getSystemChecklists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/checklists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取清单详情 */
+        get: operations["AcceptanceController_getChecklist"];
+        put?: never;
+        post?: never;
+        /** 删除团队自定义清单（系统预置不可删） */
+        delete: operations["AcceptanceController_removeChecklist"];
+        options?: never;
+        head?: never;
+        /** 更新团队自定义清单（系统预置不可改，version 自增） */
+        patch: operations["AcceptanceController_updateChecklist"];
+        trace?: never;
+    };
+    "/_api/acceptance/checklists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 创建团队自定义清单 */
+        post: operations["AcceptanceController_createChecklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/checklists/{id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 将清单应用到验收契约 */
+        post: operations["AcceptanceController_applyChecklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/issue/{issueId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 获取任务的所有验收契约 */
+        get: operations["AcceptanceController_getByTask"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/issue/{issueId}/apply-criteria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** AI 代写验收标准落库（人确认后调用，增量写入同文去重） */
+        post: operations["AcceptanceController_applyCriteriaForIssue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/{id}/validate-completion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 校验完成证据（按契约类型） */
+        post: operations["AcceptanceController_validateCompletion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/{id}/accept-completion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 接收完成（聚合校验后标为 passed） */
+        post: operations["AcceptanceController_acceptCompletion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/{id}/reject-completion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 驳回完成（标 failed + 记录原因） */
+        post: operations["AcceptanceController_rejectCompletion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/{id}/waive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 豁免验收（跳过接收直接放行，reason 必填） */
+        post: operations["AcceptanceController_waiveCompletion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/acceptance/issue/{issueId}/audit-gate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 执行前审计门禁检查 */
+        get: operations["AcceptanceController_auditGate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/dashboard/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 全局仪表盘聚合数据（workspace 级） */
+        get: operations["DashboardController_getOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/dashboard/profile-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 档案健康卡（完备度/置信度/新鲜度，全派生） */
+        get: operations["DashboardController_getProfileHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/dashboard/playbook-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 剧本健康卡（阶段通过/跳过率/退回率，全派生） */
+        get: operations["DashboardController_getPlaybookHealth"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6808,87 +4153,18 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/_api/cli-providers": {
+    "/_api/search": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List all CLI providers with status */
-        get: operations["CliProviderController_listProviders"];
+        /** 全局搜索（工单/文档/项目，按项目成员可见性过滤） */
+        get: operations["SearchController_search"];
         put?: never;
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/cli-providers/detect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Re-detect all CLI providers on this machine */
-        post: operations["CliProviderController_detectAll"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/cli-providers/{id}/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Health check a single CLI provider */
-        get: operations["CliProviderController_healthCheck"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/cli-providers/{id}/assets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 发现 CLI 工具本机的技能与 MCP Server（best-effort，读不到=空+note） */
-        get: operations["CliProviderController_listAssets"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/cli-providers/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Configure (upsert) a CLI provider */
-        put: operations["CliProviderController_configureProvider"];
-        post?: never;
-        /** Delete provider config (reset to built-in defaults) */
-        delete: operations["CliProviderController_deleteProvider"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6901,224 +4177,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** 本地基础环境检测（node/git + AI CLI + 可代装清单） */
+        /** 本地基础环境检测（node/git） */
         get: operations["EnvironmentController_check"];
         put?: never;
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/environment/install": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * 按需安装 AI CLI（npm 白名单，受控 prefix）
-         * @description 工具不在白名单/安装器缺失/已有同工具作业进行中时返回结构化 422/409
-         */
-        post: operations["EnvironmentController_install"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/environment/install/{jobId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 安装作业状态轮询 */
-        get: operations["EnvironmentController_getJob"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/skills": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all registered AI skills */
-        get: operations["SkillsController_listSkills"];
-        put?: never;
-        /** Create a custom skill */
-        post: operations["SkillsController_createSkill"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/skills/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Import a skill from a local SKILL.md path */
-        post: operations["SkillsController_importSkill"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/skills/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a skill with full instruction content */
-        get: operations["SkillsController_getSkill"];
-        /** Update a skill (toggle / rename / recategorize / content) */
-        put: operations["SkillsController_updateSkill"];
-        post?: never;
-        /** Delete a custom skill (builtin skills cannot be deleted) */
-        delete: operations["SkillsController_removeSkill"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/prompts/system": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 系统提示词列表（内置只读） */
-        get: operations["PromptController_listSystemPrompts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/prompts/system/{key}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 系统提示词详情（只读全文） */
-        get: operations["PromptController_getSystemPrompt"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/prompts/config": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 提示词注入配置（开关 + 项目提示词 + AGENTS.md 状态） */
-        get: operations["PromptController_getConfig"];
-        /** 更新注入开关 / 项目级提示词（物化 AGENTS.md） */
-        put: operations["PromptController_updateConfig"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/prompts/usage-stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 注入率统计（最近执行载荷按段头解析） */
-        get: operations["PromptController_getUsageStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/prompts/templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 提示词模板库（内置 + 自定义） */
-        get: operations["PromptController_listTemplates"];
-        put?: never;
-        /** 新建提示词模板 */
-        post: operations["PromptController_createTemplate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/prompts/templates/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 模板插值干跑（按任务事实） */
-        post: operations["PromptController_previewTemplate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/prompts/templates/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** 更新自定义模板 */
-        put: operations["PromptController_updateTemplate"];
-        post?: never;
-        /** 删除自定义模板（内置模板不在表内不可删） */
-        delete: operations["PromptController_deleteTemplate"];
         options?: never;
         head?: never;
         patch?: never;
@@ -7188,74 +4251,6 @@ export interface paths {
         put?: never;
         /** 从全局模板复制为项目级角色（幂等） */
         post: operations["ProjectRoleDefinitionController_seedFromGlobal"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/dashboard/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 全局仪表盘聚合数据（workspace 级） */
-        get: operations["DashboardController_getOverview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/dashboard/profile-health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 档案健康卡（完备度/置信度/新鲜度，全派生） */
-        get: operations["DashboardController_getProfileHealth"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/dashboard/playbook-health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 剧本健康卡（阶段通过/跳过率/退回率，全派生） */
-        get: operations["DashboardController_getPlaybookHealth"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/office/summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** 办公室聚合：按 AI 成员的员工卡（忙闲/待决/可接活度） */
-        get: operations["OfficeController_getSummary"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7452,41 +4447,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/_api/playbooks/templates": {
+    "/_api/collaboration": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** 内置剧本模板注册表（只读） */
-        get: operations["PlaybookController_getTemplates"];
+        /** 协作卡列表（可按项目/状态过滤） */
+        get: operations["CollaborationController_list"];
+        put?: never;
+        /** 发起接口协作卡（requested） */
+        post: operations["CollaborationController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/collaboration/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 协作卡详情（含流转日志） */
+        get: operations["CollaborationController_get"];
+        put?: never;
+        post?: never;
+        /** 取消协作卡（终态不可取消） */
+        delete: operations["CollaborationController_cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/_api/collaboration/{id}/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** 提供方答复：承诺 / 拒绝 / 需澄清（超轮次自动升级） */
+        patch: operations["CollaborationController_respond"];
         trace?: never;
     };
-    "/_api/projects/{projectId}/playbook": {
+    "/_api/collaboration/{id}/deliver": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** 项目剧本运行态（游标 + 阶段时间线 + 闸门状态） */
-        get: operations["PlaybookController_getStatus"];
+        get?: never;
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** 提供方交付（spec+实现+契约测试绿） */
+        patch: operations["CollaborationController_deliver"];
         trace?: never;
     };
-    "/_api/projects/{projectId}/playbook/mount": {
+    "/_api/collaboration/{id}/verify": {
         parameters: {
             query?: never;
             header?: never;
@@ -7495,46 +4526,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** 挂载剧本（游标拨到首阶段；重挂 = 换模板） */
-        post: operations["PlaybookController_mount"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/playbook/stages/{stageKey}/interview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 提交阶段访谈：转写为正式工件（对照翻译）+ 生成闸门决策卡 */
-        post: operations["PlaybookController_submitInterview"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/_api/projects/{projectId}/playbook/stages/{stageKey}/skip": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** 跳过阶段（放行但记事件，验收可查） */
-        post: operations["PlaybookController_skipStage"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
+        /** 请求方验证：verified 关闭 / changes_requested 打回 */
+        patch: operations["CollaborationController_verify"];
         trace?: never;
     };
 }
@@ -7941,8 +4938,6 @@ export interface components {
             description?: string | null;
             /** @description 执行角色：coder | reviewer | pm | qa | general */
             executionRole: string;
-            /** @description 项目级角色绑定的 CLI Provider ID */
-            defaultCliProviderId?: string | null;
             /** @description 注入 CLI prompt 的角色行为提示 */
             promptHint?: string | null;
             /** @description 默认负责人 ID 列表 */
@@ -10112,26 +7107,14 @@ export interface components {
             /** @enum {string} */
             state: "equal" | "file_differs" | "missing_in_file";
         };
-        ContractDriftAiImpactDto: {
-            /**
-             * @description AI 漂移语义判定（CAP-A-27 P1-D advisory）
-             * @enum {string}
-             */
-            impact: "benign" | "semantic-break" | "formatting-only";
-            confidence?: number | null;
-            /** @description 判断模型版本 */
-            model: string;
-        };
         ContractAlignmentReportDto: {
             /** @enum {string} */
             fileType: "agents" | "claude_alias" | "changelog" | "readme" | "docs_dir";
             /** @enum {string} */
-            state: "aligned" | "conflicted" | "skipped_detached" | "missing_file" | "aligned_with_drift";
+            state: "aligned" | "conflicted" | "skipped_detached" | "missing_file";
             diffs?: components["schemas"]["AlignmentDiffDto"][];
             /** @description 升级出的冲突提案 id */
             proposalId?: string;
-            /** @description AI 漂移语义判定（benign 降级时不建卡仅记事件） */
-            aiImpact?: components["schemas"]["ContractDriftAiImpactDto"];
         };
         UpdateContractBindingDto: {
             /**
@@ -10151,14 +7134,12 @@ export interface components {
              * @description 产物来源类型
              * @enum {string}
              */
-            kind: "upload" | "execution" | "document";
+            kind: "upload" | "execution";
             /** @description 展示名（含扩展名） */
             name: string;
             /** @description 工作区根相对 POSIX 路径（execution 版本合并键） */
             logicalPath?: string | null;
-            /** @description 引用的文档 ID（kind=document） */
-            documentId?: string | null;
-            /** @description MIME 类型（upload；document 固定 text/markdown） */
+            /** @description MIME 类型（upload） */
             mimeType?: string | null;
             /** @description 当前版本字节数 */
             sizeBytes?: number | null;
@@ -10180,8 +7161,6 @@ export interface components {
             updatedAt: string;
             /** @description 版本数（列表返回） */
             versionsCount?: number;
-            /** @description document 产物的文档摘要（仅 findOne 的 kind=document 返回） */
-            document?: Record<string, never> | null;
         };
         ArtifactPageMetaDto: {
             /** @description 当前页码 */
@@ -10216,7 +7195,7 @@ export interface components {
              * @description 版本来源
              * @enum {string}
              */
-            origin: "upload" | "execution" | "document";
+            origin: "upload" | "execution";
             /** @description 受管存储相对路径（upload） */
             storagePath?: string | null;
             /** @description 来源执行 ID（execution） */
@@ -10229,8 +7208,6 @@ export interface components {
             sizeBytes?: number | null;
             /** @description sha256 指纹 */
             checksum?: string | null;
-            /** @description 代理的 DocumentVersion ID（document） */
-            documentVersionId?: string | null;
             /** @description 创建人 */
             createdBy?: string | null;
             /**
@@ -11363,2249 +8340,6 @@ export interface components {
             /** @description 接受邀请时自定义的显示名 */
             displayName?: string;
         };
-        DispatchCliDto: Record<string, never>;
-        PromptInjectionTogglesDto: {
-            /** @description 系统提示词段（内置规范） */
-            system: boolean;
-            /** @description 项目级提示词段 */
-            project: boolean;
-            /** @description 执行者段（角色 promptHint 继承 + 成员个人提示词 + 思考强度，合一段） */
-            executor: boolean;
-            /** @description 团队规则段（teamPrompt） */
-            team: boolean;
-            /** @description 任务级自定义提示词段（metadata.taskPrompt） */
-            task: boolean;
-            /** @description 项目技能段（与 dispatch.skillsEnabled 项目开关叠加） */
-            skills: boolean;
-            /** @description 上下文 JSON 段 */
-            context: boolean;
-        };
-        PromptPreviewSectionDto: {
-            /** @description 段落标识：system/executor/team/project/task/skills/taskBody/context/closing */
-            key: string;
-            /** @description 该段是否实际注入 */
-            injected: boolean;
-            /** @description 段落内容（未注入为 null） */
-            content: string | null;
-        };
-        PromptPreviewResponseDto: {
-            issueId: string;
-            /** @description 组装后的完整派发 prompt（与实际派发同源） */
-            prompt: string;
-            charCount: number;
-            toggles: components["schemas"]["PromptInjectionTogglesDto"];
-            /** @description 逐段拆解（设置页/排查用） */
-            sections: components["schemas"]["PromptPreviewSectionDto"][];
-        };
-        CliProviderSummaryDto: {
-            providerId: string;
-            available: boolean;
-            version: string | null;
-            error: string | null;
-        };
-        CliProvidersResponseDto: {
-            /** @description Provider 状态列表 */
-            providers: components["schemas"]["CliProviderStatusDto"][];
-            /**
-             * @description 默认 Provider（claude-code/codex 均不可用时为 null）
-             * @enum {string|null}
-             */
-            defaultProvider: "claude-code" | "codex" | "zcode" | "opencode" | "cursor-agent" | "gemini-cli" | "qwen-code" | "codebuddy" | "grok" | null;
-        };
-        DetectedCliProviderDto: {
-            providerId: string;
-            available: boolean;
-            version: string | null;
-            error: string | null;
-            /** Format: date-time */
-            detectedAt: string;
-        };
-        DetectedCliProvidersResponseDto: {
-            providers: components["schemas"]["DetectedCliProviderDto"][];
-        };
-        RetryExecutionDto: {
-            /** @description 失败诊断结论摘要（failure-diagnosis 场景的 recommendation） */
-            diagnosis?: string;
-        };
-        ExecutionStatusResponseDto: {
-            executionRunId: string;
-            status: string;
-            isRunning: boolean;
-            /** Format: date-time */
-            startedAt: string | null;
-            /** Format: date-time */
-            completedAt: string | null;
-        };
-        AcceptanceProjectBriefDto: {
-            id: string;
-            /** @description 项目名称 */
-            name: string;
-        };
-        AcceptanceIssueBriefDto: {
-            id: string;
-            /** @description 任务标题 */
-            title?: string;
-            /** @description 任务状态 */
-            status?: string;
-            /** @description 归属项目 ID */
-            projectId?: string;
-            /** @description 归属项目（任务未关联项目时为 null） */
-            project?: components["schemas"]["AcceptanceProjectBriefDto"] | null;
-        };
-        AcceptanceCriteriaDto: {
-            id: string;
-            /** @description 所属契约 ID */
-            acceptanceId: string;
-            /** @description 标准类型：functional | technical */
-            criteriaType: string;
-            /** @description 类别（功能/性能/安全...） */
-            category?: string | null;
-            /** @description 标准内容 */
-            content: string;
-            /** @description 来源：manual | template | audit ... */
-            source: string;
-            /** @description 权重 */
-            weight: number;
-            /** @description 状态：pending | passed | failed ... */
-            status: string;
-            /** @description 严重度：low | medium | high | critical */
-            severity: string;
-            /** @description 排序序号 */
-            order: number;
-            /** @description 通过时间（ISO） */
-            passedAt?: string | null;
-            /** @description 标准版本号：实质内容（content）修订时 +1，证据按此快照判定有效性 */
-            revision: number;
-            /** @description 最近一次实质修订时间（ISO） */
-            revisedAt?: string | null;
-            /** @description 附加元数据 */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-        };
-        AcceptanceResponseDto: {
-            id: string;
-            /** @description 关联任务 ID */
-            issueId: string;
-            /** @description 状态：draft | pending | in_review | passed | failed | waived */
-            status: string;
-            /** @description 类型：functional | technical | mixed */
-            type: string;
-            /** @description 优先级 */
-            priority: string;
-            /** @description 验收标题 */
-            title?: string | null;
-            /** @description 验收描述 */
-            description?: string | null;
-            /** @description 完成契约类型：pr | test_report | document | artifact */
-            completionType: string;
-            /** @description 完成证据快照 */
-            completionEvidence?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 完成人 */
-            completedBy?: string | null;
-            /** @description 完成时间（ISO） */
-            completedAt?: string | null;
-            /** @description 驳回时间（ISO） */
-            rejectedAt?: string | null;
-            /** @description 驳回原因 */
-            rejectionReason?: string | null;
-            /** @description 豁免时间（ISO） */
-            waivedAt?: string | null;
-            /** @description 豁免人 */
-            waivedBy?: string | null;
-            /** @description 豁免原因 */
-            waiverReason?: string | null;
-            /** @description 创建人 */
-            createdBy?: string | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 累计成本（USD） */
-            totalCost?: number | null;
-            /** @description 累计 tokens */
-            totalTokens?: number | null;
-            /** @description 附加元数据 */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            issue?: components["schemas"]["AcceptanceIssueBriefDto"] | null;
-            /** @description 验收标准列表 */
-            criteria?: components["schemas"]["AcceptanceCriteriaDto"][];
-        };
-        CreateAcceptanceDto: {
-            /** @description 关联的任务 ID */
-            issueId: string;
-            /** @description 验收类型 */
-            type?: string;
-            /** @description 优先级 */
-            priority?: string;
-            /** @description 验收标题 */
-            title?: string;
-            /** @description 验收描述 */
-            description?: string;
-            /**
-             * @description 完成契约类型（留空则按任务类型/标签推断）
-             * @enum {string}
-             */
-            completionType?: "pr" | "test_report" | "document" | "artifact";
-            /** @description 验收标准列表 */
-            criteria?: string[];
-            /** @description 是否自动创建执行 */
-            autoCreateExecution?: boolean;
-        };
-        UpdateAcceptanceDto: {
-            /**
-             * @description 验收状态（终态 passed/failed/waived 须经专用端点流转）
-             * @enum {string}
-             */
-            status?: "draft" | "pending" | "in_review";
-            /** @description 优先级 */
-            priority?: string;
-            /** @description 验收标题 */
-            title?: string;
-            /** @description 验收描述 */
-            description?: string;
-        };
-        CreateCriteriaDto: {
-            /** @description 标准类型 */
-            criteriaType: string;
-            /** @description 分类 */
-            category?: string;
-            /** @description 标准内容 */
-            content: string;
-            /** @description 来源 */
-            source?: string;
-            /** @description 权重 */
-            weight?: number;
-            /** @description 严重级别 */
-            severity?: string;
-            /** @description 排序 */
-            order?: number;
-        };
-        JudgeAcceptanceProbabilityDto: {
-            /** @description 只判这些标准（缺省判整张验收单的全部标准） */
-            criteriaIds?: string[];
-        };
-        CriteriaProbabilityItemDto: {
-            criteriaId: string;
-            /** @description 预估达成概率 0-100；判断通道不可用/场景禁用时 null（前端整块隐藏） */
-            probability: Record<string, never> | null;
-            /** @description 判定置信度 0-1；noul/score 无置信字段时 null */
-            confidence: Record<string, never> | null;
-            /** @description 是否命中内容指纹缓存（未重复调用判断通道） */
-            cached: boolean;
-            /** @description 判定模型（缓存命中时为落账版本） */
-            model: string | null;
-        };
-        AcceptanceProbabilityResponseDto: {
-            items: components["schemas"]["CriteriaProbabilityItemDto"][];
-            /** @description 本次判定模型（全部命中缓存时缺省） */
-            model: string | null;
-        };
-        AcceptanceProbabilityMetaDto: {
-            /** @description 内容指纹（内容/版本/证据签名任一变化即失效） */
-            fingerprint: string;
-            /** @description 预估达成概率 0-100 */
-            probability: number;
-            /** @description 判定置信度 0-1 */
-            confidence: number | null;
-            /** @description 判定模型 */
-            model?: string;
-            /** Format: date-time */
-            judgedAt: string;
-        };
-        AcceptanceEvidenceDto: {
-            id: string;
-            /** @description 所属标准 ID */
-            criteriaId: string;
-            /** @description 证据类型：ci_result | pr_review | model_evaluation | human_approval | screenshot | log | test_result */
-            evidenceType: string;
-            /** @description 证据内容（短文本） */
-            content?: string | null;
-            /** @description 存储引用（文件路径/URL） */
-            storageRef?: string | null;
-            /** @description 提交者 ID */
-            submittedBy: string;
-            /** @description 创建时快照的标准版本号（criteria.revision）；存量数据为 null，按 1（初版）处理 */
-            criteriaRevision?: number | null;
-            /** @description 附加元数据 */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-        };
-        AcceptanceCriteriaWithEvidenceDto: {
-            id: string;
-            /** @description 所属契约 ID */
-            acceptanceId: string;
-            /** @description 标准类型：functional | technical */
-            criteriaType: string;
-            /** @description 类别（功能/性能/安全...） */
-            category?: string | null;
-            /** @description 标准内容 */
-            content: string;
-            /** @description 来源：manual | template | audit ... */
-            source: string;
-            /** @description 权重 */
-            weight: number;
-            /** @description 状态：pending | passed | failed ... */
-            status: string;
-            /** @description 严重度：low | medium | high | critical */
-            severity: string;
-            /** @description 排序序号 */
-            order: number;
-            /** @description 通过时间（ISO） */
-            passedAt?: string | null;
-            /** @description 标准版本号：实质内容（content）修订时 +1，证据按此快照判定有效性 */
-            revision: number;
-            /** @description 最近一次实质修订时间（ISO） */
-            revisedAt?: string | null;
-            /** @description 附加元数据 */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description AI 预估达成概率（metadata.acceptanceProbability 投影；未判定时缺省） */
-            acceptanceProbability?: components["schemas"]["AcceptanceProbabilityMetaDto"] | null;
-            /** @description 证据列表（按时间倒序） */
-            evidences?: components["schemas"]["AcceptanceEvidenceDto"][];
-        };
-        AuditRequestDto: {
-            /** @description 清单 ID（留空则自动选择） */
-            checklistId?: string;
-        };
-        AuditItemDto: {
-            /** @description 项类型：dependency（依赖完备性）| engineering（工程完备性）| evidence（证据充分性，CAP-B-02 × B-01 联动） */
-            type: string;
-            /** @description 关联标准/依赖 ID */
-            id?: string;
-            /** @description 项内容 */
-            content: string;
-            /** @description 类别 */
-            category?: string;
-            /** @description 严重度 */
-            severity: string;
-            /** @description 来源 */
-            source?: string;
-            /** @description 补全建议 */
-            suggestion?: string;
-            /** @description 是否可自动修复 */
-            autoFixable: boolean;
-        };
-        AuditReportDto: {
-            id: string;
-            /** @description 契约 ID */
-            acceptanceId: string;
-            /** @description 清单 ID */
-            checklistId?: string | null;
-            /** @description 风险级别：red | yellow | green */
-            riskLevel: string;
-            /** @description 强阻断项列表 */
-            blockedItems: components["schemas"]["AuditItemDto"][];
-            /** @description 建议补全项列表 */
-            suggestedItems: components["schemas"]["AuditItemDto"][];
-            /** @description 已通过项列表 */
-            passedItems: components["schemas"]["AuditItemDto"][];
-            /** @description 审计时各验收标准的 revision 快照（{ [criteriaId]: revision }）；CAP-B-02 结论绑定依据。存量报告为 null */
-            criteriaRevisions?: {
-                [key: string]: number;
-            } | null;
-            /** @description 审计摘要 */
-            summary?: string | null;
-            /** @description 审计时间（ISO） */
-            auditDate: string;
-        };
-        AuditResultDto: {
-            /**
-             * @description 风险级别：red（强阻断）| yellow（建议）| green（通过）
-             * @enum {string}
-             */
-            riskLevel: "red" | "yellow" | "green";
-            /** @description 强阻断项 */
-            blockedItems: components["schemas"]["AuditItemDto"][];
-            /** @description 建议补全项 */
-            suggestedItems: components["schemas"]["AuditItemDto"][];
-            /** @description 已通过项 */
-            passedItems: components["schemas"]["AuditItemDto"][];
-            /** @description 审计摘要 */
-            summary: string;
-        };
-        AuditRunResponseDto: {
-            /** @description 持久化审计报告 */
-            report: components["schemas"]["AuditReportDto"];
-            /** @description 本次审计结果 */
-            result: components["schemas"]["AuditResultDto"];
-        };
-        AuditReportDetailDto: {
-            id: string;
-            /** @description 契约 ID */
-            acceptanceId: string;
-            /** @description 清单 ID */
-            checklistId?: string | null;
-            /** @description 风险级别：red | yellow | green */
-            riskLevel: string;
-            /** @description 强阻断项列表 */
-            blockedItems: components["schemas"]["AuditItemDto"][];
-            /** @description 建议补全项列表 */
-            suggestedItems: components["schemas"]["AuditItemDto"][];
-            /** @description 已通过项列表 */
-            passedItems: components["schemas"]["AuditItemDto"][];
-            /** @description 审计时各验收标准的 revision 快照（{ [criteriaId]: revision }）；CAP-B-02 结论绑定依据。存量报告为 null */
-            criteriaRevisions?: {
-                [key: string]: number;
-            } | null;
-            /** @description 审计摘要 */
-            summary?: string | null;
-            /** @description 审计时间（ISO） */
-            auditDate: string;
-            /** @description 关联契约摘要 { id, issueId } */
-            acceptance?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 关联清单摘要 { id, name, techStack } */
-            checklist?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description CAP-B-02 审计是否过期：任一标准当前 revision ≠ 审计快照或审计后新增标准即为 true（存量报告无快照恒 false） */
-            stale: boolean;
-            /** @description 过期的标准 ID 列表（修订或审计后新增） */
-            staleCriteriaIds: string[];
-        };
-        ChecklistDto: {
-            id: string;
-            /** @description 清单名称 */
-            name: string;
-            /** @description 清单描述 */
-            description?: string | null;
-            /** @description 项目类型：backend | frontend | mobile | library | api */
-            projectType: string;
-            /** @description 技术栈（如 ts-node / react） */
-            techStack: string;
-            /** @description 是否系统预置 */
-            isSystem: boolean;
-            /** @description 团队自定义所有者 */
-            ownerId?: string | null;
-            /** @description 清单内容结构（[{category,content,severity}]） */
-            checklist: {
-                [key: string]: unknown;
-            };
-            /** @description 版本号 */
-            version: number;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-        };
-        ChecklistItemDto: {
-            /** @description 分类 */
-            category: string;
-            /** @description 检查项内容 */
-            content: string;
-            /**
-             * @description 严重级别
-             * @enum {string}
-             */
-            severity: "critical" | "high" | "medium" | "low";
-            /** @description 是否可自动修复 */
-            autoFixable?: boolean;
-        };
-        CreateChecklistDto: {
-            /** @description 清单名称 */
-            name: string;
-            /** @description 清单描述 */
-            description?: string;
-            /** @description 项目类型 */
-            projectType: string;
-            /** @description 技术栈 */
-            techStack: string;
-            /** @description 清单内容 */
-            checklist: components["schemas"]["ChecklistItemDto"][];
-        };
-        UpdateChecklistDto: {
-            /** @description 清单名称 */
-            name?: string;
-            /** @description 清单描述 */
-            description?: string;
-            /** @description 清单内容 */
-            checklist?: components["schemas"]["ChecklistItemDto"][];
-        };
-        ApplyChecklistResponseDto: {
-            /** @description 被应用的清单 */
-            checklist: components["schemas"]["ChecklistDto"];
-            /** @description 创建的验收标准数量 */
-            createdCount: number;
-            /** @description 新创建的验收标准 */
-            criteria: components["schemas"]["AcceptanceCriteriaDto"][];
-        };
-        ValidateCompletionResponseDto: {
-            /** @description 证据是否齐备 */
-            valid: boolean;
-            /** @description 逐项检查结果 */
-            checks: {
-                /** @description 检查项名称 */
-                name: string;
-                /** @description 是否通过 */
-                ok: boolean;
-                /** @description 未通过原因 */
-                reason?: string;
-            }[];
-        };
-        AuditGateResponseDto: {
-            /** @description 是否允许派发执行 */
-            allowed: boolean;
-            /** @description 当前审计报告（无报告时缺省） */
-            report?: components["schemas"]["AuditReportDto"];
-            /** @description 门禁结论说明 */
-            message?: string;
-        };
-        RuntimeRegisterDto: {
-            /** @example runtime-local-001 */
-            runtimeId: string;
-            /** @example device-001 */
-            deviceId: string;
-            /** @example windows */
-            hostPlatform: string;
-            /** @example 0.1.0 */
-            runtimeVersion: string;
-            /** @example 1.0.0 */
-            protocolVersion: string;
-            /**
-             * @example [
-             *       "C:\\Users\\me\\workspaces\\demo-project"
-             *     ]
-             */
-            workspaceRoots: string[];
-            /**
-             * @example [
-             *       "file",
-             *       "git",
-             *       "terminal"
-             *     ]
-             */
-            availableProviders: string[];
-            /**
-             * @example [
-             *       "codex",
-             *       "claude-code"
-             *     ]
-             */
-            cliProviders: string[];
-            metadata?: {
-                [key: string]: unknown;
-            };
-        };
-        RuntimeProvidersDto: {
-            /** @default true */
-            file: boolean;
-            /** @default true */
-            git: boolean;
-            /** @default true */
-            terminal: boolean;
-            /** @default true */
-            process: boolean;
-            /** @default true */
-            credentials: boolean;
-        };
-        RuntimeCapabilitiesDto: {
-            /**
-             * @example [
-             *       "C:\\Users\\me\\workspaces\\demo-project"
-             *     ]
-             */
-            workspaceRoots: string[];
-            providers: components["schemas"]["RuntimeProvidersDto"];
-            /**
-             * @example [
-             *       "codex",
-             *       "claude-code"
-             *     ]
-             */
-            cliProviders: string[];
-            capabilityFlags?: {
-                [key: string]: unknown;
-            };
-            policyConstraints?: {
-                [key: string]: unknown;
-            };
-        };
-        RuntimeHeartbeatDto: {
-            /** @example rs_001 */
-            runtimeSessionId: string;
-            /** @example online */
-            status: string;
-            /**
-             * @example [
-             *       "exec_001"
-             *     ]
-             */
-            activeExecutionIds?: string[];
-        };
-        RuntimeDispatchResponseDto: {
-            executionRunId: string;
-            projectId: string | null;
-            issueId: string | null;
-            subjectType: string;
-            subjectId: string;
-            contextPackRef: string | null;
-            requestedActions: string[];
-            toolScopes: string[];
-            approvalState: string;
-            policySnapshot: {
-                [key: string]: unknown;
-            };
-            prompt: string | null;
-            workspaceRoot: string | null;
-            providerId: string | null;
-            model: string | null;
-            allowedTools: string[] | null;
-            timeout: number | null;
-        };
-        ExecutionEventDto: {
-            /** @example execution.step.updated */
-            eventType: string;
-            /** @example runtime-local-001 */
-            runtimeId: string;
-            /** @example step_001 */
-            stepId?: string;
-            /** @example in_progress */
-            status?: string;
-            /** @example 已启动 Codex CLI 并进入任务执行阶段 */
-            summary?: string;
-            /**
-             * @description 结构化详情（工具入参/产出/文件路径/usage），随事件落 SystemEvent
-             * @example { tool: "Bash", input: { command: "ls" } }
-             */
-            detail?: Record<string, never>;
-            /** @example [] */
-            artifactRefs?: string[];
-            /** @example [] */
-            evidenceRefs?: string[];
-            /** @example RUNTIME_PROVIDER_UNAVAILABLE */
-            errorCode?: string;
-            /** @example 2026-03-20T10:01:00Z */
-            timestamp?: string;
-        };
-        RefItemDto: {
-            /** @example plan */
-            type: string;
-            /** @example artifact_001 */
-            ref: string;
-        };
-        ExecutionResultDto: {
-            /** @example completed */
-            status: string;
-            /** @example 任务执行完成 */
-            summary: string;
-            artifacts?: components["schemas"]["RefItemDto"][];
-            evidence?: components["schemas"]["RefItemDto"][];
-            error?: {
-                [key: string]: unknown;
-            } | null;
-            usage?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description CLI 终态结构化输出（adapter parseFinalResult 产出，如 {response: 最终文本}）；缺省时服务端回落 {summary} */
-            output?: {
-                [key: string]: unknown;
-            } | null;
-        };
-        ApprovalRequestDto: {
-            /** @example task.write_result */
-            requestedAction: string;
-            /** @example medium */
-            riskLevel: string;
-            /** @example 准备写回执行结果 */
-            reason: string;
-            /** @example step_002 */
-            stepId?: string;
-        };
-        CreateDispatchDto: {
-            /** @example runtime-local-001 */
-            runtimeId: string;
-            /** @example exec_001 */
-            executionRunId?: string;
-            /**
-             * @description 绑定既有执行项（Execution.id）；与 executionRunId 二选一
-             * @example exec_001
-             */
-            executionId?: string;
-            /** @example proj_001 */
-            projectId?: string;
-            /** @example task_001 */
-            issueId?: string;
-            /** @example task */
-            subjectType?: string;
-            /** @example task_001 */
-            subjectId?: string;
-            /** @example ctx_001 */
-            contextPackRef?: string;
-            /**
-             * @example [
-             *       "cli.execute"
-             *     ]
-             */
-            requestedActions?: string[];
-            /**
-             * @example [
-             *       "task.read",
-             *       "task.write_pending_approval"
-             *     ]
-             */
-            toolScopes?: string[];
-            /** @example not_required_for_read */
-            approvalState?: string;
-            policySnapshot?: {
-                [key: string]: unknown;
-            };
-            /**
-             * @description 派发给 CLI 的提示词
-             * @example Please implement the login flow...
-             */
-            prompt?: string;
-            /**
-             * @description 执行工作目录
-             * @example C:\Users\me\workspaces\demo-project
-             */
-            workspaceRoot?: string;
-            /**
-             * @description CLI provider
-             * @example claude-code
-             */
-            providerId?: string;
-            /**
-             * @description 模型覆盖
-             * @example claude-sonnet-4-5
-             */
-            model?: string;
-            /**
-             * @example [
-             *       "Read",
-             *       "Write"
-             *     ]
-             */
-            allowedTools?: string[];
-            /**
-             * @description 执行超时（毫秒）
-             * @example 600000
-             */
-            timeout?: number;
-        };
-        ResolveApprovalDto: {
-            /**
-             * @description Approval decision
-             * @enum {string}
-             */
-            status?: "approved" | "rejected";
-            /** @description Comment for the decision */
-            comment?: string;
-        };
-        CancelExecutionDto: {
-            /** @example manual_cancelled_by_operator */
-            reason?: string;
-            /** @example user_001 */
-            cancelledBy?: string;
-        };
-        ChatMessageDto: {
-            /**
-             * @description Message role
-             * @example user
-             * @enum {string}
-             */
-            role: "user" | "assistant" | "system";
-            /**
-             * @description Message content
-             * @example What is the status of the authentication feature?
-             */
-            content: string;
-        };
-        ContextHintsDto: {
-            /**
-             * @description Include Git diff in context
-             * @example true
-             */
-            includeGitDiff?: boolean;
-            /**
-             * @description Include recent activities in context
-             * @example true
-             */
-            includeRecentActivities?: boolean;
-            /**
-             * @description Include project summary in context
-             * @example true
-             */
-            includeProjectSummary?: boolean;
-            /**
-             * @description Include task details in context
-             * @example true
-             */
-            includeTaskDetails?: boolean;
-        };
-        ChatRequestDto: {
-            /**
-             * @description Project ID for context
-             * @example project-123
-             */
-            projectId?: string;
-            /**
-             * @description Task ID for context
-             * @example task-123
-             */
-            issueId?: string;
-            /**
-             * @description Conversation ID to continue existing conversation
-             * @example conversation-123
-             */
-            conversationId?: string;
-            /** @description Chat message */
-            message: components["schemas"]["ChatMessageDto"];
-            /** @description Context hints for AI */
-            contextHints?: components["schemas"]["ContextHintsDto"];
-            /**
-             * @description Preferred AI model
-             * @example gpt-4
-             */
-            modelPreference?: string;
-            /** @description Extra system instruction prepended to the system context (e.g. assistant persona) */
-            systemInstruction?: string;
-            /** @description Enable assistant system tools (server-executed multi-step tool loop) */
-            enableTools?: boolean;
-        };
-        ChatMessageBriefDto: {
-            id: string;
-            /** @description 角色：user | assistant | system */
-            role: string;
-            /** @description 消息内容 */
-            content: string;
-            /** @description 模型名（cli:<provider> / LLM 模型） */
-            modelName?: string | null;
-        };
-        ChatResponseDto: {
-            /** @description 会话 ID */
-            conversationId: string;
-            /** @description 响应模式：sync */
-            mode: string;
-            /** @description 助手回复消息 */
-            message: components["schemas"]["ChatMessageBriefDto"];
-        };
-        AIConversationListItemDto: {
-            id: string;
-            /** @description 会话标题 */
-            title?: string | null;
-            /** @description 归属项目 ID */
-            projectId?: string | null;
-            /** @description 关联任务 ID */
-            issueId?: string | null;
-            /** @description 附加元数据 */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 消息计数（include _count.messages） */
-            _count?: {
-                messages: number;
-            };
-        };
-        ConversationListResponseDto: {
-            /** @description 会话列表 */
-            data: components["schemas"]["AIConversationListItemDto"][];
-            /** @description 分页元信息 */
-            meta?: {
-                page: number;
-                pageSize: number;
-                total: number;
-                totalPages: number;
-            };
-        };
-        AIMessageDto: {
-            id: string;
-            /** @description 会话 ID */
-            conversationId: string;
-            /** @description 角色：user | assistant | system */
-            role: string;
-            /** @description 内容 */
-            content: string;
-            /** @description 模型名 */
-            modelName?: string | null;
-            /** @description tokens 消耗 */
-            tokens?: number | null;
-            /** @description 附加元数据（UIMessage chunks 等） */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-        };
-        ConversationDetailResponseDto: {
-            id: string;
-            projectId?: string | null;
-            issueId?: string | null;
-            title?: string | null;
-            /** @description 创建人用户 ID */
-            createdBy: string;
-            /** @description 附加元数据 */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 消息列表（时间正序） */
-            messages: components["schemas"]["AIMessageDto"][];
-            /** @description 归属项目摘要 { id, name } */
-            project?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 关联任务摘要 { id, title } */
-            issue?: {
-                [key: string]: unknown;
-            } | null;
-        };
-        UsageByModelDto: {
-            /** @description 模型名 */
-            modelName: string;
-            /** @description tokens 总量 */
-            totalTokens: number;
-            /** @description 估算成本（USD） */
-            totalCost: number;
-        };
-        UsageByDayDto: {
-            /** @description 日期（YYYY-MM-DD） */
-            day: string;
-            /** @description tokens 消耗 */
-            totalTokens: number;
-            /** @description 估算成本（USD） */
-            totalCost: number;
-        };
-        UsageResponseDto: {
-            /** @description tokens 总量 */
-            totalTokens: number;
-            /** @description 估算总成本（USD） */
-            totalCost: number;
-            /** @description 调用总次数 */
-            totalCalls: number;
-            /** @description 对话调用次数（挂 conversationId） */
-            conversationCalls: number;
-            /** @description 执行链调用次数（挂 executionRunId/workflowRunId） */
-            executionCalls: number;
-            /** @description 静默场景调用次数（系统自动，无对话/执行关联） */
-            silentCalls: number;
-            /** @description 按模型聚合 */
-            byModel: components["schemas"]["UsageByModelDto"][];
-            /** @description 按日聚合（最多 370 天，倒序） */
-            byDay: components["schemas"]["UsageByDayDto"][];
-        };
-        AcceptanceAttributionItemDto: {
-            /** @description 验收单 ID */
-            acceptanceId: string;
-            /** @description 验收单标题（未设置时为 null，前端回落工单标题） */
-            acceptanceTitle?: string | null;
-            /** @description 关联工单 ID */
-            issueId: string;
-            /** @description 工单标题（工单已删除时为占位文案） */
-            issueTitle: string;
-            /** @description 工单类型名（IssueType.name 事实源，缺省回落 legacy type） */
-            issueTypeName: string;
-            /** @description 归因成本（USD，该工单执行链 AIUsageLog.estimatedCost 合计） */
-            cost: number;
-            /** @description 有用量记录的执行次数 */
-            executionCount: number;
-            /** @description 返工执行次数（Execution.retryOfId 血缘非空） */
-            reworkCount: number;
-        };
-        IssueTypeReworkDto: {
-            /** @description 工单类型名（无工单关联的执行归入「未关联工单」） */
-            issueTypeName: string;
-            /** @description 返工执行次数 */
-            reworkCount: number;
-            /** @description 归因成本合计（USD） */
-            cost: number;
-        };
-        AcceptanceAttributionResponseDto: {
-            /** @description 执行链成本合计（挂 executionRunId 的 AIUsageLog.estimatedCost 合计） */
-            totalExecutionCost: number;
-            /** @description 返工成本合计（retry 血缘执行关联的成本） */
-            reworkCost: number;
-            /** @description 返工占比百分数（reworkCost/totalExecutionCost×100；无成本时为 0） */
-            reworkPct: number;
-            /** @description 有验收单的工单数（经执行链成本归因可达的工单） */
-            acceptanceCount: number;
-            /** @description 单位验收成本（totalExecutionCost/acceptanceCount；无验收单时为 null，前端显示诚实空态） */
-            avgCostPerAcceptance: number | null;
-            /** @description 验收单维度明细（按成本降序，上限 50） */
-            byAcceptance: components["schemas"]["AcceptanceAttributionItemDto"][];
-            /** @description 工单类型返工分布（按返工次数降序，上限 10） */
-            byIssueType: components["schemas"]["IssueTypeReworkDto"][];
-        };
-        AIModelDto: {
-            /** @description 模型标识（配置为 id；适配器为 provider_model） */
-            id: string;
-            /** @description 模型名 */
-            name: string;
-            /** @description 提供方 */
-            provider: string;
-            /** @description 适用任务类型列表 */
-            taskTypes?: string[] | null;
-            /** @description 最大 tokens */
-            maxTokens?: number | null;
-            /** @description 是否启用 */
-            enabled: boolean;
-        };
-        ProviderConfigResponseDto: {
-            /** @description Provider ID */
-            id: string;
-            /**
-             * @description Provider 类型
-             * @enum {string}
-             */
-            provider: "openai" | "anthropic" | "gemini" | "deepseek" | "glm" | "opencode" | "opencode-go";
-            /** @description 显示名称 */
-            displayName: string;
-            /**
-             * @description SDK 类型
-             * @enum {string}
-             */
-            sdkType?: "openai" | "anthropic" | "google";
-            /** @description 自定义端点 */
-            baseUrl?: string;
-            /** @description Organization ID */
-            organizationId?: string;
-            /** @description 是否有 API Key */
-            hasApiKey: boolean;
-            /** @description 是否启用 */
-            enabled: boolean;
-            /**
-             * @description 连接状态
-             * @enum {string}
-             */
-            status: "connected" | "disconnected" | "error";
-            /**
-             * Format: date-time
-             * @description 最后校验时间
-             */
-            lastValidatedAt?: string;
-            /** @description 错误信息 */
-            errorMessage?: string;
-            /** @description 附加配置 */
-            metadata?: {
-                [key: string]: unknown;
-            };
-            /**
-             * @description 该厂家已启用的模型清单（AIModelConfig，模型查询结果）
-             * @example [
-             *       "deepseek-chat",
-             *       "deepseek-reasoner"
-             *     ]
-             */
-            availableModels?: string[];
-        };
-        CreateProviderConfigDto: {
-            /**
-             * @description Provider 类型（同类型可建多个槽位，如双网关；类型+显示名组合唯一）
-             * @example openai
-             * @enum {string}
-             */
-            provider: "openai" | "anthropic" | "gemini" | "deepseek" | "glm" | "opencode" | "opencode-go";
-            /**
-             * @description 槽位显示名称（同类型内唯一）
-             * @example OpenAI
-             */
-            displayName: string;
-            /**
-             * @description API Key（将被加密存储）
-             * @example sk-...
-             */
-            apiKey: string;
-            /**
-             * @description 自定义端点（DeepSeek/GLM/Azure 必填）
-             * @example https://api.deepseek.com/v1
-             */
-            baseUrl?: string;
-            /**
-             * @description OpenAI Organization ID
-             * @example org-xxx
-             */
-            organizationId?: string;
-            /**
-             * @description 非敏感附加配置
-             * @example {
-             *       "timeout": 30000
-             *     }
-             */
-            metadata?: {
-                [key: string]: unknown;
-            };
-        };
-        UpdateProviderConfigDto: {
-            /**
-             * @description 显示名称（同类型内唯一，与同类型其他槽位重名时返回 400）
-             * @example OpenAI Production
-             */
-            displayName?: string;
-            /** @description API Key（可选，不更新则留空） */
-            apiKey?: string;
-            /** @description 自定义端点 */
-            baseUrl?: string;
-            /** @description OpenAI Organization ID */
-            organizationId?: string;
-            /**
-             * @description 是否启用
-             * @example true
-             */
-            enabled?: boolean;
-            /** @description 非敏感附加配置 */
-            metadata?: {
-                [key: string]: unknown;
-            };
-        };
-        DeleteProviderResponseDto: {
-            /** @description 删除成功标记 */
-            success: boolean;
-        };
-        ValidateProviderDto: {
-            /**
-             * @description Provider 类型
-             * @example openai
-             * @enum {string}
-             */
-            provider: "openai" | "anthropic" | "gemini" | "deepseek" | "glm" | "opencode" | "opencode-go";
-            /**
-             * @description API Key
-             * @example sk-...
-             */
-            apiKey: string;
-            /** @description 自定义端点 */
-            baseUrl?: string;
-            /** @description 自定义端点 */
-            organizationId?: string;
-            /** @description 已保存配置记录 ID——校验通过时同步该记录在线状态为 connected */
-            providerConfigId?: string;
-        };
-        ValidateProviderResponseDto: {
-            /** @description 是否有效 */
-            valid: boolean;
-            /**
-             * @description 可用模型列表
-             * @example [
-             *       "gpt-4o",
-             *       "gpt-4o-mini"
-             *     ]
-             */
-            models?: string[];
-            /**
-             * @description 错误信息
-             * @example Invalid API key
-             */
-            error?: string;
-        };
-        ValidateModelDto: {
-            /**
-             * @description Provider 类型
-             * @example opencode-go
-             * @enum {string}
-             */
-            provider: "openai" | "anthropic" | "gemini" | "deepseek" | "glm" | "opencode" | "opencode-go";
-            /**
-             * @description 待实测的模型名（用户在内置模型卡选择的模型）
-             * @example deepseek-v4.1-flash
-             */
-            model: string;
-        };
-        DetectModelsResponseDto: {
-            /** @description 探测到的模型名列表 */
-            models: string[];
-            /** @description 是否已覆盖同步到 AIModelConfig（查询结果为空时 false） */
-            synced: boolean;
-        };
-        ProviderBalanceWindowDto: {
-            /**
-             * @description 周期（归一化：5h / day / week / month）
-             * @example 5h
-             */
-            period: string;
-            /**
-             * @description 已用量（token 数或金额，视厂家返回而定）
-             * @example 1200000
-             */
-            used?: Record<string, never> | null;
-            /**
-             * @description 限额（token 数或金额）
-             * @example 5000000
-             */
-            limit?: Record<string, never> | null;
-            /** @description 剩余额度 */
-            remaining?: Record<string, never> | null;
-            /**
-             * @description 已用百分比（0-100；厂家仅返回百分比时提供，此时 used/limit 为 null）
-             * @example 20
-             */
-            percent?: Record<string, never> | null;
-            /** @description 窗口重置时间（厂家原样返回） */
-            resetsAt?: Record<string, never> | null;
-        };
-        ProviderBalanceResponseDto: {
-            /**
-             * @description 余额类型：prepaid=充值型（单余额）/ subscription=套餐型（限额窗口）/ unknown
-             * @example prepaid
-             * @enum {string}
-             */
-            type: "prepaid" | "subscription" | "unknown";
-            /**
-             * @description 币种（充值型，如 CNY）
-             * @example CNY
-             */
-            currency?: Record<string, never> | null;
-            /**
-             * @description 剩余余额（充值型）
-             * @example 110
-             */
-            balance?: Record<string, never> | null;
-            /**
-             * @description 赠送余额累计（充值型，可作进度条分母）
-             * @example 10
-             */
-            grantedBalance?: Record<string, never> | null;
-            /**
-             * @description 充值余额累计（充值型，可作进度条分母）
-             * @example 100.55
-             */
-            toppedUpBalance?: Record<string, never> | null;
-            /** @description 账户是否可用（DeepSeek is_available） */
-            isAvailable?: Record<string, never> | null;
-            /** @description 限额窗口（套餐型：5h/周/月等；充值型为空数组） */
-            windows: components["schemas"]["ProviderBalanceWindowDto"][];
-        };
-        PricingSourceStatusDto: {
-            /** @description 价目数据是否可用（至少成功拉取过一次） */
-            available: boolean;
-            /** @description 上次成功拉取时间（ISO，未拉取为 null） */
-            fetchedAt?: string | null;
-            /** @description 缓存是否过期（超过 TTL 24h 或从未加载） */
-            stale: boolean;
-            /** @description 覆盖厂家数 */
-            providerCount: number;
-            /** @description 覆盖模型数 */
-            modelCount: number;
-            /** @description 数据源地址 */
-            source: string;
-            /** @description 最近一次拉取失败原因（成功后清空） */
-            error?: string | null;
-        };
-        QuickJudgeSettingsResponseDto: {
-            /** @description 是否启用 AI 快速判断通道（默认关） */
-            enabled: boolean;
-            /** @description AIProviderConfig 槽位名（key 解密来源） */
-            provider: string;
-            /** @description 判断模型固定版本号（忌 latest 别名漂移） */
-            model: string;
-            /** @description System One 网关 base URL */
-            baseUrl: string;
-            /** @description 单次判断超时（毫秒） */
-            timeoutMs: number;
-            /** @description 每场景介入开关（扩展批）：键=场景 ID，值仅认显式 false=用户禁用该介入点；未配置=true 均视为跟随总开关 */
-            scenarios: Record<string, never>;
-        };
-        UpdateQuickJudgeSettingsDto: {
-            /** @description 是否启用（缺省不改） */
-            enabled?: boolean;
-            /** @description 每场景介入开关（增量合并：传键覆盖、未传键保留；仅布尔值键生效） */
-            scenarios?: Record<string, never>;
-            /** @description AIProviderConfig 槽位名（空串回落缺省） */
-            provider?: string;
-            /** @description 判断模型版本（空串回落缺省） */
-            model?: string;
-            /** @description 网关 base URL（空串回落缺省） */
-            baseUrl?: string;
-        };
-        QuickJudgeLogItemDto: {
-            id: string;
-            /** @description 判断场景 ID */
-            scenario: string;
-            /** @description 判定模型（响应回显版本） */
-            model: string;
-            provider: string;
-            promptTokens: number;
-            completionTokens: number;
-            totalTokens: number;
-            /** @description 本次调用的问题数 */
-            questions: number;
-            /** @description 答案摘要：问题 ID → { value, confidence }（noul/score 为数值，choice 为选项 ID） */
-            answers: Record<string, never>;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        QuickJudgeLogsResponseDto: {
-            items: components["schemas"]["QuickJudgeLogItemDto"][];
-            total: number;
-            page: number;
-            pageSize: number;
-        };
-        DefaultModelResponseDto: {
-            /**
-             * @description Provider 类型（未设置时为 null）
-             * @example deepseek
-             * @enum {string|null}
-             */
-            provider?: "openai" | "anthropic" | "gemini" | "deepseek" | "glm" | "opencode" | "opencode-go" | null;
-            /**
-             * @description 模型名（未设置时为 null）
-             * @example deepseek-chat
-             */
-            model?: Record<string, never> | null;
-        };
-        SetDefaultModelDto: {
-            /**
-             * @description Provider 类型（须为已配置且启用的厂家）
-             * @example deepseek
-             * @enum {string}
-             */
-            provider: "openai" | "anthropic" | "gemini" | "deepseek" | "glm" | "opencode" | "opencode-go";
-            /**
-             * @description 模型名（不做白名单校验，允许自填新模型）
-             * @example deepseek-chat
-             */
-            model: string;
-        };
-        AssignIssueResponseDto: {
-            /** @description 任务 ID */
-            issueId: string;
-            /** @description 创建/绑定的执行 ID */
-            executionRunId?: string;
-            /** @description 结果状态：dispatched | assigned（派发失败降级） */
-            status: string;
-            /** @description 审计黄牌警告（审计 red 不阻断） */
-            auditWarning?: string;
-            /** @description 派发失败原因 */
-            dispatchError?: string;
-        };
-        AssistantConversationListItemDto: {
-            id: string;
-            /** @description 会话标题 */
-            title?: string | null;
-            /** @description 归属项目 ID */
-            projectId?: string | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 消息条数 */
-            messageCount: number;
-        };
-        AssistantCreateConversationDto: {
-            /** @description Project scope; omit for workspace-level session */
-            projectId?: string;
-        };
-        AssistantCreateConversationResponseDto: {
-            /** @description 新会话 ID */
-            conversationId: string;
-            /** @description 归属项目 ID */
-            projectId?: string | null;
-            /** @description 消息列表（新会话为空） */
-            messages: string[];
-        };
-        AssistantMessageDto: {
-            id: string;
-            /** @description 角色：user | assistant | system */
-            role: string;
-            /** @description 内容 */
-            content: string;
-            /** @description 模型名（cli:<provider> / LLM 模型） */
-            modelName?: string | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-        };
-        AssistantCurrentConversationResponseDto: {
-            /** @description 当前会话 ID */
-            conversationId: string;
-            /** @description 归属项目 ID */
-            projectId?: string | null;
-            /** @description 会话记忆的模型选择（cli / cli:<providerId> / 模型名） */
-            model?: string | null;
-            /** @description 最近消息 */
-            messages: components["schemas"]["AssistantMessageDto"][];
-        };
-        AssistantViewingDto: {
-            /**
-             * @description Entity type currently viewed on the left side
-             * @enum {string}
-             */
-            type: "task" | "bug" | "document" | "repository" | "member" | "project";
-            /** @description Entity id */
-            id: string;
-            /** @description Display title (best effort) */
-            title?: string;
-        };
-        AssistantSendMessageDto: {
-            /** @description User message content */
-            content: string;
-            /** @description Project scope; omit for workspace-level session */
-            projectId?: string;
-            /** @description Target conversation; omit to use current */
-            conversationId?: string;
-            /** @description Model choice: cli | cli:<providerId> | llm:<provider> | <model name>; omit to reuse conversation memory */
-            model?: string;
-            /** @description Currently-viewed entity to inject as context */
-            viewing?: components["schemas"]["AssistantViewingDto"];
-        };
-        AssistantSendMessageResponseDto: {
-            /** @description 会话 ID */
-            conversationId: string;
-            /** @description 响应模式：sync（LLM）/ runtime（CLI 桥） */
-            mode: string;
-            /** @description sync 模式：助手回复消息 */
-            message?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description runtime 模式：执行 ID */
-            executionRunId?: string;
-            /** @description runtime 模式：运行时节点 ID */
-            runtimeId?: string;
-            /** @description runtime 模式：派发状态 */
-            status?: string;
-        };
-        AssistantDispatchDto: {
-            /** @description Instruction to execute on the CLI runtime */
-            content: string;
-            /** @description Project scope (required for execution) */
-            projectId: string;
-        };
-        AssistantDispatchResponseDto: {
-            /** @description 执行 ID */
-            executionRunId: string;
-            /** @description 运行时节点 ID */
-            runtimeId: string;
-            /** @description 派发状态（初始 pending） */
-            status: string;
-        };
-        AssistantSilentDto: {
-            /** @description Silent scenario name registered on the server（真相源 = assistant-silent.service.ts 的 SILENT_SCENARIOS 注册表；此处不复列，避免清单随注册表漂移）。未知场景返回 400 并列出全部可用名 */
-            scenario: string;
-            /** @description Project scope for the request */
-            projectId?: string;
-            /** @description Free-form page context passed to the scenario builder */
-            context?: {
-                [key: string]: unknown;
-            };
-        };
-        AssistantSilentUsageDto: {
-            /** @description 输入 token */
-            promptTokens: number;
-            /** @description 输出 token */
-            completionTokens: number;
-            /** @description 总 token */
-            totalTokens: number;
-            /** @description 预估费用（USD）；null = 估价口径不可用（≠ 0） */
-            costUsd?: number | null;
-            /** @description 实际使用的模型 */
-            model?: string;
-            /** @description 本次静默调用耗时（毫秒） */
-            durationMs: number;
-        };
-        AssistantSilentResponseDto: {
-            /** @description 场景名 */
-            scenario: string;
-            /** @description 场景结构化 JSON 结果（按 scenario 各自 schema） */
-            data: {
-                [key: string]: unknown;
-            };
-            /** @description 本次调用的 token/成本/耗时。**provider 未上报 token 时整个字段缺席**（不补 0——「没上报」与「没花钱」不是一回事） */
-            usage?: components["schemas"]["AssistantSilentUsageDto"];
-        };
-        CreateDocumentDto: {
-            /**
-             * @description Document title
-             * @example API Design Document
-             */
-            title: string;
-            /** @description Document content in Markdown */
-            content?: string;
-            /** @description Document summary */
-            summary?: string;
-            /**
-             * @description Document category
-             * @default custom
-             * @enum {string}
-             */
-            category: "requirement" | "analysis" | "design" | "api" | "testing" | "guide" | "custom";
-            /** @description Folder ID for organization */
-            folderId?: string;
-            /** @description Associated project ID */
-            projectId?: string;
-            /** @description Tags for the document */
-            tags?: string[];
-        };
-        DocumentFolderResponseDto: {
-            /** @description 文件夹 ID */
-            id: string;
-            /** @description 文件夹名 */
-            name: string;
-            /** @description 父文件夹 ID */
-            parentId?: string | null;
-            /** @description 项目 ID（未绑定为 null） */
-            projectId?: string | null;
-            /** @description 排序序号 */
-            order: number;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-        };
-        DocumentProjectSummaryDto: {
-            /** @description 项目 ID */
-            id: string;
-            /** @description 项目名 */
-            name: string;
-            /** @description 项目颜色（仅 findOne 返回） */
-            color?: string | null;
-            /** @description 项目代码（ordo:// 命名空间，仅 findOne 返回） */
-            projectCode?: string | null;
-        };
-        DocumentResponseDto: {
-            /** @description 文档 ID */
-            id: string;
-            /** @description 标题 */
-            title: string;
-            /** @description 正文（markdown） */
-            content: string;
-            /** @description 摘要 */
-            summary?: string | null;
-            /**
-             * @description 文档分类
-             * @enum {string}
-             */
-            category: "requirement" | "analysis" | "design" | "api" | "testing" | "guide" | "custom";
-            /**
-             * @description 文档状态
-             * @enum {string}
-             */
-            status: "draft" | "reviewing" | "published" | "rejected";
-            /** @description 文件夹 ID */
-            folderId?: string | null;
-            /** @description 项目 ID */
-            projectId?: string | null;
-            /** @description 作者 User ID */
-            authorId: string;
-            /** @description 字数 */
-            wordCount: number;
-            /** @description 软删标记 */
-            isDeleted: boolean;
-            /** @description 删除时间（ISO） */
-            deletedAt?: string | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 发布时间（ISO） */
-            publishedAt?: string | null;
-            /**
-             * @description 治理角色（契约与文档知识层 v2 纪要 §10；null=未治理）
-             * @enum {string|null}
-             */
-            docRole?: "charter" | "spec" | "design" | "decision" | "release-log" | "reference" | null;
-            /** @description ordo:// 稳定短号（D{seq}，DocRegistry 回填） */
-            shortId?: string | null;
-            /** @description 所属文件夹（列表场景仅含 id/name） */
-            folder?: components["schemas"]["DocumentFolderResponseDto"] | null;
-            /** @description 所属项目摘要 */
-            project?: components["schemas"]["DocumentProjectSummaryDto"];
-        };
-        DocumentCountDto: {
-            /** @description 章节数（仅列表返回） */
-            sections?: number;
-            /** @description 版本数 */
-            versions: number;
-            /** @description 任务关联数 */
-            links: number;
-        };
-        DocumentListItemDto: {
-            /** @description 文档 ID */
-            id: string;
-            /** @description 标题 */
-            title: string;
-            /** @description 正文（markdown） */
-            content: string;
-            /** @description 摘要 */
-            summary?: string | null;
-            /**
-             * @description 文档分类
-             * @enum {string}
-             */
-            category: "requirement" | "analysis" | "design" | "api" | "testing" | "guide" | "custom";
-            /**
-             * @description 文档状态
-             * @enum {string}
-             */
-            status: "draft" | "reviewing" | "published" | "rejected";
-            /** @description 文件夹 ID */
-            folderId?: string | null;
-            /** @description 项目 ID */
-            projectId?: string | null;
-            /** @description 作者 User ID */
-            authorId: string;
-            /** @description 字数 */
-            wordCount: number;
-            /** @description 软删标记 */
-            isDeleted: boolean;
-            /** @description 删除时间（ISO） */
-            deletedAt?: string | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 发布时间（ISO） */
-            publishedAt?: string | null;
-            /**
-             * @description 治理角色（契约与文档知识层 v2 纪要 §10；null=未治理）
-             * @enum {string|null}
-             */
-            docRole?: "charter" | "spec" | "design" | "decision" | "release-log" | "reference" | null;
-            /** @description ordo:// 稳定短号（D{seq}，DocRegistry 回填） */
-            shortId?: string | null;
-            /** @description 所属文件夹摘要（仅 id/name） */
-            folder?: components["schemas"]["DocumentFolderResponseDto"];
-            /** @description 所属项目摘要（仅 id/name） */
-            project?: components["schemas"]["DocumentProjectSummaryDto"];
-            /** @description 章节/版本/关联计数 */
-            _count: components["schemas"]["DocumentCountDto"];
-        };
-        DocumentPageMetaDto: {
-            /** @description 当前页码（从 1 起） */
-            page: number;
-            /** @description 每页条数 */
-            pageSize: number;
-            /** @description 总条数 */
-            total: number;
-            /** @description 总页数 */
-            totalPages: number;
-        };
-        DocumentPageResponseDto: {
-            /** @description 当前页文档 */
-            data: components["schemas"]["DocumentListItemDto"][];
-            /** @description 分页信息 */
-            meta: components["schemas"]["DocumentPageMetaDto"];
-        };
-        DocumentRecentItemDto: {
-            /** @description 文档 ID */
-            id: string;
-            /** @description 标题 */
-            title: string;
-            /**
-             * @description 文档状态
-             * @enum {string}
-             */
-            status: "draft" | "reviewing" | "published" | "rejected";
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-        };
-        DocumentStatsResponseDto: {
-            /** @description 文档总数 */
-            total: number;
-            /** @description 按状态计数（key=status，value=数量） */
-            byStatus: {
-                [key: string]: number;
-            };
-            /** @description 按分类计数（key=category，value=数量） */
-            byCategory: {
-                [key: string]: number;
-            };
-            /** @description 最近更新 5 篇 */
-            recent: components["schemas"]["DocumentRecentItemDto"][];
-        };
-        DocumentSectionResponseDto: {
-            /** @description 章节 ID */
-            id: string;
-            /** @description 文档 ID */
-            documentId: string;
-            /** @description 章节标题 */
-            title: string;
-            /** @description 标题级别 1-6（对应 h1-h6） */
-            level: number;
-            /** @description 锚点标识 */
-            anchor: string;
-            /** @description 章节内容（markdown） */
-            content?: string | null;
-            /** @description 排序序号 */
-            order: number;
-            /** @description 父章节 ID */
-            parentId?: string | null;
-            /** @description 字数 */
-            wordCount: number;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-        };
-        DocumentDetailResponseDto: {
-            /** @description 文档 ID */
-            id: string;
-            /** @description 标题 */
-            title: string;
-            /** @description 正文（markdown） */
-            content: string;
-            /** @description 摘要 */
-            summary?: string | null;
-            /**
-             * @description 文档分类
-             * @enum {string}
-             */
-            category: "requirement" | "analysis" | "design" | "api" | "testing" | "guide" | "custom";
-            /**
-             * @description 文档状态
-             * @enum {string}
-             */
-            status: "draft" | "reviewing" | "published" | "rejected";
-            /** @description 文件夹 ID */
-            folderId?: string | null;
-            /** @description 项目 ID */
-            projectId?: string | null;
-            /** @description 作者 User ID */
-            authorId: string;
-            /** @description 字数 */
-            wordCount: number;
-            /** @description 软删标记 */
-            isDeleted: boolean;
-            /** @description 删除时间（ISO） */
-            deletedAt?: string | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 发布时间（ISO） */
-            publishedAt?: string | null;
-            /**
-             * @description 治理角色（契约与文档知识层 v2 纪要 §10；null=未治理）
-             * @enum {string|null}
-             */
-            docRole?: "charter" | "spec" | "design" | "decision" | "release-log" | "reference" | null;
-            /** @description ordo:// 稳定短号（D{seq}，DocRegistry 回填） */
-            shortId?: string | null;
-            /** @description 所属文件夹（完整字段） */
-            folder?: components["schemas"]["DocumentFolderResponseDto"] | null;
-            /** @description 所属项目（含 color） */
-            project?: components["schemas"]["DocumentProjectSummaryDto"];
-            /** @description 章节列表（按 order 升序） */
-            sections: components["schemas"]["DocumentSectionResponseDto"][];
-            /** @description 版本/关联计数 */
-            _count: components["schemas"]["DocumentCountDto"];
-            /** @description published 冻结快照版本 ID（spec 双版本，v2 纪要 §10；验收/引用面证据版本） */
-            publishedVersionId?: string | null;
-        };
-        UpdateDocumentDto: {
-            /** @description Document title */
-            title?: string;
-            /** @description Document content in Markdown */
-            content?: string;
-            /** @description Document summary */
-            summary?: string;
-            /**
-             * @description Document category
-             * @enum {string}
-             */
-            category?: "requirement" | "analysis" | "design" | "api" | "testing" | "guide" | "custom";
-            /**
-             * @description Document status
-             * @enum {string}
-             */
-            status?: "draft" | "reviewing" | "published" | "rejected";
-            /** @description Folder ID for organization */
-            folderId?: string;
-            /** @description Tags for the document */
-            tags?: string[];
-        };
-        CreateFolderDto: {
-            /** @description Folder name */
-            name?: string;
-            /** @description Parent folder ID for nested folders */
-            parentId?: string;
-            /** @description Associated project ID */
-            projectId?: string;
-            /** @description Sort order */
-            order?: number;
-        };
-        DocumentFolderCountDto: {
-            /** @description 文件夹内文档数（含已删除） */
-            documents: number;
-            /** @description 子文件夹数 */
-            children: number;
-        };
-        DocumentFolderListItemDto: {
-            /** @description 文件夹 ID */
-            id: string;
-            /** @description 文件夹名 */
-            name: string;
-            /** @description 父文件夹 ID */
-            parentId?: string | null;
-            /** @description 项目 ID（未绑定为 null） */
-            projectId?: string | null;
-            /** @description 排序序号 */
-            order: number;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 文档/子文件夹计数 */
-            _count: components["schemas"]["DocumentFolderCountDto"];
-        };
-        DocumentFolderTreeNodeDto: {
-            /** @description 文件夹 ID */
-            id: string;
-            /** @description 文件夹名 */
-            name: string;
-            /** @description 父文件夹 ID */
-            parentId?: string | null;
-            /** @description 项目 ID（未绑定为 null） */
-            projectId?: string | null;
-            /** @description 排序序号 */
-            order: number;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 文档/子文件夹计数 */
-            _count: components["schemas"]["DocumentFolderCountDto"];
-            /** @description 子文件夹（按 parentId 嵌套，叶子为空数组） */
-            children: components["schemas"]["DocumentFolderTreeNodeDto"][];
-        };
-        DocumentFolderDocSummaryDto: {
-            /** @description 文档 ID */
-            id: string;
-            /** @description 标题 */
-            title: string;
-            /** @description 分类 */
-            category: string;
-            /** @description 状态 */
-            status: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-        };
-        DocumentFolderDetailResponseDto: {
-            /** @description 文件夹 ID */
-            id: string;
-            /** @description 文件夹名 */
-            name: string;
-            /** @description 父文件夹 ID */
-            parentId?: string | null;
-            /** @description 项目 ID（未绑定为 null） */
-            projectId?: string | null;
-            /** @description 排序序号 */
-            order: number;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 父文件夹 */
-            parent?: components["schemas"]["DocumentFolderResponseDto"] | null;
-            /** @description 子文件夹（含 _count，按 order 升序） */
-            children: components["schemas"]["DocumentFolderListItemDto"][];
-            /** @description 文件夹内文档摘要（不含已删除，按更新时间倒序） */
-            documents: components["schemas"]["DocumentFolderDocSummaryDto"][];
-            /** @description 文档/子文件夹计数 */
-            _count: components["schemas"]["DocumentFolderCountDto"];
-        };
-        UpdateFolderDto: {
-            /** @description Folder name */
-            name?: string;
-            /** @description Parent folder ID for nested folders */
-            parentId?: string;
-            /** @description Sort order */
-            order?: number;
-        };
-        SubmitApprovalDto: {
-            /** @description Comment when submitting for review */
-            comment?: string;
-        };
-        ApprovalDocumentSummaryDto: {
-            id: string;
-            title: string;
-            /** @description 文档正文（仅审批详情返回） */
-            content?: string | null;
-            /** @description 文档作者用户 ID */
-            authorId: string;
-            /** @description 文档状态（draft / reviewing / published …） */
-            status: string;
-        };
-        ApprovalResponseDto: {
-            id: string;
-            documentId: string;
-            /**
-             * @description 审批状态
-             * @enum {string}
-             */
-            status: "pending" | "approved" | "rejected";
-            /** @description 提交人用户 ID */
-            submitterId: string;
-            /** @description 审批人用户 ID（未审批为 null） */
-            approverId?: string | null;
-            comment?: string | null;
-            /** @description 审批时文档版本号 */
-            version?: string | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 解决时间（ISO，未解决为 null） */
-            resolvedAt?: string | null;
-            /** @description 关联文档投影（提交/解决操作不返回） */
-            document?: components["schemas"]["ApprovalDocumentSummaryDto"];
-        };
-        DocumentMemberSummaryDto: {
-            id: string;
-            /**
-             * @description 成员类型
-             * @enum {string}
-             */
-            type: "human" | "ai_agent";
-            displayName: string;
-            handle?: string | null;
-            avatarUrl?: string | null;
-        };
-        DocumentAuthorResponseDto: {
-            id: string;
-            documentId: string;
-            memberId: string;
-            /**
-             * @description 作者角色
-             * @enum {string}
-             */
-            role: "author" | "contributor";
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 成员摘要（仅列表接口返回） */
-            member?: components["schemas"]["DocumentMemberSummaryDto"];
-        };
-        AddDocumentAuthorDto: {
-            documentId: string;
-            memberId: string;
-            /** @enum {string} */
-            role?: "author" | "co_author" | "reviewer";
-        };
-        DocumentReviewerResponseDto: {
-            id: string;
-            documentId: string;
-            memberId: string;
-            /**
-             * @description 审阅角色
-             * @default reviewer
-             */
-            role: string;
-            /**
-             * @description 审阅状态
-             * @enum {string}
-             */
-            status: "pending" | "approved" | "rejected";
-            /** @description 审阅时间（ISO，未审阅为 null） */
-            reviewedAt?: string | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 成员摘要（仅列表接口返回） */
-            member?: components["schemas"]["DocumentMemberSummaryDto"];
-        };
-        AddDocumentReviewerDto: {
-            documentId: string;
-            memberId: string;
-            comment?: string;
-        };
-        UpdateDocumentReviewerDto: {
-            /** @enum {string} */
-            status: "pending" | "approved" | "rejected" | "skipped";
-            comment?: string;
-        };
-        DocumentTaskLinkAssigneeResponseDto: {
-            id: string;
-            /** @description 文档-任务关联 ID */
-            documentTaskLinkId: string;
-            memberId: string;
-            /**
-             * @description 负责人角色
-             * @default assignee
-             */
-            role: string;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 成员摘要（仅列表接口返回） */
-            member?: components["schemas"]["DocumentMemberSummaryDto"];
-        };
-        AddDocTaskLinkAssigneeDto: {
-            documentTaskLinkId: string;
-            memberId: string;
-            /** @enum {string} */
-            role?: "owner" | "contributor";
-        };
-        RevisionImpactStatusResponseDto: {
-            /**
-             * @description 修订影响状态
-             * @enum {string}
-             */
-            status: "none" | "pending_decision" | "applied" | "dismissed";
-            /** @description 关联决策卡（提案）ID */
-            proposalId?: string;
-            /** @description 受影响任务数 */
-            issueCount?: number;
-            /** @description 受影响验收标准数 */
-            criteriaCount?: number;
-            /** @description 影响分析时间（ISO） */
-            analyzedAt?: string;
-            /** @description 本次读取收敛时实际置为待复核的标准条数（仅 applied） */
-            appliedCount?: number;
-            /** @description 补充说明 */
-            detail?: string;
-        };
-        RevisionImpactAnalyzeResponseDto: {
-            /**
-             * @description 分析结果
-             * @enum {string}
-             */
-            status: "created" | "skipped" | "not_applicable";
-            /** @description 决策卡（提案）ID（created/skipped 时） */
-            proposalId?: string;
-            /** @description 受影响任务数 */
-            issueCount?: number;
-            /** @description 受影响验收标准数 */
-            criteriaCount?: number;
-            /** @description 未创建原因（not_applicable/skipped） */
-            reason?: string;
-        };
-        DocumentSectionTreeNodeDto: {
-            /** @description 章节 ID */
-            id: string;
-            /** @description 文档 ID */
-            documentId: string;
-            /** @description 章节标题 */
-            title: string;
-            /** @description 标题级别 1-6（对应 h1-h6） */
-            level: number;
-            /** @description 锚点标识 */
-            anchor: string;
-            /** @description 章节内容（markdown） */
-            content?: string | null;
-            /** @description 排序序号 */
-            order: number;
-            /** @description 父章节 ID */
-            parentId?: string | null;
-            /** @description 字数 */
-            wordCount: number;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 子章节（按 parentId 嵌套） */
-            children: components["schemas"]["DocumentSectionTreeNodeDto"][];
-        };
-        SectionRefreshResponseDto: {
-            /** @description 重建的章节数量 */
-            count: number;
-        };
-        DocumentTaskLinkDto: {
-            /** @description 关联 ID */
-            id: string;
-            /** @description 文档 ID（章节级关联为 null） */
-            documentId: string | null;
-            /** @description 章节 ID（文档级关联为 null） */
-            sectionId: string | null;
-            /** @description 关联任务 ID */
-            issueId: string;
-            /** @description 所属项目 ID */
-            projectId: string;
-            /**
-             * @description 链接类型
-             * @enum {string}
-             */
-            linkType: "references" | "blocks" | "relates" | "implements";
-            /** @description 备注 */
-            note: string | null;
-            /** @description 创建人 ID */
-            createdBy: string;
-            /** @description 创建时间（ISO 8601） */
-            createdAt: string;
-            /** @description 更新时间（ISO 8601） */
-            updatedAt: string;
-        };
-        DocumentTaskLinkStatsDto: {
-            /** @description 关联总数 */
-            totalLinks: number;
-            /** @description 按链接类型计数 */
-            byType: {
-                [key: string]: number;
-            };
-            /** @description 按项目计数 */
-            byProject: {
-                [key: string]: number;
-            };
-        };
-        DocumentLinkSectionInfoDto: {
-            /** @description 章节 ID */
-            id: string;
-            /** @description 章节标题 */
-            title: string;
-            /** @description 锚点 */
-            anchor: string | null;
-            /** @description 排序序号 */
-            order: number;
-            /** @description 标题层级 */
-            level: number;
-        };
-        DocumentLinkSectionGroupDto: {
-            /** @description 章节 ID */
-            sectionId: string;
-            /** @description 章节摘要 */
-            section: components["schemas"]["DocumentLinkSectionInfoDto"];
-            /** @description 该章节下的关联列表（无关联为空数组） */
-            links: components["schemas"]["DocumentTaskLinkDto"][];
-        };
-        BatchCreateLinksResponseDto: {
-            /** @description 成功创建的关联数量 */
-            count: number;
-        };
-        DocumentVersionDto: {
-            /** @description 版本 ID */
-            id: string;
-            /** @description 文档 ID */
-            documentId: string;
-            /**
-             * @description 版本号（semver 或自定义标签）
-             * @example 1.0.0
-             */
-            version: string;
-            /** @description 版本内容（Markdown 全文） */
-            content: string;
-            /** @description 目录结构 JSON（MarkdownParser 的 tableOfContents 序列化） */
-            sectionsJson: string | null;
-            /** @description 版本说明 */
-            summary: string | null;
-            /** @description 字数统计 */
-            wordCount: number;
-            /** @description 创建人 ID */
-            createdBy: string;
-            /** @description 创建时间（ISO 8601） */
-            createdAt: string;
-        };
-        DocumentVersionStatsDto: {
-            /** @description 版本总数 */
-            totalVersions: number;
-            /** @description 最新版本号 */
-            latestVersion: string | null;
-            /** @description 最早版本号 */
-            oldestVersion: string | null;
-            /** @description 最新与最早版本的字数差 */
-            wordCountChange: number;
-        };
-        DocumentReferenceResponseDto: {
-            id: string;
-            sourceType: string;
-            sourceId: string;
-            documentId: string;
-            sectionId: string | null;
-            anchor: string | null;
-            context: string | null;
-            createdBy: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ReferenceStatsResponseDto: {
-            totalReferences: number;
-            /** @description 按来源类型分组的引用计数 */
-            bySourceType: {
-                [key: string]: number;
-            };
-        };
-        ParsedReferenceResponseDto: {
-            documentId: string;
-            sectionId: string;
-            anchor: string;
-        };
-        GeneratedReferenceResponseDto: {
-            reference: string;
-        };
-        StorageConfigResponseDto: {
-            basePath: string;
-            autoSync: boolean;
-            syncOnUpdate: boolean;
-            /** @enum {string} */
-            fileExtension: "md" | "mdx";
-            defaultSubfolder: string;
-            forceFileSync: boolean;
-        };
-        DefaultPathResponseDto: {
-            path: string;
-        };
-        StoredFileMetaResponseDto: {
-            documentId: string;
-            fileName: string;
-            fullPath: string;
-            size: number;
-            /** Format: date-time */
-            modifiedAt: string;
-        };
-        DocumentContentResponseDto: {
-            content: string;
-        };
-        DeletedResponseDto: {
-            deleted: boolean;
-        };
-        SyncWarningResponseDto: {
-            documentId: string;
-            lastError: string;
-            attempts: number;
-            /** Format: date-time */
-            firstFailedAt: string;
-            /** Format: date-time */
-            lastAttemptAt: string;
-            resolvedPath: string;
-        };
-        ClearedResponseDto: {
-            cleared: boolean;
-        };
-        DocumentTagDto: {
-            /** @description 标签 ID */
-            id: string;
-            /** @description 所属项目 ID（全局标签为 null） */
-            projectId: string | null;
-            /** @description 标签名 */
-            name: string;
-            /** @description 颜色 */
-            color: string | null;
-            /** @description 描述 */
-            description: string | null;
-            /**
-             * @description 标签归属功能域：project | task | bug | document
-             * @example document
-             */
-            resourceType: string;
-            /** @description 创建时间（ISO 8601） */
-            createdAt: string;
-            /** @description 创建人 ID */
-            createdBy: string | null;
-            /** @description 扩展元数据 */
-            metadata: {
-                [key: string]: unknown;
-            } | null;
-        };
-        DocumentTagListResponseDto: {
-            /** @description 标签列表 */
-            data: components["schemas"]["DocumentTagDto"][];
-        };
-        DocumentTagResponseDto: {
-            /** @description 标签 */
-            data: components["schemas"]["DocumentTagDto"];
-        };
-        DocumentTagDeleteResponseDto: {
-            /** @description 被删除标签的 ID */
-            data: {
-                id?: string;
-            };
-        };
         MailOutboxDto: {
             id: string;
             /** @description 收件人 */
@@ -13632,503 +8366,6 @@ export interface components {
         MailSmtpStatusDto: {
             /** @description 是否已配置 SMTP */
             smtpConfigured: boolean;
-        };
-        MemoryAtomDto: {
-            id: string;
-            /** @description 命名空间：global | project:{id} */
-            scope: string;
-            /** @description 记忆类型 */
-            type: string;
-            /** @description 正文 */
-            content: string;
-            /** @description 置信度 0-1 */
-            confidence: number;
-            /** @description 关联实体 */
-            refs?: {
-                [key: string]: unknown;
-            };
-            /** @description 溯源事件/消息 ID */
-            sourceEventId?: string;
-            /** @description digest | manual | tool */
-            sourceType?: string;
-            /** @description 生命周期 */
-            lifecycle: string;
-            /** @description 是否钉住 */
-            pinned: boolean;
-            /** @description 召回命中次数 */
-            hits: number;
-            /** @description 最近被召回时间（ISO） */
-            lastUsedAt?: string;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-        };
-        MemoryBriefCountsDto: {
-            /** @description 该 scope 记忆总数 */
-            total: number;
-            /** @description working 生命周期数量 */
-            working: number;
-        };
-        MemoryBriefResponseDto: {
-            /** @description 召回命名空间：global | project:{id} */
-            scope: string;
-            /** @description 钉住的记忆（最多 5 条） */
-            pinned: components["schemas"]["MemoryAtomDto"][];
-            /** @description 最新 working 记忆（最多 8 条） */
-            recent: components["schemas"]["MemoryAtomDto"][];
-            counts: components["schemas"]["MemoryBriefCountsDto"];
-        };
-        MemoryListResponseDto: {
-            /** @description 记忆原子列表（含 archived，不含 pruned） */
-            items: components["schemas"]["MemoryAtomDto"][];
-            /** @description 符合条件的总数 */
-            total: number;
-        };
-        CreateMemoryDto: {
-            /** @description 项目域（不传为 global 用户全局档案） */
-            projectId?: string;
-            /**
-             * @description 记忆类型
-             * @enum {string}
-             */
-            type: "preference" | "conclusion" | "summary" | "relationship" | "capability" | "knowledge";
-            /** @description 记忆正文（原子：一条一个事实/偏好/结论） */
-            content: string;
-            /** @description 置信度 0-1（默认 0.8） */
-            confidence?: number;
-            /** @description 关联实体 [{kind,id}]（task/decision/member/document...） */
-            refs?: {
-                /** @description 实体类型：task / decision / member / document ... */
-                kind: string;
-                /** @description 实体 ID */
-                id: string;
-            }[];
-        };
-        ExpertiseDomainDto: {
-            /** @description 领域 key */
-            domain: string;
-            /**
-             * @description 解释密度：detailed=完整知识夹层；terse=只给术语索引；suppressed=不解释
-             * @enum {string}
-             */
-            level: "detailed" | "terse" | "suppressed";
-            /** @description 连续忽略次数（≥3 自动降密度） */
-            ignoreCount: number;
-            /** @description 最近信号时间（ISO） */
-            updatedAt?: string | null;
-        };
-        ExpertiseResponseDto: {
-            /** @description 各领域档位（无记录=默认 detailed） */
-            domains: components["schemas"]["ExpertiseDomainDto"][];
-        };
-        ExpertiseFeedbackDto: {
-            /** @description 专长度领域（剧本/决策卡 domain） */
-            domain: string;
-            /**
-             * @description 学习信号
-             * @enum {string}
-             */
-            signal: "ignored" | "asked" | "suppress" | "reset";
-            /** @description 触发场景备注（可空） */
-            context?: string;
-        };
-        UpdateMemoryDto: {
-            /** @description 置信度 0-1 */
-            confidence?: number;
-            /**
-             * @description 生命周期
-             * @enum {string}
-             */
-            lifecycle?: "working" | "consolidated" | "archived" | "pruned";
-            /** @description 钉住（不参与衰减/整理） */
-            pinned?: boolean;
-            /** @description 人工修正正文 */
-            content?: string;
-        };
-        CollaborationEventDto: {
-            /** @description 流转后状态 */
-            status: string;
-            /** @description 操作方成员 ID */
-            byMemberId?: string;
-            /** @description 说明/理由 */
-            note?: string;
-            /** @description 流转时间（ISO） */
-            at: string;
-        };
-        CollaborationCardWithNamesDto: {
-            id: string;
-            projectId: string;
-            title: string;
-            /** @description 请求方成员 ID（前端 AI） */
-            requesterMemberId: string;
-            /** @description 提供方成员 ID（后端 AI） */
-            providerMemberId: string;
-            /** @description 关联任务 ID */
-            relatedTaskId?: string;
-            /** @description 结构化负载 */
-            payload: {
-                [key: string]: unknown;
-            };
-            /**
-             * @description 状态
-             * @enum {string}
-             */
-            status: "requested" | "committed" | "in_progress" | "delivered" | "verified" | "rejected" | "cancelled" | "escalated";
-            /** @description 澄清轮次 */
-            rounds: number;
-            /** @description 流转日志 */
-            events?: components["schemas"]["CollaborationEventDto"][];
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 请求方展示名 */
-            requesterName?: string;
-            /** @description 提供方展示名 */
-            providerName?: string;
-        };
-        CreateCollaborationDto: {
-            /** @description 项目 ID */
-            projectId: string;
-            /** @description 协作标题（如"需要 POST /api/exports 端点"） */
-            title: string;
-            /** @description 提供方成员 ID（后端 AI） */
-            providerMemberId: string;
-            /** @description 请求方成员 ID（前端 AI） */
-            requesterMemberId: string;
-            /** @description 关联任务 ID */
-            relatedTaskId?: string;
-            /** @description 结构化负载 { endpointShape, sourceFlow, targetSpec, relatedCode, acceptance } */
-            payload: {
-                [key: string]: unknown;
-            };
-        };
-        RespondCollaborationDto: {
-            /**
-             * @description 提供方答复：committed=承诺 / rejected=拒绝 / clarify=需澄清
-             * @enum {string}
-             */
-            decision: "committed" | "rejected" | "clarify";
-            /** @description 答复说明（承诺口径/拒绝理由/澄清问题） */
-            note?: string;
-            /** @description 答复方成员 ID（缺省用提供方） */
-            byMemberId?: string;
-        };
-        VerifyCollaborationDto: {
-            /**
-             * @description 验证结论：verified=契约绿通过 / changes_requested=打回重做
-             * @enum {string}
-             */
-            verdict: "verified" | "changes_requested";
-            /** @description 验证说明（联调结果/打回原因） */
-            note?: string;
-        };
-        NotificationResponseDto: {
-            id: string;
-            /** @description 接收用户 ID */
-            userId: string;
-            /** @description 事件类型（task.assigned / decision.proposal.created 等） */
-            type: string;
-            title: string;
-            body?: string | null;
-            projectId?: string | null;
-            issueId?: string | null;
-            /**
-             * @description 通知渠道
-             * @example [
-             *       "in-app"
-             *     ]
-             */
-            channels: string[];
-            /**
-             * @description 状态
-             * @enum {string}
-             */
-            status: "unread" | "read";
-            /** @description 已读时间（ISO） */
-            readAt?: string | null;
-            /** @description 事件附加数据（JSON） */
-            payloadJson?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 扩展元数据（JSON） */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-        };
-        NotificationListMetaDto: {
-            /** @description 当前页（从 1 起） */
-            page: number;
-            /** @description 每页条数（默认 20） */
-            pageSize: number;
-            /** @description 符合条件的总数 */
-            total: number;
-        };
-        NotificationListResponseDto: {
-            data: components["schemas"]["NotificationResponseDto"][];
-            meta: components["schemas"]["NotificationListMetaDto"];
-        };
-        NotificationUnreadCountResponseDto: {
-            /** @description 未读通知数 */
-            count: number;
-        };
-        MarkNotificationsReadDto: {
-            /**
-             * @description Array of notification IDs to mark as read
-             * @example [
-             *       "notification-1",
-             *       "notification-2"
-             *     ]
-             */
-            ids: string[];
-        };
-        NotificationPreferenceResponseDto: {
-            id: string;
-            userId: string;
-            /** @description 限定项目（null 为全局偏好） */
-            projectId?: string | null;
-            /** @description 事件类型（支持 task.* 通配） */
-            eventType: string;
-            /**
-             * @description 通知渠道：GET 返回解析后的数组；PUT 返回原始 JSON 字符串
-             * @example [
-             *       "in-app"
-             *     ]
-             */
-            channels: string[] | string;
-            digestFrequency?: string | null;
-            /** @description 免打扰开始（HH:mm） */
-            quietHoursStart?: string | null;
-            /** @description 免打扰结束（HH:mm） */
-            quietHoursEnd?: string | null;
-            /** @description 免打扰 IANA 时区 */
-            quietHoursTimezone?: string | null;
-            /** @description 是否启用 */
-            enabled: boolean;
-            /** @description 扩展元数据（JSON） */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-        };
-        QuietHoursDto: {
-            /**
-             * @description 开始时间 HH:mm
-             * @example 22:00
-             */
-            start: string;
-            /**
-             * @description 结束时间 HH:mm
-             * @example 08:00
-             */
-            end: string;
-            /**
-             * @description IANA 时区
-             * @example UTC
-             */
-            timezone: string;
-        };
-        NotificationPreferenceItemDto: {
-            /**
-             * @description Project ID (optional, for project-specific preferences)
-             * @example project-123
-             */
-            projectId?: string;
-            /**
-             * @description Event type pattern
-             * @example task.assigned
-             */
-            eventType: string;
-            /**
-             * @description Notification channels
-             * @example [
-             *       "in-app",
-             *       "email"
-             *     ]
-             */
-            channels: string[];
-            /**
-             * @description Digest frequency
-             * @example daily
-             * @enum {string}
-             */
-            digestFrequency?: "none" | "daily" | "weekly";
-            /**
-             * @description Quiet hours configuration
-             * @example {
-             *       "start": "22:00",
-             *       "end": "08:00",
-             *       "timezone": "UTC"
-             *     }
-             */
-            quietHours?: components["schemas"]["QuietHoursDto"];
-            /**
-             * @description Whether this preference is enabled
-             * @example true
-             */
-            enabled?: boolean;
-        };
-        UpdateNotificationPreferencesDto: {
-            /** @description Array of notification preferences */
-            preferences: components["schemas"]["NotificationPreferenceItemDto"][];
-        };
-        ProfileSchemaSlotDto: {
-            /** @description 槽位 key */
-            key: string;
-            label: string;
-            description: string;
-            /** @description 原子记忆类型 */
-            atomType: string;
-        };
-        ProfileSchemaResponseDto: {
-            /** @description 注册表版本 */
-            version: string;
-            /** @description 内置槽位（只读） */
-            slots: components["schemas"]["ProfileSchemaSlotDto"][];
-        };
-        ProfileAtomDto: {
-            id: string;
-            /** @description 所属槽位 */
-            slot: string;
-            /** @description 记忆类型（capability|conclusion） */
-            type: string;
-            /** @description 正文 */
-            content: string;
-            /** @description 置信度 0-1 */
-            confidence: number;
-            /** @description 生命周期：working=草稿 consolidated=生效 archived=已驳回/替换 */
-            lifecycle: string;
-            /** @description manual=人写 tool=AI 考古 digest=消化器 */
-            sourceType?: string;
-            /** @description 溯源：产生该原子的事件/执行 ID */
-            sourceEventId?: string;
-            /** @description 是否钉住 */
-            pinned: boolean;
-            /** @description 被替换指向（替换链） */
-            supersededById?: string;
-            /** @description 创建时间（ISO） */
-            createdAt?: string;
-            /** @description 最近更新时间（ISO） */
-            updatedAt?: string;
-        };
-        ProfileSlotGroupDto: {
-            /** @description 槽位 key */
-            slot: string;
-            /** @description 槽位名 */
-            label: string;
-            /** @description 槽位说明 */
-            description: string;
-            /** @description 完备度：生效原子 ≥ 1 */
-            filled: boolean;
-            /** @description 生效原子 */
-            atoms: components["schemas"]["ProfileAtomDto"][];
-            /** @description 待审草稿（AI 产出） */
-            drafts: components["schemas"]["ProfileAtomDto"][];
-            /** @description 最近刷新时间（ISO） */
-            lastRefreshedAt?: string;
-        };
-        ProfileCompletenessDto: {
-            /** @description 已填充槽位数 */
-            filled: number;
-            /** @description 槽位总数 */
-            total: number;
-        };
-        ProfileResponseDto: {
-            projectId: string;
-            /** @description 按槽位分组 */
-            slots: components["schemas"]["ProfileSlotGroupDto"][];
-            completeness: components["schemas"]["ProfileCompletenessDto"];
-        };
-        CreateProfileAtomDto: {
-            /** @description 项目 ID */
-            projectId: string;
-            /**
-             * @description 档案槽位
-             * @enum {string}
-             */
-            slot: "tech-stack" | "module-map" | "conventions" | "risks" | "tech-debts";
-            /** @description 档案正文（原子：一条一个事实/结论） */
-            content: string;
-            /** @description 置信度 0-1（人写默认 1） */
-            confidence?: number;
-            /** @description 关联实体 [{kind,id}]（task/document/execution...） */
-            refs?: {
-                [key: string]: unknown;
-            }[];
-        };
-        UpdateProfileAtomDto: {
-            /** @description 修正后的正文（生效侧新建原子替换，旧值留痕） */
-            content: string;
-        };
-        RejectProfileAtomDto: {
-            /** @description 驳回原因（进活动流摘要） */
-            reason?: string;
-        };
-        StartArchaeologyDto: {
-            /** @description 执行主体 AI 成员 ID（缺省用项目默认 Agent） */
-            memberId?: string;
-            /**
-             * @description CLI 提供方（缺省按成员解析链）
-             * @enum {string}
-             */
-            providerId?: "claude-code" | "codex" | "zcode";
-        };
-        ArchaeologyStartResponseDto: {
-            /** @description 考古内部 issue ID（进度与留痕容器） */
-            issueId: string;
-            /** @description 执行项 ID（轮询 GET /execution/runs/:id/events） */
-            executionId: string;
-            /** @description 派发警告（如审计黄牌） */
-            auditWarning?: string;
-        };
-        ArchaeologyIngestResponseDto: {
-            /** @description 新建草稿数 */
-            created: number;
-            /** @description 去重跳过数 */
-            skipped: number;
-            /** @description 落库的草稿原子（lifecycle=working，待人批准） */
-            atoms: components["schemas"]["ProfileAtomDto"][];
-        };
-        ProfileBriefingDto: {
-            projectId: string;
-            completeness: components["schemas"]["ProfileCompletenessDto"];
-            /** @description 事实现查：issue 计数/在途执行/最近活动（纯派生，每次现查） */
-            facts: {
-                [key: string]: unknown;
-            };
-            /** @description 生效档案原子 */
-            atoms: components["schemas"]["ProfileAtomDto"][];
-        };
-        SearchHitDto: {
-            /** @description 命中对象 ID */
-            id: string;
-            /**
-             * @description 命中类别
-             * @enum {string}
-             */
-            type: "task" | "bug" | "document" | "project";
-            /** @description 标题 */
-            title: string;
-            /** @description 副标题（展示用：项目/编号/状态摘要） */
-            subtitle: string;
-            /** @description 前端路由路径（/app/...） */
-            path: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 所属项目 ID（项目命中时为 null） */
-            projectId?: Record<string, never> | null;
-            /** @description ordo:// 实体引用串（ordo://{projectCode}/{kind}/{shortId}，全局引用系统插入用）；缺 projectCode/shortId 时为 null——调用方不得自行拼装 */
-            ordoRef?: Record<string, never> | null;
-        };
-        SearchResponseDto: {
-            /** @description 扁平命中列表（前端按 type 分组渲染） */
-            items: components["schemas"]["SearchHitDto"][];
-            /** @description 命中总数（= items.length） */
-            total: number;
         };
         AdminRoleItemDto: {
             /** @description RoleAssignment ID */
@@ -14367,167 +8604,6 @@ export interface components {
             /** @description 注册表快照是否已回写（仅 scope=all 为 true） */
             registryRestored: boolean;
         };
-        WorkflowSummaryDto: {
-            id: string;
-            /** @description 工作流键（唯一） */
-            key: string;
-            name: string;
-            /** @description 描述 */
-            description?: string | null;
-            /** @description 版本号 */
-            version: number;
-            /** @description 文法版本（definition 内部 version：1=线性链，2=节点树） */
-            grammarVersion: number;
-        };
-        WorkflowDetailDto: {
-            id: string;
-            /** @description 工作流键（唯一） */
-            key: string;
-            name: string;
-            /** @description 描述 */
-            description?: string | null;
-            /** @description 版本号 */
-            version: number;
-            /** @description 文法版本（definition 内部 version：1=线性链，2=节点树） */
-            grammarVersion: number;
-            /** @description 工作流定义文法（workflow.definition.ts） */
-            definition: {
-                [key: string]: unknown;
-            };
-            createdBy?: string | null;
-            createdAt: string;
-            updatedAt: string;
-        };
-        CreateWorkflowDto: {
-            /** @description 唯一 key（kebab-case，冲突 400） */
-            key: string;
-            /** @description 名称 */
-            name: string;
-            /** @description 描述 */
-            description?: string;
-            /** @description definition 文法对象（version:1 + steps 数组） */
-            definition: {
-                [key: string]: unknown;
-            };
-        };
-        UpdateWorkflowDto: {
-            /** @description 名称 */
-            name?: string;
-            /** @description 描述 */
-            description?: string;
-            /** @description definition 文法对象（提供时 version 自增） */
-            definition?: {
-                [key: string]: unknown;
-            };
-        };
-        TriggerWorkflowDto: {
-            /** @description 项目 ID（可选上下文） */
-            projectId?: string;
-            /** @description 工单 ID（可选上下文） */
-            issueId?: string;
-            /** @description workflow 入参（插值上下文 {input.*} 的来源） */
-            parameters?: {
-                [key: string]: unknown;
-            };
-            /**
-             * @description 触发方式
-             * @example manual
-             */
-            triggerType?: string;
-        };
-        WorkflowRunTriggerResponseDto: {
-            /** @description 工作流运行 ID */
-            workflowRunId: string;
-            /** @description 运行状态（pending/running/suspended/succeeded/failed/cancelled） */
-            status: string;
-        };
-        WorkflowRunDto: {
-            id: string;
-            /** @description 工作流定义 ID */
-            workflowId: string;
-            projectId?: string | null;
-            issueId?: string | null;
-            /** @description 触发类型 */
-            triggerType: string;
-            /** @description 运行状态 */
-            status: string;
-            /** @description 输入 */
-            input?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 输出 */
-            output?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 步骤状态快照（含 engineRunId 与各步骤结果） */
-            stepsState?: {
-                [key: string]: unknown;
-            } | null;
-            startedAt?: string | null;
-            finishedAt?: string | null;
-            createdBy?: string | null;
-            createdAt: string;
-            updatedAt: string;
-            /** @description 所属工作流摘要 { id, key, name } */
-            workflow?: {
-                [key: string]: unknown;
-            };
-        };
-        WorkflowRunsListResponseDto: {
-            /** @description 运行列表 */
-            data: components["schemas"]["WorkflowRunDto"][];
-            /** @description 分页元信息 */
-            meta?: {
-                page: number;
-                pageSize: number;
-                total: number;
-                totalPages: number;
-            };
-        };
-        WorkflowRunDetailResponseDto: {
-            id: string;
-            /** @description 工作流定义 ID */
-            workflowId: string;
-            projectId?: string | null;
-            issueId?: string | null;
-            /** @description 触发类型 */
-            triggerType: string;
-            /** @description 运行状态 */
-            status: string;
-            /** @description 输入 */
-            input?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 输出 */
-            output?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 步骤状态快照（含 engineRunId 与各步骤结果） */
-            stepsState?: {
-                [key: string]: unknown;
-            } | null;
-            startedAt?: string | null;
-            finishedAt?: string | null;
-            createdBy?: string | null;
-            createdAt: string;
-            updatedAt: string;
-            /** @description 所属工作流摘要 { id, key, name } */
-            workflow?: {
-                [key: string]: unknown;
-            };
-            /** @description status=suspended 时的人工确认待办（步骤 id / 标题 / 待确认信息） */
-            waitingApproval?: {
-                [key: string]: unknown;
-            } | null;
-        };
-        ResumeWorkflowDto: {
-            /** @description 恢复数据（human-confirm 步骤的确认结果，如 { approved: true, note: "..." }） */
-            resumeData: {
-                [key: string]: unknown;
-            };
-            /** @description 目标节点 id（v2 引擎 journal 精确到节点；缺省时推断唯一 waiting 节点） */
-            nodeId?: string;
-        };
         IntegrationConfigResponseDto: {
             id: string;
             provider: string;
@@ -14548,24 +8624,13 @@ export interface components {
             updatedAt: string;
             createdBy: string | null;
         };
-        LinearConfigPayload: {
-            /** @description Personal API Key (Linear Settings -> API) */
-            apiKey: string;
-            /**
-             * @description API key type
-             * @default personal
-             */
-            apiKeyType: string;
-            /** @description Default workspace/team binding */
-            defaultTeamId?: string;
-        };
         CreateIntegrationConfigDto: {
             /**
              * @description Integration provider
-             * @example linear
+             * @example github
              * @enum {string}
              */
-            provider: "github" | "gitlab" | "jira" | "linear" | "slack" | "discord" | "notion" | "figma" | "sentry";
+            provider: "github" | "gitlab" | "jira" | "slack" | "discord" | "notion" | "figma" | "sentry";
             /**
              * @description Integration scope
              * @example project
@@ -14579,7 +8644,7 @@ export interface components {
             projectId?: string;
             /**
              * @description Integration name
-             * @example Linear Workspace
+             * @example GitHub Workspace
              */
             name: string;
             /**
@@ -14588,9 +8653,7 @@ export interface components {
              */
             enabled?: boolean;
             /** @description Provider-specific configuration (validated server-side per provider) */
-            config: components["schemas"]["LinearConfigPayload"] | {
-                [key: string]: unknown;
-            };
+            config: Record<string, never>;
             /** @description Additional metadata */
             metadata?: {
                 [key: string]: unknown;
@@ -14715,72 +8778,6 @@ export interface components {
             metadata?: {
                 [key: string]: unknown;
             };
-        };
-        LinearViewerOrgDto: {
-            id: string;
-            name: string;
-            urlKey: string | null;
-        };
-        LinearViewerDto: {
-            id: string;
-            name: string;
-            email: string;
-            organizations: components["schemas"]["LinearViewerOrgDto"][];
-            /** @description Linear 团队节点（透传远端 SDK 形状） */
-            teams: Record<string, never>[];
-        };
-        LinearConnectionTestResponseDto: {
-            ok: boolean;
-            viewer: components["schemas"]["LinearViewerDto"];
-        };
-        LinearRemoteProjectDto: {
-            id: string;
-            name: string;
-            icon: string | null;
-            color: string | null;
-            description: string | null;
-            url: string | null;
-            state: string | null;
-            priority: number | null;
-            /** @description Linear 团队节点（透传远端 SDK 形状） */
-            teams: Record<string, never>[];
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        LinearSyncProjectDto: {
-            /** @description Integration configuration ID */
-            integrationId: string;
-            /** @description Linear project UUID */
-            linearProjectId: string;
-            /** @description Target local project ID (optional). If omitted, a new local project is created. */
-            targetLocalProjectId?: string;
-        };
-        LinearSyncIssuesDto: {
-            /** @description Local project ID */
-            projectId: string;
-            /**
-             * @description Sync direction
-             * @default two-way
-             * @enum {string}
-             */
-            direction: "pull" | "push" | "two-way" | "force-pull" | "force-push";
-            /** @description Optional subset of task IDs to sync */
-            issueIds?: string[];
-            /** @description Confirm forced overwrite (for force-*) */
-            confirm?: boolean;
-        };
-        LinearCreateIssueDto: {
-            /** @description Local project ID */
-            projectId: string;
-            /** @description Local task ID to push */
-            localTaskId: string;
-        };
-        LinearResolveConflictDto: {
-            /**
-             * @description How to resolve the conflict
-             * @enum {string}
-             */
-            resolution: "use_linear" | "use_local" | "keep_both";
         };
         TestInlineDto: {
             /** @description GitHub PAT（inline 凭据，可选 webhookSecret 二选一） */
@@ -14956,6 +8953,160 @@ export interface components {
             startedAt: string;
             /** @description 结束时间（ISO 8601） */
             finishedAt: string;
+        };
+        NotificationResponseDto: {
+            id: string;
+            /** @description 接收用户 ID */
+            userId: string;
+            /** @description 事件类型（task.assigned / decision.proposal.created 等） */
+            type: string;
+            title: string;
+            body?: string | null;
+            projectId?: string | null;
+            issueId?: string | null;
+            /**
+             * @description 通知渠道
+             * @example [
+             *       "in-app"
+             *     ]
+             */
+            channels: string[];
+            /**
+             * @description 状态
+             * @enum {string}
+             */
+            status: "unread" | "read";
+            /** @description 已读时间（ISO） */
+            readAt?: string | null;
+            /** @description 事件附加数据（JSON） */
+            payloadJson?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description 扩展元数据（JSON） */
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description 创建时间（ISO） */
+            createdAt: string;
+        };
+        NotificationListMetaDto: {
+            /** @description 当前页（从 1 起） */
+            page: number;
+            /** @description 每页条数（默认 20） */
+            pageSize: number;
+            /** @description 符合条件的总数 */
+            total: number;
+        };
+        NotificationListResponseDto: {
+            data: components["schemas"]["NotificationResponseDto"][];
+            meta: components["schemas"]["NotificationListMetaDto"];
+        };
+        NotificationUnreadCountResponseDto: {
+            /** @description 未读通知数 */
+            count: number;
+        };
+        MarkNotificationsReadDto: {
+            /**
+             * @description Array of notification IDs to mark as read
+             * @example [
+             *       "notification-1",
+             *       "notification-2"
+             *     ]
+             */
+            ids: string[];
+        };
+        NotificationPreferenceResponseDto: {
+            id: string;
+            userId: string;
+            /** @description 限定项目（null 为全局偏好） */
+            projectId?: string | null;
+            /** @description 事件类型（支持 task.* 通配） */
+            eventType: string;
+            /**
+             * @description 通知渠道：GET 返回解析后的数组；PUT 返回原始 JSON 字符串
+             * @example [
+             *       "in-app"
+             *     ]
+             */
+            channels: string[] | string;
+            digestFrequency?: string | null;
+            /** @description 免打扰开始（HH:mm） */
+            quietHoursStart?: string | null;
+            /** @description 免打扰结束（HH:mm） */
+            quietHoursEnd?: string | null;
+            /** @description 免打扰 IANA 时区 */
+            quietHoursTimezone?: string | null;
+            /** @description 是否启用 */
+            enabled: boolean;
+            /** @description 扩展元数据（JSON） */
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description 创建时间（ISO） */
+            createdAt: string;
+            /** @description 更新时间（ISO） */
+            updatedAt: string;
+        };
+        QuietHoursDto: {
+            /**
+             * @description 开始时间 HH:mm
+             * @example 22:00
+             */
+            start: string;
+            /**
+             * @description 结束时间 HH:mm
+             * @example 08:00
+             */
+            end: string;
+            /**
+             * @description IANA 时区
+             * @example UTC
+             */
+            timezone: string;
+        };
+        NotificationPreferenceItemDto: {
+            /**
+             * @description Project ID (optional, for project-specific preferences)
+             * @example project-123
+             */
+            projectId?: string;
+            /**
+             * @description Event type pattern
+             * @example task.assigned
+             */
+            eventType: string;
+            /**
+             * @description Notification channels
+             * @example [
+             *       "in-app",
+             *       "email"
+             *     ]
+             */
+            channels: string[];
+            /**
+             * @description Digest frequency
+             * @example daily
+             * @enum {string}
+             */
+            digestFrequency?: "none" | "daily" | "weekly";
+            /**
+             * @description Quiet hours configuration
+             * @example {
+             *       "start": "22:00",
+             *       "end": "08:00",
+             *       "timezone": "UTC"
+             *     }
+             */
+            quietHours?: components["schemas"]["QuietHoursDto"];
+            /**
+             * @description Whether this preference is enabled
+             * @example true
+             */
+            enabled?: boolean;
+        };
+        UpdateNotificationPreferencesDto: {
+            /** @description Array of notification preferences */
+            preferences: components["schemas"]["NotificationPreferenceItemDto"][];
         };
         SubscriberDto: {
             /** @description 成员 ID */
@@ -15501,637 +9652,458 @@ export interface components {
              */
             keys: string[];
         };
-        PluginPermissionItemDto: {
+        StorageConfigResponseDto: {
+            basePath: string;
+            autoSync: boolean;
+            syncOnUpdate: boolean;
+            /** @enum {string} */
+            fileExtension: "md" | "mdx";
+            defaultSubfolder: string;
+            forceFileSync: boolean;
+        };
+        DefaultPathResponseDto: {
+            path: string;
+        };
+        StoredFileMetaResponseDto: {
+            documentId: string;
+            fileName: string;
+            fullPath: string;
+            size: number;
+            /** Format: date-time */
+            modifiedAt: string;
+        };
+        AcceptanceProjectBriefDto: {
             id: string;
-            /** @description 插件 ID */
-            pluginId: string;
-            /** @description 权限标识 */
-            permission: string;
-            /** @description 是否已授予 */
-            granted: boolean;
-            /** @description 附加元数据 */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
+            /** @description 项目名称 */
+            name: string;
         };
-        PluginResponseDto: {
+        AcceptanceIssueBriefDto: {
             id: string;
-            name: string;
-            /** @description 版本 */
-            version: string;
-            /** @description 描述 */
-            description?: string | null;
-            /** @description 插件清单 */
-            manifest: {
-                [key: string]: unknown;
-            };
-            /** @description 是否启用 */
-            enabled: boolean;
-            /** @description 插件配置 */
-            config?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 附加元数据 */
-            metadata?: {
-                [key: string]: unknown;
-            } | null;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 权限列表（findById 详情返回，列表接口不含） */
-            permissions?: components["schemas"]["PluginPermissionItemDto"][];
-        };
-        PluginListResponseDto: {
-            /** @description 插件列表 */
-            data: components["schemas"]["PluginResponseDto"][];
-            /** @description 分页元信息 */
-            meta?: {
-                /** @description 页码 */
-                page: number;
-                /** @description 每页数量 */
-                pageSize: number;
-                /** @description 总数 */
-                total: number;
-            };
-        };
-        CreatePluginDto: {
-            /** @description 插件名称 */
-            name: string;
-            /**
-             * @description 提供方
-             * @enum {string}
-             */
-            provider?: "github" | "gitlab" | "bitbucket" | "jira" | "linear" | "trello" | "notion" | "slack" | "discord" | "custom";
-            /**
-             * @description 作用域
-             * @enum {string}
-             */
-            scope?: "global" | "project";
-            /** @description 项目级插件所属项目 ID */
+            /** @description 任务标题 */
+            title?: string;
+            /** @description 任务状态 */
+            status?: string;
+            /** @description 归属项目 ID */
             projectId?: string;
-            /** @description 插件清单 */
-            manifest: {
-                [key: string]: unknown;
-            };
-            /** @description 权限列表 */
-            permissions?: string[];
-            /** @description 插件配置 */
-            config?: {
-                [key: string]: unknown;
-            };
-            /** @description 是否启用 */
-            enabled?: boolean;
+            /** @description 归属项目（任务未关联项目时为 null） */
+            project?: components["schemas"]["AcceptanceProjectBriefDto"] | null;
         };
-        UpdatePluginDto: {
-            /** @description 插件名称 */
-            name?: string;
-            /** @description 插件清单 */
-            manifest?: {
-                [key: string]: unknown;
-            };
-            /** @description 插件配置 */
-            config?: {
-                [key: string]: unknown;
-            };
-            /** @description 是否启用 */
-            enabled?: boolean;
-        };
-        McpCapabilitiesDto: {
-            /** @description 是否支持 tools */
-            tools: boolean;
-            /** @description 是否支持 resources */
-            resources: boolean;
-            /** @description 是否支持 prompts */
-            prompts: boolean;
-        };
-        McpStatusResponseDto: {
-            /**
-             * @description 服务状态
-             * @example ready
-             */
-            status: string;
-            /** @example 1.0.0 */
-            version: string;
-            capabilities: components["schemas"]["McpCapabilitiesDto"];
-            /** @description 活跃 MCP session 数 */
-            activeSessions: number;
-        };
-        McpServerStatusResponseDto: {
+        AcceptanceCriteriaDto: {
             id: string;
-            /** @description 唯一名称 */
-            name: string;
-            description?: string;
-            /**
-             * @description 传输方式
-             * @enum {string}
-             */
-            transport: "stdio" | "http" | "sse";
-            /** @description stdio 启动命令 */
-            command?: string;
-            /** @description stdio 启动参数 */
-            args?: string[];
-            /** @description 子进程环境变量 */
-            env?: {
-                [key: string]: string;
-            };
-            /** @description http/sse 端点 URL */
-            url?: string;
-            /** @description http/sse 请求头 */
-            headers?: {
-                [key: string]: string;
-            };
-            /** @description 是否启用 */
-            enabled: boolean;
-            /**
-             * @description 最近探活状态
-             * @enum {string}
-             */
-            status: "online" | "offline" | "unknown";
-            /** @description 最近探活错误信息 */
-            lastError?: string;
-            /** @description 探活发现的 tools 数 */
-            toolCount?: number;
-            /** @description 最近探活延迟（ms） */
-            lastLatencyMs?: number;
-            /** @description 最近探活时间（ISO） */
-            lastPingAt?: string;
-            /** @description 对端 server 名（探活元数据） */
-            serverName?: string;
-            /** @description 对端 server 版本（探活元数据） */
-            serverVersion?: string;
-            /** @description 创建时间（ISO） */
-            createdAt: string;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-        };
-        McpServerListResponseDto: {
-            servers: components["schemas"]["McpServerStatusResponseDto"][];
-        };
-        SaveMcpServerDto: {
-            /** @example filesystem */
-            name: string;
-            /** @example Local filesystem access */
-            description?: string;
-            /**
-             * @example stdio
-             * @enum {string}
-             */
-            transport: "stdio" | "http" | "sse";
-            /** @example npx */
-            command?: string;
-            /**
-             * @example [
-             *       "-y",
-             *       "@modelcontextprotocol/server-filesystem",
-             *       "."
-             *     ]
-             */
-            args?: string[];
-            /**
-             * @example {
-             *       "DEBUG": "1"
-             *     }
-             */
-            env?: {
-                [key: string]: string;
-            };
-            /** @example https://mcp.example.com/mcp */
-            url?: string;
-            /**
-             * @example {
-             *       "Authorization": "Bearer xxx"
-             *     }
-             */
-            headers?: {
-                [key: string]: string;
-            };
-            /** @example true */
-            enabled?: boolean;
-        };
-        McpServerDeleteResponseDto: {
-            /** @description 删除成功 */
-            success: boolean;
-        };
-        CliProviderStatusDto: {
-            /**
-             * @description Provider ID
-             * @enum {string}
-             */
-            providerId: "claude-code" | "codex" | "zcode" | "opencode" | "cursor-agent" | "gemini-cli" | "qwen-code" | "codebuddy" | "grok";
-            /** @description 二进制是否可用（且未被禁用） */
-            available: boolean;
-            /** @description 探测到的版本号 */
-            version?: string;
-            /** @description 不可用时的错误信息 */
-            error?: string;
-            /** @description 实际命令路径（未配置时回退为 providerId） */
-            commandPath: string;
-            /** @description DB 配置的自定义命令路径 */
-            configuredPath?: string;
-            /** @description 默认模型 */
-            model?: string;
-            /** @description 注入子进程的环境变量 */
-            env?: {
-                [key: string]: string;
-            };
-            /** @description 允许的工具模式列表 */
-            allowedTools?: string[];
-            /** @description 是否启用 */
-            enabled: boolean;
-            /** @description 最近探测时间（ISO 8601） */
-            lastDetectedAt?: string;
-            /** @description 扩展元数据（health 端点附 lastHealthCheck） */
-            metadata?: {
-                [key: string]: unknown;
-            };
-        };
-        CliProviderDetectResponseDto: {
-            /** @description 重新探测后的 Provider 状态列表 */
-            providers: components["schemas"]["CliProviderStatusDto"][];
-        };
-        CliAssetItemDto: {
-            /** @description 资产键（技能目录名 / mcpServers 键名） */
-            key: string;
-            /** @description 展示名 */
-            name: string;
-            description?: string | null;
-        };
-        CliAssetsResponseDto: {
-            providerId: string;
-            skills: components["schemas"]["CliAssetItemDto"][];
-            mcpServers: components["schemas"]["CliAssetItemDto"][];
-            /** @description 各路扫描的降级说明 */
-            notes: string[];
-        };
-        ConfigureCliProviderDto: {
-            /**
-             * @description Provider ID (must match path param :id)
-             * @enum {string}
-             */
-            providerId: "claude-code" | "codex" | "zcode" | "opencode" | "cursor-agent" | "gemini-cli" | "qwen-code" | "codebuddy" | "grok";
-            /** @description Display name override */
-            displayName?: string;
-            /** @description Custom command path; if empty, fall back to PATH lookup */
-            commandPath?: string;
-            /** @description Default model name */
-            model?: string;
-            /** @description Environment variables to inject into subprocess */
-            env?: {
-                [key: string]: string;
-            };
-            /** @description Allowed tool patterns */
-            allowedTools?: string[];
-            /** @description Enable or disable this provider */
-            enabled?: boolean;
-        };
-        EnvironmentToolDto: {
-            /**
-             * @description 工具键
-             * @enum {string}
-             */
-            key: "node" | "git" | "claude-code" | "codex" | "zcode" | "opencode";
-            /** @description 是否已安装（探测可用） */
-            installed: boolean;
-            /** @description 探测到的版本（原样输出） */
-            version?: Record<string, never> | null;
-            /** @description 未安装/探测失败的原因（超时、命令不存在等） */
-            error?: Record<string, never> | null;
-        };
-        EnvironmentReportDto: {
-            /** @description 基础环境工具状态列表（node/git + 四个 AI CLI，顺序固定） */
-            tools: components["schemas"]["EnvironmentToolDto"][];
-            /** @description 可一键代装的工具键（npm 白名单，CAP-A-30）；不在清单的工具只给手动指引 */
-            installableTools: ("node" | "git" | "claude-code" | "codex" | "zcode" | "opencode")[];
-            /** @description 检测完成时间（ISO 8601） */
-            checkedAt: string;
-        };
-        EnvironmentInstallRequestDto: {
-            /**
-             * @description 要安装的工具键
-             * @enum {string}
-             */
-            tool: "node" | "git" | "claude-code" | "codex" | "zcode" | "opencode";
-        };
-        EnvironmentInstallJobDto: {
-            /** @description 作业 ID */
-            jobId: string;
-            /**
-             * @description 工具键
-             * @enum {string}
-             */
-            tool: "node" | "git" | "claude-code" | "codex" | "zcode" | "opencode";
-            /** @description npm 包名（服务端白名单解析） */
-            package: string;
-            /**
-             * @description 作业状态
-             * @enum {string}
-             */
-            status: "running" | "succeeded" | "failed";
-            /** @description 开始时间（ISO 8601） */
-            startedAt: string;
-            /** @description 结束时间（ISO 8601） */
-            finishedAt?: Record<string, never> | null;
-            /** @description 退出码（未结束时 null） */
-            exitCode?: Record<string, never> | null;
-            /** @description 失败原因 */
-            error?: Record<string, never> | null;
-            /** @description 安装日志尾部（截断） */
-            log: string;
-        };
-        SkillStatusResponseDto: {
-            /** @description 技能唯一 key */
-            key: string;
-            /** @description 技能名 */
-            name: string;
-            description?: string;
-            /** @description 分类（Development / Management ...） */
-            category: string;
-            /**
-             * @description 来源
-             * @enum {string}
-             */
-            source: "builtin" | "custom";
-            /** @description 是否启用 */
-            enabled: boolean;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-        };
-        SkillListResponseDto: {
-            skills: components["schemas"]["SkillStatusResponseDto"][];
-        };
-        CreateSkillDto: {
-            /** @description 技能唯一 key（小写字母/数字/连字符） */
-            key: string;
-            /** @description 技能名 */
-            name: string;
-            description?: string;
-            /** @example Development */
-            category?: string;
-            /** @description 技能驱动指令全文；缺省且给 sourcePath 时读文件物化 */
-            content?: string;
-            /** @description 导入来源的本地 SKILL.md 路径（留档） */
-            sourcePath?: string;
-        };
-        SkillDetailResponseDto: {
-            /** @description 技能唯一 key */
-            key: string;
-            /** @description 技能名 */
-            name: string;
-            description?: string;
-            /** @description 分类（Development / Management ...） */
-            category: string;
-            /**
-             * @description 来源
-             * @enum {string}
-             */
-            source: "builtin" | "custom";
-            /** @description 是否启用 */
-            enabled: boolean;
-            /** @description 更新时间（ISO） */
-            updatedAt: string;
-            /** @description 技能驱动指令全文 */
-            content?: string;
-            /** @description 导入来源的本地 SKILL.md 路径 */
-            sourcePath?: string;
-        };
-        ImportSkillDto: {
-            /** @description 本地 SKILL.md 文件路径 */
-            sourcePath: string;
-            /** @description 技能 key；缺省时从路径派生（目录名/文件名 kebab 化） */
-            key?: string;
-            /** @description 缺省时取 frontmatter.name 或 key */
-            name?: string;
-            description?: string;
-            /** @example Development */
-            category?: string;
-        };
-        UpdateSkillDto: {
-            name?: string;
-            description?: string;
-            /** @example Development */
-            category?: string;
-            enabled?: boolean;
-            /** @description 技能驱动指令全文 */
-            content?: string;
-            /** @description 导入来源的本地 SKILL.md 路径（留档） */
-            sourcePath?: string;
-        };
-        SkillDeleteResponseDto: {
-            /** @description 被删除的技能 key */
-            key: string;
-            /** @description 删除成功 */
-            deleted: boolean;
-        };
-        SystemPromptMetaDto: {
-            /** @description 稳定标识 */
-            key: string;
-            title: string;
-            /** @description 用途说明 */
-            description: string;
-            /** @description 正文字符数 */
-            charCount: number;
-        };
-        SystemPromptListResponseDto: {
-            items: components["schemas"]["SystemPromptMetaDto"][];
-        };
-        SystemPromptDetailDto: {
-            /** @description 稳定标识 */
-            key: string;
-            title: string;
-            /** @description 用途说明 */
-            description: string;
-            /** @description 正文字符数 */
-            charCount: number;
-            /** @description markdown 正文（只读） */
+            /** @description 所属契约 ID */
+            acceptanceId: string;
+            /** @description 标准类型：functional | technical */
+            criteriaType: string;
+            /** @description 类别（功能/性能/安全...） */
+            category?: string | null;
+            /** @description 标准内容 */
             content: string;
-        };
-        PromptConfigResponseDto: {
-            toggles: components["schemas"]["PromptInjectionTogglesDto"];
-            /** @description 项目级提示词全文（传 projectId 时返回；未配置为 null） */
-            projectPrompt: string | null;
-            /** @description AGENTS.md 文件侧状态（传 projectId 时返回）：fileExists/blockContent/drifted */
-            agentsFile: Record<string, never> | null;
-        };
-        UpdatePromptConfigDto: {
-            system?: boolean;
-            project?: boolean;
-            executor?: boolean;
-            team?: boolean;
-            task?: boolean;
-            skills?: boolean;
-            context?: boolean;
-            /** @description 项目级提示词编辑目标项目；与 projectPrompt 搭配使用 */
-            projectId?: string;
-            /** @description 项目级提示词全文；空串清空（删除配置）。保存后物化到 AGENTS.md 受管区块 */
-            projectPrompt?: string;
-        };
-        PromptAgentsSyncResultDto: {
-            /** @description AGENTS.md 是否成功写入（无工作区/IO 失败为 false） */
-            synced: boolean;
-            /** @description 未同步原因（synced=false 时给人看） */
-            reason: string | null;
-        };
-        PromptConfigUpdateResponseDto: {
-            toggles: components["schemas"]["PromptInjectionTogglesDto"];
-            /** @description 项目级提示词全文（传 projectId 时返回） */
-            projectPrompt: string | null;
-            /** @description AGENTS.md 物化结果（未涉及项目提示词保存时为 null） */
-            agentsSync: components["schemas"]["PromptAgentsSyncResultDto"] | null;
-        };
-        PromptSectionUsageDto: {
-            /** @description 段标识 */
-            key: string;
-            /** @description 样本中出现次数 */
-            count: number;
-            /** @description 注入率（0~1） */
-            ratio: number;
-            /** @description 平均字符数 */
-            avgChars: number;
-        };
-        PromptUsageStatsResponseDto: {
-            /** @description 采样执行条数上限 */
-            sampleSize: number;
-            /** @description 其中带完整 prompt 载荷的条数（0 = 无样本） */
-            promptCount: number;
-            /** @description 平均整条 prompt 字符数 */
-            avgPromptChars: number;
-            sections: components["schemas"]["PromptSectionUsageDto"][];
-        };
-        PromptTemplateDto: {
-            /** @description 内置模板为 builtin: 前缀 key */
-            id: string;
-            name: string;
-            description: string;
-            /** @enum {string} */
-            target: "task" | "project" | "role" | "member";
-            /** @enum {string} */
-            scope: "workspace" | "project";
-            projectId: string | null;
-            /** @description markdown 正文（含 {{变量}}） */
-            body: string;
-            /** @description 内置模板只读不可删 */
-            builtIn: boolean;
-            /** @description 正文中的插值变量 */
-            variables: string[];
-        };
-        PromptTemplateListResponseDto: {
-            items: components["schemas"]["PromptTemplateDto"][];
-        };
-        CreatePromptTemplateDto: {
-            name: string;
-            description?: string;
-            /** @enum {string} */
-            target: "task" | "project" | "role" | "member";
-            /** @enum {string} */
-            scope: "workspace" | "project";
-            /** @description scope=project 时必填 */
-            projectId?: string;
-            body: string;
-        };
-        PromptTemplatePreviewRequestDto: {
-            /** @description 模板正文（含 {{变量}}） */
-            body: string;
-            /** @description 插值事实来源工单 */
-            issueId: string;
-        };
-        PromptTemplatePreviewResponseDto: {
-            issueId: string;
-            /** @description 模板原文 */
-            body: string;
-            /** @description 插值后的正文 */
-            text: string;
-            /** @description 事实缺失保留占位的变量清单 */
-            missingVars: string[];
-        };
-        UpdatePromptTemplateDto: {
-            name?: string;
-            description?: string;
-            body?: string;
-        };
-        ProjectRoleResponseDto: {
-            /** @description 角色 ID */
-            id: string;
-            /** @description 所属项目 ID（全局模板为 null） */
-            projectId: string | null;
-            /**
-             * @description Key（项目内唯一）
-             * @example coder
-             */
-            key: string;
-            /**
-             * @description 名称
-             * @example Coder
-             */
-            name: string;
-            /** @description 描述 */
-            description: string | null;
-            /**
-             * @description 执行角色
-             * @enum {string}
-             */
-            executionRole: "coder" | "reviewer" | "pm" | "qa" | "general";
-            /** @description 绑定的默认 CLI Provider ID */
-            defaultCliProviderId: string | null;
-            /** @description 注入到 CLI prompt 的角色行为提示 */
-            promptHint: string | null;
-            /** @description 默认指派人 ID 列表 */
-            defaultAssigneeIds: {
+            /** @description 来源：manual | template | audit ... */
+            source: string;
+            /** @description 权重 */
+            weight: number;
+            /** @description 状态：pending | passed | failed ... */
+            status: string;
+            /** @description 严重度：low | medium | high | critical */
+            severity: string;
+            /** @description 排序序号 */
+            order: number;
+            /** @description 通过时间（ISO） */
+            passedAt?: string | null;
+            /** @description 标准版本号：实质内容（content）修订时 +1，证据按此快照判定有效性 */
+            revision: number;
+            /** @description 最近一次实质修订时间（ISO） */
+            revisedAt?: string | null;
+            /** @description 附加元数据 */
+            metadata?: {
                 [key: string]: unknown;
             } | null;
-            /** @description 扩展元数据 */
-            metadata: {
+            /** @description 创建时间（ISO） */
+            createdAt: string;
+            /** @description 更新时间（ISO） */
+            updatedAt: string;
+        };
+        AcceptanceResponseDto: {
+            id: string;
+            /** @description 关联任务 ID */
+            issueId: string;
+            /** @description 状态：draft | pending | in_review | passed | failed | waived */
+            status: string;
+            /** @description 类型：functional | technical | mixed */
+            type: string;
+            /** @description 优先级 */
+            priority: string;
+            /** @description 验收标题 */
+            title?: string | null;
+            /** @description 验收描述 */
+            description?: string | null;
+            /** @description 完成契约类型：pr | test_report | document | artifact */
+            completionType: string;
+            /** @description 完成证据快照 */
+            completionEvidence?: {
                 [key: string]: unknown;
             } | null;
+            /** @description 完成人 */
+            completedBy?: string | null;
+            /** @description 完成时间（ISO） */
+            completedAt?: string | null;
+            /** @description 驳回时间（ISO） */
+            rejectedAt?: string | null;
+            /** @description 驳回原因 */
+            rejectionReason?: string | null;
+            /** @description 豁免时间（ISO） */
+            waivedAt?: string | null;
+            /** @description 豁免人 */
+            waivedBy?: string | null;
+            /** @description 豁免原因 */
+            waiverReason?: string | null;
+            /** @description 创建人 */
+            createdBy?: string | null;
+            /** @description 创建时间（ISO） */
+            createdAt: string;
+            /** @description 更新时间（ISO） */
+            updatedAt: string;
+            /** @description 累计成本（USD） */
+            totalCost?: number | null;
+            /** @description 累计 tokens */
+            totalTokens?: number | null;
+            /** @description 附加元数据 */
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+            issue?: components["schemas"]["AcceptanceIssueBriefDto"] | null;
+            /** @description 验收标准列表 */
+            criteria?: components["schemas"]["AcceptanceCriteriaDto"][];
         };
-        ProjectRoleListResponseDto: {
-            /** @description 项目级角色 */
-            projectRoles: components["schemas"]["ProjectRoleResponseDto"][];
-            /** @description 全局默认模板角色 */
-            globalRoles: components["schemas"]["ProjectRoleResponseDto"][];
+        CreateAcceptanceDto: {
+            /** @description 关联的任务 ID */
+            issueId: string;
+            /** @description 验收类型 */
+            type?: string;
+            /** @description 优先级 */
+            priority?: string;
+            /** @description 验收标题 */
+            title?: string;
+            /** @description 验收描述 */
+            description?: string;
+            /**
+             * @description 完成契约类型（留空则按任务类型/标签推断）
+             * @enum {string}
+             */
+            completionType?: "pr" | "test_report" | "document" | "artifact";
+            /** @description 验收标准列表 */
+            criteria?: string[];
+            /** @description 是否自动创建执行 */
+            autoCreateExecution?: boolean;
         };
-        CreateProjectRoleDto: {
+        UpdateAcceptanceDto: {
             /**
-             * @description Key（项目内唯一）
-             * @example coder
+             * @description 验收状态（终态 passed/failed/waived 须经专用端点流转）
+             * @enum {string}
              */
-            key: string;
+            status?: "draft" | "pending" | "in_review";
+            /** @description 优先级 */
+            priority?: string;
+            /** @description 验收标题 */
+            title?: string;
+            /** @description 验收描述 */
+            description?: string;
+        };
+        CreateCriteriaDto: {
+            /** @description 标准类型 */
+            criteriaType: string;
+            /** @description 分类 */
+            category?: string;
+            /** @description 标准内容 */
+            content: string;
+            /** @description 来源 */
+            source?: string;
+            /** @description 权重 */
+            weight?: number;
+            /** @description 严重级别 */
+            severity?: string;
+            /** @description 排序 */
+            order?: number;
+        };
+        JudgeAcceptanceProbabilityDto: {
+            /** @description 只判这些标准（缺省判整张验收单的全部标准） */
+            criteriaIds?: string[];
+        };
+        CriteriaProbabilityItemDto: {
+            criteriaId: string;
+            /** @description 预估达成概率 0-100；判断通道不可用/场景禁用时 null（前端整块隐藏） */
+            probability: Record<string, never> | null;
+            /** @description 判定置信度 0-1；noul/score 无置信字段时 null */
+            confidence: Record<string, never> | null;
+            /** @description 是否命中内容指纹缓存（未重复调用判断通道） */
+            cached: boolean;
+            /** @description 判定模型（缓存命中时为落账版本） */
+            model: string | null;
+        };
+        AcceptanceProbabilityResponseDto: {
+            items: components["schemas"]["CriteriaProbabilityItemDto"][];
+            /** @description 本次判定模型（全部命中缓存时缺省） */
+            model: string | null;
+        };
+        AcceptanceProbabilityMetaDto: {
+            /** @description 内容指纹（内容/版本/证据签名任一变化即失效） */
+            fingerprint: string;
+            /** @description 预估达成概率 0-100 */
+            probability: number;
+            /** @description 判定置信度 0-1 */
+            confidence: number | null;
+            /** @description 判定模型 */
+            model?: string;
+            /** Format: date-time */
+            judgedAt: string;
+        };
+        AcceptanceEvidenceDto: {
+            id: string;
+            /** @description 所属标准 ID */
+            criteriaId: string;
+            /** @description 证据类型：ci_result | pr_review | model_evaluation | human_approval | screenshot | log | test_result */
+            evidenceType: string;
+            /** @description 证据内容（短文本） */
+            content?: string | null;
+            /** @description 存储引用（文件路径/URL） */
+            storageRef?: string | null;
+            /** @description 提交者 ID */
+            submittedBy: string;
+            /** @description 创建时快照的标准版本号（criteria.revision）；存量数据为 null，按 1（初版）处理 */
+            criteriaRevision?: number | null;
+            /** @description 附加元数据 */
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description 创建时间（ISO） */
+            createdAt: string;
+        };
+        AcceptanceCriteriaWithEvidenceDto: {
+            id: string;
+            /** @description 所属契约 ID */
+            acceptanceId: string;
+            /** @description 标准类型：functional | technical */
+            criteriaType: string;
+            /** @description 类别（功能/性能/安全...） */
+            category?: string | null;
+            /** @description 标准内容 */
+            content: string;
+            /** @description 来源：manual | template | audit ... */
+            source: string;
+            /** @description 权重 */
+            weight: number;
+            /** @description 状态：pending | passed | failed ... */
+            status: string;
+            /** @description 严重度：low | medium | high | critical */
+            severity: string;
+            /** @description 排序序号 */
+            order: number;
+            /** @description 通过时间（ISO） */
+            passedAt?: string | null;
+            /** @description 标准版本号：实质内容（content）修订时 +1，证据按此快照判定有效性 */
+            revision: number;
+            /** @description 最近一次实质修订时间（ISO） */
+            revisedAt?: string | null;
+            /** @description 附加元数据 */
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description 创建时间（ISO） */
+            createdAt: string;
+            /** @description 更新时间（ISO） */
+            updatedAt: string;
+            /** @description AI 预估达成概率（metadata.acceptanceProbability 投影；未判定时缺省） */
+            acceptanceProbability?: components["schemas"]["AcceptanceProbabilityMetaDto"] | null;
+            /** @description 证据列表（按时间倒序） */
+            evidences?: components["schemas"]["AcceptanceEvidenceDto"][];
+        };
+        AuditRequestDto: {
+            /** @description 清单 ID（留空则自动选择） */
+            checklistId?: string;
+        };
+        AuditItemDto: {
+            /** @description 项类型：dependency（依赖完备性）| engineering（工程完备性）| evidence（证据充分性，CAP-B-02 × B-01 联动） */
+            type: string;
+            /** @description 关联标准/依赖 ID */
+            id?: string;
+            /** @description 项内容 */
+            content: string;
+            /** @description 类别 */
+            category?: string;
+            /** @description 严重度 */
+            severity: string;
+            /** @description 来源 */
+            source?: string;
+            /** @description 补全建议 */
+            suggestion?: string;
+            /** @description 是否可自动修复 */
+            autoFixable: boolean;
+        };
+        AuditReportDto: {
+            id: string;
+            /** @description 契约 ID */
+            acceptanceId: string;
+            /** @description 清单 ID */
+            checklistId?: string | null;
+            /** @description 风险级别：red | yellow | green */
+            riskLevel: string;
+            /** @description 强阻断项列表 */
+            blockedItems: components["schemas"]["AuditItemDto"][];
+            /** @description 建议补全项列表 */
+            suggestedItems: components["schemas"]["AuditItemDto"][];
+            /** @description 已通过项列表 */
+            passedItems: components["schemas"]["AuditItemDto"][];
+            /** @description 审计时各验收标准的 revision 快照（{ [criteriaId]: revision }）；CAP-B-02 结论绑定依据。存量报告为 null */
+            criteriaRevisions?: {
+                [key: string]: number;
+            } | null;
+            /** @description 审计摘要 */
+            summary?: string | null;
+            /** @description 审计时间（ISO） */
+            auditDate: string;
+        };
+        AuditResultDto: {
             /**
-             * @description 名称
-             * @example Coder
+             * @description 风险级别：red（强阻断）| yellow（建议）| green（通过）
+             * @enum {string}
              */
+            riskLevel: "red" | "yellow" | "green";
+            /** @description 强阻断项 */
+            blockedItems: components["schemas"]["AuditItemDto"][];
+            /** @description 建议补全项 */
+            suggestedItems: components["schemas"]["AuditItemDto"][];
+            /** @description 已通过项 */
+            passedItems: components["schemas"]["AuditItemDto"][];
+            /** @description 审计摘要 */
+            summary: string;
+        };
+        AuditRunResponseDto: {
+            /** @description 持久化审计报告 */
+            report: components["schemas"]["AuditReportDto"];
+            /** @description 本次审计结果 */
+            result: components["schemas"]["AuditResultDto"];
+        };
+        AuditReportDetailDto: {
+            id: string;
+            /** @description 契约 ID */
+            acceptanceId: string;
+            /** @description 清单 ID */
+            checklistId?: string | null;
+            /** @description 风险级别：red | yellow | green */
+            riskLevel: string;
+            /** @description 强阻断项列表 */
+            blockedItems: components["schemas"]["AuditItemDto"][];
+            /** @description 建议补全项列表 */
+            suggestedItems: components["schemas"]["AuditItemDto"][];
+            /** @description 已通过项列表 */
+            passedItems: components["schemas"]["AuditItemDto"][];
+            /** @description 审计时各验收标准的 revision 快照（{ [criteriaId]: revision }）；CAP-B-02 结论绑定依据。存量报告为 null */
+            criteriaRevisions?: {
+                [key: string]: number;
+            } | null;
+            /** @description 审计摘要 */
+            summary?: string | null;
+            /** @description 审计时间（ISO） */
+            auditDate: string;
+            /** @description 关联契约摘要 { id, issueId } */
+            acceptance?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description 关联清单摘要 { id, name, techStack } */
+            checklist?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description CAP-B-02 审计是否过期：任一标准当前 revision ≠ 审计快照或审计后新增标准即为 true（存量报告无快照恒 false） */
+            stale: boolean;
+            /** @description 过期的标准 ID 列表（修订或审计后新增） */
+            staleCriteriaIds: string[];
+        };
+        ChecklistDto: {
+            id: string;
+            /** @description 清单名称 */
             name: string;
-            /** @description 描述 */
-            description?: string;
-            /**
-             * @default general
-             * @enum {string}
-             */
-            executionRole: "coder" | "reviewer" | "pm" | "qa" | "general";
-            /**
-             * @description 默认 CLI Provider（垂直切片派发用）
-             * @enum {string}
-             */
-            defaultCliProviderId?: "claude-code" | "codex" | "zcode";
-            /** @description 注入到 CLI prompt 的角色提示 */
-            promptHint?: string;
+            /** @description 清单描述 */
+            description?: string | null;
+            /** @description 项目类型：backend | frontend | mobile | library | api */
+            projectType: string;
+            /** @description 技术栈（如 ts-node / react） */
+            techStack: string;
+            /** @description 是否系统预置 */
+            isSystem: boolean;
+            /** @description 团队自定义所有者 */
+            ownerId?: string | null;
+            /** @description 清单内容结构（[{category,content,severity}]） */
+            checklist: {
+                [key: string]: unknown;
+            };
+            /** @description 版本号 */
+            version: number;
+            /** @description 创建时间（ISO） */
+            createdAt: string;
+            /** @description 更新时间（ISO） */
+            updatedAt: string;
         };
-        UpdateProjectRoleDto: {
+        ChecklistItemDto: {
+            /** @description 分类 */
+            category: string;
+            /** @description 检查项内容 */
+            content: string;
+            /**
+             * @description 严重级别
+             * @enum {string}
+             */
+            severity: "critical" | "high" | "medium" | "low";
+            /** @description 是否可自动修复 */
+            autoFixable?: boolean;
+        };
+        CreateChecklistDto: {
+            /** @description 清单名称 */
+            name: string;
+            /** @description 清单描述 */
+            description?: string;
+            /** @description 项目类型 */
+            projectType: string;
+            /** @description 技术栈 */
+            techStack: string;
+            /** @description 清单内容 */
+            checklist: components["schemas"]["ChecklistItemDto"][];
+        };
+        UpdateChecklistDto: {
+            /** @description 清单名称 */
             name?: string;
+            /** @description 清单描述 */
             description?: string;
-            /** @enum {string} */
-            executionRole?: "coder" | "reviewer" | "pm" | "qa" | "general";
-            /** @enum {string} */
-            defaultCliProviderId?: "claude-code" | "codex" | "zcode";
-            promptHint?: string;
+            /** @description 清单内容 */
+            checklist?: components["schemas"]["ChecklistItemDto"][];
         };
-        SeedProjectRolesResponseDto: {
-            /** @description 新创建的项目级角色数量 */
-            created: number;
-            /** @description 新创建的角色列表 */
-            roles: components["schemas"]["ProjectRoleResponseDto"][];
+        ApplyChecklistResponseDto: {
+            /** @description 被应用的清单 */
+            checklist: components["schemas"]["ChecklistDto"];
+            /** @description 创建的验收标准数量 */
+            createdCount: number;
+            /** @description 新创建的验收标准 */
+            criteria: components["schemas"]["AcceptanceCriteriaDto"][];
+        };
+        ValidateCompletionResponseDto: {
+            /** @description 证据是否齐备 */
+            valid: boolean;
+            /** @description 逐项检查结果 */
+            checks: {
+                /** @description 检查项名称 */
+                name: string;
+                /** @description 是否通过 */
+                ok: boolean;
+                /** @description 未通过原因 */
+                reason?: string;
+            }[];
+        };
+        AuditGateResponseDto: {
+            /** @description 是否允许派发执行 */
+            allowed: boolean;
+            /** @description 当前审计报告（无报告时缺省） */
+            report?: components["schemas"]["AuditReportDto"];
+            /** @description 门禁结论说明 */
+            message?: string;
         };
         DashboardTeamMemberDto: {
             /** @description 成员 ID */
@@ -16321,95 +10293,240 @@ export interface components {
             /** @description 生成时间（ISO） */
             generatedAt: string;
         };
-        OfficeCapacityDto: {
-            /** @description 在途执行数（planned/in_progress/pending_approval） */
-            activeRuns: number;
-            /** @description 临时容量口径（与 dashboard avgLoadPct 同源的人均活跃执行上限） */
-            capacityLimit: number;
-            /** @description 负载百分比（0-100 封顶） */
-            loadPct: number;
-            /** @description 本周消耗 tokens（ExecutionRun 汇总口径） */
-            weeklyTokens: number;
-            /** @description 本周消耗成本（USD，ExecutionRun.totalCost 汇总） */
-            weeklyCostUsd: number;
-            /** @description 项目周预算 tokens（Project.config.aiBudget，仅项目域返回） */
-            budgetTokens?: number;
-            /** @description 项目周预算 USD（仅项目域返回） */
-            budgetCostUsd?: number;
-            /** @description 预算使用百分比（tokens/成本取高者；无预算不返回） */
-            budgetUsagePct?: number;
-            /**
-             * @description 可接活度：available=可接；busy=趋于饱和；saturated=满载或超预算
-             * @enum {string}
-             */
-            acceptability: "available" | "busy" | "saturated";
+        McpCapabilitiesDto: {
+            /** @description 是否支持 tools */
+            tools: boolean;
+            /** @description 是否支持 resources */
+            resources: boolean;
+            /** @description 是否支持 prompts */
+            prompts: boolean;
         };
-        OfficeCurrentRunDto: {
-            /** @description ExecutionRun ID */
-            id: string;
-            /** @description 执行目标 */
-            goal: string;
-            /** @description 执行状态 */
+        McpStatusResponseDto: {
+            /**
+             * @description 服务状态
+             * @example ready
+             */
             status: string;
-            /** @description 关联任务标题 */
-            taskTitle?: string;
-            /** @description 开始时间（ISO） */
-            startedAt?: string;
+            /** @example 1.0.0 */
+            version: string;
+            capabilities: components["schemas"]["McpCapabilitiesDto"];
+            /** @description 活跃 MCP session 数 */
+            activeSessions: number;
         };
-        OfficeColleagueDto: {
-            /** @description 成员 ID（Member.id） */
-            memberId: string;
-            /** @description 显示名 */
-            displayName: string;
-            /** @description 头像 URL */
-            avatarUrl?: string;
-            /** @description 职务 */
-            title?: string;
-            /** @description 默认执行角色（coder/reviewer/pm/qa/general） */
-            executionRole?: string;
-            /** @description 信任等级 */
-            trustLevel?: number;
-            /** @description 信任分（0-100） */
-            trustScore?: number;
+        McpServerStatusResponseDto: {
+            id: string;
+            /** @description 唯一名称 */
+            name: string;
+            description?: string;
             /**
-             * @description 忙闲派生（与前端 deriveAssistantStatus 同口径）：needYou > working > suggestions > idle
+             * @description 传输方式
              * @enum {string}
              */
-            status: "needYou" | "working" | "suggestions" | "idle";
-            /** @description 归因到该成员的 blocking 待决（其执行流上 pending 审批） */
-            blocking: number;
-            /** @description 归因到该成员的 advisory 待决（其提案 + 其交付的待验收） */
-            advisory: number;
-            /** @description 容量/可接活度 */
-            capacity: components["schemas"]["OfficeCapacityDto"];
-            /** @description 当前执行（最近一条在途） */
-            currentRun: components["schemas"]["OfficeCurrentRunDto"] | null;
-            /** @description 最近一条执行（含终态）时间（ISO） */
-            lastRunAt?: string;
-            /** @description 最近会话时间（ISO，AIConversation.createdBy 归因） */
-            recentConversationAt?: string;
-            /** @description 当前在途派发的 CLI provider（无在途派发不返回） */
-            currentProvider?: string;
+            transport: "stdio" | "http" | "sse";
+            /** @description stdio 启动命令 */
+            command?: string;
+            /** @description stdio 启动参数 */
+            args?: string[];
+            /** @description 子进程环境变量 */
+            env?: {
+                [key: string]: string;
+            };
+            /** @description http/sse 端点 URL */
+            url?: string;
+            /** @description http/sse 请求头 */
+            headers?: {
+                [key: string]: string;
+            };
+            /** @description 是否启用 */
+            enabled: boolean;
+            /**
+             * @description 最近探活状态
+             * @enum {string}
+             */
+            status: "online" | "offline" | "unknown";
+            /** @description 最近探活错误信息 */
+            lastError?: string;
+            /** @description 探活发现的 tools 数 */
+            toolCount?: number;
+            /** @description 最近探活延迟（ms） */
+            lastLatencyMs?: number;
+            /** @description 最近探活时间（ISO） */
+            lastPingAt?: string;
+            /** @description 对端 server 名（探活元数据） */
+            serverName?: string;
+            /** @description 对端 server 版本（探活元数据） */
+            serverVersion?: string;
+            /** @description 创建时间（ISO） */
+            createdAt: string;
+            /** @description 更新时间（ISO） */
+            updatedAt: string;
         };
-        OfficeTotalsDto: {
-            /** @description AI 成员数 */
-            colleagues: number;
-            /** @description working 状态数 */
-            working: number;
-            /** @description needYou 状态数 */
-            needYou: number;
-            /** @description blocking 待决总数 */
-            blocking: number;
-            /** @description advisory 待决总数 */
-            advisory: number;
+        McpServerListResponseDto: {
+            servers: components["schemas"]["McpServerStatusResponseDto"][];
         };
-        OfficeSummaryDto: {
-            /** @description 项目域（不传为工作区全域） */
-            projectId?: string;
-            /** @description AI 同事员工卡列表 */
-            colleagues: components["schemas"]["OfficeColleagueDto"][];
-            /** @description 汇总 */
-            totals: components["schemas"]["OfficeTotalsDto"];
+        SaveMcpServerDto: {
+            /** @example filesystem */
+            name: string;
+            /** @example Local filesystem access */
+            description?: string;
+            /**
+             * @example stdio
+             * @enum {string}
+             */
+            transport: "stdio" | "http" | "sse";
+            /** @example npx */
+            command?: string;
+            /**
+             * @example [
+             *       "-y",
+             *       "@modelcontextprotocol/server-filesystem",
+             *       "."
+             *     ]
+             */
+            args?: string[];
+            /**
+             * @example {
+             *       "DEBUG": "1"
+             *     }
+             */
+            env?: {
+                [key: string]: string;
+            };
+            /** @example https://mcp.example.com/mcp */
+            url?: string;
+            /**
+             * @example {
+             *       "Authorization": "Bearer xxx"
+             *     }
+             */
+            headers?: {
+                [key: string]: string;
+            };
+            /** @example true */
+            enabled?: boolean;
+        };
+        McpServerDeleteResponseDto: {
+            /** @description 删除成功 */
+            success: boolean;
+        };
+        SearchHitDto: {
+            /** @description 命中对象 ID */
+            id: string;
+            /**
+             * @description 命中类别
+             * @enum {string}
+             */
+            type: "task" | "bug" | "project";
+            /** @description 标题 */
+            title: string;
+            /** @description 副标题（展示用：项目/编号/状态摘要） */
+            subtitle: string;
+            /** @description 前端路由路径（/app/...） */
+            path: string;
+            /** @description 更新时间（ISO） */
+            updatedAt: string;
+            /** @description 所属项目 ID（项目命中时为 null） */
+            projectId?: Record<string, never> | null;
+            /** @description ordo:// 实体引用串（ordo://{projectCode}/{kind}/{shortId}，全局引用系统插入用）；缺 projectCode/shortId 时为 null——调用方不得自行拼装 */
+            ordoRef?: Record<string, never> | null;
+        };
+        SearchResponseDto: {
+            /** @description 扁平命中列表（前端按 type 分组渲染） */
+            items: components["schemas"]["SearchHitDto"][];
+            /** @description 命中总数（= items.length） */
+            total: number;
+        };
+        EnvironmentToolDto: {
+            /**
+             * @description 工具键
+             * @enum {string}
+             */
+            key: "node" | "git";
+            /** @description 是否已安装（探测可用） */
+            installed: boolean;
+            /** @description 探测到的版本（原样输出） */
+            version?: Record<string, never> | null;
+            /** @description 未安装/探测失败的原因（超时、命令不存在等） */
+            error?: Record<string, never> | null;
+        };
+        EnvironmentReportDto: {
+            /** @description 基础环境工具状态列表（node/git，顺序固定） */
+            tools: components["schemas"]["EnvironmentToolDto"][];
+            /** @description 检测完成时间（ISO 8601） */
+            checkedAt: string;
+        };
+        ProjectRoleResponseDto: {
+            /** @description 角色 ID */
+            id: string;
+            /** @description 所属项目 ID（全局模板为 null） */
+            projectId: string | null;
+            /**
+             * @description Key（项目内唯一）
+             * @example coder
+             */
+            key: string;
+            /**
+             * @description 名称
+             * @example Coder
+             */
+            name: string;
+            /** @description 描述 */
+            description: string | null;
+            /**
+             * @description 执行角色
+             * @enum {string}
+             */
+            executionRole: "coder" | "reviewer" | "pm" | "qa" | "general";
+            /** @description 注入到 CLI prompt 的角色行为提示 */
+            promptHint: string | null;
+            /** @description 默认指派人 ID 列表 */
+            defaultAssigneeIds: {
+                [key: string]: unknown;
+            } | null;
+            /** @description 扩展元数据 */
+            metadata: {
+                [key: string]: unknown;
+            } | null;
+        };
+        ProjectRoleListResponseDto: {
+            /** @description 项目级角色 */
+            projectRoles: components["schemas"]["ProjectRoleResponseDto"][];
+            /** @description 全局默认模板角色 */
+            globalRoles: components["schemas"]["ProjectRoleResponseDto"][];
+        };
+        CreateProjectRoleDto: {
+            /**
+             * @description Key（项目内唯一）
+             * @example coder
+             */
+            key: string;
+            /**
+             * @description 名称
+             * @example Coder
+             */
+            name: string;
+            /** @description 描述 */
+            description?: string;
+            /**
+             * @default general
+             * @enum {string}
+             */
+            executionRole: "coder" | "reviewer" | "pm" | "qa" | "general";
+            /** @description 注入到 CLI prompt 的角色提示 */
+            promptHint?: string;
+        };
+        UpdateProjectRoleDto: {
+            name?: string;
+            description?: string;
+            /** @enum {string} */
+            executionRole?: "coder" | "reviewer" | "pm" | "qa" | "general";
+            promptHint?: string;
+        };
+        SeedProjectRolesResponseDto: {
+            /** @description 新创建的项目级角色数量 */
+            created: number;
+            /** @description 新创建的角色列表 */
+            roles: components["schemas"]["ProjectRoleResponseDto"][];
         };
         CreateReleaseDto: {
             /** @description 项目 ID */
@@ -16490,117 +10607,83 @@ export interface components {
             /** @description 打回原因 */
             reason?: string;
         };
-        PlaybookQuestionDto: {
-            /** @description 问题 id（注册表稳定 key） */
+        CollaborationEventDto: {
+            /** @description 流转后状态 */
+            status: string;
+            /** @description 操作方成员 ID */
+            byMemberId?: string;
+            /** @description 说明/理由 */
+            note?: string;
+            /** @description 流转时间（ISO） */
+            at: string;
+        };
+        CollaborationCardWithNamesDto: {
             id: string;
-            /** @description 人话提问 */
-            question: string;
-            hint?: string | null;
-            required: boolean;
-            /** @description 专业术语对照 */
-            term?: string | null;
-            /** @description 术语解释（知识夹层素材） */
-            termNote?: string | null;
-        };
-        PlaybookStageTemplateDto: {
-            key: string;
-            name: string;
-            /** @description 一句本阶段目的 */
-            purpose: string;
-            /** @description 档位领域（专长度向量维度） */
-            domain: string;
-            interview: components["schemas"]["PlaybookQuestionDto"][];
-            document: {
-                [key: string]: unknown;
-            };
-            gate: {
-                [key: string]: unknown;
-            };
-        };
-        PlaybookTemplateDto: {
-            key: string;
-            name: string;
-            description: string;
-            /** @enum {string} */
-            audience: "novice" | "maintenance";
-            stages: components["schemas"]["PlaybookStageTemplateDto"][];
-        };
-        PlaybookTemplatesResponseDto: {
-            /** @description 注册表版本 */
-            version: string;
-            templates: components["schemas"]["PlaybookTemplateDto"][];
-        };
-        PlaybookStageStatusDto: {
-            key: string;
-            name: string;
-            purpose: string;
-            /** @enum {string} */
-            status: "done" | "active" | "pending" | "skipped";
-            /** @description 完成时间（ISO） */
-            completedAt?: string | null;
-            skippedAt?: string | null;
-            /** @description 跳过原因 */
-            skippedReason?: string | null;
-            /** @description 本阶段产出文档 */
-            documentId?: string | null;
-            documentTitle?: string | null;
-            /** @description 闸门提案 ID（pending 时） */
-            gateProposalId?: string | null;
-            /** @enum {string|null} */
-            gateStatus?: "pending" | "accepted" | "rejected" | null;
-            /** @description 闸门被驳回次数（退回率口径） */
-            gateRejections: number;
-        };
-        PlaybookStatusResponseDto: {
             projectId: string;
-            /** @description 挂载的模板 key（null=自由模式） */
-            playbookRef: string | null;
-            template?: {
+            title: string;
+            /** @description 请求方成员 ID（前端 AI） */
+            requesterMemberId: string;
+            /** @description 提供方成员 ID（后端 AI） */
+            providerMemberId: string;
+            /** @description 关联任务 ID */
+            relatedTaskId?: string;
+            /** @description 结构化负载 */
+            payload: {
                 [key: string]: unknown;
-            } | null;
-            /** @description 当前游标（stage key） */
-            currentStage: string | null;
-            stages: components["schemas"]["PlaybookStageStatusDto"][];
+            };
+            /**
+             * @description 状态
+             * @enum {string}
+             */
+            status: "requested" | "committed" | "in_progress" | "delivered" | "verified" | "rejected" | "cancelled" | "escalated";
+            /** @description 澄清轮次 */
+            rounds: number;
+            /** @description 流转日志 */
+            events?: components["schemas"]["CollaborationEventDto"][];
+            /** @description 创建时间（ISO） */
+            createdAt: string;
+            /** @description 更新时间（ISO） */
+            updatedAt: string;
+            /** @description 请求方展示名 */
+            requesterName?: string;
+            /** @description 提供方展示名 */
+            providerName?: string;
         };
-        MountPlaybookDto: {
-            /** @description 内置剧本模板 key */
-            playbookRef: string;
+        CreateCollaborationDto: {
+            /** @description 项目 ID */
+            projectId: string;
+            /** @description 协作标题（如"需要 POST /api/exports 端点"） */
+            title: string;
+            /** @description 提供方成员 ID（后端 AI） */
+            providerMemberId: string;
+            /** @description 请求方成员 ID（前端 AI） */
+            requesterMemberId: string;
+            /** @description 关联任务 ID */
+            relatedTaskId?: string;
+            /** @description 结构化负载 { endpointShape, sourceFlow, targetSpec, relatedCode, acceptance } */
+            payload: {
+                [key: string]: unknown;
+            };
         };
-        InterviewAnswerDto: {
-            /** @description 问题 id（注册表稳定 key） */
-            questionId: string;
-            /** @description 用户原话（人话，专业转写在服务端完成） */
-            answer: string;
+        RespondCollaborationDto: {
+            /**
+             * @description 提供方答复：committed=承诺 / rejected=拒绝 / clarify=需澄清
+             * @enum {string}
+             */
+            decision: "committed" | "rejected" | "clarify";
+            /** @description 答复说明（承诺口径/拒绝理由/澄清问题） */
+            note?: string;
+            /** @description 答复方成员 ID（缺省用提供方） */
+            byMemberId?: string;
         };
-        SubmitInterviewDto: {
-            /** @description 访谈回答 */
-            answers: components["schemas"]["InterviewAnswerDto"][];
-        };
-        GlossaryMappingDto: {
-            questionId: string;
-            question: string;
-            answerExcerpt: string;
-            term?: string | null;
-            termNote?: string | null;
-        };
-        SubmitInterviewResponseDto: {
-            /** @description 生成的工件文档 ID */
-            documentId: string;
-            documentTitle: string;
-            /** @description 闸门决策提案 ID（去决策收件箱拍板） */
-            proposalId: string;
-            /** @description 人话 → 术语对照（前端对照视图） */
-            mappings: components["schemas"]["GlossaryMappingDto"][];
-        };
-        SkipStageDto: {
-            /** @description 跳过原因（进事件留痕，验收出问题时 AI 有据可查） */
-            reason?: string;
-        };
-        SkipStageResponseDto: {
-            /** @description 被跳过的阶段 */
-            skippedStage: string;
-            /** @description 推进后的游标 */
-            currentStage: string | null;
+        VerifyCollaborationDto: {
+            /**
+             * @description 验证结论：verified=契约绿通过 / changes_requested=打回重做
+             * @enum {string}
+             */
+            verdict: "verified" | "changes_requested";
+            /** @description 验证说明（联调结果/打回原因） */
+            note?: string;
         };
     };
     responses: never;
@@ -23735,9 +17818,7 @@ export interface operations {
                 /** @description 按来源执行过滤（execution 产物） */
                 executionId?: string;
                 /** @description 按来源类型过滤 */
-                kind?: "upload" | "execution" | "document" | "all";
-                /** @description 按文档 ID 过滤（document 产物） */
-                documentId?: string;
+                kind?: "upload" | "execution" | "all";
                 /** @description 按 MIME 前缀过滤（如 image/、text/） */
                 mime?: string;
                 /** @description 按名称搜索 */
@@ -23831,7 +17912,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 产物详情（document 产物含文档摘要） */
+            /** @description 产物详情 */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -29515,10399 +23596,6 @@ export interface operations {
             };
         };
     };
-    CliDispatchController_dispatchToCli: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                issueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DispatchCliDto"];
-            };
-        };
-        responses: {
-            /** @description Task dispatched to CLI */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Invalid request or provider unavailable。含信任门禁拦截：code=TRUST_LEVEL_INSUFFICIENT（目标 AI 成员信任等级为观察者，自动派发需协助者及以上；details 带当前/所需等级与提升指路），未评估成员放行并记工单时间线提示 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Task not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CliDispatchController_previewPrompt: {
-        parameters: {
-            query: {
-                memberId: string;
-            };
-            header?: never;
-            path: {
-                /** @description Work item ID */
-                issueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Complete prompt + segment-by-segment breakdown + toggle comparison (same source as actual dispatch) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromptPreviewResponseDto"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Task not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CliDispatchController_getCliProviders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 本机 CLI provider 列表与默认 provider */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CliProvidersResponseDto"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CliDispatchController_detectProviders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 重新探测后的 provider 列表 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DetectedCliProvidersResponseDto"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CliDispatchController_cancelExecution: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Execution Run ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Execution cancelled。success 表示是否终止了 CLI 进程；无 CLI 绑定时按执行记录直接走状态机取消，success 为 false 但取消已生效 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Execution not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CliDispatchController_retryExecution: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 原执行 ID（须为 failed/blocked/superseded） */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RetryExecutionDto"];
-            };
-        };
-        responses: {
-            /** @description 新执行已创建并派发（retryOfId 血缘指回原执行） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description 不可重新执行：状态非 failed/blocked/superseded，或未关联有效工单；存在其他活跃执行时按错误信息先取消；派发被门禁（验收契约/依赖/信任等级 TRUST_LEVEL_INSUFFICIENT）阻断时新执行落 blocked */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Execution not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CliDispatchController_getExecutionStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Execution Run ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 执行状态（含本机进程存活判定） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExecutionStatusResponseDto"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Execution not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AcceptanceController_findAll: {
-        parameters: {
-            query: {
-                issueId: string;
-                projectId: string;
-                status: string;
-                page: string;
-                pageSize: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回契约分页列表（data + meta） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description 契约列表（含任务摘要、最小标准集、风险级别与执行计数） */
-                        data: components["schemas"]["AcceptanceResponseDto"][];
-                        meta: {
-                            /** @description 页码 */
-                            page: number;
-                            /** @description 每页数量 */
-                            pageSize: number;
-                            /** @description 总数 */
-                            total: number;
-                            /** @description 总页数 */
-                            totalPages: number;
-                        };
-                    };
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateAcceptanceDto"];
-            };
-        };
-        responses: {
-            /** @description 创建成功（返回含任务摘要与标准列表的契约） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceResponseDto"];
-                };
-            };
-            /**
-             * @description 请求参数错误
-             *
-             *     参数错误
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回契约详情（含任务摘要与标准列表） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 资源不存在
-             *
-             *     契约不存在
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 删除成功 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AcceptanceController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateAcceptanceDto"];
-            };
-        };
-        responses: {
-            /** @description 更新后的契约 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_getCriteria: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 标准列表（按 order 正序，含证据） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceCriteriaWithEvidenceDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_addCriteria: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCriteriaDto"];
-            };
-        };
-        responses: {
-            /** @description 新添加的验收标准 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceCriteriaDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_addCriteriaBatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": string[];
-            };
-        };
-        responses: {
-            /** @description 批量创建的验收标准 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceCriteriaDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_judgeCriteriaProbability: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JudgeAcceptanceProbabilityDto"];
-            };
-        };
-        responses: {
-            /** @description 逐标准预估达成概率（0-100）——只写 metadata 供展示，不改标准状态；内容指纹命中缓存不重复调用；通道不可用时项内 probability=null */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceProbabilityResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_deleteCriteria: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 标准 ID */
-                criteriaId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 删除成功 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AcceptanceController_updateCriteria: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 标准 ID */
-                criteriaId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 更新后的标准（状态判定自动落 human_approval 证据） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceCriteriaDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_addCriteriaEvidence: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 标准 ID */
-                criteriaId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 新追加的证据记录 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceEvidenceDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_audit: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AuditRequestDto"];
-            };
-        };
-        responses: {
-            /** @description 审计结果（result）+ 持久化报告（report） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuditRunResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_getAuditReport: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 审计报告（含 acceptance/checklist 摘要；无报告时为 null） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuditReportDetailDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_applySuggestions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已采纳（返回重新审计的 result + report） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuditRunResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_getAllChecklists: {
-        parameters: {
-            query: {
-                projectType: string;
-                techStack: string;
-                isSystem: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 清单列表（可按项目类型/技术栈/系统预置过滤） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChecklistDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_getSystemChecklists: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 系统预置清单列表 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChecklistDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_getChecklist: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 清单 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 清单详情 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChecklistDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_removeChecklist: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 清单 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 删除成功 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /**
-             * @description 请求参数错误
-             *
-             *     系统预置清单或非所有者
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_updateChecklist: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 清单 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateChecklistDto"];
-            };
-        };
-        responses: {
-            /** @description 更新成功 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChecklistDto"];
-                };
-            };
-            /**
-             * @description 请求参数错误
-             *
-             *     系统预置清单或非所有者
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_createChecklist: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateChecklistDto"];
-            };
-        };
-        responses: {
-            /** @description 创建成功（isSystem=false，归当前用户） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChecklistDto"];
-                };
-            };
-            /**
-             * @description 请求参数错误
-             *
-             *     参数错误
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_applyChecklist: {
-        parameters: {
-            query: {
-                acceptanceId: string;
-            };
-            header?: never;
-            path: {
-                /** @description 清单 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 被应用的清单 + 新建标准 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApplyChecklistResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_getByTask: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 任务 ID */
-                issueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 该任务的所有验收契约 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceResponseDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_applyCriteriaForIssue: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 任务 ID */
-                issueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 落库结果：契约 id + 新增/去重条数 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_validateCompletion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 逐项校验结果 { valid, checks[] } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidateCompletionResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_acceptCompletion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 接收后的契约（status=passed） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceResponseDto"];
-                };
-            };
-            /**
-             * @description 请求参数错误
-             *
-             *     接收校验未通过（返回 failures 清单）
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_rejectCompletion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 驳回后的契约（status=failed） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_waiveCompletion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 契约 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 豁免后的契约（status=waived） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AcceptanceController_auditGate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 任务 ID */
-                issueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 门禁检查结果 { allowed, report?, message? } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuditGateResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    RuntimeController_register: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RuntimeRegisterDto"];
-            };
-        };
-        responses: {
-            /** @description Runtime 注册成功 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeController_updateCapabilities: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                runtimeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RuntimeCapabilitiesDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeController_heartbeat: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                runtimeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RuntimeHeartbeatDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeController_getDispatches: {
-        parameters: {
-            query?: {
-                status?: string;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                runtimeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 待执行派发列表 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RuntimeDispatchResponseDto"][];
-                };
-            };
-        };
-    };
-    RuntimeController_getExecutionContext: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                executionRunId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 执行上下文（KV 包：contextPack、执行载荷等任意字段） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    RuntimeController_submitExecutionEvent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                executionRunId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ExecutionEventDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeController_submitExecutionResult: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                executionRunId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ExecutionResultDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeController_requestApproval: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                executionRunId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApprovalRequestDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeControlController_createDispatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateDispatchDto"];
-            };
-        };
-        responses: {
-            /** @description 派发创建成功 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description executionRunId / executionId 缺失 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeControlController_resolveApproval: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                approvalRequestId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolveApprovalDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeControlController_cancelExecution: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                executionRunId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CancelExecutionDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeQueryController_listRegistrations: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeQueryController_getLocalDaemonStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeQueryController_startLocalDaemon: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeQueryController_stopLocalDaemon: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeQueryController_listApprovals: {
-        parameters: {
-            query: {
-                status: string;
-                limit: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeQueryController_getDispatchesSummary: {
-        parameters: {
-            query: {
-                projectId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RuntimeQueryController_listDispatches: {
-        parameters: {
-            query: {
-                limit: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AiHubController_chat: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChatRequestDto"];
-            };
-        };
-        responses: {
-            /** @description 助手回复（sync 模式：会话 ID + 消息） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_getConversations: {
-        parameters: {
-            query?: {
-                /** @description Filter by project ID */
-                projectId?: string;
-                /** @description Filter by task ID */
-                issueId?: string;
-                /** @description Search query */
-                q?: string;
-                /** @description Start date filter (ISO 8601) */
-                from?: string;
-                /** @description End date filter (ISO 8601) */
-                to?: string;
-                /** @description Page number */
-                page?: number;
-                /** @description Page size */
-                pageSize?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 会话分页列表（{ data, meta: page/pageSize/total/totalPages }） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationListResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_getConversation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Conversation ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 会话详情（含完整消息列表） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationDetailResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 资源不存在
-             *
-             *     Conversation not found
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_getUsage: {
-        parameters: {
-            query?: {
-                /** @description Filter by user ID */
-                userId?: string;
-                /** @description Filter by project ID */
-                projectId?: string;
-                /** @description Filter by model name */
-                modelName?: string;
-                /** @description Start date filter (ISO 8601) */
-                from?: string;
-                /** @description End date filter (ISO 8601) */
-                to?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 用量统计 { totalTokens, totalCost, byModel[], byDay[] } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UsageResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_getAcceptanceAttribution: {
-        parameters: {
-            query?: {
-                /** @description 按项目 ID 过滤（缺省为当前工作区全量） */
-                projectId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 归因聚合 { totalExecutionCost, reworkCost, reworkPct, acceptanceCount, avgCostPerAcceptance(无验收单为 null), byAcceptance[](成本降序≤50), byIssueType[](返工降序≤10) } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AcceptanceAttributionResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_getModels: {
-        parameters: {
-            query: {
-                provider: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 可用模型列表（DB 配置 + 适配器派生） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AIModelDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_listProviders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Provider 配置列表（不含 API Key） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderConfigResponseDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_createProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateProviderConfigDto"];
-            };
-        };
-        responses: {
-            /** @description 创建后的 Provider 配置（不含 API Key） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderConfigResponseDto"];
-                };
-            };
-            /**
-             * @description 请求参数错误
-             *
-             *     Invalid request or provider slot with the same display name already exists for this provider type
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_getProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Provider ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Provider 配置详情（不含 API Key） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderConfigResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 资源不存在
-             *
-             *     Provider not found
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_deleteProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Provider ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 删除成功标记 { success: true } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeleteProviderResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 资源不存在
-             *
-             *     Provider not found
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_updateProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Provider ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateProviderConfigDto"];
-            };
-        };
-        responses: {
-            /** @description 更新后的 Provider 配置（不含 API Key） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderConfigResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 资源不存在
-             *
-             *     Provider not found
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_validateProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ValidateProviderDto"];
-            };
-        };
-        responses: {
-            /** @description 校验结果 { valid, models?, error? } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidateProviderResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_validateModel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ValidateModelDto"];
-            };
-        };
-        responses: {
-            /** @description 实测结果 { valid, models?, error? }（内置模型保存闸门） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidateProviderResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_testProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Provider ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 连接测试结果（同时更新 Provider 状态） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ValidateProviderResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 资源不存在
-             *
-             *     Provider not found
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_detectModels: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Provider ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 查询到的模型列表 { models, synced }（覆盖式同步：以查询结果为准；结果为空时 synced=false 不覆盖；metadata.modelsEndpoint 可覆盖默认链接） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DetectModelsResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 资源不存在
-             *
-             *     Provider not found
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_getProviderBalance: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Provider ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 归一化余额 { type, balance?, currency?, windows[] }——充值型（如 DeepSeek /user/balance）单余额；套餐型（5h/周/月限额窗口）多进度；metadata.balanceEndpoint 可覆盖默认链接 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderBalanceResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 资源不存在
-             *
-             *     Provider not found
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_getPricingSourceStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description models.dev 价目参考源状态 { available, fetchedAt, stale, providerCount, modelCount, source, error? }（只读，不触发网络） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PricingSourceStatusDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_getQuickJudgeSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description AI 快速判断通道设置 { enabled, provider, model, baseUrl, timeoutMs }——advisory 判断通道（审批风险定级/证据预审）的启停与指向 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuickJudgeSettingsResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_updateQuickJudgeSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateQuickJudgeSettingsDto"];
-            };
-        };
-        responses: {
-            /** @description 更新后的通道设置（null/空串字段回落缺省；scenarios 增量合并） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuickJudgeSettingsResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_listQuickJudgeLogs: {
-        parameters: {
-            query?: {
-                /** @description 按场景过滤 */
-                scenario?: string;
-                /** @description 页码（从 1 起） */
-                page?: number;
-                /** @description 每页条数（1-100） */
-                pageSize?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 判定记录流水（AIUsageLog kind=judge 倒序分页）：场景/模型/tokens/答案摘要（值+置信度）——「判断介入」设置页与审计用 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuickJudgeLogsResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_refreshPricingSource: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 强制重新拉取 models.dev 价目目录；失败保留旧缓存并在 error 透出原因（不抛错） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PricingSourceStatusDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_getDefaultModel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 内置模型 { provider, model }（未设置时两者为 null） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DefaultModelResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_setDefaultModel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetDefaultModelDto"];
-            };
-        };
-        responses: {
-            /** @description 保存后的内置模型 { provider, model } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DefaultModelResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 资源不存在
-             *
-             *     Provider not found
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AiHubController_assignTaskToAI: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 指派/派发结果 { issueId, executionRunId?, status, ... } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssignIssueResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 资源不存在
-             *
-             *     Task or member not found
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AssistantController_listConversations: {
-        parameters: {
-            query?: {
-                /** @description Project scope; omit for workspace-level session */
-                projectId?: string;
-                /** @description Explicit conversation id (switch history); omit to follow current */
-                conversationId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 会话列表（含消息计数，按更新时间倒序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantConversationListItemDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AssistantController_createConversation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssistantCreateConversationDto"];
-            };
-        };
-        responses: {
-            /** @description 新会话 { conversationId, projectId, messages: [] } */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantCreateConversationResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AssistantController_getCurrentConversation: {
-        parameters: {
-            query?: {
-                /** @description Project scope; omit for workspace-level session */
-                projectId?: string;
-                /** @description Explicit conversation id (switch history); omit to follow current */
-                conversationId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 当前会话 + 最近消息（可传 conversationId 切换历史会话） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantCurrentConversationResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AssistantController_sendMessage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssistantSendMessageDto"];
-            };
-        };
-        responses: {
-            /** @description 回复回执（sync：消息内容；runtime：执行 ID + 派发状态） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantSendMessageResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AssistantController_listModels: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 可选模型清单 { models: [...（字段按 type 而异）] } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description type=runtime/runtime-provider：id, runtimeId, provider?, label, online, providers?；type=llm：id, provider, label, model */
-                        models: {
-                            [key: string]: unknown;
-                        }[];
-                    };
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AssistantController_listTools: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 助手系统工具目录（动态结构，key→工具描述） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AssistantController_dispatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssistantDispatchDto"];
-            };
-        };
-        responses: {
-            /** @description 执行派发回执 { executionRunId, runtimeId, status } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantDispatchResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    AssistantController_silent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssistantSilentDto"];
-            };
-        };
-        responses: {
-            /** @description 场景结果 { scenario, data（结构化 JSON） } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantSilentResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentController_findAll: {
-        parameters: {
-            query?: {
-                /** @description Search query for title/summary */
-                q?: string;
-                /** @description Filter by category */
-                category?: "requirement" | "analysis" | "design" | "api" | "testing" | "guide" | "custom" | "all";
-                /** @description Filter by status */
-                status?: "draft" | "reviewing" | "published" | "rejected" | "all";
-                /** @description Filter by folder ID */
-                folderId?: string;
-                /** @description Filter by project ID */
-                projectId?: string;
-                /** @description Page number */
-                page?: number;
-                /** @description Page size */
-                pageSize?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 文档分页列表（{ data, meta: { page, pageSize, total, totalPages } }） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentPageResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateDocumentDto"];
-            };
-        };
-        responses: {
-            /** @description 返回创建后的文档（含 folder/project 摘要） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentResponseDto"];
-                };
-            };
-            /**
-             * @description 参数错误
-             *
-             *     请求参数错误
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentController_getStats: {
-        parameters: {
-            query: {
-                projectId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 文档统计（{ total, byStatus, byCategory, recent }） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentStatsResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Document ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 文档详情（含 folder/project/sections/_count） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentDetailResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 文档不存在
-             *
-             *     资源不存在
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Document ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateDocumentDto"];
-            };
-        };
-        responses: {
-            /** @description 返回更新后的文档（含 folder/project 摘要） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Document ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 删除成功 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DocumentController_restore: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Document ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回恢复后的文档 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    FolderController_findAll: {
-        parameters: {
-            query: {
-                projectId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 文件夹列表（含 _count，按 order 升序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentFolderListItemDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    FolderController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateFolderDto"];
-            };
-        };
-        responses: {
-            /** @description 返回创建后的文件夹 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentFolderResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    FolderController_getTree: {
-        parameters: {
-            query: {
-                projectId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 文件夹树（根节点数组，children 递归嵌套，节点含 _count） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentFolderTreeNodeDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    FolderController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Folder ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 文件夹详情（含 parent/children/documents/_count） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentFolderDetailResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    FolderController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Folder ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateFolderDto"];
-            };
-        };
-        responses: {
-            /** @description 返回更新后的文件夹 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentFolderResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    FolderController_remove: {
-        parameters: {
-            query: {
-                force: string;
-            };
-            header?: never;
-            path: {
-                /** @description Folder ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 删除成功 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ApprovalController_submitForReview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Document ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubmitApprovalDto"];
-            };
-        };
-        responses: {
-            /** @description 审阅已提交 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApprovalResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ApprovalController_findAll: {
-        parameters: {
-            query?: {
-                /** @description Filter by status */
-                status?: string;
-                /** @description Filter by document ID */
-                documentId?: string;
-                /** @description Filter by submitter ID */
-                submitterId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回审批列表（按创建时间倒序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApprovalResponseDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ApprovalController_getPendingApprovals: {
-        parameters: {
-            query: {
-                myDocuments: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回待审批列表（按创建时间倒序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApprovalResponseDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ApprovalController_findOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Approval ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回审批详情（含文档投影 content） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApprovalResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 资源不存在
-             *
-             *     审批不存在
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ApprovalController_cancel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Approval ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已取消 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ApprovalController_resolve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Approval ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResolveApprovalDto"];
-            };
-        };
-        responses: {
-            /** @description 已解决 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApprovalResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentMemberController_listAuthors: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回作者列表（按角色、创建时间排序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentAuthorResponseDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentMemberController_addAuthor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddDocumentAuthorDto"];
-            };
-        };
-        responses: {
-            /** @description 作者已添加（已存在时幂等返回既有绑定） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentAuthorResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentMemberController_removeAuthor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                documentId: string;
-                memberId: string;
-                role: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已移除 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DocumentMemberController_listReviewers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回审阅人列表（按创建时间排序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentReviewerResponseDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentMemberController_addReviewer: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddDocumentReviewerDto"];
-            };
-        };
-        responses: {
-            /** @description 审阅人已添加（已存在时幂等返回既有绑定，status=pending） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentReviewerResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentMemberController_removeReviewer: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 审阅绑定 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已移除 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DocumentMemberController_updateReviewer: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 审阅绑定 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateDocumentReviewerDto"];
-            };
-        };
-        responses: {
-            /** @description 更新成功（approved/rejected 会同步写入 DocumentApproval） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentReviewerResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentMemberController_listLinkAssignees: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档-任务关联 ID */
-                linkId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回负责人列表 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTaskLinkAssigneeResponseDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentMemberController_addLinkAssignee: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddDocTaskLinkAssigneeDto"];
-            };
-        };
-        responses: {
-            /** @description 已添加（已存在时幂等返回既有绑定） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTaskLinkAssigneeResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentMemberController_removeLinkAssignee: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 关联 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已移除 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    RevisionImpactController_getStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 修订影响状态 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RevisionImpactStatusResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 文档不存在
-             *
-             *     资源不存在
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    RevisionImpactController_analyze: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 分析结果（是否生成决策卡） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RevisionImpactAnalyzeResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 文档不存在
-             *
-             *     资源不存在
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentSectionController_getSections: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 章节列表（按 order 升序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentSectionResponseDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentSectionController_createSection: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回创建后的章节 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentSectionResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentSectionController_getSectionsTree: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 章节树（根节点数组，children 按 parentId 嵌套） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentSectionTreeNodeDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentSectionController_getSection: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 章节 ID */
-                sectionId: string;
-                /** @description 文档 ID */
-                documentId: unknown;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回章节详情 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentSectionResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 章节不存在
-             *
-             *     资源不存在
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentSectionController_updateSection: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 章节 ID */
-                sectionId: string;
-                /** @description 文档 ID */
-                documentId: unknown;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回更新后的章节 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentSectionResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentSectionController_deleteSection: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 章节 ID */
-                sectionId: string;
-                /** @description 文档 ID */
-                documentId: unknown;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 删除成功 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DocumentSectionController_getSectionByAnchor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-                /** @description 锚点标识 */
-                anchor: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回章节（未命中锚点时返回 null） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentSectionResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentSectionController_refreshSections: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回重建结果（{ count: 重建的章节数 }） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SectionRefreshResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTaskLinkController_getLinksByDocument: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回关联列表 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTaskLinkDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTaskLinkController_createLink: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 关联已创建 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTaskLinkDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTaskLinkController_deleteLink: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 关联 ID */
-                linkId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已删除 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DocumentTaskLinkController_updateLinkType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 关联 ID */
-                linkId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 更新成功 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTaskLinkDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTaskLinkController_getLinksBySection: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 章节 ID */
-                sectionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回关联列表 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTaskLinkDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTaskLinkController_createSectionLink: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 章节 ID */
-                sectionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已创建 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTaskLinkDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTaskLinkController_deleteSectionLink: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 关联 ID */
-                linkId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已删除 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DocumentTaskLinkController_getLinksByTask: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 任务 ID */
-                issueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回文档列表 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTaskLinkDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTaskLinkController_getLinksByProject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 项目 ID */
-                projectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回文档列表 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTaskLinkDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTaskLinkController_getLinkStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回统计 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTaskLinkStatsDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTaskLinkController_getLinksBySectionGrouped: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回聚合结果（按章节顺序，无关联的章节 links 为空数组） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentLinkSectionGroupDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTaskLinkController_createLinksBatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 批量创建成功（返回 { count }） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BatchCreateLinksResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentVersionController_getVersions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回版本列表 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentVersionDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentVersionController_createVersion: {
-        parameters: {
-            query: {
-                createdBy: string;
-            };
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 版本已创建（内容相同时返回现有版本） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentVersionDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentVersionController_getLatestVersion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回最新版本（文档尚无版本时为 null） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentVersionDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentVersionController_getVersion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 版本 ID */
-                versionId: string;
-                /** @description 文档 ID */
-                documentId: unknown;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回版本详情 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentVersionDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description 版本不存在
-             *
-             *     资源不存在
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentVersionController_renameVersion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 版本 ID */
-                versionId: string;
-                /** @description 文档 ID */
-                documentId: unknown;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 重命名成功 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentVersionDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentVersionController_rollback: {
-        parameters: {
-            query: {
-                createdBy: string;
-            };
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 回滚成功（返回新建的回滚版本） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentVersionDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentVersionController_getVersionStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回版本统计 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentVersionStatsDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentReferenceController_getReferences: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 引用列表（按创建时间倒序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentReferenceResponseDto"][];
-                };
-            };
-        };
-    };
-    DocumentReferenceController_createReference: {
-        parameters: {
-            query: {
-                createdBy: string;
-            };
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 引用已创建 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DocumentReferenceController_getReferenceStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                documentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 引用统计 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReferenceStatsResponseDto"];
-                };
-            };
-        };
-    };
-    DocumentReferenceController_deleteReference: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 引用 ID */
-                referenceId: string;
-                /** @description 文档 ID */
-                documentId: unknown;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已删除 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    SourceReferenceController_getReferencesBySource: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 来源类型 */
-                sourceType: string;
-                /** @description 来源 ID */
-                sourceId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 引用列表（按创建时间倒序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentReferenceResponseDto"][];
-                };
-            };
-        };
-    };
-    SourceReferenceController_deleteReferencesBySource: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 来源类型 */
-                sourceType: string;
-                /** @description 来源 ID */
-                sourceId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已删除 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    SourceReferenceController_getReferencesBySection: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 章节 ID */
-                sectionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 引用列表（按创建时间倒序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentReferenceResponseDto"][];
-                };
-            };
-        };
-    };
-    SourceReferenceController_parseReference: {
-        parameters: {
-            query: {
-                reference: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 解析结果（未匹配引用语法时为 null） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ParsedReferenceResponseDto"];
-                };
-            };
-        };
-    };
-    SourceReferenceController_generateReference: {
-        parameters: {
-            query: {
-                documentId: string;
-                sectionId?: string;
-                anchor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 生成的引用字符串 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GeneratedReferenceResponseDto"];
-                };
-            };
-        };
-    };
-    MdxToolController_parse: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回 frontmatter + headings */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    MdxToolController_validate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回校验结果 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    MdxToolController_exportHtml: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回 HTML */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DocumentStorageController_getConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 存储配置 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StorageConfigResponseDto"];
-                };
-            };
-        };
-    };
-    DocumentStorageController_updateConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 更新成功 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StorageConfigResponseDto"];
-                };
-            };
-        };
-    };
-    DocumentStorageController_getDefaultPath: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 默认路径 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DefaultPathResponseDto"];
-                };
-            };
-        };
-    };
-    DocumentStorageController_listFiles: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 本地 markdown 文件列表 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StoredFileMetaResponseDto"][];
-                };
-            };
-        };
-    };
-    DocumentFileController_load: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 本地 markdown 内容 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentContentResponseDto"];
-                };
-            };
-        };
-    };
-    DocumentFileController_save: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已保存 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DocumentFileController_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已删除 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeletedResponseDto"];
-                };
-            };
-        };
-    };
-    DocumentSyncController_listWarnings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 同步警告列表 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SyncWarningResponseDto"][];
-                };
-            };
-        };
-    };
-    DocumentSyncController_clearWarning: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已确认 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClearedResponseDto"];
-                };
-            };
-        };
-    };
-    DocumentTagController_list: {
-        parameters: {
-            query: {
-                projectId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回标签列表（{ data: Tag[] }） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTagListResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTagController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 标签已创建（{ data: Tag }） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTagResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTagController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 标签 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 更新成功（{ data: Tag }） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTagResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTagController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 标签 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 删除成功（{ data: { id } }） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTagDeleteResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTagLinkController_list: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回标签列表（裸数组） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DocumentTagDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DocumentTagLinkController_attach: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已附加 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DocumentTagLinkController_detach: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 文档 ID */
-                id: string;
-                /** @description 标签 ID */
-                tagId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 已分离 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     MailController_list: {
         parameters: {
             query: {
@@ -40003,2425 +23691,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MailSmtpStatusDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    MemoryController_recall: {
-        parameters: {
-            query: {
-                projectId: string;
-                type: string;
-                query: string;
-                limit: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 命中的记忆原子（pinned > confidence > lastUsedAt 排序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryAtomDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    MemoryController_brief: {
-        parameters: {
-            query: {
-                projectId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 交接摘要（pinned/recent/counts） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryBriefResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    MemoryController_list: {
-        parameters: {
-            query: {
-                projectId: string;
-                type: string;
-                lifecycle: string;
-                limit: string;
-                offset: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 记忆列表（{ items, total }） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryListResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    MemoryController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateMemoryDto"];
-            };
-        };
-        responses: {
-            /** @description 写入/去重合并后的记忆原子 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryAtomDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    MemoryController_getExpertise: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 各领域解释密度（决策卡知识夹层按此渲染） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExpertiseResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    MemoryController_feedback: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ExpertiseFeedbackDto"];
-            };
-        };
-        responses: {
-            /** @description 信号写入后的该领域档位 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ExpertiseResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    MemoryController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 软删后的记忆原子（lifecycle=pruned） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryAtomDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    MemoryController_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateMemoryDto"];
-            };
-        };
-        responses: {
-            /** @description 修正后的记忆原子 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryAtomDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CollaborationController_list: {
-        parameters: {
-            query: {
-                projectId: string;
-                status: string;
-                limit: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 协作卡列表 { items, total } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description 协作卡列表（按更新时间倒序，附成员展示名） */
-                        items: components["schemas"]["CollaborationCardWithNamesDto"][];
-                        /** @description 符合条件的总数 */
-                        total: number;
-                    };
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CollaborationController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateCollaborationDto"];
-            };
-        };
-        responses: {
-            /** @description 新建的协作卡（status=requested） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CollaborationController_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 协作卡详情 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CollaborationController_cancel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 取消后的协作卡（status=cancelled） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CollaborationController_respond: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RespondCollaborationDto"];
-            };
-        };
-        responses: {
-            /** @description 答复后的协作卡（可能升级为 escalated） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CollaborationController_deliver: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 交付后的协作卡（status=delivered） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CollaborationController_verify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VerifyCollaborationDto"];
-            };
-        };
-        responses: {
-            /** @description 验证后的协作卡（verified / in_progress） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    NotificationController_getNotifications: {
-        parameters: {
-            query?: {
-                /** @description Notification status filter */
-                status?: "unread" | "read";
-                /** @description Notification type filter */
-                type?: string;
-                /** @description Filter by project ID */
-                projectId?: string;
-                /** @description Start date filter (ISO timestamp) */
-                from?: string;
-                /** @description End date filter (ISO timestamp) */
-                to?: string;
-                /** @description Page number */
-                page?: string;
-                /** @description Page size */
-                pageSize?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Returns list of notifications ({ data, meta }) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotificationListResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description Unauthorized
-             *
-             *     未登录或登录已过期
-             */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    NotificationController_getUnreadCount: {
-        parameters: {
-            query?: {
-                /** @description Filter by project ID */
-                projectId?: unknown;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Returns unread count */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotificationUnreadCountResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description Unauthorized
-             *
-             *     未登录或登录已过期
-             */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    NotificationController_markNotificationsRead: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarkNotificationsReadDto"];
-            };
-        };
-        responses: {
-            /** @description Notifications marked as read */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    NotificationController_getNotificationPreferences: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Returns notification preferences (channels 已解析为数组) */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotificationPreferenceResponseDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description Unauthorized
-             *
-             *     未登录或登录已过期
-             */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    NotificationController_updateNotificationPreferences: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateNotificationPreferencesDto"];
-            };
-        };
-        responses: {
-            /** @description Notification preferences updated successfully（返回写入后的偏好行；channels 为库内原始 JSON 串） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotificationPreferenceResponseDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description Unauthorized
-             *
-             *     未登录或登录已过期
-             */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_getSchema: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 内置槽位定义（version + slots） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfileSchemaResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_getProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                projectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 按槽位分组的档案（生效原子 + 草稿 + 完备度派生） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfileResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_createAtom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                projectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateProfileAtomDto"];
-            };
-        };
-        responses: {
-            /** @description 写入/合并后的档案原子（lifecycle=consolidated） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfileAtomDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_deleteAtom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                atomId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 删除后的档案原子 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfileAtomDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_editAtom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                atomId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateProfileAtomDto"];
-            };
-        };
-        responses: {
-            /** @description 替换后的新原子（旧原子 archived + supersededById 指向新值） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfileAtomDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_approveAtom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                atomId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 生效后的档案原子 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfileAtomDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_rejectAtom: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                atomId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RejectProfileAtomDto"];
-            };
-        };
-        responses: {
-            /** @description 驳回后的档案原子 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfileAtomDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_startArchaeology: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                projectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StartArchaeologyDto"];
-            };
-        };
-        responses: {
-            /** @description 考古任务句柄：轮询 GET /execution/runs/{executionId}/events 看进度 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArchaeologyStartResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_ingestArchaeology: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                projectId: string;
-                executionId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description { created, skipped, atoms }（草稿在档案页草稿区审批） */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ArchaeologyIngestResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_getBriefing: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                projectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description facts（issue/执行/活动派生）+ atoms（生效档案原子） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfileBriefingDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    SearchController_search: {
-        parameters: {
-            query: {
-                /** @description 搜索关键词（title/shortId/description/name contains，大小写不敏感） */
-                q: string;
-                /** @description 类型过滤，可省略；可重复传（types=task&types=bug）或数组风格（types[]=task）；milestone/acceptance 为前端契约保留类别，后端暂不产出命中（返回空分组） */
-                types?: ("task" | "bug" | "document" | "project" | "milestone" | "acceptance")[];
-                /** @description 每类返回上限（默认 10，封顶 10） */
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 扁平命中列表（前端按 type 分组渲染） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResponseDto"];
                 };
             };
             /** @description 请求参数错误 */
@@ -43394,792 +24663,6 @@ export interface operations {
             };
         };
     };
-    WorkflowController_getWorkflows: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 工作流列表（id/key/name/description/version） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowSummaryDto"][];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    WorkflowController_createWorkflow: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateWorkflowDto"];
-            };
-        };
-        responses: {
-            /** @description 创建成功（id/key/version） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    WorkflowController_listActions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 动作清单（id/title/description/requiredParams/inputHint） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    WorkflowController_getWorkflow: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Workflow ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 工作流详情（含 definition 文法与步骤清单） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowDetailDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    WorkflowController_updateWorkflow: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Workflow ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateWorkflowDto"];
-            };
-        };
-        responses: {
-            /** @description 更新成功（id/key/version/stepsSummary） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    WorkflowController_triggerRun: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Workflow ID（id 或 key） */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TriggerWorkflowDto"];
-            };
-        };
-        responses: {
-            /** @description 运行已创建（异步执行） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowRunTriggerResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    WorkflowController_getWorkflowRuns: {
-        parameters: {
-            query?: {
-                /** @description 按 workflow 定义 id 过滤 */
-                workflowId?: string;
-                projectId?: string;
-                issueId?: string;
-                status?: string;
-                page?: number;
-                pageSize?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 运行分页列表（{ data, meta }） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowRunsListResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    WorkflowController_getRun: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Workflow run ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 运行详情（status=waiting_approval 时含待确认步骤信息） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowRunDetailResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    WorkflowController_resumeRun: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Workflow run ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResumeWorkflowDto"];
-            };
-        };
-        responses: {
-            /** @description 恢复已受理（异步继续执行） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowRunTriggerResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    WorkflowController_cancelRun: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Workflow run ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 取消结果 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowRunTriggerResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
     IntegrationController_getIntegrationConfigs: {
         parameters: {
             query?: {
@@ -44439,178 +24922,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["IntegrationSyncLogResponseDto"][];
                 };
-            };
-        };
-    };
-    LinearController_test: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                integrationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 连接测试结果与 Linear viewer 信息 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LinearConnectionTestResponseDto"];
-                };
-            };
-        };
-    };
-    LinearController_testInline: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    LinearController_listProjects: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                integrationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Linear 远端项目列表（供同步选择） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LinearRemoteProjectDto"][];
-                };
-            };
-        };
-    };
-    LinearController_listLogs: {
-        parameters: {
-            query?: {
-                /** @description 默认 50 */
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                integrationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 同步日志列表（按创建时间倒序） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntegrationSyncLogResponseDto"][];
-                };
-            };
-        };
-    };
-    LinearController_syncProject: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LinearSyncProjectDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    LinearController_syncTasks: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LinearSyncIssuesDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    LinearController_pushCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LinearCreateIssueDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    LinearController_resolveConflict: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                issueId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LinearResolveConflictDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -45101,6 +25412,373 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    NotificationController_getNotifications: {
+        parameters: {
+            query?: {
+                /** @description Notification status filter */
+                status?: "unread" | "read";
+                /** @description Notification type filter */
+                type?: string;
+                /** @description Filter by project ID */
+                projectId?: string;
+                /** @description Start date filter (ISO timestamp) */
+                from?: string;
+                /** @description End date filter (ISO timestamp) */
+                to?: string;
+                /** @description Page number */
+                page?: string;
+                /** @description Page size */
+                pageSize?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Returns list of notifications ({ data, meta }) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationListResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /**
+             * @description Unauthorized
+             *
+             *     未登录或登录已过期
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    NotificationController_getUnreadCount: {
+        parameters: {
+            query?: {
+                /** @description Filter by project ID */
+                projectId?: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Returns unread count */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationUnreadCountResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /**
+             * @description Unauthorized
+             *
+             *     未登录或登录已过期
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    NotificationController_markNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkNotificationsReadDto"];
+            };
+        };
+        responses: {
+            /** @description Notifications marked as read */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotificationController_getNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Returns notification preferences (channels 已解析为数组) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferenceResponseDto"][];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /**
+             * @description Unauthorized
+             *
+             *     未登录或登录已过期
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    NotificationController_updateNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateNotificationPreferencesDto"];
+            };
+        };
+        responses: {
+            /** @description Notification preferences updated successfully（返回写入后的偏好行；channels 为库内原始 JSON 串） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPreferenceResponseDto"][];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /**
+             * @description Unauthorized
+             *
+             *     未登录或登录已过期
+             */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
             };
         };
     };
@@ -47348,17 +28026,94 @@ export interface operations {
             };
         };
     };
-    PluginController_findAll: {
+    StorageConfigController_getConfig: {
         parameters: {
-            query?: {
-                /** @description 插件提供方 */
-                provider?: string;
-                scope?: "global" | "project";
-                projectId?: string;
-                enabled?: boolean;
-                search?: string;
-                page?: number;
-                pageSize?: number;
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 存储配置 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageConfigResponseDto"];
+                };
+            };
+        };
+    };
+    StorageConfigController_updateConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 更新成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageConfigResponseDto"];
+                };
+            };
+        };
+    };
+    StorageConfigController_getDefaultPath: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 默认路径 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefaultPathResponseDto"];
+                };
+            };
+        };
+    };
+    StorageConfigController_listFiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 本地 markdown 文件列表 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredFileMetaResponseDto"][];
+                };
+            };
+        };
+    };
+    AcceptanceController_findAll: {
+        parameters: {
+            query: {
+                issueId: string;
+                projectId: string;
+                status: string;
+                page: string;
+                pageSize: string;
             };
             header?: never;
             path?: never;
@@ -47366,13 +28121,26 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 插件分页列表（{ data, meta: page/pageSize/total }） */
+            /** @description 返回契约分页列表（data + meta） */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PluginListResponseDto"];
+                    "application/json": {
+                        /** @description 契约列表（含任务摘要、最小标准集、风险级别与执行计数） */
+                        data: components["schemas"]["AcceptanceResponseDto"][];
+                        meta: {
+                            /** @description 页码 */
+                            page: number;
+                            /** @description 每页数量 */
+                            pageSize: number;
+                            /** @description 总数 */
+                            total: number;
+                            /** @description 总页数 */
+                            totalPages: number;
+                        };
+                    };
                 };
             };
             /** @description 请求参数错误 */
@@ -47432,7 +28200,7 @@ export interface operations {
             };
         };
     };
-    PluginController_create: {
+    AcceptanceController_create: {
         parameters: {
             query?: never;
             header?: never;
@@ -47441,20 +28209,24 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreatePluginDto"];
+                "application/json": components["schemas"]["CreateAcceptanceDto"];
             };
         };
         responses: {
-            /** @description 新安装的插件 */
+            /** @description 创建成功（返回含任务摘要与标准列表的契约） */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PluginResponseDto"];
+                    "application/json": components["schemas"]["AcceptanceResponseDto"];
                 };
             };
-            /** @description 请求参数错误 */
+            /**
+             * @description 请求参数错误
+             *
+             *     参数错误
+             */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -47511,25 +28283,25 @@ export interface operations {
             };
         };
     };
-    PluginController_findOne: {
+    AcceptanceController_findOne: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description 插件 ID */
+                /** @description 契约 ID */
                 id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description 插件详情（含权限列表） */
+            /** @description 返回契约详情（含任务摘要与标准列表） */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PluginResponseDto"];
+                    "application/json": components["schemas"]["AcceptanceResponseDto"];
                 };
             };
             /** @description 请求参数错误 */
@@ -47565,7 +28337,11 @@ export interface operations {
                     };
                 };
             };
-            /** @description 资源不存在 */
+            /**
+             * @description 资源不存在
+             *
+             *     契约不存在
+             */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -47589,29 +28365,50 @@ export interface operations {
             };
         };
     };
-    PluginController_update: {
+    AcceptanceController_delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description 插件 ID */
+                /** @description 契约 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 删除成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AcceptanceController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 契约 ID */
                 id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdatePluginDto"];
+                "application/json": components["schemas"]["UpdateAcceptanceDto"];
             };
         };
         responses: {
-            /** @description 更新后的插件 */
+            /** @description 更新后的契约 */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PluginResponseDto"];
+                    "application/json": components["schemas"]["AcceptanceResponseDto"];
                 };
             };
             /** @description 请求参数错误 */
@@ -47671,85 +28468,25 @@ export interface operations {
             };
         };
     };
-    PluginController_remove: {
+    AcceptanceController_getCriteria: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description 插件 ID */
+                /** @description 契约 ID */
                 id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PluginController_grantPermission: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 插件 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PluginController_revokePermission: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 插件 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PluginController_enable: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description 插件 ID */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 启用后的插件 */
+            /** @description 标准列表（按 order 正序，含证据） */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PluginResponseDto"];
+                    "application/json": components["schemas"]["AcceptanceCriteriaWithEvidenceDto"][];
                 };
             };
             /** @description 请求参数错误 */
@@ -47809,25 +28546,29 @@ export interface operations {
             };
         };
     };
-    PluginController_disable: {
+    AcceptanceController_addCriteria: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description 插件 ID */
+                /** @description 契约 ID */
                 id: string;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCriteriaDto"];
+            };
+        };
         responses: {
-            /** @description 禁用后的插件 */
-            200: {
+            /** @description 新添加的验收标准 */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PluginResponseDto"];
+                    "application/json": components["schemas"]["AcceptanceCriteriaDto"];
                 };
             };
             /** @description 请求参数错误 */
@@ -47887,19 +28628,184 @@ export interface operations {
             };
         };
     };
-    PluginController_grantAllPermissions: {
+    AcceptanceController_addCriteriaBatch: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description 插件 ID */
+                /** @description 契约 ID */
                 id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": string[];
+            };
+        };
+        responses: {
+            /** @description 批量创建的验收标准 */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptanceCriteriaDto"][];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_judgeCriteriaProbability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 契约 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JudgeAcceptanceProbabilityDto"];
+            };
+        };
+        responses: {
+            /** @description 逐标准预估达成概率（0-100）——只写 metadata 供展示，不改标准状态；内容指纹命中缓存不重复调用；通道不可用时项内 probability=null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptanceProbabilityResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_deleteCriteria: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 标准 ID */
+                criteriaId: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            201: {
+            /** @description 删除成功 */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -47907,23 +28813,1733 @@ export interface operations {
             };
         };
     };
-    PluginController_revokeAllPermissions: {
+    AcceptanceController_updateCriteria: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description 插件 ID */
+                /** @description 标准 ID */
+                criteriaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 更新后的标准（状态判定自动落 human_approval 证据） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptanceCriteriaDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_addCriteriaEvidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 标准 ID */
+                criteriaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 新追加的证据记录 */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptanceEvidenceDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_audit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 契约 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditRequestDto"];
+            };
+        };
+        responses: {
+            /** @description 审计结果（result）+ 持久化报告（report） */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditRunResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_getAuditReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 契约 ID */
                 id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            201: {
+            /** @description 审计报告（含 acceptance/checklist 摘要；无报告时为 null） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditReportDetailDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_applySuggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 契约 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 已采纳（返回重新审计的 result + report） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditRunResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_getAllChecklists: {
+        parameters: {
+            query: {
+                projectType: string;
+                techStack: string;
+                isSystem: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 清单列表（可按项目类型/技术栈/系统预置过滤） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistDto"][];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_getSystemChecklists: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 系统预置清单列表 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistDto"][];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_getChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 清单 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 清单详情 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_removeChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 清单 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 删除成功 */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /**
+             * @description 请求参数错误
+             *
+             *     系统预置清单或非所有者
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_updateChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 清单 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateChecklistDto"];
+            };
+        };
+        responses: {
+            /** @description 更新成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistDto"];
+                };
+            };
+            /**
+             * @description 请求参数错误
+             *
+             *     系统预置清单或非所有者
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_createChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateChecklistDto"];
+            };
+        };
+        responses: {
+            /** @description 创建成功（isSystem=false，归当前用户） */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistDto"];
+                };
+            };
+            /**
+             * @description 请求参数错误
+             *
+             *     参数错误
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_applyChecklist: {
+        parameters: {
+            query: {
+                acceptanceId: string;
+            };
+            header?: never;
+            path: {
+                /** @description 清单 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 被应用的清单 + 新建标准 */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplyChecklistResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_getByTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 任务 ID */
+                issueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 该任务的所有验收契约 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptanceResponseDto"][];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_applyCriteriaForIssue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 任务 ID */
+                issueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 落库结果：契约 id + 新增/去重条数 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_validateCompletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 契约 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 逐项校验结果 { valid, checks[] } */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidateCompletionResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_acceptCompletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 契约 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 接收后的契约（status=passed） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptanceResponseDto"];
+                };
+            };
+            /**
+             * @description 请求参数错误
+             *
+             *     接收校验未通过（返回 failures 清单）
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_rejectCompletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 契约 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 驳回后的契约（status=failed） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptanceResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_waiveCompletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 契约 ID */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 豁免后的契约（status=waived） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptanceResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    AcceptanceController_auditGate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 任务 ID */
+                issueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 门禁检查结果 { allowed, report?, message? } */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditGateResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    DashboardController_getOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 返回团队 / AI / 成本 / 交付 / 健康 / 风险 / 趋势七段聚合 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardOverviewResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    DashboardController_getProfileHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 按项目的档案完备度分布 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileHealthResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    DashboardController_getPlaybookHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 按阶段聚合的剧本效果指标 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybookHealthResponseDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
             };
         };
     };
@@ -48516,22 +31132,29 @@ export interface operations {
             };
         };
     };
-    CliProviderController_listProviders: {
+    SearchController_search: {
         parameters: {
-            query?: never;
+            query: {
+                /** @description 搜索关键词（title/shortId/description/name contains，大小写不敏感） */
+                q: string;
+                /** @description 类型过滤，可省略；可重复传（types=task&types=bug）或数组风格（types[]=task）；milestone/acceptance 为前端契约保留类别，后端暂不产出命中（返回空分组） */
+                types?: ("task" | "bug" | "project" | "milestone" | "acceptance")[];
+                /** @description 每类返回上限（默认 10，封顶 10） */
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Providers with merged config + runtime status */
+            /** @description 扁平命中列表（前端按 type 分组渲染） */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CliProvidersResponseDto"];
+                    "application/json": components["schemas"]["SearchResponseDto"];
                 };
             };
             /** @description 请求参数错误 */
@@ -48568,408 +31191,6 @@ export interface operations {
                 };
             };
             /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CliProviderController_detectAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Returns detected providers */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CliProviderDetectResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CliProviderController_healthCheck: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: "claude-code" | "codex" | "zcode" | "opencode" | "cursor-agent" | "gemini-cli" | "qwen-code" | "codebuddy" | "grok";
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Provider health status */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CliProviderStatusDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description Provider not found
-             *
-             *     资源不存在
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CliProviderController_listAssets: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: "claude-code" | "codex" | "zcode" | "opencode" | "cursor-agent" | "gemini-cli" | "qwen-code" | "codebuddy" | "grok";
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回该 CLI 本地技能/MCP 清单（成员工具授权「CLI 来源」目录） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CliAssetsResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CliProviderController_configureProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: "claude-code" | "codex" | "zcode" | "opencode" | "cursor-agent" | "gemini-cli" | "qwen-code" | "codebuddy" | "grok";
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConfigureCliProviderDto"];
-            };
-        };
-        responses: {
-            /** @description Provider configured */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CliProviderStatusDto"];
-                };
-            };
-            /**
-             * @description Invalid request
-             *
-             *     请求参数错误
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    CliProviderController_deleteProvider: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: "claude-code" | "codex" | "zcode" | "opencode" | "cursor-agent" | "gemini-cli" | "qwen-code" | "codebuddy" | "grok";
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Provider config deleted */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example true */
-                        success?: boolean;
-                    };
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description Provider config not found
-             *
-             *     资源不存在
-             */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -49002,7 +31223,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 六项工具的安装与版本状态 */
+            /** @description 工具的安装与版本状态 */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -49065,970 +31286,6 @@ export interface operations {
                         error?: components["schemas"]["ErrorPayloadDto"];
                     };
                 };
-            };
-        };
-    };
-    EnvironmentController_install: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EnvironmentInstallRequestDto"];
-            };
-        };
-        responses: {
-            /** @description 安装作业已启动 */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnvironmentInstallJobDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    EnvironmentController_getJob: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                jobId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 作业当前状态与日志尾部 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnvironmentInstallJobDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    SkillsController_listSkills: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Skill list */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillListResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    SkillsController_createSkill: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateSkillDto"];
-            };
-        };
-        responses: {
-            /** @description Created skill */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillDetailResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description Skill key already exists */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    SkillsController_importSkill: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ImportSkillDto"];
-            };
-        };
-        responses: {
-            /** @description Imported skill */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillDetailResponseDto"];
-                };
-            };
-            /**
-             * @description Cannot read source file
-             *
-             *     请求参数错误
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description Skill key already exists */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    SkillsController_getSkill: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Skill detail */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillDetailResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description Skill not found
-             *
-             *     资源不存在
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    SkillsController_updateSkill: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateSkillDto"];
-            };
-        };
-        responses: {
-            /** @description Updated skill */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillStatusResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description Skill not found
-             *
-             *     资源不存在
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    SkillsController_removeSkill: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Deleted */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillDeleteResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description Builtin skill
-             *
-             *     无权限访问
-             */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /**
-             * @description Skill not found
-             *
-             *     资源不存在
-             */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    PromptController_listSystemPrompts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 内置系统提示词元数据（无写端点，升级随版本发布） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SystemPromptListResponseDto"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromptController_getSystemPrompt: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 系统提示词 markdown 全文 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SystemPromptDetailDto"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description System prompt not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromptController_getConfig: {
-        parameters: {
-            query: {
-                projectId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 注入开关（缺省全开）、项目级提示词（未配置 null）与 AGENTS.md 文件侧状态 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromptConfigResponseDto"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromptController_updateConfig: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePromptConfigDto"];
-            };
-        };
-        responses: {
-            /** @description 更新后的配置；agentsSync 反映 AGENTS.md 物化结果（未绑定工作区/IO 失败为未同步降级） */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromptConfigUpdateResponseDto"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromptController_getUsageStats: {
-        parameters: {
-            query: {
-                sampleSize: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 各治理段实际注入率与平均字符开销；无样本时 promptCount=0 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromptUsageStatsResponseDto"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromptController_listTemplates: {
-        parameters: {
-            query: {
-                target: string;
-                scope: string;
-                projectId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromptTemplateListResponseDto"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromptController_createTemplate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreatePromptTemplateDto"];
-            };
-        };
-        responses: {
-            /** @description scope=project 缺 projectId 等 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromptController_previewTemplate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PromptTemplatePreviewRequestDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PromptTemplatePreviewResponseDto"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Task not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromptController_updateTemplate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePromptTemplateDto"];
-            };
-        };
-        responses: {
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Prompt template not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PromptController_deleteTemplate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Prompt template not found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -50460,308 +31717,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SeedProjectRolesResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DashboardController_getOverview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 返回团队 / AI / 成本 / 交付 / 健康 / 风险 / 趋势七段聚合 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DashboardOverviewResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DashboardController_getProfileHealth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 按项目的档案完备度分布 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProfileHealthResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    DashboardController_getPlaybookHealth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 按阶段聚合的剧本效果指标 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaybookHealthResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    OfficeController_getSummary: {
-        parameters: {
-            query: {
-                projectId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 员工卡聚合 { projectId?, colleagues[], totals } */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OfficeSummaryDto"];
                 };
             };
             /** @description 请求参数错误 */
@@ -51800,22 +32755,31 @@ export interface operations {
             };
         };
     };
-    PlaybookController_getTemplates: {
+    CollaborationController_list: {
         parameters: {
-            query?: never;
+            query: {
+                projectId: string;
+                status: string;
+                limit: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description 模板清单（阶段/访谈问题/闸门定义） */
+            /** @description 协作卡列表 { items, total } */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PlaybookTemplatesResponseDto"];
+                    "application/json": {
+                        /** @description 协作卡列表（按更新时间倒序，附成员展示名） */
+                        items: components["schemas"]["CollaborationCardWithNamesDto"][];
+                        /** @description 符合条件的总数 */
+                        total: number;
+                    };
                 };
             };
             /** @description 请求参数错误 */
@@ -51875,187 +32839,26 @@ export interface operations {
             };
         };
     };
-    PlaybookController_getStatus: {
+    CollaborationController_create: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                projectId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description 未挂载剧本时 stages 为空、playbookRef 为 null */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaybookStatusResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    PlaybookController_mount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                projectId: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MountPlaybookDto"];
+                "application/json": components["schemas"]["CreateCollaborationDto"];
             };
         };
         responses: {
-            /** @description 挂载后的运行态 */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaybookStatusResponseDto"];
-                };
-            };
-            /** @description 请求参数错误 */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 未登录或登录已过期 */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 无权限访问 */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 资源不存在 */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-            /** @description 服务器内部错误 */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseDto"] & {
-                        error?: components["schemas"]["ErrorPayloadDto"];
-                    };
-                };
-            };
-        };
-    };
-    PlaybookController_submitInterview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                projectId: string;
-                stageKey: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubmitInterviewDto"];
-            };
-        };
-        responses: {
-            /** @description 工件文档 + 闸门提案（去决策收件箱拍板）+ 人话术语对照 */
+            /** @description 新建的协作卡（status=requested） */
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SubmitInterviewResponseDto"];
+                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
                 };
             };
             /** @description 请求参数错误 */
@@ -52115,29 +32918,340 @@ export interface operations {
             };
         };
     };
-    PlaybookController_skipStage: {
+    CollaborationController_get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                projectId: string;
-                stageKey: string;
+                id: string;
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SkipStageDto"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description 跳过的阶段与推进后的游标 */
+            /** @description 协作卡详情 */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SkipStageResponseDto"];
+                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    CollaborationController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 取消后的协作卡（status=cancelled） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    CollaborationController_respond: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RespondCollaborationDto"];
+            };
+        };
+        responses: {
+            /** @description 答复后的协作卡（可能升级为 escalated） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    CollaborationController_deliver: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 交付后的协作卡（status=delivered） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
+                };
+            };
+            /** @description 请求参数错误 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 未登录或登录已过期 */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 无权限访问 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 资源不存在 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+            /** @description 服务器内部错误 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDto"] & {
+                        error?: components["schemas"]["ErrorPayloadDto"];
+                    };
+                };
+            };
+        };
+    };
+    CollaborationController_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyCollaborationDto"];
+            };
+        };
+        responses: {
+            /** @description 验证后的协作卡（verified / in_progress） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollaborationCardWithNamesDto"];
                 };
             };
             /** @description 请求参数错误 */
