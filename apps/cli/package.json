@@ -1,12 +1,11 @@
 {
   "name": "@ordo/cli",
   "version": "0.1.0",
-  "description": "Ordo CLI：瘦客户端（ordo）+ 常驻 runtime 守护进程（ordo-runtime）",
+  "description": "Ordo CLI：瘦客户端（ordo），直连后端 REST（ADR-023：守护进程与执行类命令已退役）",
   "private": true,
   "license": "UNLICENSED",
   "bin": {
-    "ordo": "dist/index.js",
-    "ordo-runtime": "dist/runtime/index.js"
+    "ordo": "dist/index.js"
   },
   "files": [
     "dist"
@@ -14,18 +13,14 @@
   "scripts": {
     "prebuild": "cd ../.. && pnpm --filter @ordo/shared build",
     "build": "tsc -p tsconfig.build.json",
-    "type-check": "tsc -p tsconfig.build.json --noEmit",
-    "pretest": "cd ../.. && pnpm --filter @ordo/shared build",
-    "test": "vitest run"
+    "type-check": "tsc -p tsconfig.build.json --noEmit"
   },
   "dependencies": {
     "@ordo/shared": "workspace:*",
-    "commander": "^12.1.0",
-    "socket.io-client": "^4.8.1"
+    "commander": "^12.1.0"
   },
   "devDependencies": {
     "@types/node": "^20.3.1",
-    "typescript": "^5.1.3",
-    "vitest": "catalog:"
+    "typescript": "^5.1.3"
   }
 }

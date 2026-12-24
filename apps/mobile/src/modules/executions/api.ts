@@ -1,11 +1,22 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import type { components } from '@ordo/api-types';
 import { getAppContainer } from '../../infrastructure/container';
 import { DomainEventTypes } from '../../infrastructure/event-client';
 
-type Schemas = components['schemas'];
-
-export type ExecutionEvent = Schemas['ExecutionEventDto'];
+/**
+ * 执行事件的最小视图。ADR-023：服务端 ExecutionEventDto 随守护进程模块退役，
+ * `/execution/runs/:id/events` 仍返回同形状的事件列表，这里就地声明（M2 契约补全后改指生成类型）。
+ */
+export interface ExecutionEvent {
+  eventType: string;
+  stepId?: string;
+  status?: string;
+  summary?: string;
+  detail?: Record<string, unknown>;
+  artifactRefs?: string[];
+  evidenceRefs?: string[];
+  errorCode?: string;
+  timestamp?: string;
+}
 
 const RUNS_PAGE_LIMIT = 20;
 

@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 /**
- * ordo CLI 入口
+ * ordo CLI 入口（瘦客户端直连后端 REST）
+ *
+ * ADR-023：守护进程（ordo-runtime）与执行类命令（daemon/run/execution/
+ * task/acceptance/git/team/document/mainline/runtime）随派发链退役删除；
+ * 保留连接类瘦命令：auth / config / workspace / project / mcp / api。
  */
 import { Command } from 'commander';
 import { OrdoError } from '@ordo/shared';
@@ -8,7 +12,8 @@ import { registerAuthCommands } from './commands/auth';
 import { registerConfigCommands } from './commands/config';
 import { registerWorkspaceCommands } from './commands/workspace';
 import { registerApiCommands } from './commands/api';
-import { registerMainlineCommands } from './commands/mainline';
+import { registerProjectCommands } from './commands/project';
+import { registerMcpCommands } from './commands/mcp';
 
 async function main() {
   const program = new Command();
@@ -26,7 +31,8 @@ async function main() {
   registerConfigCommands(program);
   registerWorkspaceCommands(program);
   registerApiCommands(program);
-  registerMainlineCommands(program);
+  registerProjectCommands(program);
+  registerMcpCommands(program);
 
   await program.parseAsync(process.argv);
 }

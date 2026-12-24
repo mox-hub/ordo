@@ -1,7 +1,7 @@
 {
   "name": "@ordo/shared",
   "version": "0.1.0",
-  "description": "Ordo 框架无关共享层：CLI 瘦客户端与 runtime 守护进程共用的协议/客户端/配置/CLI 适配器",
+  "description": "Ordo 框架无关共享层：HTTP 客户端/信封、领域事件、配置与 ordo-ref（ADR-023：CLI 适配器与 runtime 协议已退役）",
   "private": true,
   "license": "UNLICENSED",
   "main": "dist/index.js",
@@ -30,10 +30,6 @@
     "./http/envelope": {
       "types": "./dist/http/envelope.d.ts",
       "default": "./dist/http/envelope.js"
-    },
-    "./runtime/protocol": {
-      "types": "./dist/runtime/protocol.d.ts",
-      "default": "./dist/runtime/protocol.js"
     }
   },
   "files": [
