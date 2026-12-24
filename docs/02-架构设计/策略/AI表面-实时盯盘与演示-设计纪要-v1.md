@@ -1,12 +1,12 @@
 ---
 title: AI 表面 —— 实时盯盘·代理·叙述·演示 设计纪要 v1
-description: 把 ai-surface 从 mock 形态实验改造为真实驾驶舱——同源双密度定位、实时投影层、AI 状态叙述（静默场景）、新手首次上手的演示模式、设计契约换血与门禁收口
+description: 把 ai-surface 从 mock 形态实验改造为真实驾驶舱——同源双密度定位、实时投影层、AI 状态叙述（静默场景）、新手首次上手的演示模式、设计契约换血与门禁收口（历史存档，ADR-023 起已退役）
 category: architecture
 status:
   - doing
-version: 1.1.0
+version: 1.1.1
 created: 2026-09-13
-modified: 2026-09-14
+modified: "2026-12-24"
 id: ARCH-AISURFACE-001
 tags: "ai-surface, realtime, observability, narration, showcase, design-system"
 ai-session-types: all
@@ -16,6 +16,8 @@ ai-audiences: "session:all"
 ---
 
 # AI 表面 —— 实时盯盘·代理·叙述·演示 设计纪要 v1
+
+> **历史存档（2026-12-24，依据 ADR-023）**：本文描述的 AI 表面（实时盯盘 / 演示）已随 ADR-023 退役删除（前端 `ai-surface` 模块）。现行架构见根 `architecture.md` 与 `docs/02-架构设计/architecture/backend/modules.md`。本文保留仅作历史存档，正文不再维护。
 
 > 日期：2026-09-13
 > 性质：需求入库前的设计底稿（**代码零改动**），承接 [[能力清单-v1]] CAP-C-08 登记

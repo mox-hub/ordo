@@ -1,5 +1,5 @@
 ---
-description: 前端模块结构（V4）—— 43 个业务模块真实工程结构 + shared 共享层 + infrastructure + 组件根 + 路由
+description: 前端模块结构（V4 + ADR-023）—— 28 个业务模块真实工程结构 + shared 共享层 + infrastructure + 组件根 + 路由
 category: architecture
 status:
   - active
@@ -7,9 +7,9 @@ tags:
   - architecture
   - frontend
   - modules
-version: 4.3.1
+version: 4.4.0
 created: "2026-05-29 05:54:09"
-modified: "2026-10-28 00:00:00"
+modified: "2026-12-23 00:00:00"
 projects: "[[APM-项目中心]]"
 title: 前端模块结构
 id: ARCH-FRONTEND-MODULES-001
@@ -24,7 +24,7 @@ ai-audiences: "session:all"
 
 > 本文档描述 React 前端的真实工程结构：模块清单与结构模式、shared 共享层、infrastructure、组件根与路由。
 > 基于对 `apps/frontend/src/` 的完整核对。
-> 对齐 [[技术架构总览|技术架构总览]]（§4.2）、[[系统页面清单]]、[[产品需求文档-v3|PRD V3]]。
+> 对齐 [[技术架构总览|技术架构总览]]（§4.2）、[[产品需求文档-v3|PRD V3]]；页面与路由的对应关系见下文 §3 与 `apps/frontend/src/app/router.tsx`（路由真相源；「系统页面清单」文档尚未建立）。
 >
 > **最后核对：2026-10-27。** 术语基线：后端数据模型已物理改名并落地目录（`Task` 族 → `Issue` 族、`ExecutionRun` → `Execution`），API 面为 `/issues` + `issueId`；下文「对应后端模块」一律用新口径（`issue`、`issue-type`、`issue-template`、`execution`），**前端不再存在 `task`、`terminal`、`plugins` 模块**。
 >
@@ -33,6 +33,8 @@ ai-audiences: "session:all"
 > **v4.3.0（2026-10-27）**：模块目录口径 42 → **43**——新增 `artifact`（产物管理，CAP-A-32：产物列表/详情页 + 标准组件五件落 shared/components/artifact/ + semantic 件 file-type-icon/artifact-source-badge），进路由树、域表与模块详述。
 >
 > **v4.3.1（2026-10-28）**：补录 `test-mode`（实机测试模式，CAP-A-31：壳内抓现场建单）——2026-10-25 增量此前只记在 `AGENTS.md`，本模块文档漏记；由 `check:doc-coverage` 的「模块目录 → 架构文档」覆盖检查发现。
+>
+> **v4.4.0（2026-12-23，ADR-023「Agent 干活，Ordo 管账」定位重审，裁决 2026-12-22）**：模块目录口径 43 → **28**——退役并删除模块目录：`ai-hub`、`assistant`、`ai-surface`、`document`、`linear`、`intake`、`onboarding`、`tour`、`test-mode`、`design-system`、`analytics`、`delivery`、`office`、`prompt`、`skills`、`runtime`；`workflow` 目录保留但路由入口摘除（旧路径重定向项目列表兜底）；`team-member`/`project-role` 冻结。shared 子目录口径 28 → **22**（`ai/`、`ai-providers/`、`ai-slot/`、`mdx/`、`prompt/`、`runtime/` 等已删）；组件根改为 ui/raw/semantic/brand/icons 五目录 + `registry.ts` 组件注册表（画廊随 ADR-023 退役，`COMPONENTS.md` 为人读出口）。
 
 ## 一、技术栈
 
@@ -47,11 +49,11 @@ ai-audiences: "session:all"
 | 表单 | React Hook Form 7.65 + Zod 4.1 |
 | HTTP | axios 1.13（契约类型 `generated/api-types.gen.ts`）|
 | 实时 | socket.io-client 4.8 |
-| 编辑器/渲染 | CodeMirror 6（`@codemirror/*`）+ MDX（`@mdx-js/mdx`）+ react-markdown + remark/rehype 管线 |
+| 编辑器/渲染 | react-markdown + remark/rehype 管线（CodeMirror 6 / MDX 已随 ADR-023 退役，源码零引用）|
 | 图表/拖拽/动效 | recharts · @dnd-kit · motion |
 | 面板/弹层 | react-resizable-panels · embla-carousel · cmdk · input-otp · react-day-picker |
-| 桌面 | Electron 壳桥（`window.__APM_DESKTOP__.invoke`；ADR-014）|
-| AI | `ai` + `@ai-sdk/react`（浏览器端 SDK）|
+| 桌面 | Electron 壳桥（`window.__APM_DESKTOP__.invoke`；ADR-014；**桌面壳冻结不再发包，ADR-023**）|
+| AI | 无内置 AI（浏览器端 AI SDK 已随 ADR-023 退役；执行侧由外部 agent 经 MCP 接入）|
 | 国际化 | i18next 26 + react-i18next 17（zh/en）|
 | 主题/字体 | 自研 theme-context（无 next-themes）· `@fontsource-variable` inter/jetbrains-mono/noto-sans-sc · lucide-react · @lobehub/icons |
 | 组件根 | `components/ui/`（**转发 shim 层**，源码真相 = `@mox-hub/ui`，ADR-022）· `components/semantic/`（47 件已转发 `@mox-hub/patterns`，余 4 件实体）· `components/brand/` · `components/icons/` |
@@ -69,36 +71,39 @@ apps/frontend/src/
 │   ├── router.tsx                # 路由定义（createBrowserRouter + lazy，539 行，真相源）
 │   └── router.test.tsx
 │
-├── modules/                      # 43 个业务模块（Feature-based，详见 §四）
+├── modules/                      # 28 个业务模块（Feature-based，详见 §四）
 │   └── AGENTS.md                 # 模块开发规范
 │
-├── shared/                       # 跨模块共享层（28 个子目录，详见 §五）
+├── shared/                       # 跨模块共享层（22 个子目录，详见 §五）
 ├── infrastructure/               # 基础设施层（详见 §六）
 │   ├── api-client/               # 契约客户端 + generated/api-types.gen.ts
 │   ├── event-client/             # socket.io WebSocket 客户端
 │   ├── hooks/                    # use-event-subscription
 │   └── store/                    # Zustand（app-store.ts + test）
 │
-├── components/                   # 全局组件根（3 个定位明确的目录）
-│   ├── ui/                       # base-ui/shadcn 基础组件（81 文件）
+├── components/                   # 全局组件根
+│   ├── ui/                       # base-ui/shadcn 基础组件（66 文件）
+│   ├── raw/                      # 无样式原语（raw-button/raw-input/raw-select）
+│   ├── semantic/                 # 语义组件（68 文件，含 README）
+│   ├── registry.ts               # ★ 组件注册表（五态治理账本，ADR-023 起为组件准入对账真相）
 │   ├── brand/                    # logo.tsx
-│   └── icons/                    # 品牌图标（linear.tsx 等）
+│   └── icons/                    # 品牌图标
 │
 ├── hooks/                        # 全局 Hooks
 ├── i18n/                         # 国际化（config.ts + locales/）
 ├── lib/                          # 全局工具
 ├── assets/                       # 静态资源
-├── templates/                    # 模板
 ├── mocks/ + __mocks__/           # mock / 模块级 mock
 ├── test/ + test-utils/           # 测试配置与工具
 └── __fixtures__/                 # 测试夹具（API mock JSON）
 ```
 
 > 结构变化要点（相对 v3.4）：
-> - **无 `components/kibo-ui`**、无根级散落组件——全局组件已收敛为 `components/{ui,brand,icons}` 三目录；高级视图（kanban/gantt）在 `shared/components/` 下（如 `board-view/`、`gantt-chart.tsx`）。
+> - **无 `components/kibo-ui`**、无根级散落组件——全局组件收敛为 `components/{ui,raw,semantic,brand,icons}` + `registry.ts`；高级视图（kanban/gantt）在 `shared/components/` 下（如 `board-view/`、`gantt-chart.tsx`）。
 > - **无 jotai**（Zustand 为唯一全局状态库）；无 next-themes（theme 自研）。
 > - 无 `radix`；基础组件根 `components/ui` 基于 **base-ui** 演进（shadcn 生成物）。
-> - `task/`、`terminal/`、`plugins/` 模块均已不存在。
+> - `task/`、`terminal/`、`plugins/` 模块均已不存在；ADR-023（2026-12-22）起 `ai-hub`、`assistant`、`ai-surface`、`document`、`linear`、`intake`、`onboarding`、`tour`、`test-mode`、`design-system`、`analytics`、`delivery`、`office`、`prompt`、`skills`、`runtime` 亦已删除（详见 git 历史）。
+> - 无 `src/templates/`（2026-08 已删）。
 
 ## 三、入口与路由
 
@@ -115,147 +120,130 @@ apps/frontend/src/
 | `src/App.tsx` | 桌面启动视图组件（Electron「AgentPM Desktop」launcher，独立于 web 入口）|
 | `src/app/main.tsx` | 历史入口（index.html 未引用，仅保留）|
 
-### 3.2 路由结构（基于 router.tsx，createBrowserRouter + lazy）
+### 3.2 路由结构（基于 router.tsx，createBrowserRouter + lazy；ADR-023 后现状）
 
 ```
 顶层独立路由（无 ShellLayout）:
   /login · /register · /invite/:token
-  /boot → 开机引导         /desktop/init → 桌面端初始化
+  /boot → 开机引导 · /welcome · /desktop/init → 桌面端初始化（桌面壳冻结，仅保留兼容）
   /app/workspaces/new → 新建工作区（独立全屏）
   `*` → ErrorPage fallback
 
 /app（AuthGuard + ShellLayout，带侧边栏与标签页）
   ├── index                → dashboard
-  ├── projects（index · :projectId 项目首页 · :projectId/board / milestones / team / issues / settings / roles）
+  ├── projects（:projectId 项目首页 · :projectId/board / milestones / team / issues / tasks / settings / roles / init / playbook / profile）
   ├── issues · issues/:issueId · bugs · bugs/:bugId    工单域（issue 统一模型）
-  ├── intake                                           需求承接（研发生命周期 01 位：CTA 唤起统一创建面板 + 管道说明 + requirement 文档列表，CAP-A-15）
-  ├── ai · ai/agents · ai/executions                   执行/Agent 观察（AI Hub 域）
-  ├── executions                                       执行中心（run 详情/时间线）
+  ├── executions                                       执行台账（列表/详情/时间线）
   ├── acceptance · acceptance/:id                      ★ 验收（V3/V4 核心）
-  ├── office · decisions                               办公聚合 / 决策收件
-  ├── members(:memberId) · teams(:teamId)               组织
-  ├── documents（/new /:documentId /:documentId/edit） 文档管理
-  ├── artifacts · artifacts/:artifactId                产物管理（CAP-A-32：三源统一视图+预览+版本）
+  ├── decisions                                        决策收件
+  ├── members(:memberId) · teams(:teamId)               组织（冻结）
+  ├── artifacts · artifacts/:artifactId                产物管理
   ├── repositories（:repoId · :repoId/settings）        仓库（git）
   ├── notifications（notification → 复数重定向）
-  ├── integrations（· /github · /linear/:integrationId）（plugins/plugin-center → 重定向）
-  ├── analytics · admin · delivery · search · help · design-system
+  ├── integrations（· /github · /linear/:integrationId）（linear 退役，路由残留待清理）
+  ├── releases · releases/:id                          发版
+  ├── admin · search · help
 
-/app/settings（独立全屏路由，不嵌入 ShellLayout；分组见 modules/settings/settings-nav.ts）
-  ├── profile · appearance                    个人 & 外观
-  ├── labels · statuses · issue-types · roles · templates · short-id   元数据治理
-  ├── git · terminal · storage · memory · runtime(/:runtimeId)         能力配置
-  ├── ai · ai/executions                         AI 管理分区（/ai 合并页五页签：概览(默认)·模型服务·CLI·MCP·技能，2026-09-19 页面合并；agents/usage 已撤销）
-  └── tokens · integrations(·/github ·/linear/:integrationId)           接入管理
+/app/settings（独立全屏路由，不嵌入 ShellLayout；分组见 modules/settings/settings-nav.ts，ADR-023 后实测）:
+  ├── profile · tokens                                 账户
+  ├── appearance · dock · shortcuts                    通用
+  ├── labels · statuses · issue-types · checklists · roles · templates · short-id · backups · workspace   工作区元数据治理
+  ├── git · mcp                                        工具（★ MCP 接入配置为独立分区——内置 AI 族退役后保留，ADR-023）
+  ├── integrations(·/github)                           集成
+  └── storage · about                                  系统（含存储分区）
+
+冻结路由：/app/workflows/* → 路由摘除、重定向 /app/projects 兜底（模块目录保留，ADR-023）
 ```
 
-> 各页面对应关系详见 [[系统页面清单]]。路由真相源 = `app/router.tsx`。
+> 各页面对应关系以 `app/router.tsx` 与本文 §3 路由结构为准。⚠️ router.tsx 中仍保留已退役模块旧路径的**重定向兜底**（`intake`、`documents`、`ai/*`、`analytics`、`office`、`plugins`、`memory`、`prompts`、`workflows/*` 等一律 `Navigate` 到现存页面），只做旧链接收纳，不渲染任何页面组件；原 design-system / tour / test-mode 路由已删。
 
-## 四、43 个业务模块详述
+## 四、28 个业务模块详述
 
 ### 4.1 模块清单（按域分组，与后端 §4.1 / 技术总览 §4.2 对齐）
+
+> **注记（2026-12-22，ADR-023）**：原「文档与知识」「AI 执行编排」「协作与办公」域中的已退役模块（document/ai-hub/assistant/ai-surface/runtime/skills/prompt/office/delivery）及 intake/onboarding/tour/test-mode/design-system/analytics/linear 已删除，本章不再收录，详见 git 历史。`workflow` 冻结（目录保留、路由入口摘除）；`team-member`/`project-role` 冻结。
 
 | 域 | 前端模块 |
 |----|---------|
 | 身份与访问 | `auth` |
-| 用户/团队/角色 | `team-member`、`project-role` |
+| 用户/团队/角色 | `team-member`、`project-role`（**冻结**）|
 | 项目与工作区 | `project`、`workspace`、`config`、`core-config` |
-| 工单域 | `issue`、`intake`（需求承接站，2026-09-13 增量，CAP-A-15）|
-| 文档与知识 | `document`、`artifact`（产物管理，2026-10-27 增量，CAP-A-32）、`activity` |
-| AI 执行编排 | `ai-hub`、`assistant`、`execution`、`executions`、`runtime`、`skills`、`prompt`（提示词治理 api/hooks + components[TemplatePickerDialog]，2026-09-26 增量，CAP-A-24）、`workflow`（CAP-A-11 前端管理页基座，2026-09-10）|
+| 工单域 | `issue` |
+| 执行台账 | `execution`、`executions`、`artifact`（产物管理，CAP-A-32）|
 | 治理与验收 | `acceptance`、`decision` |
-| 契约知识 | `contract`（2026-09-08 新增：契约绑定面板 ContractBindingsPanel，消费 /projects/:id/contract/*；init 页与设置页「契约文件」页签共用）、`release`（发版列表/详情，含 CAP-A-29 表格视图）|
-| 协作与办公 | `office`、`ai-surface`、`delivery`、`desktop`、`onboarding` |
-| 集成与能力 | `integration`、`github`、`linear`、`mcp-server`、`notification`、`git`、`admin` |
-| 系统/辅助 | `analytics`、`boot`、`search`、`settings`、`help`、`design-system`、`tour`、`test-mode`（实机测试模式，2026-10-25 增量，CAP-A-31）|
+| 契约知识 | `contract`（契约绑定面板 ContractBindingsPanel，消费 /projects/:id/contract/*）、`release`（发版列表/详情，含 CAP-A-29 表格视图）|
+| 证据回流 | `git`、`github`、`integration` |
+| 接入面 | `mcp-server`（api/hooks 纯数据层）；`settings` 的 MCP 分区为接入配置 UI |
+| 协作与通知 | `notification`、`activity`（动态追踪，原属「文档与知识」域，文档模块退役后归入本域）、`desktop`（壳桥组件/hooks/pages）|
+| 系统/辅助 | `boot`、`search`、`settings`、`help`、`admin` |
+| 冻结 | `workflow`（目录保留，路由入口摘除，旧路径重定向项目列表兜底）|
 
-> 域分组口径与后端 §4.1 对齐（`git` = 仓库能力归「集成」）；前端特有 `assistant`（AI 同事）、`delivery`、`design-system` 按语义归位。
+> 域分组口径与后端 §4.1 对齐（`git` = 仓库能力归「证据回流」）。
 
-### 4.2 模块内部结构差异（当前实况）
+### 4.2 模块内部结构差异（当前实况，2026-12-23 实测）
 
 | 结构模式 | 模块 |
 |---------|------|
-| 标准 api/components/hooks/pages | acceptance、admin、ai-hub、artifact、auth、git、github、issue、linear、notification、office、project、release、team-member、workflow |
-| api/components/hooks（无 pages）| activity、assistant、contract、core-config、execution、project-role |
-| api/hooks/pages（无 components）| analytics、decision、delivery、onboarding、search |
+| api/components/hooks/pages（标准）| acceptance（+lib）、admin、auth、boot（+lib/types）、git（+AGENTS.md）、issue（+constants/lib）、notification（+types）、project、release（+release-status-meta.ts）、settings（+settings-nav.ts）、team-member（+types）、workspace、workflow（冻结）|
+| api/hooks/pages | artifact |
+| components/hooks/pages（无 api）| desktop（壳桥）|
 | api/components/pages（无 hooks）| executions |
-| api/pages（无 components/hooks）| workspace |
-| api/hooks（纯数据层）| config、mcp-server、runtime、skills |
-| api/hooks/components（数据层+选用弹层）| prompt（CAP-A-24 增强批增 TemplatePickerDialog）|
-| 纯页面 | help、design-system |
-| 页面 + 适配层（无 api）| ai-surface（components/hooks/pages/adapters/replay；`mock-data.ts` 残留 mock 种子，见台账 PROD-04）|
-| 单 store | tour（`use-tour-store.ts`）|
-| api/components/hooks + lib/store | test-mode（实机测试：元素拾取、截图标注、FAB/面板，`lib/element-picker.ts` + `store/test-mode-store.ts`）|
-| 特例（多 lib/services/constants）| boot（多 lib/）、document（多 services/）、integration（多 constants/）|
+| api/components/hooks | activity、contract（+__tests__）、decision、github、project-role |
+| api/hooks（纯数据层）| config、execution、integration、mcp-server |
+| components/hooks（纯 UI 层）| core-config |
+| 仅 api | search |
+| 仅 pages | help |
 
 ### 4.3 核心模块职责
 
 #### `issue/` — 工单统一模型（Task/Bug）★
 
-api（issue-api、issue-type-api）+ components + hooks + pages。页面：`bugs-page`、`bug-detail-page`、`task-detail-page` 等（看板/列表/详情）。接收方组件含 `ai-assign-dialog`、`execution-items-panel`（AI 指派/执行项联动）。
+api（issue-api、issue-type-api）+ components + hooks + pages（+constants/lib）。页面：看板/列表/详情。
 
 #### `acceptance/` — 验收管理 ★V4 核心
 
-api/components/hooks/pages。完整性审计报告、标准分层、证据。
-
-#### `assistant/` — AI 同事面板（主 AI 面）
-
-api（assistant-api）+ components + hooks。AI 助手/同事会话 UI（对应后端 ai-hub assistant*）。
+api/components/hooks/lib/pages。完整性审计报告、标准分层、证据。
 
 #### `execution/` 与 `executions/`
 
-- `execution/`：执行相关 api/components/hooks（单次执行语义组件）。
-- `executions/`：api/components/pages（执行中心——列表/详情/时间线，含 run-details/run-event-list）。
+- `execution/`：api/hooks（单次执行语义数据层）。
+- `executions/`：api/components/pages（执行台账——列表/详情/时间线）。
 
-#### `document/` — 文档管理（最复杂前端模块）
+#### `artifact/` — 产物管理（CAP-A-32）
 
-api + components + hooks + pages + **services/**（mdx-frontmatter 等，前端唯一 services/ 模块）。文档目录/详情/编辑、MDX 渲染。
-
-#### `artifact/` — 产物管理（2026-10-27 新增，CAP-A-32）
-
-api/components/hooks/pages 标准四件套。产物列表页 `/app/artifacts`（三源筛选+list/table 视图）与详情页（预览器+版本账+溯源 aside）。可复用面落 `shared/components/artifact/`（file-previewer/artifact-preview-dialog/artifact-upload-dialog/artifact-section/artifact-version-list）与 semantic 件 `file-type-icon`/`artifact-source-badge`——工单详情「产物」区块、执行详情产出区块均消费标准件，不直取模块内部。
+api/hooks/pages。产物列表页 `/app/artifacts` 与详情页（预览器+版本账+溯源 aside）。可复用面落 `shared/components/artifact/`（file-previewer/artifact-preview-dialog/artifact-upload-dialog/artifact-section/artifact-version-list）与 semantic 件 `file-type-icon`/`artifact-source-badge`。
 
 #### `decision/` — 决策收件箱
 
-api/hooks/pages（`decision-inbox-page`）——DecisionProposal 人工裁决入口。
+api/components/hooks——DecisionProposal 人工裁决入口（裁决台）。
 
-#### `office/` — 办公聚合
+#### `settings/` — 设置（ADR-023 后分区实测）
 
-api（office-api、collaboration-api）+ components/hooks/pages（`office-page`）——办公看板聚合。
+api/components/hooks/pages + `settings-nav.ts`（分组导航真相源）。分组：账户（profile/tokens）、通用（appearance/dock/shortcuts）、工作区（labels/statuses/issue-types/checklists/roles/templates/short-id/backups/workspace 可见性）、工具（git/**mcp**——内置 AI 族退役后 MCP 接入配置保留为独立分区）、集成（integrations/github）、系统（storage/**about**）。原 terminal/memory/runtime/ai 管理/办公分区已随 ADR-023 退役。
 
-#### `design-system/` — 设计系统页
+#### `mcp-server/` — MCP 接入数据层
 
-仅 pages——token / 组件展示与治理脚本的着陆页（配合 `components/` 与 `shared/theme`）。
+api/hooks 纯数据层（服务端 `mcp-server` 模块 8 工具的前端镜像消费）。
 
-#### `test-mode/` — 实机测试模式（CAP-A-31，2026-10-25）
-
-api/components/hooks + `lib/element-picker.ts` + `store/test-mode-store.ts`。壳内浮动球（`test-mode-fab`）呼出面板（`test-mode-panel`），拾取页面元素并截图标注（`screenshot-annotator`），建单走既有 `POST /issues`（bug 专用字段零后端改动直映射）；截图分块经桌面 IPC 落盘，运行时产物不入 git。
-
-## 五、shared 共享层（28 个子目录）
+## 五、shared 共享层（22 个子目录，2026-12-23 实测；ADR-023 起 `ai/`、`ai-providers/`、`ai-slot/`、`mdx/`、`prompt/`、`runtime/` 已删）
 
 | 子目录 | 职责 |
 |--------|------|
-| `components/` | 跨模块业务组件：ai-agent-badge、ai-context-summary、board-view/、emoji-picker/、error-boundary、expandable-search、floating-actions、favorite-toggle、gantt-chart、issue-type-icon、language-switcher、markdown-editor/view、page-error-fallback、view-switcher… |
-| `ai-slot/` | AI 槽位层（ai-slot-layer）|
-| `apm-ref/` | APM 引用芯片（apm-ref-chip）|
+| `components/` | 跨模块业务组件：board-view/、emoji-picker/、error-boundary、expandable-search、floating-actions、favorite-toggle、gantt-chart、issue-type-icon、language-switcher、markdown-editor/view、page-error-fallback、view-switcher… |
+| `ordo-ref/` | Ordo 实体引用芯片（ordo-ref-chip；原 `apm-ref/` 改名）|
 | `entity-icons/` | 实体图标 |
 | `entity-ref/` | 实体引用建议 + 斜杠引用输入框（slash-ref-textarea）|
 | `hotkeys/` | 快捷键定义、存储与全局 Hook（hotkey-store / use-global-hotkey）|
-| `prompt/` | 输入对话 Provider（prompt-provider / use-prompt）|
 | `hooks/` | 通用 Hook（use-action-with-toast、use-debounced-callback、use-route-context…）|
 | `layout/` | 主壳布局（shell-layout/sidebar-adapter）|
 | `theme/` | 主题系统（theme-context + presets）|
-| `mdx/` | MDX 渲染管线 |
-| `ai/` | AI 语义属性（identifiers，data-ai-*）|
-| `ai-providers/` | provider-meta（模型/供应商元数据）|
-| `runtime/` | runtime 前端镜像（runtime-api、heartbeat-monitor）|
 | `subscription/` | 订阅 UI/API（subscribe-button、use-subscription）|
 | `route-preview/` | 路由预览卡（preview registry/trigger）|
 | `decision-card/` | 决策卡（decision-card/shell/types）|
 | `status/` | 状态视觉（status-icon-frame、status-visuals）|
 | `viewing-context/` | 浏览上下文 |
 | `context-menu/` | 行上下文菜单 |
-| `command-palette/` | 命令面板（provider/hook/commands 注册表；UI 基元=ui/command（coss `@coss/command`，base-ui autocomplete 引擎，2026-09-20 替换 cmdk）；实体搜索接 /search 防抖，「问 AI」接真助手动作）|
+| `command-palette/` | 命令面板（provider/hook/commands 注册表；UI 基元=ui/command，base-ui autocomplete 引擎）|
 | `confirm/` | 全局确认对话框 |
 | `filters/` | 筛选类型与序列化适配器 |
 | `member/` | 成员类型 |
@@ -269,7 +257,7 @@ api/components/hooks + `lib/element-picker.ts` + `store/test-mode-store.ts`。�
 | 文件/目录 | 职责 |
 |-----------|------|
 | `api-client/contract.ts` + `index.ts` | axios HTTP 客户端（ApiResponse 封装、filter 序列化）|
-| `api-client/generated/api-types.gen.ts` | **契约生成类型**（openapi → 双端 gen，`contract:check` 防漂移）|
+| `api-client/generated/api-types.gen.ts` | **契约生成类型**（openapi → 前端 gen，`contract:check` 防漂移）|
 | `event-client/index.ts` | socket.io 单例客户端（自动重连、事件监听管理）|
 | `hooks/use-event-subscription.ts` | `useEventSubscription<T>`（订阅后端事件）|
 | `store/app-store.ts` | Zustand（唯一全局状态库）persist store（currentUser/AppState）|
@@ -287,20 +275,23 @@ UI 原子组件（无业务语义）  → `@mox-hub/ui`（mox-hub/ordo-ui 独立
 共享 UI 面板             → shared/ui/
 ```
 
-> v3.4 提出的「三层放置混乱」（components/ 根级散落 + kibo-ui + shared 重叠）**已解决**：无根级散落、无 kibo-ui，统一落在 components/{ui,brand,icons} 与 shared/components。
+> **组件治理（ADR-023 后）**：设计系统画廊页（原 `modules/design-system`）已退役；组件注册表（五态治理账本）迁移至 `src/components/registry.ts` 保留，`COMPONENTS.md` 是它的人读出口；新组件不再要求画廊收录，registry 与 COMPONENTS.md 对账继续有效。原画廊覆盖率门禁已退役。
+
+> v3.4 提出的「三层放置混乱」（components/ 根级散落 + kibo-ui + shared 重叠）**已解决**：无根级散落、无 kibo-ui，统一落在 components/{ui,raw,semantic,brand,icons} 与 shared/components。
 
 ## 八、已知问题与不一致点（当前实况）
 
 | 主题 | 现状 |
 |------|------|
-| task/terminal/plugins 模块 | ✅ 已不存在（`issue` 统一；terminal→runtime；plugins→integrations）|
+| task/terminal/plugins 模块 | ✅ 已不存在（`issue` 统一）|
+| ADR-023 退役模块 | ⚠️ 模块目录已删；router.tsx 中仍残留部分退役路由定义（intake/documents/ai/analytics/office/plugins/memory/prompts 等），代码侧并行清理中 |
 | 状态管理双库（zustand+jotai）| ✅ 已解决（无 jotai，仅 Zustand 5）|
 | 组件三层混乱 | ✅ 已收敛为 §七 规范 |
 | notification 单复数 | ⚠️ 目录 `notification`（单数），路由 `/app/notifications`（复数，含单→复重定向）|
 | settings 无 hooks/ | 结构偏平（api/components/pages）——允许但留意 |
-| document/services 与 boot/lib、integration/constants | 结构特例（见 §4.2），接入 AGENTS.md 规范时留意 |
+| 结构特例 | `boot`（多 lib/）、`integration`（多 constants/）（见 §4.2）|
 | `shared/components` 与 `modules/*/components` 边界 | ⚠️ 需按「跨模块业务」vs「模块专用」判定放置；AGENTS.md 有约束 |
-| 路由与模块命名 | github/linear 是独立模块但共享 integration 的 provider 语义；集成功能以 `integration` 为收口页 |
+| 路由与模块命名 | github 是独立模块但共享 integration 的 provider 语义；集成功能以 `integration` 为收口页（linear 已退役）|
 
 ## 九、数据流
 
@@ -323,8 +314,7 @@ React Components
 
 1. [[产品架构愿景|架构愿景]]
 2. [[技术架构总览|技术架构总览]]（§4.2）
-3. [[系统页面清单|系统页面清单]]（完整页面与路由）
-4. [[产品需求文档-v3|PRD V3]]
-5. `apps/frontend/src/app/router.tsx`（路由真相源）
-6. `apps/frontend/src/modules/AGENTS.md`（模块开发规范）
-7. `apps/frontend/src/infrastructure/api-client/generated/api-types.gen.ts`（契约类型真相源）
+3. [[产品需求文档-v3|PRD V3]]
+4. `apps/frontend/src/app/router.tsx`（路由真相源，完整页面与路由）
+5. `apps/frontend/src/modules/AGENTS.md`（模块开发规范）
+6. `apps/frontend/src/infrastructure/api-client/generated/api-types.gen.ts`（契约类型真相源）

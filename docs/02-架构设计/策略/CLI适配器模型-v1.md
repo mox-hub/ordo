@@ -1,5 +1,5 @@
 ---
-description: 定义 Codex / Claude Code 等开发型 CLI Agent 的统一适配层与 Provider 差异
+description: 定义 Codex / Claude Code 等开发型 CLI Agent 的统一适配层与 Provider 差异（历史存档，ADR-023 起已退役）
 category: meta
 status:
   - draft
@@ -9,9 +9,9 @@ tags:
   - codex
   - claude-code
   - provider
-version: 1.0.0
+version: 1.0.1
 created: "2026-03-22 12:01:27"
-modified: "2026-04-09 10:05:04"
+modified: "2026-12-24"
 projects: "[[APM-项目中心]]"
 title: CLI 适配模型草案
 id: META-CLI-ADAPTER-001
@@ -23,6 +23,8 @@ ai-audiences: "session:all"
 ---
 
 # CLI 适配模型草案
+
+> **历史存档（2026-12-24，依据 ADR-023）**：本文描述的 CLI 适配器（claude-code / codex / zcode 等）与派发链已随 ADR-023 退役删除（`packages/ordo-shared` 的 CLI adapters、后端 `cli-provider` / `cli-dispatch` 模块）。现行架构见根 `architecture.md` 与 `docs/02-架构设计/architecture/backend/modules.md`。本文保留仅作历史存档，正文不再维护。
 
 ## 1. 文档目的
 

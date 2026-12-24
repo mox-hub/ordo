@@ -4,9 +4,9 @@ description: 仓库统一 AI 指令入口（AGENTS.md 标准）——会话启�
 id: ROOT-001
 category: meta
 status: active
-version: 1.6.0
+version: 1.7.0
 created: '2026-09-07'
-modified: '2026-10-28'
+modified: '2026-12-24'
 scope: AI 会话（Claude Code / Codex / Cursor / opencode 等跨工具入口）
 ai-session-types: all
 ai-priority: critical
@@ -20,7 +20,7 @@ ordo_sync_mode: managed
 
 # AGENTS.md — 跨工具 AI 会话入口
 
-> **本文件 = 仓库统一 AI 指令入口**（跨工具 `AGENTS.md` 标准，Claude Code / Codex / Cursor / opencode 均原生读取），取代原根 `CLAUDE.md`（已合并入库）。v1.0.0（2026-09-07）随核心模型重构落地：数据模型已物理改名（`Task` 族 → `Issue` 族、`ExecutionRun` → `Execution`）。v1.1.0（2026-09-08）随需求治理收口更新：模块口径 40 目录、术语基线分支已合入、补契约知识域与需求入口闸门。v1.2.0（2026-09-17）随需求重审更新：能力卡口径 42 张、补重审三轴心与三批优先级指引。v1.3.0（2026-09-26）随 prompt 模块增量。v1.4.0（2026-10-11）工程体检对账：能力卡实测 67 张（42 张为 2026-09-17 重审逐卡范围）、后端 43 目录 / 49 个 @Module 声明、前端 42 模块目录；删除模块表中不存在的 `context`、`task-template`，补入 environment / search / workflow / ai-surface / release / tour。v1.5.0（2026-10-28）真相源入库：`docs/01-需求/`、`docs/02-架构设计/`、`docs/roadmap/` 根层 md 纳入版本控制，`check-doc-sync` 治理范围随之扩大。v1.6.0（2026-10-28）能力账本机器化：`scripts/gen-capability-ledger.mjs` 从能力清单解析 71 张卡生成 `能力账本-v1.json` + `摘要-v1.md`，`check:ledger` 入质量门禁；实测能力卡 71 张（A32/B10/C8/K3/X3/P1/S4/M10）、后端 43 目录 / 49 个模块内 @Module 声明、前端 43 模块目录。
+> **本文件 = 仓库统一 AI 指令入口**（跨工具 `AGENTS.md` 标准，Claude Code / Codex / Cursor / opencode 均原生读取），取代原根 `CLAUDE.md`（已合并入库）。v1.0.0（2026-09-07）随核心模型重构落地：数据模型已物理改名（`Task` 族 → `Issue` 族、`ExecutionRun` → `Execution`）。v1.1.0（2026-09-08）随需求治理收口更新：模块口径 40 目录、术语基线分支已合入、补契约知识域与需求入口闸门。v1.2.0（2026-09-17）随需求重审更新：能力卡口径 42 张、补重审三轴心与三批优先级指引。v1.3.0（2026-09-26）随 prompt 模块增量。v1.4.0（2026-10-11）工程体检对账：能力卡实测 67 张（42 张为 2026-09-17 重审逐卡范围）、后端 43 目录 / 49 个 @Module 声明、前端 42 模块目录；删除模块表中不存在的 `context`、`task-template`，补入 environment / search / workflow / ai-surface / release / tour。v1.5.0（2026-10-28）真相源入库：`docs/01-需求/`、`docs/02-架构设计/`、`docs/roadmap/` 根层 md 纳入版本控制，`check-doc-sync` 治理范围随之扩大。v1.6.0（2026-10-28）能力账本机器化：`scripts/gen-capability-ledger.mjs` 从能力清单解析 71 张卡生成 `能力账本-v1.json` + `摘要-v1.md`，`check:ledger` 入质量门禁；实测能力卡 71 张（A32/B10/C8/K3/X3/P1/S4/M10）、后端 43 目录 / 49 个模块内 @Module 声明、前端 43 模块目录。v1.7.0（2026-12-22，ADR-023「Agent 干活，Ordo 管账」定位重审）：平台重定位为异构编程 agent 的**工程账本与验收台**，执行侧唯一接入为 MCP（8 工具）；内置 AI / 派发与 CLI 适配（含 `ordo-runtime` 守护进程）/ 文档管理 / Linear 与插件 / 设计系统画廊等已退役，工作流引擎、团队与成员管理、`apps/mobile`、`apps/desktop` 冻结；实测后端 32 目录 / 35 个模块内 @Module 声明、前端 28 模块目录；`check:cli-contract` 门禁随守护进程删除，`quality:gate` 补入 `check:boundaries`。
 >
 > 三真相源：**代码实现** = 运行时真相；**docs/02-架构设计/** = 开发时真相；**PRD + 能力清单** = 需求真相。冲突时停止开发、人工裁决。
 >
@@ -33,28 +33,30 @@ ordo_sync_mode: managed
 1. 读本文件 — 治理铁律 + 技术栈 + 模块地图
 2. 读根 `architecture.md` — 主架构文档（v4，双表面/系统分层/主线对象/契约）
 3. 读 `docs/01-需求/产品需求文档-v3.md` — 需求真相源（范式与愿景）
-4. 读 `docs/01-需求/能力清单-v1.md` — 功能点总账（四条工作线 + **71 能力卡**（A32/B10/C8/D3/桥3/P1/S4/M10；42 张经 2026-09-17 重审）+ 候补区 + 重审三批优先级 §3.1；**新功能想法先走 `requirement-intake` skill**，开工登记附六问评审标准）。机器可读状态见 `docs/01-需求/能力账本-摘要-v1.md`（`pnpm ledger:gen` 生成，勿手改）
+4. 读 `docs/01-需求/能力清单-v1.md` — 功能点总账（四条工作线 + **71 能力卡**（A32/B10/C8/D3/桥3/P1/S4/M10；42 张经 2026-09-17 重审）+ 候补区 + 重审三批优先级 §3.1；**新功能想法先走 `requirement-intake` skill**，开工登记附六问评审标准）。机器可读状态见 `docs/01-需求/能力账本-摘要-v1.md`（`pnpm ledger:gen` 生成，勿手改；2026-12-22 账本分布：done 17 / doing 18 / planned 18 / gap 15）
 5. 涉及具体模块时读 `docs/02-架构设计/architecture/{backend,frontend}/modules.md`
 6. 确认工作目录与分支状态
 
 ## 二、项目简介
 
-Ordo (Ordo) 是一个 **AI 驱动的项目管理工具**，采用**双表面架构**：
+Ordo (Ordo) 是**异构编程 agent 的工程账本与验收台**——「**Agent 干活，Ordo 管账**」（ADR-023，2026-12-22 定位重审）。工单与验收内核、裁决台（决策卡·审批·通知）、信任账、契约托管与发版、Git/GitHub 证据回流构成「慢层」：记账、守规矩、跨厂商、担责任。平台**不**代为拆解、派发或内置 AI 对话，执行侧唯一接入是 **MCP**（后端 `mcp-server` 模块 8 个工具：list_tasks / get_task_context / claim_task / update_task_status / submit_task_result / request_approval / get_context / search_entities）：
 
-- **人类控制面**：React Web（项目/工单/验收/审批/文档/AI 面板）+ Electron 桌面壳
-- **AI 执行面**：`ordo-runtime` 守护进程 → CLI Adapters（`claude-code` / `codex` / `zcode`）执行代码、Git、终端命令
+- **人类控制面**：React Web（项目/工单/验收/审批/契约/发版）
+- **Agent 执行面**：用户自己的编程 agent（Claude Code / Codex / ZCode 等）经 MCP 接入，领取工单、回报结果
 
 | 用户角色 | 核心需求 |
 |----------|----------|
 | 项目经理 | 任务分配、执行监控、审批决策 |
 | 开发工程师 | 接收任务、执行代码、提交结果 |
-| AI Agent | 读取上下文、执行任务、汇报结果 |
+| AI Agent | 经 MCP 领取工单与上下文、回报执行结果与证据 |
 
-**差异化**：AI 原生双表面 · 双轨成本（Token + 工时）· 信任演进（执行评估驱动的 Agent 信任等级）；V4 加入 **Acceptance 验收门禁收口执行闭环** 与 **工作区多库路由**。
+**差异化**：Agent 经 MCP 跨厂商接入 · 双轨成本（Token + 工时）· 信任演进（执行评估驱动的 Agent 信任等级）· **Acceptance 验收门禁收口执行闭环** 与 **工作区多库路由**。
 
-**产品主轴（2026-09-08 裁决）**：**AI 同事是手段，工程治理是目的**——治理条件（验收标准/完备性清单/契约）由 AI 同事代写、人确认、完整性审计把关，让不了解工程各环节的小白团队也能交付靠谱软件。四条工作线：主线=需求承接与拆解管道（CAP-P-01）、副线=CI/PR 证据回流（CAP-B-08）、支线=UX 手感与 e2e 深化（固定比例并行）。详见 `docs/01-需求/能力清单-v1.md` §二/§三。
+> **ADR-023 修订注记（2026-12-22）**：定位已改判为「工程账本与验收台」。原「AI 原生双表面 / AI 同事代写治理条件」主轴段落保留为历史背景，其内置 AI 与派发链实现已退役。
 
-**需求重审基线（2026-09-17 裁决）**：**工程化可信度是下一阶段主轴**（做的是对的、能证明做成了、变化后仍可信——主要由 B 治理线兑现）；**AI Native 内生于功能设计**（「人确认」不得成为责任转移）；**非专业用户是核心考虑对象**（渐进展开交互，不做两套产品）。三批优先级（批一 P0=工程可信闭环：B-01/B-02/B-08/C-04/A-04+B-03/P-01/A-19）与逐卡复审见 `docs/01-需求/需求重审-总纲-v1.md`、`docs/01-需求/需求重审-逐卡意见-v1.md`；PRD 前提已修订为双入口（独立使用 + 生态接入，PRD v3.1 §18/§23）。
+**产品主轴（2026-09-08 裁决，历史背景——ADR-023 已改判，内置 AI 同事链路已退役）**：**AI 同事是手段，工程治理是目的**——治理条件（验收标准/完备性清单/契约）由 AI 同事代写、人确认、完整性审计把关，让不了解工程各环节的小白团队也能交付靠谱软件。四条工作线：主线=需求承接与拆解管道（CAP-P-01）、副线=CI/PR 证据回流（CAP-B-08）、支线=UX 手感与 e2e 深化（固定比例并行）。详见 `docs/01-需求/能力清单-v1.md` §二/§三。
+
+**需求重审基线（2026-09-17 裁决，历史背景——ADR-023 已改判定位）**：**工程化可信度是下一阶段主轴**（做的是对的、能证明做成了、变化后仍可信——主要由 B 治理线兑现）；**AI Native 内生于功能设计**（「人确认」不得成为责任转移）；**非专业用户是核心考虑对象**（渐进展开交互，不做两套产品）。三批优先级（批一 P0=工程可信闭环：B-01/B-02/B-08/C-04/A-04+B-03/P-01/A-19）与逐卡复审见 `docs/01-需求/需求重审-总纲-v1.md`、`docs/01-需求/需求重审-逐卡意见-v1.md`；PRD 前提已修订为双入口（独立使用 + 生态接入，PRD v3.1 §18/§23）。其中「AI Native 内生」的内置 AI 实现已随 ADR-023 退役，治理条件改为人在平台录入、agent 经 MCP 领取。
 
 ## 三、治理铁律 [MUST]
 
@@ -71,14 +73,15 @@ Ordo (Ordo) 是一个 **AI 驱动的项目管理工具**，采用**双表面架�
 ```
 ordo/
 ├── apps/
-│   ├── server/        # NestJS 10 + Prisma 6 (SQLite) —— 控制面 REST/WS + 执行核心 + 数据层
+│   ├── server/        # NestJS 10 + Prisma 6 (SQLite) —— 控制面 REST/WS + 工程账本内核 + MCP 执行接入 + 数据层
 │   ├── frontend/      # React 19 + Vite 7 + Tailwind 4 —— 人类控制面 (web)
-│   ├── cli/           # @ordo/cli：瘦客户端(ordo) + 常驻守护进程(ordo-runtime)
-│   └── desktop/       # Electron 桌面壳（托管前端 + 本地能力，ADR-014）
+│   ├── cli/           # @ordo/cli：瘦客户端(ordo)：auth / config / workspace / project / mcp / api
+│   ├── desktop/       # Electron 桌面壳【冻结：不再发包，ADR-023】
+│   └── mobile/        # React Native 移动端【冻结：ADR-023】
 ├── packages/
-│   └── ordo-shared/    # @ordo/shared：CLI/runtime 协议镜像、CLI adapters、HTTP 客户端、生成类型
-├── openapi.json       # API 契约真相（供 contract:check / 双端类型生成）
-└── scripts/           # 质量与巡检脚本（check-doc-sync / contract-check / cli-contract / api-audit …）
+│   └── ordo-shared/    # @ordo/shared：事件 / HTTP 封装 / 实体引用等（无 CLI adapters，runtime 协议已随守护进程删除）
+├── openapi.json       # API 契约真相（供 contract:check / 前端类型生成）
+└── scripts/           # 质量与巡检脚本（check-doc-sync / contract-check / api-audit / check-boundaries …）
 ```
 
 > 依赖治理：`pnpm-workspace.yaml` 集中版本（catalog）+ `turbo.json` 任务编排 + husky/lint-staged 提交护栏 + knip/dependency-cruiser/renovate 巡检。Node/包管理基线：pnpm **11**（非 8）。
@@ -92,11 +95,11 @@ ordo/
 | 前端状态 | **Zustand 5**（唯一全局状态库）| 无 jotai |
 | 异步 | TanStack Query v5 + TanStack Table | 主线 |
 | 表单/校验 | React Hook Form + Zod | 主线 |
-| 编辑器/渲染 | CodeMirror 6 · MDX · react-markdown | 主线 |
-| AI | `ai` + `@ai-sdk/react`（前端）· AI SDK 适配（后端 ai-hub）| 主线 |
+| 渲染 | react-markdown | 主线（CodeMirror 6 / MDX / AI SDK 已随 ADR-023 退役，源码零引用）|
+| AI | 无内置 AI：执行侧由用户编程 agent 经 MCP 接入（后端 `mcp-server` 8 工具）| ADR-023 |
 | 实时 | socket.io（Server Gateway / 前端 event-client）| 主线 |
-| 桌面 | Electron 44 + electron-builder（ADR-014；Tauri 遗产已剔除）| 主线 |
-| 测试 | Vitest 5（server / frontend / cli / shared 全仓）· Playwright（E2E）| 主线 |
+| 桌面 | Electron 44 + electron-builder（ADR-014）| **冻结**（不再发包，ADR-023）|
+| 测试 | Vitest 5（server / frontend / desktop / mobile / shared；`apps/cli` 修剪后仅剩连接类瘦命令、无测试文件，不再定义 test 任务）· Playwright（E2E）| 主线 |
 
 ## 五、常用命令
 
@@ -110,7 +113,7 @@ pnpm check:docs-sync
 pnpm ledger:gen     # 能力清单 → 能力账本重新生成（改状态后必跑）
 pnpm check:ledger   # 能力账本零漂移校验（门禁内）
 
-# 测试（Vitest 5 全仓：server / frontend / cli / shared）
+# 测试（Vitest 5 全仓：server / frontend / desktop / mobile / shared；apps/cli 修剪后无测试文件，不定义 test 任务）
 pnpm test           # 全仓单测（turbo run test）
 pnpm test:watch     # server + frontend watch 模式
 pnpm test:ui        # Vitest UI（frontend）
@@ -119,33 +122,35 @@ pnpm test:e2e       # server E2E（vitest；前端 E2E 是 Playwright，在 apps
 
 # Server (apps/server)
 pnpm dev:server     # nest start --watch
-pnpm prisma:migrate:dev
-pnpm build:template-db   # 重建工作区模板库
+pnpm --filter ./apps/server prisma:migrate:dev
+pnpm --filter ./apps/server build:template-db   # 重建工作区模板库
 ```
 
-## 六、模块地图（v4，术语一律用新口径）
+## 六、模块地图（v4 + ADR-023 修剪后，术语一律用新口径）
 
 > 前后端模块结构、真实目录与模块注册顺序见
-> `docs/02-架构设计/architecture/backend/modules.md`（43 目录 / 49 个 @Module 声明，v4.3.0）
-> 与 `frontend/modules.md`（43 模块目录，v4.2.0；`intake` 2026-09-13、`prompt` 2026-09-26、`test-mode` 2026-10-25 增量）。下为高层地图。
+> `docs/02-架构设计/architecture/backend/modules.md`（**32 目录 / 35 个模块内 @Module 声明**，v4.5.0）
+> 与 `frontend/modules.md`（**28 模块目录**，v4.4.0）。下为高层地图。
 
-**域分组（概念归类：同域名，目录不一一对应）**
+**域分组（概念归类：同域名，目录不一一对应；标注「冻结」= 代码保留、不再发展、入口隐藏，ADR-023）**
 
 | 域 | 后端模块 | 前端模块 |
 |----|---------|---------|
 | 身份与访问 | `auth`（+`access-token`）| `auth` |
-| 用户/团队/角色 | `user`·`team`·`role` | `team-member`·`project-role` |
+| 用户/团队/角色 | `user`·`team`·`role`（`team` 冻结）| `team-member`·`project-role`（冻结）|
 | 项目与工作区 | `project`·`workspace`·`metadata`·`config` | `project`·`workspace`·`config`·`core-config` |
-| 工单域（Task/Bug 统一）| `issue`·`issue-type`·`issue-template`·`iteration` | `issue`·`intake` |
-| 文档与知识 | `document`（+`document-enhance`）·`activity`·`subscription` | `document`·`activity` |
-| AI 执行编排 | `ai-hub`·`execution`·`runtime`·`cli-dispatch`·`cli-provider`·`skills`·`prompt`·`workflow` | `ai-hub`·`assistant`·`execution`·`executions`·`runtime`·`skills`·`prompt`·`workflow` |
+| 工单域（Task/Bug 统一）| `issue`·`issue-type`·`issue-template`·`iteration` | `issue` |
+| 执行台账 | `execution`·`artifact` | `execution`·`executions`·`artifact` |
 | 治理与验收 | `acceptance`·`trust`·`decision` | `acceptance`·`decision` |
-| 协作与记忆 | `collaboration`·`memory`·`office`·`dashboard`·`profile`·`playbook` | `office`·`ai-surface`·`delivery`·`desktop`·`onboarding` |
 | 契约知识 | `contract`·`release` | `contract`·`release` |
-| 集成与能力 | `integration`·`git`·`mail`·`mcp-server`·`notification`·`plugins`·`admin` | `integration`·`github`·`linear`·`mcp-server`·`notification`·`git`·`admin` |
-| 系统/辅助 | `environment`·`search` | `analytics`·`boot`·`search`·`settings`·`help`·`design-system`·`tour`·`test-mode` |
+| 证据回流 | `git`·`integration`（GitHub）| `git`·`github`·`integration` |
+| 接入面 | `mcp-server`（8 工具，执行侧唯一接入）| `mcp-server`（接入指引）；`settings` 含 MCP 接入与存储分区 |
+| 协作与通知 | `collaboration`·`notification`·`mail`·`subscription`·`activity` | `notification`·`activity`·`desktop`（壳桥）|
+| 总览 | `dashboard`（全局仪表盘聚合）| `project`（全局仪表盘页）|
+| 系统/辅助 | `environment`·`search`·`admin` | `boot`·`search`·`settings`·`help`·`admin` |
+| 冻结 | `workflow`（目录保留，`WorkflowModule` 已从 app.module 摘除）| `workflow`（目录保留，路由入口隐藏）|
 
-> 后端共 **43 目录 / 49 个模块内 @Module 声明**（`auth` 拆 `access-token`、`document` 拆 `document-enhance`；`contract`/`release`/`profile`/`playbook`/`prompt` 为 2026-09 增量；`environment`/`search`/`workflow` 为实测补录）；前端共 **43 模块目录**（`intake` 2026-09-13、`prompt` 2026-09-26、`test-mode` 2026-10-25 增量；`ai-surface`/`release`/`tour`/`workflow` 为实测补录）。能力级归类与供血关系见 `docs/01-需求/能力清单-v1.md`。
+> 后端共 **32 目录 / 35 个模块内 @Module 声明**（`auth` 拆 `access-token`、`git` 另含 `execution-worktree`、`integration` 另含 `github` 两个子模块声明；`workflow` 目录保留但未注册）；前端共 **28 模块目录**。ADR-023（2026-12-22）已退役：后端 `ai-hub`/`cli-dispatch`/`cli-provider`/`runtime`/`skills`/`prompt`/`document`/`memory`/`office`/`profile`/`playbook`/`plugins`，前端 `ai-hub`/`assistant`/`ai-surface`/`document`/`linear`/`intake`/`onboarding`/`tour`/`test-mode`/`design-system`/`analytics`/`delivery`/`office`/`prompt`/`skills`/`runtime` 等目录；`dashboard` 后端为保留页「全局仪表盘」的供血端点，随修剪保留（2026-12-24）；退役模块详见 git 历史。能力级归类与供血关系见 `docs/01-需求/能力清单-v1.md`。
 
 **主线对象（数据模型）**
 
@@ -153,12 +158,13 @@ pnpm build:template-db   # 重建工作区模板库
 |------|------|------|
 | `Issue`（原 Task 族）| issue | 工单统一模型（Task/Bug），API `/issues` + `issueId` |
 | `Acceptance` / 标准 / 证据 | acceptance | ★ 验收门禁（V3/V4 核心）|
-| `Execution`（原 ExecutionRun）/ `ApprovalRequest` | execution | 执行状态机 / 审批 |
-| `Runtime` / `RuntimeSession` | runtime | 本地执行节点（terminal 已废弃并入）|
-| `Member`（human / platform_ai_member / external_agent）| team | 统一主体身份 |
-| `Document` 族 · `MemoryAtom` · `DecisionProposal` | document / memory / decision | 知识 / 记忆 / 决策 |
+| `Execution`（原 ExecutionRun）/ `ApprovalRequest` | execution | 执行台账状态机 / 审批 |
+| `Member`（human / platform_ai_member / external_agent）| team | 统一主体身份（`team` 冻结）|
+| `DecisionProposal` | decision | 决策卡（裁决台）|
 | `ContractFileBinding`（三态绑定）| contract | 文档 spec ↔ 代码文件绑定（managed/synced/detached）|
 | `Release` | release | 发版实体，CHANGELOG 唯一真相（单向再生）|
+
+> 原 `Runtime`/`RuntimeSession`（runtime 模块）、`Document` 族 / `MemoryAtom`（document/memory 模块）已随 ADR-023 退役为**遗留只读模型**（本轮不改 Prisma schema，数据留作只读，导出与删表为后续批次）——完整清单见 `docs/02-架构设计/architecture/backend/modules.md` 数据模型一节。
 
 ## 七、契约与质量门禁
 
@@ -166,15 +172,16 @@ pnpm build:template-db   # 重建工作区模板库
 
 | 契约 | 位置 | 校验 |
 |------|------|------|
-| API 契约（三件套）| 仓库根 `openapi.json` | server `contract:export` → 前端 + `@ordo/shared` 双份 `api-types.gen.ts` → `contract:check` 零漂移 |
-| CLI 运行时协议 | `packages/ordo-shared/src/runtime/protocol.ts` + server `modules/runtime/` | `check:cli-contract` |
+| API 契约（三件套）| 仓库根 `openapi.json` | server `contract:export` → 前端 `api-types.gen.ts` → `contract:check` 零漂移 |
 | 变更契约 | `CHANGELOG.md` | — |
 | 需求契约（功能点总账）| `docs/01-需求/能力清单-v1.md`（配套 `测试映射矩阵-v1.md` / `需求入口流程-v1.md`）| `requirement-intake` skill 闸门：未进清单不得开工；状态变更后 `pnpm ledger:gen`，`check:ledger` 校验账本零漂移 |
 | 文档契约 | 本文件 + `docs/README.md` + docs/ | `check:docs-sync`（**本文件为 CI 治理对象**）|
 
-**质量门禁（根 `quality:gate` 顺序）**：`type-check` → `lint` → `test`（全仓 Vitest）→ `contract:check` → server `test:e2e` → `api:audit --min=95` → `check:ledger` → `check:docs-sync`。CI = `quality-gate.yml`（七并行 job + pnpm 缓存）。**文档不同步 / 能力账本漂移 / 验收证据缺失 / api 覆盖率不达标不得合并。**
+> 原「CLI 运行时协议」（`packages/ordo-shared/src/runtime/protocol.ts` ↔ server `modules/runtime/`，`check:cli-contract`）已随 `ordo-runtime` 守护进程删除而退役（ADR-023）。
 
-**后端关键机制**：全局前缀 `/_api`；`x-workspace-id` 头 → `workspaceALS`（AsyncLocalStorage）→ 数据层按工作区路由到对应 SQLite 库（`default` = `DATABASE_URL`，新库以 `prisma/template.db` 复制初始化）；JWT + PAT + RuntimeSession 认证；Helmet/Throttler/CSRF/CORS 白名单。
+**质量门禁（根 `quality:gate` 顺序）**：`type-check` → `lint` → `test`（全仓 Vitest）→ `contract:check` → server `test:e2e` → `api:audit --min=95` → `check:boundaries` → `check:ledger` → `check:docs-sync`。CI = `quality-gate.yml`（七并行 job + pnpm 缓存）。**文档不同步 / 能力账本漂移 / 验收证据缺失 / api 覆盖率不达标不得合并。**
+
+**后端关键机制**：全局前缀 `/_api`；`x-workspace-id` 头 → `workspaceALS`（AsyncLocalStorage）→ 数据层按工作区路由到对应 SQLite 库（`default` = `DATABASE_URL`，新库以 `prisma/template.db` 复制初始化）；JWT + PAT 认证；Helmet/Throttler/CSRF/CORS 白名单。
 
 ## 八、分支策略与发布
 
@@ -191,7 +198,7 @@ hotfix/*（从 main 检出） · release/*（从 pre-prod 检出）
 
 - 改模块前先读 `docs/02-架构设计/architecture/{backend,frontend}/modules.md` 对应域，遵守模块放置规范（前端：模块专用组件入 `modules/{module}/components`，跨模块业务组件入 `shared/components`，UI 原子入 `components/ui`）。
 - 契约驱动：涉及 API 字段 → 先动根 `openapi.json` / 后端 DTO，再 `contract:export` 生成前端类型，禁手工改 `api-types.gen.ts`。
-- CLI 协议变更 → 改 `packages/ordo-shared/src/runtime/protocol.ts` 并镜像 server `modules/runtime/dto`，跑 `check:cli-contract`。
+- **执行侧能力只经 MCP 暴露，不得在平台内重新引入派发链或内置模型调用（ADR-023）**。
 - 行为/状态变更 → 同步 `docs/` 设计文档 + `CHANGELOG.md`（文档即契约）。
 - 定义完成：改完自查 `pnpm quality:gate`（或最小子集 type-check + test + lint），并在回复附变更摘要。
 - 需求入口：新功能想法 / 功能变更 / 功能废弃一律先走 `requirement-intake` skill（流程见 `docs/01-需求/需求入口流程-v1.md`）——**未进能力清单（`docs/01-需求/能力清单-v1.md`）的功能不得开工**；测试映射与缺口账见 `docs/01-需求/测试映射矩阵-v1.md`。

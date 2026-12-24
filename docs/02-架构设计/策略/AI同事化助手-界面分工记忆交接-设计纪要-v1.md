@@ -1,13 +1,15 @@
 ---
 title: "AI 同事化助手 —— 界面 · 分工 · 记忆 · 交接 设计纪要 v1"
-description: "日期：2026-09-05"
+description: "日期：2026-09-05"（历史存档，ADR-023 起已退役）
 category: architecture
 status: active
-version: 1.0.0
+version: 1.0.1
 created: 2026-10-28
-modified: 2026-10-28
+modified: "2026-12-24"
 ---
 # AI 同事化助手 —— 界面 · 分工 · 记忆 · 交接 设计纪要 v1
+
+> **历史存档（2026-12-24，依据 ADR-023）**：本文的「AI 同事」内置助手（对话 / 记忆交接）已随 ADR-023 退役删除（后端 `ai-hub` / `memory` / `office`，前端 `assistant`）。现行架构见根 `architecture.md` 与 `docs/02-架构设计/architecture/backend/modules.md`。本文保留仅作历史存档，正文不再维护。
 
 > 日期：2026-09-05
 > 性质：头脑风暴纪要 / 设计方向底稿（未实现，代码零改动）

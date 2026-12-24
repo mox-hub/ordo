@@ -1,5 +1,5 @@
 ---
-description: 定义MCP、CLI、API/Plugin接入外部AI工具时的身份映射、权限边界与执行规则
+description: 定义MCP、CLI、API/Plugin接入外部AI工具时的身份映射、权限边界与执行规则（历史存档，ADR-023 起已退役）
 category: meta
 status:
   - draft
@@ -9,9 +9,9 @@ tags:
   - cli
   - agent
   - protocol
-version: 1.0.0
+version: 1.0.1
 created: 2026-03-20
-modified: 2026-03-20
+modified: "2026-12-24"
 projects: "[[APM-项目中心]]"
 title: 外部 AI 接入协议草案
 id: META-INTEGRATION-001
@@ -23,6 +23,8 @@ ai-audiences: "session:all"
 ---
 
 # 外部 AI 接入协议草案
+
+> **历史存档（2026-12-24，依据 ADR-023）**：本文描述的「平台派发 → 守护进程执行」外部 AI 接入协议已随 ADR-023 退役；执行侧唯一接入改为 MCP（后端 `mcp-server` 8 工具，agent 主动认领）。现行架构见根 `architecture.md` 与 `docs/02-架构设计/architecture/backend/modules.md`。本文保留仅作历史存档，正文不再维护。
 
 ## 1. 文档目的
 

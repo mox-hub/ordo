@@ -1,5 +1,5 @@
 ---
-description: 后端模块结构（V4）—— 43 个业务模块目录真实工程结构 + app.module 注册顺序 + 域分组 + 共享基础设施
+description: 后端模块结构（V4 + ADR-023）—— 32 个业务模块目录真实工程结构 + app.module 注册顺序 + 域分组 + 共享基础设施
 category: architecture
 status:
   - active
@@ -7,9 +7,9 @@ tags:
   - architecture
   - backend
   - modules
-version: 4.3.0
+version: 4.5.0
 created: 2026-03-14
-modified: 2026-10-11 00:00:00
+modified: 2026-12-24 00:00:00
 projects: "[[APM-项目中心]]"
 title: 后端模块结构
 id: ARCH-BACKEND-MODULES-001
@@ -26,7 +26,7 @@ ai-audiences: "session:all"
 > 基于对 `apps/server/src/` 的完整核对。
 > 对齐 [[技术架构总览|技术架构总览]]（§4.1 域分组与本文件一致）、[[产品需求文档-v3|PRD V3]]。
 >
-> **最后核对：2026-10-27。** 术语基线：fix/core-model-refactor 分支已将数据模型**物理改名并落地到目录**——Prisma `Task` 族 → `Issue` 族、`ExecutionRun` → `Execution`；模块目录同步改为 `modules/issue`、`modules/issue-type`、`modules/issue-template`（**无 `modules/task`**）。外部 API 面为 `/issues` + `issueId`。下文目录名与数据模型名均为新口径。
+> **最后核对：2026-12-24（v4.5.0，定位重审修剪后；上一次全量核对 2026-10-27）。** 术语基线：fix/core-model-refactor 分支已将数据模型**物理改名并落地到目录**——Prisma `Task` 族 → `Issue` 族、`ExecutionRun` → `Execution`；模块目录同步改为 `modules/issue`、`modules/issue-type`、`modules/issue-template`（**无 `modules/task`**）。外部 API 面为 `/issues` + `issueId`。下文目录名与数据模型名均为新口径。
 >
 > **v4.1.0（2026-09-08）**：目录口径 36 → **40**——补录 `profile`（项目档案与考古导入）与 `playbook`（剧本），二者为 AI 同事化 v2 纪要切片于 2026-09-08 落地；同时把 09-07 核对时已存在但漏计的 `contract`/`release` 纳入目录树与注册顺序。
 >
@@ -35,6 +35,8 @@ ai-audiences: "session:all"
 > **v4.3.0（2026-10-11）**：工程体检对账（台账 GOV-02）——目录口径 41 → **43**：补录 `environment`（本地基础环境检测）、`search`（全局搜索）、`workflow`（CAP-A-11 执行引擎基座）进目录树、域表与 app.module 注册顺序；删除不存在的 `context` 模块（ContextPack 知识层实际在 `document-context.service`，`ContextPackSnapshot` 为 Prisma 模型、归属模块未逐一核实）；Module 类口径统一为 `modules/` 下 49 个 @Module 声明、app.module 直接挂载 45 个（修正原文 38 / 39 / 43 前后不一致的计数）。
 >
 > **v4.4.0（2026-10-27）**：目录口径 43 → **44**——新增 `artifact`（产物管理，CAP-A-32：统一产物层 Artifact/ArtifactVersion 双表、受管存储+上传+raw 预览+执行产物登记+文档挂接订阅），进目录树、域表与 app.module 注册顺序；Module 类口径 49 → 50、app.module 直接挂载 45 → 46。
+>
+> **v4.5.0（2026-12-23，ADR-023「Agent 干活，Ordo 管账」定位重审，裁决 2026-12-22）**：目录口径 44 → **32**、Module 类 50 → **35**、app.module 直接挂载 46 → **31**——退役并删除模块目录：`ai-hub`、`cli-dispatch`、`cli-provider`、`runtime`、`skills`、`prompt`、`document`、`memory`、`office`、`profile`、`playbook`、`plugins`；`workflow` 目录保留但 `WorkflowModule` 已从 app.module 摘除（llm/agent/judge 节点抛「已停用（ADR-023）」）；Linear 集成退役（`integration` 保留 GitHub）；`mcp-server` 成为执行侧唯一接入（8 工具）。**`dashboard` 保留**：它曾随 CAP-C-06 转 gap 一并列入删除范围，执行中发现它是保留页「全局仪表盘」（前端默认钉住标签页 `/app/projects/dashboard`）的唯一供血端点，2026-12-24 恢复——总览七段聚合照旧，档案健康 / 剧本健康两卡只读聚合遗留数据（剧本事件类型常量随 playbook 删除内联到 `dashboard.service.ts`）。本轮不改 Prisma schema，退役模块的数据表列为遗留只读（见 §七）。
 
 ## 一、技术栈与启动配置
 
@@ -45,12 +47,12 @@ ai-audiences: "session:all"
 | 数据库 | **SQLite**（`provider = "sqlite"`）+ **工作区多库路由**（见 §五）|
 | 全局前缀 | `/_api` |
 | API 文档 | Swagger `/_api/docs` + 契约导出 `/_api/openapi.json` |
-| 认证方案 | JWT（Bearer）+ PAT（AccessToken）+ RuntimeSession（`x-runtime-session-token`）|
+| 认证方案 | JWT（Bearer）+ PAT（AccessToken）（原 RuntimeSession 已随 runtime 模块退役，ADR-023）|
 | 安全 | Helmet（CSP/HSTS/COEP/COOP）、CORS 白名单、Throttler 限流、CSRF、GitHub webhook raw body HMAC |
 | 工作区路由 | `x-workspace-id` 头 → `workspaceALS`（AsyncLocalStorage）→ 数据层按工作区选库 |
 | 国际化 | nestjs-i18n（`i18n/resources/{en,zh-CN}`）|
 | 前端托管 | SPA fallback（`FRONTEND_DIST_DIR` 存在时托管静态文件）|
-| Model 数量 | **109 个 Prisma model**（`schema.prisma`，无独立 enum 块——枚举多为 model 内联字符串）|
+| Model 数量 | **116 个 Prisma model**（`schema.prisma`，无独立 enum 块——枚举多为 model 内联字符串；其中 40 个为 ADR-023 遗留只读，见 §七）|
 
 ## 二、真实目录结构
 
@@ -58,7 +60,7 @@ ai-audiences: "session:all"
 apps/server/src/
 ├── main.ts                      # 启动入口（_api 前缀、workspaceALS 中间件、ValidationPipe、
 │                                #   Helmet/CORS/Swagger/SPA/GitHub webhook raw body）
-├── app.module.ts                # 根模块（7 个 core Module + I18n + 45 个业务 Module 类 + throttlerConfig）
+├── app.module.ts                # 根模块（7 个 core Module + I18n + 31 个业务 Module 类 + throttlerConfig）
 ├── app.controller.ts / app.service.ts
 │
 ├── core/                        # 框架级基础设施（8 个子目录）
@@ -94,20 +96,17 @@ apps/server/src/
 ├── generated/                   # 生成代码
 │   └── i18n.generated.ts
 │
-    └── modules/                     # 44 个业务模块目录（modules/ 下 50 个 Module 类，app.module 直接挂载 46 个）
-    ├── acceptance/  activity/  admin/  ai-hub/
-    ├── artifact/  auth/  cli-dispatch/  cli-provider/  collaboration/
-    ├── config/  contract/  dashboard/  decision/  environment/
-    ├── document/  execution/  git/  integration/
-    ├── issue/  issue-type/  issue-template/  iteration/
-    ├── mail/  mcp-server/  memory/  metadata/
-    ├── notification/  office/  playbook/  plugins/  profile/  project/
-    ├── prompt/  release/  role/  runtime/  search/  skills/  subscription/
-    ├── team/  trust/  user/  workflow/  workspace/
-    └── (详细见 §四)
+    └── modules/                     # 32 个业务模块目录（modules/ 下 35 个 Module 类，app.module 直接挂载 31 个）
+    ├── acceptance/  activity/  admin/  artifact/  auth/
+    ├── collaboration/  config/  contract/  dashboard/  decision/
+    ├── environment/  execution/  git/  integration/  issue/  issue-type/
+    ├── issue-template/  iteration/  mail/  mcp-server/  metadata/
+    ├── notification/  project/  release/  role/  search/
+    ├── subscription/  team/  trust/  user/  workflow/(未注册，冻结)
+    └── workspace/  (详细见 §四)
 ```
 
-> 目录数 = 44；`modules/` 下 @Module 声明共 50 个，app.module 直接挂载 46 个，其余 4 个不挂根——`modules/auth` 内含 `auth.module.ts` 与 `access-token.module.ts` 两个 Module，`modules/document` 内含 `document.module.ts` 与 `document-enhance.module.ts` 两个 Module。
+> 目录数 = 32；`modules/` 下 @Module 声明共 35 个，app.module 直接挂载 31 个，其余 4 个不挂根——`modules/auth` 内含 `auth.module.ts` 与 `access-token.module.ts` 两个 Module、`modules/git` 内含 `git.module.ts` 与 `execution-worktree.module.ts`（零依赖游离）、`modules/integration` 内含 `integration.module.ts` 与 `providers/github/github.module.ts`（由 GitModule/IntegrationModule 引入）；`modules/workflow/workflow.module.ts` 未注册（ADR-023 冻结）。ADR-023（2026-12-22）已退役删除的 12 个模块目录（`ai-hub`、`cli-dispatch`、`cli-provider`、`runtime`、`skills`、`prompt`、`document`、`memory`、`office`、`profile`、`playbook`、`plugins`）见 git 历史。
 
 ## 三、app.module.ts 模块注册顺序
 
@@ -118,21 +117,18 @@ apps/server/src/
   ConfigModule(core/config) → CryptoModule → LoggerModule → TracingModule
   → AuditModule → MessageBusModule → DatabaseModule → I18nConfigModule(i18n/)
 
-业务模块（46 个 Module 类，app.module 直接挂载，按源码 import 顺序）:
+业务模块（31 个 Module 类，app.module 直接挂载，按源码 import 顺序）:
   AccessTokenModule(auth) → AuthModule(auth) → ActivityModule
   → MetadataModule → ProjectModule → IssueModule → IssueTypeModule
   → IssueTemplateModule → IterationModule → UserModule → TeamModule
-  → MailModule → AdminModule → WorkspaceModule → AiHubModule → WorkflowModule
-  → IntegrationModule → NotificationModule → SubscriptionModule → GitModule
+  → MailModule → AdminModule → WorkspaceModule → IntegrationModule
+  → NotificationModule → SubscriptionModule → GitModule
   → AppConfigModule(modules/config，源码 `ConfigModule as AppConfigModule` 别名)
-  → PluginModule → RuntimeModule → ExecutionModule → TrustModule
-  → AcceptanceModule → DocumentEnhanceModule(document)
-  → DocumentModule(document) → ArtifactModule(modules/artifact，CAP-A-32) → CliDispatchModule → McpServerModule
-  → CliProviderModule → EnvironmentModule → SkillsModule → PromptModule(modules/prompt，CAP-A-24)
-  → ProjectRoleModule(modules/role)
-  → DecisionModule → DashboardModule → SearchModule → OfficeModule → ContractModule
-  → ReleaseModule → MemoryModule → CollaborationModule
-  → ProfileModule → PlaybookModule
+  → ExecutionModule → TrustModule → AcceptanceModule
+  → ArtifactModule(modules/artifact) → DashboardModule(modules/dashboard)
+  → McpServerModule → EnvironmentModule
+  → ProjectRoleModule(modules/role) → DecisionModule → SearchModule
+  → ContractModule → ReleaseModule → CollaborationModule
 
 附加 import:
   throttlerConfig(common/throttler)
@@ -144,27 +140,32 @@ apps/server/src/
   EventsGateway(gateways)
 ```
 
-## 四、43 个业务模块（按域分组）
+> 原 v4.4.0 注册表中的 `AiHubModule`、`WorkflowModule`、`PluginModule`、`RuntimeModule`、`DocumentEnhanceModule`、`DocumentModule`、`CliDispatchModule`、`CliProviderModule`、`SkillsModule`、`PromptModule`、`OfficeModule`、`MemoryModule`、`ProfileModule`、`PlaybookModule` 已随 ADR-023 摘除（历史注册顺序见 git 历史）。`DashboardModule` 保留（2026-12-24，见文首 v4.5.0 注）。
+
+## 四、32 个业务模块（按域分组）
 
 分组口径与 [[技术架构总览|技术架构总览]] §4.1 一致。下表"顶层构成"为模块目录内的真实子目录/主要文件。
+
+> **注记（2026-12-22，ADR-023）**：原「文档与知识」「AI 执行编排」「协作与记忆」域及其模块（document/ai-hub/runtime/cli-dispatch/cli-provider/skills/prompt/memory/office/profile/playbook/plugins）已退役，本章不再收录，详见 git 历史。`dashboard` 保留为「全局仪表盘」供血端点（2026-12-24，见 4.3）；`workflow` 目录保留但冻结（未注册，llm/agent/judge 节点抛「已停用（ADR-023）」）；`team` 冻结（代码保留、不再发展）。
 
 ### 4.1 域分组总表
 
 | 域 | 模块目录（Module 类） | 说明 |
 |----|----------------------|------|
 | 身份与访问 | `auth`（AuthModule、**AccessTokenModule**）| JWT+OAuth2+PAT（AccessToken 独立 Module）|
-| 用户/团队/角色 | `user`、`team`、`role`（ProjectRoleModule）| 用户、Member 体系、ProjectRoleDefinition |
+| 用户/团队/角色 | `user`、`team`（冻结）、`role`（ProjectRoleModule）| 用户、Member 体系、ProjectRoleDefinition |
 | 项目与工作区 | `project`、`workspace`、`metadata`、`config`（AppConfigModule）| 项目 CRUD+里程碑、多库工作区、标签/状态定义、业务配置 |
 | 工单域 | `issue`、`issue-type`、`issue-template`、`iteration` | Issue 统一模型、IssueType 适配引擎、模板、迭代 |
-| 文档与知识 | `document`（DocumentModule、**DocumentEnhanceModule**）、`artifact`（ArtifactModule，CAP-A-32）、`activity`、`subscription` | 富文档(section/version/approval/task-link)、ContextPack 策展（document-context.service）、统一产物层（上传/执行产物/文档三源登记+版本+预览）、动态追踪、订阅 |
-| AI 执行编排 | `ai-hub`、`execution`、`runtime`、`cli-dispatch`、`cli-provider`、`skills`、`prompt`、`workflow` | Execution 状态机、Runtime 注册、CLI 派发、技能、提示词治理（CAP-A-24）、workflow 执行引擎基座（CAP-A-11）|
-| 治理与验收 | `acceptance`、`trust`、`decision` | 验收契约、信任评分、DecisionProposal |
-| 协作与记忆 | `collaboration`、`memory`、`office`、`dashboard`、`profile`、`playbook` | 接口协作卡、MemoryAtom、办公聚合、仪表盘、项目档案与考古、剧本 |
+| 执行台账 | `execution`、`artifact`（ArtifactModule）| Execution 状态机+审批（ApprovalRequest）、统一产物层（上传/执行产物登记+版本+预览）|
+| 治理与验收 | `acceptance`、`trust`、`decision` | 验收契约、信任评分、决策卡（DecisionProposal）|
 | 契约知识 | `contract`、`release` | 契约文件绑定域、发版与 CHANGELOG 再生 |
-| 集成与能力 | `integration`、`git`、`mail`、`mcp-server`、`notification`、`plugins`、`admin` | GitHub/Linear/Jira、Git、MailOutbox、MCP Server、通知、插件、运维 |
-| 系统/辅助 | `environment`、`search` | 本地基础环境检测（node/git + AI CLI 装机态）、全局搜索 |
+| 证据回流 | `git`（GitModule）、`integration`（IntegrationModule + **GitHubModule**）| 仓库/分支/diff/受控动作 + GitHub Pull Request/Review 证据（Linear 已退役）|
+| 接入面 | `mcp-server` | **执行侧唯一接入**：8 个 MCP 工具（ADR-023）|
+| 协作与通知 | `collaboration`、`notification`、`mail`、`subscription`、`activity` | 协作卡、通知、MailOutbox、订阅、动态追踪 |
+| 总览 | `dashboard` | 全局仪表盘聚合（工作区级七段总览；档案健康 / 剧本健康为遗留数据只读派生）|
+| 系统/辅助 | `environment`、`search`、`admin` | 本地环境检测（node/git）、全局搜索、运维 |
 
-> 与 [[技术架构总览|技术架构总览]] §4.1 域表基本一致；v4.1.0 新增「契约知识」域行并把 `profile`/`playbook` 归入协作与记忆域——技术架构总览 §4.1 待同步修订。能力级归类与供血关系见 `docs/01-需求/能力清单-v1.md`。
+> 与 [[技术架构总览|技术架构总览]] §4.1 域表基本一致；能力级归类与供血关系见 `docs/01-需求/能力清单-v1.md`。
 
 ### 4.2 复杂 / 核心模块顶层构成
 
@@ -181,40 +182,9 @@ apps/server/src/
 | `completeness-checklist.service.ts` | 工程完备性清单（系统/团队/技术栈/应用）|
 | `dto/` | 请求/响应 DTO |
 
-#### `ai-hub/` — AI 编排（assistant + 执行协调）
+> **退役注记（2026-12-22，ADR-023）**：原 4.2 节收录的 `ai-hub/`（AI 编排）、`workflow/`（执行引擎基座）、`document/`（文档管理）、`runtime/`（本地运行时）小节已随模块退役移除，详见 git 历史。
 
-| 顶层文件 / 子目录 | 职责 |
-|------------------|------|
-| `ai-hub.module.ts` / `ai-hub.controller.ts` / `ai-hub.service.ts` | 模块主控（含 spec）|
-| `assistant.controller.ts` / `assistant.service.ts` | AI 助手/同事会话（含 spec）|
-| `assistant-runtime-bridge.service.ts` | 助手 ↔ runtime 桥接（含 spec）|
-| `adapters/` | AI SDK / provider 适配 |
-| `services/` | 子服务（worker-coordinator / context-builder / provider-config（模型真实查询 /models 端点 + metadata.modelsEndpoint 覆盖；内置模型 AppConfig ai.defaultModel 存取） / assistant-silent 静默场景注册表：quick-prompts·create-suggestions·project-score·anchor-qa·card-explain·memory-digest 等）|
-| `utils/` + `dto/` | 工具与 DTO |
-
-#### `workflow/` — workflow 执行引擎基座（CAP-A-11，2026-09-10 新增）
-
-| 顶层文件 / 子目录 | 职责 |
-|------------------|------|
-| `workflow.module.ts` | 独立模块（imports AiHubModule 复用 AdapterRegistryService；编排逻辑不进 ai-hub）|
-| `workflow.service.ts` | Mastra 实例（LibSQLStore data/mastra-workflows.db）+ triggerRun/resumeRun/run 记账（AIWorkflowRun 双写，engineRunId=run id）+ ai.workflow.update 进度广播；已知边界：resume 依赖进程内句柄，重启后诚实降级 400 |
-| `workflow-compiler.service.ts` | definition 文法 v1（llm/http/human-confirm/condition 线性链，累积上下文+模板插值）→ Mastra 可执行链；code/plugin 待沙箱落地 |
-| `workflow.definition.ts` | definition JSON 文法真相（parse/插值/深度插值）|
-| `workflow-builtin.ts` | 内置 demo project-brief-demo（起草→人工确认→闸门→验收要点）|
-| `workflow.controller.ts` + `dto/` | REST 六端点：/workflows、/workflows/:id、/workflows/:id/run、/workflow-runs、/workflow-runs/:id、/workflow-runs/:id/resume |
-
-#### `document/` — 文档管理（体量最大、结构最特殊）
-
-| 层 | 内容 |
-|----|------|
-| 根 controller | document / document-member / folder / approval |
-| `controllers/` | 子控制器（reference/section/storage/tag/task-link/version/mdx-tool 等）|
-| 根 service | document / document-member / folder / approval / import-export |
-| `services/` | 子服务（docs-git、async-file-sync、document-context、section、version、markdown-parser、mdx-tool 等）|
-| `entities/` | ⚠️ 唯一带 `entities/` 的模块（reference/section/task-link/version 等，历史遗留）|
-| Module | `document.module.ts` + **`document-enhance.module.ts`**（Enhance 独立 Module）|
-
-#### `artifact/` — 产物管理（统一产物层，CAP-A-32，2026-10-27 新增）
+#### `artifact/` — 产物管理（统一产物层，CAP-A-32）
 
 | 文件 | 职责 |
 |------|------|
@@ -226,21 +196,11 @@ apps/server/src/
 | `artifact-source.service.ts` | 执行产物源文件读取（worktree→主工作区三级回退+越界防线+text/image 分流+unavailable 诚实降级，批二）|
 | `dto/` | 请求/响应 DTO（契约三件套 @ApiOkResponse 全挂）|
 
-> 与 `document` 的关系：文档是产物的一种（kind=document，引用行挂 documentId，预览/版本代理现有文档链路）；与 `ExecutionArtifact` 旧表的关系：旧表保留为执行域 result 摘要记录，产物登记走本模块新表。
+> 与 `document` 的关系（历史）：原「文档是产物的一种（kind=document）」链路已随 document 模块退役（ADR-023）；与 `ExecutionArtifact` 旧表的关系：旧表保留为执行域 result 摘要记录，产物登记走本模块新表。
 
-#### `runtime/` — 本地运行时（控制面↔执行面桥梁）
+#### `runtime/`（已退役）
 
-| 文件 | 职责 |
-|------|------|
-| `runtime.module.ts` + `runtime.service.ts` | 模块与主服务（Runtime 注册/心跳/能力）|
-| `runtime.controller.ts` | 注册/会话主控制器 |
-| `runtime-control.controller.ts` | 执行控制（派发/审批/取消）|
-| `runtime-query.controller.ts` | 执行查询 |
-| `runtime.gateway.ts` | WebSocket 网关（`/runtime/ws`）|
-| `guards/` | runtime-session 守卫 |
-| `dto/` | 协议 DTO（与 `packages/apm-shared` 镜像同步）|
-
-> `runtime` 是后端 DTO/控制器最密集的模块。协议 DTO 真相在 `@apm/shared/src/runtime/protocol.ts`，server 端镜像。
+> `runtime/`（本地运行时：注册/心跳/派发控制/`/runtime/ws`）已随 ADR-023 删除，此处仅存目。
 
 #### `execution/` — 执行与审批
 
@@ -250,19 +210,21 @@ apps/server/src/
 | `approval.service.ts` | ApprovalRequest 审批 |
 | `dto/` | 执行事件 / 审批 DTO |
 
-#### `team/` — 团队与成员（多 service 聚合）
+#### `team/` — 团队与成员（多 service 聚合，**冻结**）
 
-多 controller + 多 service：member / invite / issue-assignee / mention / team（controller+service）、team-stats、member-card、member-search、member-tool-grant、project-membership-sync、issue-assignee 等。
+多 controller + 多 service：member / invite / issue-assignee / mention / team（controller+service）、team-stats、member-card、member-search、member-tool-grant、project-membership-sync、issue-assignee 等。ADR-023 起冻结：代码保留、不再发展。
 
-#### `plugins/` — 插件扩展
+#### `mcp-server/` — MCP 服务（**执行侧唯一接入**，ADR-023）
 
-controller + service + `runtime/` + `sandbox/`（插件宿主/沙箱，v4 运行时方向）。
+mcp-server / mcp-servers 双控制器 + 双 service + `mcp-client.registry.ts` + `mcp-config.generator.ts` + `index.ts`。MCP 工具面 8 个：`list_tasks` / `get_task_context` / `claim_task` / `update_task_status` / `submit_task_result` / `request_approval` / `get_context` / `search_entities`。
 
-#### `mcp-server/` — MCP 服务
+#### 原 `plugins/` 小节（已退役）
 
-mcp-server / mcp-servers 双控制器 + 双 service + `mcp-client.registry.ts` + `mcp-config.generator.ts` + `index.ts`。
+> `plugins/`（插件宿主/沙箱）已随 ADR-023 删除，此处仅存目。
 
 ### 4.3 其余模块（一行职责）
+
+> **注记（2026-12-22，ADR-023）**：原表中的 `memory`/`profile`/`playbook`/`office`/`skills`/`cli-provider`/`cli-dispatch` 行已随模块退役移除，详见 git 历史。
 
 | 模块目录 | Module 类 | 职责 / 结构要点 |
 |---------|-----------|-----------------|
@@ -280,27 +242,19 @@ mcp-server / mcp-servers 双控制器 + 双 service + `mcp-client.registry.ts` +
 | `issue-template` | IssueTemplateModule | 工单模板 |
 | `iteration` | IterationModule | 迭代 |
 | `activity` | ActivityModule | 动态追踪 |
-| `execution` | ExecutionModule | 执行状态机 + ApprovalRequest |
-| `environment` | EnvironmentModule | 本地基础环境检测（node/git + AI CLI 装机态，`/_api/environment`）|
+| `environment` | EnvironmentModule | 本地基础环境检测（node/git，`/_api/environment`）|
 | `search` | SearchModule | 全局搜索（`/_api/search`）|
-| `workflow` | WorkflowModule | workflow 执行引擎基座（CAP-A-11，REST 六端点，见 §4.2）|
+| `workflow` | WorkflowModule | **冻结（ADR-023）**：目录保留但已从 app.module 摘除、不再注册；llm/agent/judge 节点抛「已停用（ADR-023）」；历史能力（CAP-A-11）见 git 历史 |
 | `trust` | TrustModule | 渐进信任评分（**纯 service，无 controller**）|
-| `decision` | DecisionModule | DecisionProposal（proposal + decision 双控制器）|
+| `decision` | DecisionModule | DecisionProposal（proposal + decision 双控制器，决策卡裁决台）|
+| `dashboard` | DashboardModule | 全局仪表盘聚合：`/_api/dashboard/overview`（团队/成本/交付/健康/风险/趋势，全派生）+ 档案健康 / 剧本健康两卡（遗留数据只读）；前端默认钉住标签页 `/app/projects/dashboard` 的唯一供血端点，ADR-023 执行中保留（2026-12-24）|
 | `collaboration` | CollaborationModule | 接口协作卡 + 事件订阅 |
-| `memory` | MemoryModule | MemoryAtom 记忆 |
-| `profile` | ProfileModule | 项目档案与考古导入——档案底座/来源分流/考古 auto-ingest（2026-09-08 落地，AI 同事化 v2 纪要切片 1）|
-| `playbook` | PlaybookModule | 剧本——内置注册表/访谈转写/闸门决策卡/项目游标（2026-09-08 落地，AI 同事化 v2 纪要切片）|
-| `office` | OfficeModule | 办公聚合 |
-| `dashboard` | DashboardModule | 仪表盘聚合 |
 | `subscription` | SubscriptionModule | 订阅 + 事件订阅器 |
-| `integration` | IntegrationModule | 外部集成（GitHub/Linear/Jira；含 `providers/`）|
+| `integration` | IntegrationModule | 外部集成（GitHub；ADR-023 起 Linear 退役移除；含 `providers/github/`）|
 | `git` | GitModule | 仓库/分支/diff/受控动作；git-service/command/tool/project-workspace 多 service |
 | `mail` | MailModule | MailOutbox 邮件外发 |
 | `notification` | NotificationModule | 通知 + 事件订阅器 |
 | `admin` | AdminModule | 运维/管理 + register-invite |
-| `skills` | SkillsModule | Skill 配置（供 cli-provider/runtime）|
-| `cli-provider` | CliProviderModule | CLI Provider 管理 |
-| `cli-dispatch` | CliDispatchModule | CLI 派发（dispatch/cli-executor/cli-resolution/cli-provider.registry + adapters/）|
 
 ## 五、数据层与工作区多库路由
 
@@ -319,12 +273,13 @@ mcp-server / mcp-servers 双控制器 + 双 service + `mcp-client.registry.ts` +
 | core/common 重叠 | ✅ 已解决（decorators/guards/interceptors 统一到 `common/`，core 保留 8 框架级子目录）|
 | ValidationPipe | ✅ 统一由 `main.ts` 原生 ValidationPipe（whitelist/transform）承担 |
 | 模块目录命名 | ✅ 已物理改名（`task/`→`issue` 族），无 `modules/task` |
-| 术语一致性 | ✅ API/目录/schema 均已新口径；`app.module.ts` 保留「Terminal 已废弃并入 Runtime」注释 |
-| 结构不统一 | ⚠️ 已知：`trust` 纯 service 无 controller；`document` 独有 `entities/` 与双 Module；`plugins` 有 runtime/sandbox 子目录；`team`/`project` 多 controller |
+| 术语一致性 | ✅ API/目录/schema 均已新口径 |
+| 结构不统一 | ⚠️ 已知：`trust` 纯 service 无 controller；`team`/`project` 多 controller；`workflow` 目录保留但未注册（冻结）|
+| 退役模块 | ⚠️ ADR-023（2026-12-22）删除 12 个模块目录（ai-hub/cli-dispatch/cli-provider/runtime/skills/prompt/document/memory/office/profile/playbook/plugins）；`dashboard` 一度随 CAP-C-06 列入删除范围，因其为保留页「全局仪表盘」唯一供血端点于 2026-12-24 恢复；Prisma schema 未动，遗留表只读（见 §七）|
 | 生成契约 | openapi `contract:export` → 仓库根 `openapi.json` → `contract:check` 防双端漂移 |
 | 生产边界 | ⚠️ SQLite 每工作区一库适合单机/小团队；多用户高并发写、跨工作区聚合需关注（Postgres 迁移仍列演进方向）|
 
-## 七、后端主线对象（数据模型，schema.prisma 109 model）
+## 七、后端主线对象（数据模型，schema.prisma 116 model）
 
 | 对象 | 所属模块 | 角色 |
 |------|---------|------|
@@ -332,12 +287,26 @@ mcp-server / mcp-servers 双控制器 + 双 service + `mcp-client.registry.ts` +
 | `IssueType` / `IssueTemplate` | issue-type / issue-template | 类型适配引擎（customFields）/ 模板 |
 | `Acceptance` / `AcceptanceCriteria` / `AcceptanceEvidence` | acceptance | ★ 验收原子单位 |
 | `Project` / `Iteration` | project / iteration | 聚合顶层 / 迭代 |
-| `Execution`（原 ExecutionRun）/ `ApprovalRequest` | execution | 执行尝试 / 审批治理 |
-| `Runtime` / `RuntimeSession` | runtime | 本地执行节点 |
-| `ContextPack` / `ContextPackSnapshot` | document / execution | ContextPack 知识层策展（`document-context.service`，无独立模块）；Snapshot 为 Prisma 模型，归属模块未逐一核实 |
-| `Member` / `MemberToolGrant` | team | 统一身份（human/platform_ai_member/external_agent）|
-| `Repository` / `CliSession` | git / cli-dispatch | 代码 / CLI 会话绑定 |
-| `Document` 族 / `MemoryAtom` / `DecisionProposal` | document / memory / decision | 知识 / 记忆 / 决策 |
+| `Execution`（原 ExecutionRun）/ `ApprovalRequest` | execution | 执行台账 / 审批治理 |
+| `Member` / `MemberToolGrant` | team | 统一身份（human/platform_ai_member/external_agent；`team` 冻结）|
+| `Repository` / `Commit` / `PullRequest` | git | 代码证据 |
+| `DecisionProposal` | decision | 决策卡（裁决台）|
+| `ContractFileBinding` | contract | 契约文件绑定（三态）|
+| `Release` | release | 发版实体，CHANGELOG 唯一真相（单向再生）|
+| `McpServerConfig` | mcp-server | MCP 接入配置 |
+
+**遗留只读模型清单（ADR-023，2026-12-22）**：schema 共 116 个模型，其中 **40 个**为已退役能力的遗留模型。数据处置口径：本轮不改 Prisma schema、不做删表迁移，退役表的约束/索引保留在 schema 里，数据留作只读遗留；导出与删表为后续批次。清单（按退役能力分组）：
+
+- 文档族 12：`Document`、`DocumentTag`、`DocumentAuthor`、`DocumentReviewer`、`DocumentTaskLinkAssignee`、`DocumentDigest`、`DocumentFolder`、`DocumentApproval`、`DocumentSection`、`DocumentTaskLink`、`DocumentVersion`、`DocumentReference`
+- 记忆 1：`MemoryAtom`（`dashboard` 档案健康卡只读引用）
+- 内置 AI 7：`PromptTemplate`、`AIModelConfig`、`AIProviderConfig`、`AIConversation`、`AIMessage`、`AIUsageLog`、`SkillConfig`（`AIConversation`/`AIUsageLog` 由 `dashboard` 总览只读引用，`SkillConfig` 仍有 team 冻结代码残留引用）
+- CLI 服务商与派发会话 4：`CliProviderConfig`、`CliSession`、`CliExecutionBinding`、`ContextPackSnapshot`
+- 运行时 3：`Runtime`、`RuntimeSession`、`RuntimeCapabilitySnapshot`
+- 工作流引擎（冻结关联）4：`AIWorkflowDefinition`、`AIWorkflowRun`、`WorkflowNodeRun`、`WorkflowEvent`（仅未注册的 workflow 目录引用）
+- 插件 2：`Plugin`、`PluginPermission`
+- 终端会话 2：`TerminalSession`、`CommandExecution`
+- Linear 链接 1：`IssueProviderLink`
+- 其它零引用 4：`CommitFile`、`MilestoneTask`、`GlobalSequence`、`IssueTemplateItem`
 
 ## 八、阅读顺序
 
@@ -346,5 +315,5 @@ mcp-server / mcp-servers 双控制器 + 双 service + `mcp-client.registry.ts` +
 3. [[产品需求文档-v3|PRD V3]]
 4. `apps/server/src/app.module.ts`（模块注册与依赖顺序真相源）
 5. `apps/server/src/main.ts`（启动配置 / workspaceALS）
-6. `apps/server/prisma/schema.prisma`（109 个 model 的数据模型真相源）
-7. `packages/apm-shared/src/runtime/protocol.ts`（runtime 协议镜像）
+6. `apps/server/prisma/schema.prisma`（116 个 model 的数据模型真相源）
+7. `apps/server/src/modules/mcp-server`（执行侧唯一接入的 MCP 工具面真相源）

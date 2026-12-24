@@ -1,13 +1,15 @@
 ---
 title: "AI 同事化助手 —— 项目档案与双用户适配 设计纪要 v2"
-description: "日期：2026-09-07"
+description: "日期：2026-09-07"（历史存档，ADR-023 起已退役）
 category: architecture
 status: active
-version: 1.0.0
+version: 1.0.1
 created: 2026-10-28
-modified: 2026-10-28
+modified: "2026-12-24"
 ---
 # AI 同事化助手 —— 项目档案与双用户适配 设计纪要 v2
+
+> **历史存档（2026-12-24，依据 ADR-023）**：本文的项目档案 / 剧本闸门 / 双用户适配设计已随 ADR-023 退役（后端 `profile` / `playbook` / `ai-hub`；`dashboard` 的档案健康 / 剧本健康两卡仅只读聚合遗留数据）。现行架构见根 `architecture.md` 与 `docs/02-架构设计/architecture/backend/modules.md`。本文保留仅作历史存档，正文不再维护。
 
 > 日期：2026-09-07
 > 性质：头脑风暴纪要 / 设计方向底稿（未实现，代码零改动）

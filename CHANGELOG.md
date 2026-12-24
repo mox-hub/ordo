@@ -6,7 +6,7 @@ category: "report"
 status: "active"
 version: "1.0.0"
 created: "2026-02-20"
-modified: "2026-09-15"
+modified: "2026-12-24"
 scope: "全仓库版本变更"
 ai-session-types: "all"
 ai-priority: "high"
@@ -28,8 +28,25 @@ tags: "changelog,release"
 - **冻结清单（不新增切片、不修非阻断缺陷、不发新版，每季度重评）**：工作流引擎与画布（冻结待删：入口隐藏、后端停用）、团队与成员管理（收窄为身份与权限内核，成员管理界面继续可用）、移动端（M 线 10 卡）、桌面壳（不再发包；分发形态改为服务随 `ordo up` 常驻、编程 agent 代装并配置 MCP）
 - **能力账本落账**：15 张卡 done/doing/planned 转 gap（C-01/C-02/C-03/C-05/C-06/C-07/C-08、A-06/A-20/A-24/A-27/A-31、B-04/B-05、K-02）；4 张 doing 回 planned（A-02/A-11/A-14/A-30，P-01 主线随载体变更同步回落）；12 张改判（S-02/B-03/B-06/B-07/B-08/A-09/A-18/A-19/A-15/P-01/X-01/X-03）+ 8 张注记（B-01/B-02/K-01/K-03/A-32/B-09/A-21/S-04）；账本 done 23→17 / doing 30→18 / planned 15→18 / gap 0→15（71 卡）
 - **不变项**：验收契约内核（版本化、充分性门禁）、决策卡指纹机制、GitHub 证据回流、成本归因链、AGENTS.md 托管区间、发版管道、本地优先多库
-- **数据说明**：本轮不改 Prisma schema、不做删表迁移——约 30 张退役表留作只读遗留数据；导出工具（文档 → Markdown，对话与提示词模板 → JSON）与删表迁移为紧随其后的独立批次
+- **数据说明**：本轮不改 Prisma schema、不做删表迁移——退役表留作只读遗留数据（裁决时估算约 30 张，修剪执行时实测 **40 个遗留只读模型**，见下一条目与后端 `modules.md` §七）；导出工具（文档 → Markdown，对话与提示词模板 → JSON）与删表迁移为紧随其后的独立批次
 - 文档同步：PRD 升 v3.2（v3.2 修订记录 + §4/§15/§18 外科式增补）；能力清单 v1.8.0（§七 2026-12-22 行列明被推翻的非 ADR 裁决）；测试映射矩阵 v1.4.0（废弃卡用例行 / GAP 行标注，行保留不删）
+
+### 定位重审修剪批（ADR-023 执行，2026-12-22~24）
+
+- **规模**：881 个文件变更——删除 624（前端 329 / 服务端 255 / CLI 17 / 共享包 15 / 桌面壳 7 / 根脚本 1）、修改 243、新增 14；+27,257 / −274,112 行，净减约 24.7 万行（含契约与生成类型）；**Prisma schema 与 migrations 零改动**，退役表留作只读遗留数据
+- **删除（后端）**：12 个模块目录——`ai-hub` / `cli-dispatch` / `cli-provider` / `runtime` / `skills` / `prompt` / `document` / `memory` / `office` / `profile` / `playbook` / `plugins`，另删 Linear 集成（`integration` 保留 GitHub）；模块目录 44 → 32、@Module 声明 50 → 35、app.module 直接挂载 46 → 31；非模块代码清理（事件网关的 runtime 转发、`RuntimeSession` 认证与 OpenAPI scheme、项目角色与成员 DTO 的 CLI 服务商字段、日志拦截器内置静默路径、两个服务端脚本）；e2e 套件 59 → 41 个文件
+- **删除（前端）**：16 个模块目录——`ai-hub` / `assistant` / `ai-surface` / `document` / `linear` / `intake` / `onboarding` / `tour` / `test-mode` / `design-system` / `analytics` / `delivery` / `office` / `prompt` / `skills` / `runtime`（44 → 28）；设置的 AI / 提示词 / runtime / 终端 / memory / Linear 分区，MCP 分区独立成 `mcp-section.tsx` 并成为 `ai/management` 旧路径的落点；Vite 的 mdx 与 CodeMirror 分包配置；模块目录 44 → 28
+- **删除（CLI / 共享包 / 桌面壳）**：`apps/cli` 的 runtime 入口、daemon 与执行类命令（源文件 24 → 8，只留 auth / config / workspace / project / mcp / api）；`@ordo/shared` 的 CLI adapters 与 runtime 协议、手工滞后的 `api-types.gen.ts`（契约生成只留前端一份）；桌面壳实机测试（test-mode 四文件 + bug-report + spike 脚本）
+- **冻结（代码保留）**：`workflow` 后端模块从 app.module 摘除（llm / agent / judge 节点抛「已停用（ADR-023）」），前端 `workflows/*` 路由重定向项目列表、入口隐藏；`team` / `team-member` / `project-role`、`apps/mobile`、`apps/desktop` 不做结构性改动
+- **契约**：openapi 436 路径 / 556 操作 / 582 模型 → 262 / 340 / 365，三件套重生零漂移
+- **执行中校正（如实记录）**：①后端 `dashboard` 模块一度随 CAP-C-06 转 gap 列入删除范围，执行中发现它是保留页「全局仪表盘」（默认钉住标签页 `/app/projects/dashboard`、侧栏一级入口）的唯一供血端点 → 恢复保留（剧本事件类型常量随 playbook 删除内联，档案健康 / 剧本健康两卡只读聚合遗留数据），补 `dashboard.e2e-spec`；②前端与移动端接口调用 × 契约全量对账（前端 406 处字面量调用、移动端 18 处），另抓出决策卡档位 hook 仍调已删的 `/memory/expertise` → `useExpertise` 退化为无后端实现（档位恒 detailed，`learnable=false` 时隐藏「别再解释这类」）；③桌面壳启动检查项 `check-runtime-daemon` 与 `useDesktop` 的守护进程成员移除（否则壳内每次启动必失败）；④`GET /environment` 的 e2e 覆盖随 environment-install 套件删除而丢失 → 补 `environment.e2e-spec`
+- **桌面壳断供适配**：不再拉起 `ordo-runtime` 守护进程（`autoStartRuntimeDaemon` 删除，`startRuntimeDaemon` 短路抛退役信息，`runtime-daemon.ts` 290 → 93 行）；`cliEntry` 死配置与 `pack.mjs` 依赖已删 `dist/runtime/index.js` 的 cli 分段移除（原样保留则打包必败）
+- **治理收口**：组件注册表 178 → 151 条并迁至 `src/components/registry.ts`，`check-component-registry.mjs` 601 → 380 行（去画廊覆盖率与 consumers 生成段）；模块边界基线 136 → 42；`check:cli-contract` 脚本与根脚本删除；`check-icons` 的 `@lobehub/icons` 规则随零引用改登记；`data-ai-page` 协议（设计宪法 §12.2，未退役）下 12 个页面的 `aiPage` 声明恢复并集中到 `shared/layout/ai-identifiers.ts`；团队标签编辑随 team-prompt-section 误删 → 独立 `team-tags-section.tsx` 保活；i18n 5509 → 4210 键（清 1299 个死键，双语同步）
+- **依赖**：前端摘 22 个（`ai`、`@ai-sdk/react`、`@codemirror/*` 7 个、`@lezer/highlight`、`@lobehub/icons`、`@mdx-js/*` 3 个、`gray-matter`、`rehype-*` 3 个、remark / unified 4 个），服务端摘 5 个（`ai`、`@ai-sdk/{openai,anthropic,google}`、`@linear/sdk`），CLI 摘 2 个（`socket.io-client`、`vitest`）；锁文件重生后冻结安装通过、无版本变化；`apps/cli` 修剪后无测试文件，`test` 任务与 vitest 配置摘除
+- **门禁修正**：`api:audit` 滚动覆盖报告时丢 frontmatter，使同一门禁链末尾的 `check:docs-sync` 在任何一次审计后必红（基线缺陷）→ 脚本补写 frontmatter；`execution-worktree` / `backup.service` 两个真实 git / SQLite 用例在全仓并行时负载型超时（单独跑全绿，基线同样失败）→ 文件级 `testTimeout` 30s；`check:bundle` 阈值随修剪下修 2950 → 2000KB（主 chunk 2908 → 1952KB）
+- **验证（真实安装，非联接环境）**：最终内容上 `pnpm quality:gate` 整链通过——type-check 7 任务、lint 4 任务、单测 6 任务（服务端 85 文件 835 例、前端 138 文件 877 例、桌面壳 1 文件 15 例、共享包 1 文件 9 例、移动端 4 文件 19 例）；契约零漂移（262 路径 / 340 操作 / 365 模型）；e2e 41 文件 310 例；API 审计 340 端点覆盖 330（97.1%）；模块边界基线 42、能力账本 71 卡零漂移、文档同步 121 篇通过。门禁外另验通过：`check:doc-coverage`、`check:i18n-sync`（4210 键双语同步）、`check:contract-convention`、前端 `build` 与 `check:bundle`（主 chunk 1952KB ≤ 2000KB）。过程如实记录：首遍前三步实跑通过后，`contract:check` 的 vitest 工作进程以 0xC0000005 崩溃（紧接 14 分钟全仓测试后的偶发，单独复跑通过）；此后重跑时 type-check / lint / 单测三步命中 turbo 缓存（与首遍实跑为同一文件状态），其余步骤实跑通过
+- **遗留与衔接缺口**：①文档管理删除后「契约托管」失去新建文档 spec 的入口，只能在遗留文档上工作（需裁决契约 spec 的下一载体）；②修剪后到 MCP 主路径（S-02）落地前，Ordo 不驱动任何 agent，只记账与人工裁决；③40 个遗留只读模型待导出后删表；④`Member.defaultCliProviderId` 与 team DTO 的 CLI 服务商常量留作遗留只读（冻结域）；⑤基线即死的 i18n 存量死键约 1393 个未清，其中 testMode / intake / office / memory / terminal 五个退役域顶层命名空间（共 53 键）已零引用；⑥`@base-ui/react` 等 5 个存量零引用依赖未动；⑦基线既有缺口不在本轮：产物 9 端点与 `GET /search` 无 e2e，前端 `PUT /issue-templates/:id`、`PATCH·DELETE /git/repos/:id`、`PUT /notifications/:id/read` 等调用在契约中无对应操作；前端保留的工作流代码仍调用 10 个 `/workflows`、`/workflow-runs` 端点，后端已随模块停注册，靠 `workflows/*` 路由重定向保证不可达；⑧全局仪表盘的「AI 对话 / 成本 / 档案健康 / 剧本健康」区块只读聚合遗留数据，是否收窄待裁决
+- 文档同步：决策日志 ADR-023 执行注记；能力清单 v1.8.1 与测试映射矩阵 v1.4.1（C-06 gap 范围收窄，卡状态零变化，账本重生）；AGENTS.md v1.7.0 / architecture.md v4.2.0 / 技术架构总览 v4.0.0 模块口径更正为后端 32 目录 / 35 @Module；前后端 `modules.md` v4.5.0 / v4.4.0；`docs/README.md`；`apps/frontend/AGENTS.md` v1.6；设计宪法 v2.10；十一篇描述已退役能力的文档加历史存档注记；`api-audit.md` 重生；完成审计补全（2026-12-24）：测试映射矩阵缺口表 18 条与黄金路径 1~4 按 ADR-023 标注废弃 / 冻结 / 现状（此前仍写 done 或落地，所引测试文件已随代码删除），能力清单 A-21 / C-06 卡内记录加注，AGENTS.md 测试注释更正，技术架构总览 `execution-worktree` 模块挂载描述更正（自身零依赖，由 DecisionModule / ExecutionModule 引入）
 
 ### 组件库独立（ADR-022，feat/ordo-ui-adoption）
 

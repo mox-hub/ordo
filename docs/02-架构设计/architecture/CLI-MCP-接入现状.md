@@ -1,11 +1,11 @@
 ---
-description: CLI/MCP 双轨 AI 接入的现状与契约汇总——替代四份已归档实施计划
+description: CLI/MCP 双轨 AI 接入的现状与契约汇总——替代四份已归档实施计划（历史存档，2026-12-22 起已退役）
 category: architecture
 status:
   - active
-version: 1.0.0
+version: 1.1.0
 created: "2026-09-06"
-modified: "2026-09-06"
+modified: "2026-12-22"
 title: CLI/MCP 接入现状
 id: ARCH-CLIMCP-CURRENT-001
 scope: 外部 AI 工具接入（CLI 派发 + MCP Server）
@@ -14,6 +14,8 @@ ai-priority: high
 ---
 
 # CLI/MCP 接入现状
+
+> **历史存档（2026-12-22，依据 ADR-023）**：本文描述的守护进程 / CLI 运行时协议 / CLI 服务商配置已随派发链退役删除，保留仅作历史存档。现行架构见根 `architecture.md`（v4.2.0）与 `docs/02-架构设计/architecture/backend/modules.md` 的 mcp-server 一节（执行侧唯一接入 = MCP，8 工具）。
 
 > 本文档汇总四份已归档实施计划的落地结论，是外部 AI 接入的**现状与契约**单一入口：
 > - [agent方案](../../archive/已完成计划/agent方案.md)（双轨总体架构）
