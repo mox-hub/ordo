@@ -1,19 +1,20 @@
 /**
  * 实体模板契约（统一创建面板优化批二）
  *
- * 主壳（unified-create-dialog.tsx）只保留：Dialog 骨架/Header/Footer、双模式态、
- * 快捷键、脏确认；每实体的表单值/提交/草稿回填/建议回填/属性栏/主栏特有段
+ * 主壳（unified-create-dialog.tsx）只保留：Dialog 骨架/Header/Footer、
+ * 快捷键、脏确认；每实体的表单值/提交/属性栏/主栏特有段
  * 全部聚合进各自的 *-template.tsx（EntityAdapter 实现），经 index.ts 注册表
  * 消灭主壳内的五路 switch 分发。
+ * ADR-023 定位重审：AI 草稿回填/静默建议/grill 接管等 AI 分支已随内置 AI 族退役删除。
  */
-import type { Dispatch, ReactNode, SetStateAction } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import type { NavigateFunction } from 'react-router-dom';
 import type { Member } from '@/modules/team-member/types';
 import type { BugSeverity, TaskPriority } from '@/modules/issue/api/issue-api';
-import type { CreateDraft, CreateSuggestion } from '@/modules/assistant/hooks/use-silent-ai';
 
-export type CreateType = 'task' | 'bug' | 'doc' | 'project' | 'milestone';
+/** 文档（doc）已随文档模块退役移除（2026-12） */
+export type CreateType = 'task' | 'bug' | 'project' | 'milestone';
 
 /** mutation 最小面（模板只依赖 mutateAsync/isPending；请求形状由各模板负责拼对） */
 export interface MutationLike<TRes = { id?: string } | null | undefined> {
@@ -62,8 +63,6 @@ export interface TemplateCtx {
   mutations: {
     createTask: MutationLike;
     createProject: MutationLike;
-    createDocument: MutationLike;
-    updateDocument: MutationLike<unknown>;
     createMilestone: MutationLike;
   };
   resolveModuleCode: (pid: string | undefined, fallback?: string) => string | undefined;
@@ -78,47 +77,16 @@ export interface TemplateCtx {
  */
 export interface EntityAdapter {
   type: CreateType;
-  /** 标题字段名（task/bug/doc = title；project/milestone = name） */
+  /** 标题字段名（task/bug = title；project/milestone = name） */
   titleField: 'title' | 'name';
   defaults: object;
   submit: (form: UseFormReturn<Record<string, unknown>>, ctx: TemplateCtx) => Promise<void>;
-  /** AI 草稿字段回填（非法枚举值忽略，保持表单缺省） */
-  applyDraft: (form: UseFormReturn<Record<string, unknown>>, draft: CreateDraft) => void;
-  /** 静默建议回填（title/name 仅在空值时补） */
-  applySuggestion: (
-    form: UseFormReturn<Record<string, unknown>>,
-    s: CreateSuggestion,
-    ctx: TemplateCtx,
-  ) => void;
   /** 是否有未提交输入（脏确认守卫；子任务/验收标准由壳并入） */
   hasInput: (form: UseFormReturn<Record<string, unknown>>) => boolean;
   /** 主栏实体特有字段段（标题/描述由壳统一渲染） */
   ExtraMain?: React.FC<{ form: UseFormReturn<Record<string, unknown>>; ctx: TemplateCtx }>;
   /** 右属性栏内容 */
   Properties: React.FC<{ form: UseFormReturn<Record<string, unknown>>; ctx: TemplateCtx }>;
-  /**
-   * 实体接管主栏（project 的 grill 访谈分支）；返回 null 表示无接管。
-   * 接管态下壳隐藏提交按钮（以 grillHint 文案替代），提交由接管面板自行驱动。
-   * helpers.form = 该实体的当前表单实例（接管面板提交时读取缺省字段）。
-   */
-  renderTakeover?: (
-    ctx: TemplateCtx,
-    helpers: { onFallback: () => void; form: UseFormReturn<Record<string, unknown>> },
-  ) => ReactNode | null;
   /** 横向属性胶囊栏的实体段（壳合并公共段后传给 PropertyPillsBar） */
   pillsProps: (form: UseFormReturn<Record<string, unknown>>, ctx: TemplateCtx) => Record<string, unknown>;
-  /** 生成中携带已填字段作 AI 上下文（批三 serializeContext） */
-  serializeContext?: (form: UseFormReturn<Record<string, unknown>>, ctx: TemplateCtx) => string;
-}
-
-/** AI 草稿字段缺省形状（与 use-silent-ai 的 CreateDraft['fields'] 对齐的最小面） */
-export interface DraftFields {
-  title?: string;
-  description?: string;
-  priority?: string;
-  status?: string;
-  severity?: string;
-  dueDate?: string;
-  category?: string;
-  labels?: string[];
 }

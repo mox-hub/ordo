@@ -1,11 +1,13 @@
 /**
  * 统一创建面板回归测试（CAP-A-18 / GAP-T-32）
  *
- * 覆盖：顶级双界面切换互不串／AI 草稿流（生成→确认创建→复用手动提交）／
- * 失败降级（转小助理）／Esc 脏保护／最大化宽高同步／里程碑绑定表单项目／
- * 死装饰不渲染。i18n t() 直通返回 key，断言走 unifiedCreate.* 键名。
+ * ADR-023 定位重审：内置 AI 族退役，统一创建面板收窄为纯手动表单流——
+ * AI 双界面 / 草稿流 / 静默建议 / 模式穿梭钮 / 项目 grill 三分流用例已随退役删除。
+ * 现覆盖：手动四类型切换／Esc 脏保护／最大化宽高同步／里程碑绑定表单项目／
+ * 验收标准并入 todoItems／缺陷与项目提交／死装饰不渲染。
+ * i18n t() 直通返回 key，断言走 unifiedCreate.* 键名。
  */
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { UnifiedCreateDialog } from '../unified-create-dialog';
@@ -13,77 +15,34 @@ import { UnifiedCreateDialog } from '../unified-create-dialog';
 // vitest 环境无 i18next 实例：t() 直通返回 key
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
-  // MarkdownView → ordo-ref-chip → route-preview 链会加载 @/i18n 实例
-  // （CAP-A-23 起 markdown-view 引用胶囊化），i18n.init 需要 initReactI18next
+  // 面板渲染链会加载 @/i18n 实例（useTranslation → i18n.init），i18next 需要 initReactI18next
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
 
 const {
   mockNavigate,
-  openAssistantWithDraft,
-  draftMutate,
   createTaskMutate,
   createProjectMutate,
-  createDocumentMutate,
   createMilestoneMutate,
   milestoneCtor,
-  readinessState,
 } = vi.hoisted(() => ({
   mockNavigate: vi.fn(),
-  openAssistantWithDraft: vi.fn(),
-  draftMutate: vi.fn(),
   createTaskMutate: vi.fn(),
   createProjectMutate: vi.fn(),
-  createDocumentMutate: vi.fn(),
   createMilestoneMutate: vi.fn(),
   milestoneCtor: vi.fn(),
-  readinessState: { state: 'ready' as string, detail: null as string | null },
-}));
-
-// 就绪度 hook mock（批三·就绪度前置）：默认 ready，个别用例切 unavailable
-vi.mock('@/modules/ai-hub/hooks/use-ai-readiness', () => ({
-  useAiReadiness: () => ({ state: readinessState.state, detail: readinessState.detail }),
 }));
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => mockNavigate }));
 
-vi.mock('@/infrastructure/store/app-store', () => ({
-  useAppStore: (sel: (s: Record<string, unknown>) => unknown) =>
-    sel({ openAssistantWithDraft }),
-}));
-
 vi.mock('@/components/ui/toast', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
-}));
-
-// grill 深访组件（CAP-P-01 主线）重依赖，面板测试 stub（带标记与兜底按钮供断言接管/回退态）
-vi.mock('@/modules/project/components/grill/grill-interview', async () => {
-  const { createElement } = await import('react');
-  return {
-    GrillInterview: (props: { onFallback?: () => void }) =>
-      createElement(
-        'div',
-        null,
-        createElement('div', { 'data-testid': 'grill-interview-stub' }),
-        createElement(
-          'button',
-          { type: 'button', onClick: props.onFallback },
-          'grill-fallback-stub',
-        ),
-      ),
-  };
-});
-vi.mock('@/modules/project/components/grill/grill-minutes', () => ({
-  buildGrillMinutes: () => '',
 }));
 
 vi.mock('@/modules/project/hooks/use-project-list', () => ({
   useProjectList: () => ({
     data: { items: [{ id: 'p1', name: '项目一' }, { id: 'p2', name: '项目二' }] },
   }),
-}));
-vi.mock('@/modules/project/hooks/use-project-modules', () => ({
-  useProjectModules: () => ({ data: [] }),
 }));
 vi.mock('@/modules/team-member/api/team-member-api', () => ({
   listProjectMembers: vi.fn().mockResolvedValue([]),
@@ -101,31 +60,6 @@ vi.mock('@/modules/project/hooks/use-project-dashboard-summary', () => ({
     return { mutateAsync: createMilestoneMutate, isPending: false };
   },
 }));
-vi.mock('@/modules/document/hooks/use-document-mutations', () => ({
-  useCreateDocument: () => ({ mutateAsync: createDocumentMutate, isPending: false }),
-  // J15 doc 模式状态回填（非 draft 创建后补 update）；现有用例默认 draft 不会触达
-  useUpdateDocument: () => ({ mutateAsync: vi.fn(async () => ({})), isPending: false }),
-}));
-
-// 保留真实 parseCreateDraft/parseCreateSuggestions，仅替换两个 mutation hook
-vi.mock('@/modules/assistant/hooks/use-silent-ai', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('@/modules/assistant/hooks/use-silent-ai')>();
-  return {
-    ...actual,
-    useSilentCreateSuggestions: () => ({
-      mutateAsync: vi.fn().mockRejectedValue(new Error('skip')),
-    }),
-    useSilentCreateDraft: () => ({ mutateAsync: draftMutate, isPending: false }),
-  };
-});
-
-const DRAFT_RESPONSE = {
-  data: {
-    type: 'task',
-    fields: { title: '登录页改版', priority: 'high', dueDate: '2026-09-18' },
-  },
-};
 
 function setup(props?: Partial<Parameters<typeof UnifiedCreateDialog>[0]>) {
   const onOpenChange = vi.fn();
@@ -146,97 +80,20 @@ function setup(props?: Partial<Parameters<typeof UnifiedCreateDialog>[0]>) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  readinessState.state = 'ready';
-  readinessState.detail = null;
   createTaskMutate.mockResolvedValue({ id: 't1' });
   createProjectMutate.mockResolvedValue({ id: 'pr1' });
-  createDocumentMutate.mockResolvedValue({ id: 'd1' });
   createMilestoneMutate.mockResolvedValue({ id: 'm1' });
 });
 
-describe('UnifiedCreateDialog 双界面（CAP-A-18）', () => {
-  it('手动面板默认渲染任务类型，类型切换器含五类型 i18n 键', () => {
+describe('UnifiedCreateDialog 手动面板（CAP-A-18）', () => {
+  it('手动面板默认渲染任务类型，类型切换器含四类型 i18n 键（doc 随文档模块退役）', () => {
     setup();
     expect(screen.getByPlaceholderText('unifiedCreate.placeholder.task')).toBeInTheDocument();
     // trigger 与隐藏 popover 菜单可能同时挂载，用 getAllByText 容错
     fireEvent.click(screen.getAllByText('unifiedCreate.labels.task')[0]);
-    for (const ty of ['task', 'bug', 'doc', 'project', 'milestone']) {
+    for (const ty of ['task', 'bug', 'project', 'milestone']) {
       expect(screen.getAllByText(`unifiedCreate.labels.${ty}`).length).toBeGreaterThan(0);
     }
-  });
-
-  it('手动 ↔ AI 代理切换互不串：通过底部智能体穿梭按钮切换，AI 输入在回手动后清空草稿态', () => {
-    setup();
-    const shuttleBtn = screen.getByTestId('mode-shuttle-button');
-    fireEvent.click(shuttleBtn);
-    expect(screen.getByPlaceholderText('unifiedCreate.aiPanel.inputPlaceholder')).toBeInTheDocument();
-    // 手动面板的标题输入不在 AI 界面
-    expect(screen.queryByPlaceholderText('unifiedCreate.placeholder.task')).not.toBeInTheDocument();
-    fireEvent.click(shuttleBtn);
-    expect(screen.getByPlaceholderText('unifiedCreate.placeholder.task')).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText('unifiedCreate.aiPanel.inputPlaceholder')).not.toBeInTheDocument();
-  });
-
-  it('project 手动模式显示立项三分流（existing 无专属 UI 不露出），选 AI 访谈后 Grill 接管（CAP-P-01 切片 0 断链接通）', () => {
-    setup();
-    // 先点开类型 popover（默认 task）再切到 project
-    fireEvent.click(screen.getAllByText('unifiedCreate.labels.task')[0]);
-    fireEvent.click(screen.getAllByText('unifiedCreate.labels.project')[0]);
-    expect(screen.getByText('unifiedCreate.projectSource.scratch')).toBeInTheDocument();
-    expect(screen.getByText('unifiedCreate.projectSource.ai')).toBeInTheDocument();
-    expect(screen.queryByText('unifiedCreate.projectSource.existing')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('unifiedCreate.projectSource.ai'));
-    // 页脚提示先切 grillHint，证明 projectSource 状态已翻转；Grill stub 的兜底按钮渲染 = 接管态
-    expect(screen.getByText('unifiedCreate.projectSource.grillHint')).toBeInTheDocument();
-    expect(screen.getByText('grill-fallback-stub')).toBeInTheDocument();
-    // Grill 接管后手动表单与三分流自身退场
-    expect(screen.queryByPlaceholderText('unifiedCreate.placeholder.project')).not.toBeInTheDocument();
-    expect(screen.queryByText('unifiedCreate.projectSource.scratch')).not.toBeInTheDocument();
-
-    // 转手动兜底：回 scratch 三分流与表单回归
-    fireEvent.click(screen.getByText('grill-fallback-stub'));
-    expect(screen.queryByText('grill-fallback-stub')).not.toBeInTheDocument();
-    expect(screen.getByText('unifiedCreate.projectSource.scratch')).toBeInTheDocument();
-  });
-
-  it('非 project 类型不渲染立项三分流', () => {
-    setup();
-    expect(screen.queryByText('unifiedCreate.projectSource.scratch')).not.toBeInTheDocument();
-  });
-
-  it('AI 草稿流：生成 → 草稿卡预览 → 确认创建复用手动提交流落库', async () => {
-    draftMutate.mockResolvedValue(DRAFT_RESPONSE);
-    setup();
-    fireEvent.click(screen.getByTestId('mode-shuttle-button'));
-    fireEvent.change(screen.getByPlaceholderText('unifiedCreate.aiPanel.inputPlaceholder'), {
-      target: { value: '建一个任务「登录页改版」，本周五截止，优先级高' },
-    });
-    fireEvent.click(screen.getByText('unifiedCreate.aiPanel.generate'));
-    const card = await screen.findByTestId('create-draft-card');
-    expect(card).toBeInTheDocument();
-    expect(screen.getByText('登录页改版')).toBeInTheDocument();
-    // 草稿卡与页脚 CTA 都有确认入口，点草稿卡内的那颗
-    fireEvent.click(within(card).getByText('unifiedCreate.aiPanel.confirm'));
-    await waitFor(() => {
-      expect(createTaskMutate).toHaveBeenCalledWith(
-        expect.objectContaining({ title: '登录页改版', priority: 'high', dueDate: '2026-09-18', type: 'task' }),
-      );
-    });
-  });
-
-  it('AI 解析失败：显示错误并保留「转小助理」降级按钮', async () => {
-    draftMutate.mockRejectedValue(new Error('LLM 不可用'));
-    setup();
-    fireEvent.click(screen.getByTestId('mode-shuttle-button'));
-    fireEvent.change(screen.getByPlaceholderText('unifiedCreate.aiPanel.inputPlaceholder'), {
-      target: { value: '建一个任务' },
-    });
-    fireEvent.click(screen.getByText('unifiedCreate.aiPanel.generate'));
-    expect(await screen.findByRole('alert')).toHaveTextContent('LLM 不可用');
-    expect(screen.getByText('unifiedCreate.aiPanel.fallback')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('unifiedCreate.aiPanel.fallback'));
-    expect(openAssistantWithDraft).toHaveBeenCalled();
   });
 
   it('Esc 脏保护：有未提交输入先弹确认，确认后才关闭', () => {
@@ -249,41 +106,6 @@ describe('UnifiedCreateDialog 双界面（CAP-A-18）', () => {
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
     fireEvent.click(screen.getByText('unifiedCreate.discard.discard'));
     expect(onOpenChange).toHaveBeenCalledWith(false);
-  });
-
-  it('AI 不可用态就绪卡前置：进 AI 界面即见琥珀降级卡，输入区与生成钮不出现', () => {
-    readinessState.state = 'unavailable';
-    setup();
-    fireEvent.click(screen.getByTestId('mode-shuttle-button'));
-    expect(screen.getByTestId('ai-readiness-card')).toBeInTheDocument();
-    expect(screen.getByText('unifiedCreate.readiness.unavailableTitle')).toBeInTheDocument();
-    // 不再白写：自然语言输入区不渲染
-    expect(screen.queryByPlaceholderText('unifiedCreate.aiPanel.inputPlaceholder')).not.toBeInTheDocument();
-    // footer 生成钮禁用 + 转小助理兜底不露出（无处可转发）
-    expect(screen.getByRole('button', { name: 'unifiedCreate.aiPanel.generate' })).toBeDisabled();
-    expect(screen.queryByText('unifiedCreate.aiPanel.fallback')).not.toBeInTheDocument();
-    // 双 CTA：去配置 / 转手动创建
-    expect(screen.getByText('unifiedCreate.readiness.goConfig')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('unifiedCreate.readiness.goManual'));
-    expect(screen.getByPlaceholderText('unifiedCreate.placeholder.task')).toBeInTheDocument();
-  });
-
-  it('AI→人工草稿保护：切回手动自动回填草稿（不再静默丢弃）', () => {
-    draftMutate.mockResolvedValue(DRAFT_RESPONSE);
-    setup();
-    fireEvent.click(screen.getByTestId('mode-shuttle-button'));
-    fireEvent.change(screen.getByPlaceholderText('unifiedCreate.aiPanel.inputPlaceholder'), {
-      target: { value: '建一个任务「登录页改版」' },
-    });
-    fireEvent.click(screen.getByText('unifiedCreate.aiPanel.generate'));
-    void screen.findByTestId('create-draft-card');
-    // 等草稿卡出现后切回手动
-    return screen.findByTestId('create-draft-card').then(() => {
-      fireEvent.click(screen.getByTestId('mode-shuttle-button'));
-      // 草稿标题已回填任务表单
-      const titleInput = screen.getByPlaceholderText('unifiedCreate.placeholder.task') as HTMLTextAreaElement;
-      expect(titleInput.value).toBe('登录页改版');
-    });
   });
 
   it('Esc 无输入时直接关闭，不弹确认', () => {
@@ -360,19 +182,6 @@ describe('UnifiedCreateDialog 双界面（CAP-A-18）', () => {
     });
   });
 
-  it('文档提交：category 缺省 custom 落库（draft 默认不触发补写 update）', async () => {
-    setup({ defaultType: 'doc' });
-    fireEvent.change(screen.getByPlaceholderText('unifiedCreate.placeholder.doc'), {
-      target: { value: '接口设计文档' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'unifiedCreate.title.doc' }));
-    await waitFor(() => {
-      expect(createDocumentMutate).toHaveBeenCalledWith(
-        expect.objectContaining({ title: '接口设计文档', category: 'custom' }),
-      );
-    });
-  });
-
   it('项目手动提交：落库后统一跳 init 页（绑定工作区目录 + 种生契约三件套）', async () => {
     setup({ defaultType: 'project' });
     fireEvent.change(screen.getByPlaceholderText('unifiedCreate.placeholder.project'), {
@@ -390,21 +199,18 @@ describe('UnifiedCreateDialog 双界面（CAP-A-18）', () => {
   it('死装饰不渲染：附件假按钮已随批二剔除；项目类型无 Template/Lead 死块', () => {
     setup({ defaultType: 'project' });
     expect(document.querySelector('[title="添加附件"]')).toBeNull();
-    expect(screen.queryByText('unifiedCreate.linear.labels')).not.toBeInTheDocument();
     // 项目属性面板只剩优先级行（Lead/Target 死胶囊已移除）
     expect(screen.getByText('unifiedCreate.field.priority')).toBeInTheDocument();
     expect(screen.queryByText('unifiedCreate.field.author')).not.toBeInTheDocument();
   });
 
-  it('底部布局：左侧连续创建开关，右侧智能体穿梭按钮（附件假按钮已剔除）', () => {
+  it('底部布局：左侧连续创建开关；AI 穿梭钮已随内置 AI 族退役不渲染', () => {
     setup({ defaultType: 'task' });
     // 左侧附件假按钮已删（无后端支撑，真实附件能力另立项）
     expect(document.querySelector('[title="添加附件"]')).toBeNull();
     // 左侧连续创建
     expect(screen.getByText('unifiedCreate.createMore')).toBeInTheDocument();
-    // 右侧模式穿梭按钮
-    const shuttleBtn = screen.getByTestId('mode-shuttle-button');
-    expect(shuttleBtn).toBeInTheDocument();
-    expect(shuttleBtn.className).toContain('text-accent-purple');
+    // ADR-023：模式穿梭按钮已退役
+    expect(screen.queryByTestId('mode-shuttle-button')).not.toBeInTheDocument();
   });
 });

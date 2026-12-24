@@ -6,45 +6,23 @@
  *   调高（160~800px），只竖向滚动、永不横向滚动（长行/代码块自动换行不截断）。
  *   内部为 MarkdownLiveEditor 块级「输入即渲染」所见即所得（点哪编哪，
  *   非活跃块恒为渲染态）。
- * - 左上角 meta 行：注入状态徽标（传 injectionKey 时读系统提示词注入开关，
- *   即设置页「提示词总控」的同一份数据）+ 字符数 · 预计 token（字符/4 粗估，
- *   与 server ai-hub 同口径）。
+ * - 左上角 meta 行：字符数 · 预计 token（字符/4 粗估）。
+ *   ADR-023 定位重审：注入开关徽标与「AI 起草」入口已随提示词治理退役删除。
  * - 默认提示词（defaultValue）：value 为空时回落展示 defaultValue（不做任何
  *   设置即保留默认提示词）；清空内容即回到默认。编辑回写的仍是实值。
  * - 只读态（readOnly）：MarkdownView 纯渲染 + meta 行——系统级提示词
  *   内置资产唯一查看形态（无写端点，前端不提供改写通道）；maxHeight 限高内滚。
- * - AI 起草槽（增强 B，onDraft）：底部出现「AI 起草」按钮，调用方负责
- *   取回草稿全文；弹层与当前内容对照，「采用」把草稿写进编辑框——
- *   生效仍走调用方既有保存链路（AI 只代写，人确认）。
  * - 受控组件：value/onChange 由调用方持有，保存时机（自动/手动）由调用方定。
  */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import {
-  usePromptConfig,
-  type PromptInjectionToggles,
-} from '@/modules/prompt/api/prompt-api';
 import { MarkdownLiveEditor } from './markdown-live-editor';
 import { MarkdownView } from './markdown-view';
 
-/** 注入段 key（设置页「提示词总控」七段开关的同一口径） */
-export type PromptInjectionKey = keyof PromptInjectionToggles;
-
 /**
- * token 粗估：字符/4 向上取整——与 server ai-hub context-enrichment 的
- * estimateTokens 同口径（预览数值仅供感知量级，不是精确计费）。
+ * token 粗估：字符/4 向上取整（预览数值仅供感知量级，不是精确计费）。
  */
 export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);
@@ -77,73 +55,18 @@ export interface PromptEditorProps {
   height?: number;
   /** 只读态查看器最大高度（数值 px 或 CSS 长度串；false/'none' 不限制；缺省 360px） */
   maxHeight?: number | string | false | null;
-  /** 注入段 key：传入时左上角读取系统注入开关，显示该段提示词启用状态徽标 */
-  injectionKey?: PromptInjectionKey;
   /** 底部动作区（保存/撤销等，仅编辑态显示） */
   actions?: React.ReactNode;
-  /** AI 起草：返回草稿全文（null = 用户放弃/生成失败）；不传则不显示起草按钮 */
-  onDraft?: () => Promise<string | null>;
 }
 
-/** 左上角 meta 行：注入状态徽标（可选）+ 字符数 · 预计 token。
- * 不传 injectionKey 时零请求——带 usePromptConfig 的徽标单独成组件按需挂载。 */
-function PromptEditorMeta({
-  injectionKey,
-  value,
-}: {
-  injectionKey?: PromptInjectionKey;
-  value: string;
-}) {
-  if (!injectionKey) return <StatsLine value={value} />;
-  return <StatsWithInjection injectionKey={injectionKey} value={value} />;
-}
-
-function StatsLine({ value }: { value: string }) {
+/** 左上角 meta 行：字符数 · 预计 token。
+ * ADR-023 定位重审：注入开关徽标（usePromptConfig）已随提示词治理退役删除。 */
+function PromptEditorMeta({ value }: { value: string }) {
   return (
     <div
       className="flex items-center gap-2.5 px-0.5"
       data-ai-component="shared.prompt-editor.meta"
     >
-      <CharTokenStats value={value} />
-    </div>
-  );
-}
-
-function StatsWithInjection({
-  injectionKey,
-  value,
-}: {
-  injectionKey: PromptInjectionKey;
-  value: string;
-}) {
-  const { t } = useTranslation();
-  const config = usePromptConfig();
-  const enabled = config.data?.toggles
-    ? config.data.toggles[injectionKey]
-    : null;
-
-  return (
-    <div
-      className="flex items-center gap-2.5 px-0.5"
-      data-ai-component="shared.prompt-editor.meta"
-    >
-      {enabled !== null && enabled !== undefined ? (
-        <span
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
-          data-ai-component="shared.prompt-editor.injection"
-          data-state={enabled ? 'on' : 'off'}
-        >
-          <span
-            className={cn(
-              'size-1.5 rounded-full',
-              enabled ? 'bg-accent-green' : 'bg-muted-foreground/40',
-            )}
-          />
-          {enabled
-            ? t('promptEditor.injectionOn')
-            : t('promptEditor.injectionOff')}
-        </span>
-      ) : null}
       <CharTokenStats value={value} />
     </div>
   );
@@ -171,16 +94,10 @@ export function PromptEditor({
   className,
   height = DEFAULT_EDITOR_HEIGHT,
   maxHeight = 360,
-  injectionKey,
   actions,
-  onDraft,
 }: PromptEditorProps) {
   const { t } = useTranslation();
   const effectiveValue = value.trim() ? value : (defaultValue ?? '');
-  const [draftOpen, setDraftOpen] = useState(false);
-  const [draftLoading, setDraftLoading] = useState(false);
-  const [draftError, setDraftError] = useState(false);
-  const [draftText, setDraftText] = useState<string | null>(null);
 
   // 编辑态高度：初始 = height prop，拖拽后为用户值（clamp 160~800）
   const [editorHeight, setEditorHeight] = useState<number | null>(null);
@@ -219,41 +136,6 @@ export function PromptEditor({
     };
   }, [dragging]);
 
-  const openDraftDialog = async () => {
-    setDraftOpen(true);
-    setDraftError(false);
-    if (draftText !== null) return; // 已有草稿直接对照，可点「重新生成」刷新
-    setDraftLoading(true);
-    try {
-      const draft = await onDraft?.();
-      setDraftText(draft);
-    } catch {
-      setDraftText(null);
-      setDraftError(true);
-    } finally {
-      setDraftLoading(false);
-    }
-  };
-
-  const regenerate = async () => {
-    setDraftLoading(true);
-    setDraftError(false);
-    try {
-      setDraftText(await onDraft?.());
-    } catch {
-      setDraftText(null);
-      setDraftError(true);
-    } finally {
-      setDraftLoading(false);
-    }
-  };
-
-  const applyDraft = () => {
-    if (draftText) onChange?.(draftText);
-    setDraftOpen(false);
-    setDraftText(null);
-  };
-
   if (readOnly) {
     return (
       <div
@@ -263,7 +145,7 @@ export function PromptEditor({
         )}
         data-ai-component="shared.prompt-editor.readonly"
       >
-        <PromptEditorMeta injectionKey={injectionKey} value={effectiveValue} />
+        <PromptEditorMeta value={effectiveValue} />
         <div
           className={cn('overflow-y-auto overscroll-contain pr-1', NO_HORIZONTAL_SCROLL)}
           style={{ maxHeight: resolvedMaxHeight }}
@@ -282,7 +164,7 @@ export function PromptEditor({
 
   return (
     <div className={cn('space-y-1.5', className)} data-ai-component="shared.prompt-editor">
-      <PromptEditorMeta injectionKey={injectionKey} value={effectiveValue} />
+      <PromptEditorMeta value={effectiveValue} />
       {/* 固定高度编辑器：只竖向滚动，底部手柄拖拽调高 */}
       <div
         className={cn(
@@ -312,108 +194,10 @@ export function PromptEditor({
       >
         <span className="h-0.5 w-10 rounded-full bg-border transition-colors group-hover:bg-muted-foreground/60" />
       </div>
-      <div className="flex items-center justify-between gap-2 px-0.5">
-        <div className="flex items-center gap-2">
-          {onDraft ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-6 gap-1 px-2 text-xs text-muted-foreground"
-              disabled={draftLoading}
-              onClick={() => void openDraftDialog()}
-              data-ai-component="shared.prompt-editor.draft"
-              data-ai-action="shared.prompt-editor.draft.click"
-            >
-              {draftLoading ? (
-                <Spinner className="size-3" />
-              ) : (
-                <Sparkles className="size-3" />
-              )}
-              {t('promptEditor.draft')}
-            </Button>
-          ) : null}
-        </div>
+      <div className="flex items-center justify-end gap-2 px-0.5">
         <div className="flex items-center gap-1">{actions}</div>
       </div>
 
-      {/* AI 起草对照弹层：原文 vs 草稿；采用才写入编辑框（人确认红线） */}
-      <Dialog open={draftOpen} onOpenChange={(next) => {
-        setDraftOpen(next);
-        if (!next) setDraftText(null);
-      }}>
-        <DialogContent
-          className="sm:max-w-2xl"
-          data-ai-component="shared.prompt-editor.draft-dialog"
-        >
-          <DialogHeader>
-            <DialogTitle>{t('promptEditor.draftTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('promptEditor.draftDesc')}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="min-w-0 space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">
-                {t('promptEditor.draftCurrent')}
-              </p>
-              <div className="max-h-80 overflow-y-auto rounded-lg border border-border bg-muted/20 px-3 py-2">
-                {effectiveValue.trim() ? (
-                  <MarkdownView content={effectiveValue} />
-                ) : (
-                  <p className="text-sm text-muted-foreground/60">
-                    {t('promptEditor.empty')}
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className="min-w-0 space-y-1">
-              <p className="text-xs font-medium text-muted-foreground">
-                {t('promptEditor.draftSuggestion')}
-              </p>
-              <div
-                className="max-h-80 overflow-y-auto rounded-lg border border-accent-blue/30 bg-accent-blue/5 px-3 py-2"
-                data-ai-component="shared.prompt-editor.draft-body"
-              >
-                {draftLoading ? (
-                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Spinner className="size-3.5" />
-                    {t('promptEditor.draftLoading')}
-                  </p>
-                ) : draftText?.trim() ? (
-                  <MarkdownView content={draftText} />
-                ) : (
-                  <p className="text-sm text-muted-foreground/60">
-                    {draftError
-                      ? t('promptEditor.draftFailed')
-                      : t('promptEditor.draftEmpty')}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-          <DialogFooter className="gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={draftLoading}
-              onClick={() => void regenerate()}
-            >
-              {t('promptEditor.draftRegenerate')}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              disabled={draftLoading || !draftText?.trim()}
-              onClick={applyDraft}
-              data-ai-action="shared.prompt-editor.draft.apply"
-            >
-              {t('promptEditor.draftApply')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

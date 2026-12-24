@@ -115,32 +115,6 @@ export const bootChecks: BootCheck[] = [
     },
   },
   {
-    id: 'check-runtime-daemon',
-    title: '检查 AI 执行运行时',
-    description: '桌面端确认 ordo-runtime 守护进程已自动拉起并注册本机（AI 同事的执行面）',
-    skipIf: (ctx) => (ctx.isDesktopShell ? false : 'desktop-only'),
-    async run() {
-      const status = await invoke<{
-        running: boolean;
-        pid?: number;
-        workspaceRoots: string[];
-      }>('get_runtime_daemon_status');
-      if (status.running) {
-        return {
-          status: 'success',
-          detail: `守护进程运行中 · PID ${status.pid} · 工作目录 ${status.workspaceRoots.length} 个`,
-        };
-      }
-      // 未运行（如曾手动停止或意外退出）：boot 阶段自动重拉一次，失败则作为
-      // 可重试项展示（重试按钮重跑本项）；也可在 设置 → 运行时 手动启动
-      const started = await invoke<{ pid: number }>('start_runtime_daemon');
-      return {
-        status: 'success',
-        detail: `已重新拉起守护进程 · PID ${started.pid}`,
-      };
-    },
-  },
-  {
     id: 'load-preferences',
     title: '加载本地偏好',
     description: '从持久化存储恢复界面偏好与上次会话状态',

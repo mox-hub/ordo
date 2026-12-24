@@ -4,8 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Bot, User, Workflow as WorkflowIcon } from 'lucide-react';
-import { useWorkflows } from '@/modules/workflow/hooks/use-workflows';
+import { Bot, User } from 'lucide-react';
 import { listTeamMembers } from '../api/team-member-api';
 import { MemberAvatar } from './member-avatar';
 import { MemberCardPopover } from './member-card-popover';
@@ -39,31 +38,15 @@ interface TeamMemberRow {
 }
 
 /** 从工作流 definition Json 中尽力提取步骤名 */
-function extractSteps(definition: unknown): string[] {
-  if (!definition || typeof definition !== 'object') return [];
-  const steps = (definition as { steps?: unknown }).steps;
-  if (!Array.isArray(steps)) return [];
-  return steps
-    .map((s) => {
-      if (typeof s === 'string') return s;
-      if (s && typeof s === 'object') {
-        const obj = s as { name?: string; stepType?: string; key?: string };
-        return obj.name ?? obj.stepType ?? obj.key ?? null;
-      }
-      return null;
-    })
-    .filter((s): s is string => Boolean(s));
-}
-
 /**
- * 团队层级视图：按团队角色分组的成员卡层级 + 平台工作流只读展示。
+ * 团队层级视图：按团队角色分组的成员卡层级。
+ * （平台工作流只读展示已随工作流入口隐藏摘除，2026-12）
  */
 export function TeamHierarchySection({ teamId }: { teamId: string }) {
   const { data: members } = useQuery({
     queryKey: ['team-members', teamId],
     queryFn: () => listTeamMembers(teamId),
   });
-  const { data: workflows } = useWorkflows();
 
   const groups = useMemo(() => {
     const rows = (members ?? []) as unknown as TeamMemberRow[];
@@ -144,55 +127,6 @@ export function TeamHierarchySection({ teamId }: { teamId: string }) {
       {groups.length === 0 && (
         <EmptyState title="暂无成员" description="先在「成员」页签添加" />
       )}
-
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <WorkflowIcon className="h-4 w-4 text-accent-purple" />
-            平台工作流（只读）
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {(workflows ?? []).length === 0 ? (
-            <EmptyState
-              title="暂无已注册工作流"
-              description="可在 AI Hub 中定义"
-              className="min-h-0 border-0 py-4"
-            />
-          ) : (
-            (workflows ?? []).map((w) => {
-              const steps = extractSteps((w as unknown as { definition?: unknown }).definition);
-              return (
-                <div
-                  key={w.id}
-                  className="flex flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2"
-                >
-                  <span className="text-sm font-medium">{w.name}</span>
-                  <Badge variant="outline" className="text-3xs">v{w.version}</Badge>
-                  {w.description && (
-                    <span className="text-xs text-muted-foreground truncate max-w-60">
-                      {w.description}
-                    </span>
-                  )}
-                  {steps.length > 0 && (
-                    <div className="ml-auto flex flex-wrap items-center gap-1">
-                      {steps.map((s, i) => (
-                        <Badge
-                          key={`${s}-${i}`}
-                          variant="secondary"
-                          className="bg-accent-purple/10 text-3xs text-accent-purple"
-                        >
-                          {i + 1}. {s}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </CardContent>
-      </Card>
     </div>
   );
 }

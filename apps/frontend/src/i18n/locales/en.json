@@ -1,52 +1,9 @@
 {
   "testMode": {
-    "fabTitle": "Live Test Mode",
-    "panelTitle": "Live Test Mode",
-    "idleHint": "Once enabled, user operations, network requests and console output are recorded continuously. Capture the scene anytime, annotate it and turn it into a bug issue in one click.",
-    "enter": "Enter Live Test Mode",
-    "exit": "Exit",
-    "notActive": "Inactive",
-    "recording": "Recording",
-    "captureFull": "Capture Full Screen",
-    "captureElement": "Pick an Element",
-    "elementMode": "Element Mode",
-    "elementSelector": "Element selector (CSS, editable)",
-    "record": {
-      "paused": "Operation recording not started",
-      "start": "Start Recording",
-      "restart": "Restart Recording",
-      "clear": "Clear Recorded Ops",
-      "recordingN": "{{count}} ops recorded"
-    },
-    "capturedSummary": "{{operations}} operations · {{network}} requests",
-    "errorRequests": "{{count}} failing requests",
-    "formTitle": "Issue Title",
-    "formTitlePlaceholder": "Describe the problem in one sentence",
-    "titleRequired": "Please fill in the issue title",
-    "severity": "Severity",
     "severity_critical": "Critical",
     "severity_high": "High",
     "severity_medium": "Medium",
-    "severity_low": "Low",
-    "expectedResult": "Expected Result",
-    "actualResult": "Actual Result",
-    "stepsToReproduce": "Steps to Reproduce (auto-generated, editable)",
-    "description": "Additional Notes",
-    "submit": "Submit as Issue",
-    "submitSuccess": "Bug issue created",
-    "submitQueued": "Backend unreachable — scene saved locally and queued for retry",
-    "saveBundleFailed": "Failed to save the captured scene",
-    "backToCapture": "Back",
-    "queue": "Pending retry ({{count}})",
-    "queueRetry": "Retry",
-    "queueRemove": "Remove",
-    "annotator": {
-      "rect": "Rectangle",
-      "pen": "Pen",
-      "undo": "Undo",
-      "clear": "Clear annotations",
-      "annotated": "Annotated"
-    }
+    "severity_low": "Low"
   },
   "common": {
     "noProject": "No Project",
@@ -119,7 +76,6 @@
     "export": "Export",
     "grid": "Grid",
     "cards": "Cards",
-    "prevPage": "Previous page",
     "nextPage": "Next page",
     "done": "Done",
     "formDialog": {
@@ -321,7 +277,6 @@
   },
   "nav": {
     "dashboard": "Dashboard",
-    "intake": "Intake",
     "projects": "Projects",
     "tasks": "Tasks",
     "settings": "Settings",
@@ -340,146 +295,14 @@
     "repositories": "Repositories",
     "terminal": "Terminal",
     "integrations": "Integrations",
-    "analytics": "Analytics",
     "acceptance": "Acceptance",
     "members": "Members",
     "decisions": "Decisions",
     "teams": "Teams",
-    "office": "Office",
-    "aiSurface": "AI Surface",
-    "aiSurfaceReplay": "AI Replay",
-    "workflow": "Workflows",
-    "delivery": "Delivery",
-    "releases": "Releases",
-    "onboarding": "Onboarding"
-  },
-  "analytics": {
-    "title": "Analytics",
-    "cost": {
-      "range": "Statistics range",
-      "range7d": "Last 7 days",
-      "range30d": "Last 30 days",
-      "rangeAll": "All time",
-      "totalTokens": "Total tokens",
-      "totalCost": "Estimated cost",
-      "totalCalls": "Total calls",
-      "conversationCalls": "Chat calls",
-      "silentCalls": "Silent calls",
-      "executionCalls": "Execution calls",
-      "emptyTitle": "No AI usage recorded yet",
-      "emptyHint": "Token consumption from AI chat, silent calls and CLI executions is aggregated here",
-      "dailyCost": "Daily cost",
-      "monthlyCost": "Monthly cost",
-      "heatmap": "AI Activity Heatmap",
-      "heatmapRange": "Last 12 months",
-      "noDaily": "No daily records",
-      "byModel": "By model",
-      "model": "Model",
-      "tokens": "Tokens",
-      "cost": "Estimated cost",
-      "share": "Cost share",
-      "attributionTitle": "Acceptance Cost Attribution",
-      "attributionAvgCost": "Avg Cost per Acceptance",
-      "attributionReworkCost": "Rework Cost",
-      "attributionReworkPct": "Rework Share",
-      "attributionAvgEmptyHint": "No acceptance linked yet",
-      "attributionEmptyTitle": "No execution cost data yet",
-      "attributionEmptyHint": "Attribution details appear once AI executions generate costs linked to issues and acceptances",
-      "attributionAcceptance": "Acceptance",
-      "attributionIssue": "Issue",
-      "attributionIssueType": "Type",
-      "attributionExecutionCount": "Executions",
-      "attributionReworkCount": "Reworks",
-      "attributionReworkCountUnit": "{{n}} rework(s)",
-      "attributionCost": "Attributed Cost",
-      "attributionReworkDist": "Rework by Issue Type",
-      "attributionNoAcceptance": "No costs linked to acceptances"
-    },
-    "mockDataBadge": "Demo data · backend not connected",
-    "quality": {
-      "avgScore": "Avg Quality Score",
-      "avgScoreSub": "across all projects",
-      "refactorRatio": "Refactor Ratio",
-      "refactorRatioSub": "of AI changes are refactors",
-      "patchRatio": "Patch Ratio",
-      "patchRatioSub": "down from 52% in W08",
-      "complexityDrift": "Complexity Drift",
-      "complexityDriftSub": "avg complexity down (good)",
-      "trendTitle": "Code Change Quality Trend",
-      "seriesPatch": "Patch %",
-      "seriesRefactor": "Refactor %",
-      "seriesComplexity": "Complexity",
-      "byProjectTitle": "Quality Score by Project",
-      "covLabel": "Coverage",
-      "legendQuality": "Quality",
-      "legendCoverage": "Coverage"
-    },
-    "team": {
-      "activeMembers": "Active Members",
-      "activeMembersSub": "all contributed today",
-      "aiExecutionsSub": "today across all agents",
-      "conflictsDetected": "Conflicts Detected",
-      "conflictsSub": "in agent work overlap",
-      "stuckTasks": "Stuck Tasks",
-      "stuckTasksSub": "> 5 days, no progress",
-      "activityByMember": "AI Activity by Member (Today)",
-      "usageBreakdown": "Member AI Usage Breakdown",
-      "unitRuns": "runs",
-      "unitAcceptances": "acceptances"
-    }
+    "releases": "Releases"
   },
   "intake": {
-    "title": "Requirement Intake",
-    "heroTitle": "State a requirement, let your AI colleague take it",
-    "heroDesc": "Start from one sentence: your AI colleague asks follow-up questions to clarify the goal, interviews you for details, analyzes feasibility and impact, generates tasks and acceptance criteria, and files them once you confirm.",
-    "cta": "New Requirement",
-    "pipelineTitle": "Intake Pipeline",
-    "step1Title": "Clarify",
-    "step1Desc": "The AI colleague asks follow-ups to clarify the raw requirement and goal",
-    "step2Title": "Interview",
-    "step2Desc": "A structured interview fills in background, boundaries and acceptance expectations",
-    "step25Title": "Analyze",
-    "step25Desc": "AI drafts feasibility, impact, dependencies and risks; you confirm before filing",
-    "step3Title": "Generate & Confirm",
-    "step3Desc": "AI generates task families and acceptance criteria; batch card confirmation files them",
-    "step4Title": "Audit",
-    "step4Desc": "Completeness audit checks acceptance criteria and flags gaps",
-    "docsTitle": "Requirement Notes",
-    "docsDesc": "Clarification notes and interview artifacts (requirement documents)",
-    "docsEmpty": "No requirement notes yet",
-    "docsEmptyDesc": "After you file the first requirement, clarification notes and interview artifacts appear here",
-    "analysisCta": "AI Analysis Report",
-    "analysisTitle": "AI-generated Requirement Analysis",
-    "analysisDesc": "The AI colleague reads research/clarification notes plus project contract bindings, then drafts feasibility, impact, dependencies, risks and acceptance preview; confirm to file as an analysis report (draft).",
-    "analysisResearch": "Research note (pick at least one source)",
-    "analysisSelectDoc": "Select a document",
-    "analysisClarify": "Clarification note (optional, adds boundaries and constraints)",
-    "analysisSelectOptional": "Not specified",
-    "analysisFailed": "Generation failed, please retry",
-    "analysisFeasibility": "Feasibility",
-    "analysisImpact": "Impact",
-    "analysisDependencies": "Dependencies",
-    "analysisRisks": "Risks",
-    "analysisAcceptancePreview": "Acceptance preview",
-    "analysisGenerate": "Generate analysis report",
-    "analysisRegenerate": "Regenerate",
-    "analysisConfirmSave": "Confirm and file as analysis report",
-    "analysisDocsTitle": "Analysis Reports",
-    "analysisDocsDesc": "Feasibility/impact/risk analyses drafted by AI and confirmed by humans (analysis documents)",
-    "analysisDocsEmpty": "No analysis reports yet",
-    "analysisDocsEmptyDesc": "Analysis reports generated from the requirement notes above are filed here for breakdown and acceptance to reference",
     "pipelineCards": {
-      "title": "Pipeline Overview",
-      "desc": "One pipeline per requirement: five-stage progress and the next action (CAP-P-01 lifecycle main entry)",
-      "empty": "No active requirement pipelines yet; your pipeline will appear here after you file the first requirement",
-      "notAssessed": "Not assessed",
-      "assessHint": "Assess requirement readiness",
-      "activeStage": "Current · {{stage}}",
-      "allStagesDone": "All stages done",
-      "analysisCta": "AI analysis report",
-      "continueCta": "Continue · {{stage}}",
-      "viewCta": "View pipeline",
-      "mountCta": "Mount pipeline",
       "stageStatus": {
         "done": "Done",
         "active": "Active",
@@ -488,23 +311,11 @@
       }
     },
     "readiness": {
-      "title": "Readiness Assessment",
-      "desc": "Your AI teammate assesses whether this requirement has enough information to start, across six dimensions, with a gap ledger; the assessment is for your judgment only and blocks nothing.",
-      "sourceHint": "Sources: requirement notes and analysis reports (if any).",
-      "failed": "Assessment failed, please retry",
       "verdict": {
         "ready": "Ready",
         "needs-clarification": "Needs clarification",
         "blocked": "Blocked"
-      },
-      "gapsTitle": "Gap ledger",
-      "blocking": "Blocking",
-      "why": "Why",
-      "howToFill": "How to fill",
-      "disclaimer": "AI assessment is for human review only, not a basis for starting work",
-      "goFill": "Go fill",
-      "run": "Run assessment",
-      "reRun": "Re-run"
+      }
     }
   },
   "release": {
@@ -641,7 +452,6 @@
       "loading": "Release detail",
       "failureTitle": "Publish failed",
       "notesTitle": "Release notes",
-      "aiDraft": "AI draft",
       "notesSaved": "Release notes saved",
       "noNotes": "No notes yet — try AI draft and refine manually",
       "notesPlaceholder": "Write release notes in Markdown: highlights, known issues, upgrade tips…",
@@ -650,28 +460,6 @@
       "secNotes": "Notes",
       "secDeliverables": "Deliverables",
       "secTrace": "Trace",
-      "notesDraft": {
-        "title": "AI-draft release notes",
-        "description": "AI drafts beta-user-facing notes from the scoped issues and deliverables; nothing is saved until you review and confirm — cancelling leaves the current notes untouched",
-        "generating": "AI is drafting the release notes…",
-        "generateFailed": "AI draft failed",
-        "emptyDraft": "AI couldn't produce a usable draft: scope and deliverable info may be insufficient — fill those in and retry",
-        "gapsTitle": "AI notes: the following info is missing, so the draft may be incomplete",
-        "editableHint": "Edit the draft directly — it's written back only after you confirm",
-        "confirm": "Confirm & write",
-        "saving": "Saving…",
-        "saveFailed": "Save failed — the draft is kept, you can retry",
-        "sourcesToggle": "View AI's input sources ({{count}} scoped issues · {{items}} deliverables)",
-        "sourcesCollapse": "Hide input sources",
-        "sourceScope": "Scoped issues (title & conclusion status)",
-        "sourceScopeSummary": "{{count}} issues scoped — see the full list in the release scope section below",
-        "sourceScopeEmpty": "No scope defined",
-        "sourceDeliverables": "Deliverables checklist",
-        "sourceDeliverablesEmpty": "No deliverables recorded",
-        "sourceCurrentNotes": "Existing notes (used as rewrite base)",
-        "sourceCurrentNotesYes": "Yes — AI keeps the parts that still hold",
-        "sourceCurrentNotesNone": "No existing notes"
-      },
       "tag": "Git Tag",
       "tagPending": "created on publish",
       "project": "Project",
@@ -866,52 +654,19 @@
     "nodeType.http": "HTTP request",
     "nodeType.unknown": "Step"
   },
-  "aiSlot": {
-    "badge": "AI Explain",
-    "error": "Couldn't generate an explanation",
-    "retry": "Retry",
-    "askMore": "Ask more",
-    "askDraft": "Tell me more about \"{{title}}\"?",
-    "close": "Restore original card",
-    "nextStep": "Suggested next step: ",
-    "empty": "Nothing to explain on this card yet."
-  },
   "assistant": {
-    "personaName": "Zhou",
-    "personaRole": "Your PM partner",
-    "palette": {
-      "ask": "Ask main AI"
-    },
     "panel": {
       "close": "Collapse assistant"
     },
-    "colleague": {
-      "open": "Main AI assistant"
-    },
-    "status": {
-      "needYou": "Needs you",
-      "suggestions": "Has proposals",
-      "working": "Working",
-      "idle": "Idle"
-    },
     "report": {
-      "title": "Project pulse",
-      "intro": "I'm {{name}}, your PM partner. Here's today's pulse:",
       "decideToday": "Needs your decision today"
     },
     "chat": {
       "inputPlaceholder": "Message {{name}}… (optional)",
-      "outboundFailed": "Failed to send, please try again later",
       "quickPromptsTitle": "Try asking",
       "send": "Send",
-      "thinking": "Thinking…",
       "retry": "Retry",
-      "quickPrompt1": "Summarize project status",
-      "quickPrompt2": "Any risks this week?",
-      "quickPrompt3": "What needs my decision now?",
-      "working": "Working on it…",
-      "toolUse": "Used tool {{tool}}",
-      "dismissError": "Dismiss"
+      "toolUse": "Used tool {{tool}}"
     },
     "subscribe": {
       "title": "Subscribe",
@@ -926,7 +681,6 @@
       "output": "Output",
       "error": "Error",
       "resultCount": "{{count}} results",
-      "view": "View",
       "deleted": "Deleted",
       "verb": {
         "create": "Create ",
@@ -959,24 +713,7 @@
       }
     },
     "run": {
-      "dispatch": "Run it",
-      "dispatched": "Dispatched to CLI runtime · feel free to walk away",
-      "dispatchFailed": "Dispatch failed: {{message}}",
-      "running": "Running",
-      "completed": "Completed",
-      "failed": "Failed",
-      "viewDetail": "Open execution center",
-      "retry": "Retry"
-    },
-    "history": {
-      "open": "History",
-      "new": "New conversation",
-      "untitled": "New conversation",
-      "empty": "No conversations yet",
-      "justNow": "just now",
-      "minutesAgo": "{{n}}m ago",
-      "hoursAgo": "{{n}}h ago",
-      "daysAgo": "{{n}}d ago"
+      "dispatch": "Run it"
     },
     "model": {
       "label": "Model",
@@ -986,30 +723,17 @@
       "cliNeedsProject": "Needs project context"
     },
     "context": {
-      "label": "Viewing",
-      "task": "Task",
-      "bug": "Bug",
-      "document": "Document",
-      "repository": "Repository",
-      "member": "Member",
-      "project": "Project",
-      "remove": "Stop attaching this context"
+      "label": "Viewing"
     },
     "fab": {
       "open": "Open AI assistant",
-      "close": "Close AI assistant",
-      "expand": "Expand",
-      "collapse": "Restore"
+      "close": "Close AI assistant"
     },
     "anchorQa": {
       "open": "Ask AI",
       "placeholder": "Ask about this task…",
-      "send": "Send",
       "thinking": "Xiaozhou is checking this task…",
       "failed": "Failed to answer, please retry",
-      "applied": "Applied",
-      "escalatePanel": "Continue in chat",
-      "escalateOffice": "Go to office",
       "escalateDraft": "You just answered \"{{question}}\" with: {{answer}}. I'd like to go deeper.",
       "escalatePlain": "I'd like to go deeper on this task."
     }
@@ -1040,27 +764,6 @@
     "fullPromptCopied": "Copied",
     "fullPromptEmptyTitle": "No prompt persisted for this run",
     "fullPromptEmptyDesc": "Prompt persistence ships with the prompt governance update; runs dispatched before it have no full prompt on record.",
-    "diagnosis": {
-      "title": "Failure diagnosis",
-      "mechanicalLabel": "Initial read",
-      "aiButton": "AI diagnosis",
-      "aiRunning": "Diagnosing…",
-      "aiFailed": "AI diagnosis unavailable",
-      "reasonLabel": "Likely cause",
-      "recommendationLabel": "Recommended next step",
-      "missingInfoLabel": "Missing information: ",
-      "actionContinue": "A plain retry will likely pass",
-      "actionRetryAdjusted": "Adjust input or environment before retrying",
-      "actionEscalate": "Needs a human; self-serve retry won't help",
-      "retryWithDiagnosis": "Retry with diagnosis",
-      "retrySuccess": "New execution created with diagnosis",
-      "category": {
-        "environment": "Environment",
-        "input": "Input",
-        "dependency": "Dependency",
-        "unknown": "Unclassified"
-      }
-    },
     "viewDetail": "Run details",
     "loadFailed": "Failed to load run details or access denied",
     "duration": "Took",
@@ -1196,7 +899,7 @@
     "stats": {
       "toggle": "Quick stats"
     },
-    "agentConsole": "Agent Console",
+    "agentConsole": "Agent Access",
     "filter": {
       "searchPlaceholder": "Search runs or issues…",
       "statusGroup": "Status",
@@ -1230,20 +933,12 @@
       "cost": "Cost",
       "viewAcceptance": "View acceptance",
       "cancel": "Cancel run",
-      "retry": "Re-execute",
-      "retrySuccess": "New execution created and dispatched",
-      "retryError": "Re-execute failed",
       "retryOf": "Retried from"
     }
   },
   "decision": {
     "title": "Decision Inbox",
-    "digestNote": "Unresolved items escalate to the daily report after 48h · Silence ≠ consent",
     "decompReview": {
-      "title": "Decomposition Review",
-      "run": "AI review",
-      "reRun": "Re-run",
-      "failed": "Assessment failed, please retry",
       "verdict": {
         "healthy": "Healthy",
         "needs-review": "Needs review",
@@ -1252,13 +947,7 @@
       "granularity": {
         "too-big": "Too big",
         "too-small": "Too small"
-      },
-      "weakTestability": "Weak testability",
-      "suggestion": "Suggestion",
-      "uncovered": "Requirement points with no task covering them: {{points}}",
-      "orphans": "Tasks not tied to any requirement: {{indexes}}",
-      "okSummary": "The other {{count}} tasks are fine on granularity and testability",
-      "disclaimer": "AI assessment is advisory for your acceptance decision; the decision itself is unaffected"
+      }
     },
     "detail": {
       "emptyTitle": "Select a decision",
@@ -1286,11 +975,6 @@
       "quickPass": "Approve",
       "quickReject": "Reject",
       "shortcuts": "[1/Enter] Approve · [2] Reject · [F] Flip · [←/→] Page · [Esc] Close"
-    },
-    "metrics": {
-      "pending": "Pending",
-      "blocking": "Blocking",
-      "advisory": "Queued"
     },
     "section": {
       "blocking": "Execution paused · needs immediate attention",
@@ -1536,18 +1220,12 @@
     "kpis": {
       "team": "Team Members",
       "teamSub": "Active contributors",
-      "ai": "AI Activity",
-      "aiSub": "Conversations this month · +{{count}} this week",
-      "cost": "Monthly Cost",
-      "costSub": "{{pct}}% under budget",
-      "costNotSet": "Budget baseline not set",
       "costTrend": "-${{pct}} vs last month",
       "bugs": "Critical Bugs",
       "bugsSub": "{{count}} open in total",
       "tasks": "Active Tasks",
       "tasksSub": "{{count}} tasks in total",
       "health": "Health Score",
-      "healthSub": "Overall project health",
       "risks": "Active Risks",
       "risksSub": "Require attention"
     },
@@ -1589,16 +1267,13 @@
       "title": "Quick Actions",
       "tasks": "View Tasks",
       "bugs": "View Bugs",
-      "aiHub": "AI Hub",
       "repos": "Repositories"
     },
     "dialog": {
       "team": "Team Overview",
-      "ai": "AI Usage Analytics",
       "cost": "Cost Overview",
       "bugs": "Bug Analytics",
       "tasks": "Task Analytics",
-      "health": "Health Score Details",
       "risks": "Risk Assessment"
     },
     "team": {
@@ -1608,11 +1283,6 @@
       "activity": "Member Activity",
       "active": "active",
       "done": "done"
-    },
-    "ai": {
-      "conversations": "Total Conversations",
-      "tokens": "Tokens Used",
-      "topActivities": "Top AI Activities"
     },
     "cost": {
       "monthTotal": "This Month",
@@ -1628,12 +1298,6 @@
       "active": "Active",
       "total": "Total Tasks",
       "byPriority": "Task Breakdown by Priority"
-    },
-    "health": {
-      "healthy": "Healthy",
-      "atRisk": "At Risk",
-      "critical": "Critical",
-      "projects": "Project Health Scores"
     },
     "risks": {
       "impact": "Impact:",
@@ -1740,10 +1404,8 @@
       "filteredDesc": "Try a different keyword, or clear the filters"
     },
     "descriptionAcrossProjects": "tasks across all projects",
-    "dispatchToAi": "Dispatch to AI",
     "create": "Create Task",
     "edit": "Edit Task",
-    "delete": "Delete Task",
     "selection": {
       "confirmTitle": "Delete {{count}} selected items?",
       "confirmDescription": "This will delete the selected tasks and their subtasks. This cannot be undone.",
@@ -1961,29 +1623,7 @@
       "grid": "Grid",
       "cards": "Cards"
     },
-    "batchDispatch": {
-      "crossProjectError": "Selection spans multiple projects (or includes inbox tasks without a project). Batch dispatch supports tasks within one project only — adjust your selection and retry.",
-      "dialogTitle": "Batch dispatch {{count}} tasks to AI member",
-      "dialogDesc": "Each selected task will be dispatched to the chosen AI member for CLI execution:",
-      "issueListPreview": "{{first}} and {{count}} more",
-      "success": "Dispatched {{count}} tasks to AI member",
-      "cliFailedCount": "{{count}} assigned but CLI dispatch failed; re-dispatch from the executions panel",
-      "partial": "Dispatched {{success}}, failed {{failed}}: {{detail}}{{more}}",
-      "andMore": "and {{count}} more"
-    },
     "aiAssign": {
-      "dialogTitle": "Dispatch task to AI member",
-      "dialogDesc": "Choose a registered AI member to execute via bound CLI:",
-      "assigned": "Task assigned to AI member",
-      "assignedWithRun": "Task assigned to AI member (run {{id}})",
-      "assignedButDispatchFailed": "Assigned to AI member, but CLI dispatch failed: {{error}}",
-      "failed": "Dispatch failed: {{message}}",
-      "loadingMembers": "Loading AI members…",
-      "noMembers": "No AI members are registered yet.",
-      "noMembersHint": "Create an AI member in member management first.",
-      "goCreateAgent": "Create one with AI",
-      "dispatching": "Dispatching…",
-      "dispatchAndExecute": "Dispatch & execute",
       "dispatchedWithExecution": "Dispatched to AI member (execution {{id}}…)",
       "assignedButDispatchFailedShort": "Assigned, but automatic dispatch failed: {{error}}"
     },
@@ -2032,14 +1672,6 @@
       "create": "Create sprint"
     },
     "init": {
-      "grilled": {
-        "title": "AI requirement clarification done",
-        "desc": "A clarification brief was generated from your conversation, and the Requirement Intake project steps were mounted automatically — continue the interview to turn the requirement into tasks and acceptance criteria.",
-        "scope": "In scope",
-        "nonGoals": "Out of scope",
-        "acceptance": "How done is defined",
-        "gotoPlaybook": "Finish the intake interview (AI prefill supported)"
-      },
       "workspace": {
         "title": "Bind workspace directory",
         "desc": "Specify the local directory for this project; contract files and AI execution are rooted here."
@@ -2051,16 +1683,6 @@
       "next": {
         "title": "Next steps",
         "desc": "Your project is ready — keep configuring or jump straight in",
-        "playbook": {
-          "title": "Enter project steps",
-          "desc": "Interview-style project intake that generates the full project steps",
-          "titleGrilled": "Finish the intake interview",
-          "descGrilled": "The Requirement Intake project steps are mounted; AI prefill drafts answers from the brief"
-        },
-        "profile": {
-          "title": "Import existing repository",
-          "desc": "Run a read-only AI archaeology scan to ingest project knowledge"
-        },
         "overview": {
           "title": "Back to project overview",
           "desc": "Configure later and take a look around first"
@@ -2080,12 +1702,9 @@
     },
     "health": {
       "healthy": "Healthy",
-      "atRisk": "At Risk",
       "unhealthy": "Unhealthy",
-      "onTrack": "On Track",
       "fair": "Fair",
-      "critical": "Critical",
-      "offTrack": "Off Track"
+      "critical": "Critical"
     },
     "columns": {
       "icon": "Icon",
@@ -2157,114 +1776,10 @@
       "priority": "Priority",
       "tags": "Tags"
     },
-    "profilePage": {
-      "title": "Project Profile",
-      "description": "Tech stack, module map, conventions, risks and tech debts — the shared foundation of project knowledge for AI and the team.",
-      "completeness": "Profile completeness",
-      "runArchaeology": "Re-run archaeology",
-      "importExisting": "Import existing project",
-      "archaeologyStarting": "Dispatching archaeology task…",
-      "archaeologyRunning": "AI is scanning the repository read-only ({{status}}, {{steps}} steps produced). Results will land in the draft area below.",
-      "ingesting": "Ingesting archaeology artifacts…",
-      "ingestDone": "Archaeology finished: {{created}} new drafts, {{skipped}} deduplicated. Review them in each slot's draft area.",
-      "ingestFailed": "Failed to ingest archaeology artifacts: {{reason}}. You can re-run archaeology.",
-      "archaeologyFailed": "Failed to dispatch archaeology: make sure the project has a Git workspace path configured and a local CLI is available.",
-      "loadFailed": "Failed to load profile",
-      "loadFailedDesc": "Could not load the project profile. Please try again later.",
-      "filled": "Filled",
-      "notFilled": "Empty",
-      "add": "Add",
-      "draftArea": "AI drafts ({{count}}) — approve to activate",
-      "emptySlot": "Nothing here yet. Add manually, or run archaeology to let AI draft it.",
-      "edit": "Edit (replaces with history)",
-      "approveAll": "Accept all ({{count}})",
-      "delete": "Delete",
-      "approve": "Approve",
-      "reject": "Reject",
-      "confidence": "Confidence",
-      "aiDraft": "AI produced",
-      "source": "Source",
-      "addTo": "Add to \"{{slot}}\"",
-      "addPlaceholder": "One fact per entry, e.g. \"Frontend: React 19 + Vite 7\"",
-      "avgConfidence": "Avg confidence",
-      "staleSlots": "{{n}} slots stale >90d",
-      "staleHint": "These slots haven't been refreshed in a while while the area changed recently — consider re-running archaeology"
-    },
-    "playbookPage": {
-      "title": "Project steps",
-      "description": "Mount the project steps and AI advances stage by stage: plain-language interviews, formal artifacts, gates decided by you. Stages can be skipped — skips stay on record.",
-      "loadFailed": "Failed to load project steps",
-      "pickHint": "Pick a project steps template to mount on this project (adjustable anytime):",
-      "audienceNovice": "Guided",
-      "audienceMaintenance": "Maintenance",
-      "mount": "Mount project steps",
-      "statusDone": "Passed",
-      "statusActive": "In progress",
-      "statusSkipped": "Skipped",
-      "gateRejections": "Gate rejected {{n}}×",
-      "intake": {
-        "title": "AI-draft the composite proposal",
-        "desc": "From the breakdown and acceptance-draft artifacts, the AI drafts a composite proposal (task family + acceptance criteria) — approve it once in the decision inbox to create tasks and criteria atomically.",
-        "generate": "Generate proposal",
-        "generating": "Drafting…",
-        "goInbox": "Approve in decision inbox",
-        "proposalTitle": "Start with this task family?",
-        "proposalDetail": "AI-drafted composite from intake artifacts: {{n}} tasks (with acceptance criteria), created atomically on approval",
-        "createdToast": "Composite proposal sent to the decision inbox",
-        "failedToast": "Failed to create proposal: {{reason}}",
-        "failed": "Generation failed: {{reason}}"
-      },
-      "gatePending": "Gate awaits your call",
-      "goInbox": "Open decision inbox",
-      "startInterview": "Start interview",
-      "skip": "Skip this stage",
-      "skippedReason": "Skip reason: {{reason}}",
-      "skipTitle": "Skip this stage?",
-      "skipHint": "Allowed but recorded: if acceptance struggles later, AI will point out this stage was skipped.",
-      "skipReasonPlaceholder": "Reason (optional, kept on record)",
-      "skipConfirm": "Skip stage",
-      "interview": {
-        "requirementPlaceholder": "Describe the requirement in one sentence (optional — AI drafts answers from it)",
-        "modeChat": "Interview with AI",
-        "modeForm": "Fill directly",
-        "chatThinking": "AI is thinking about the next question…",
-        "chatPlaceholder": "Type your answer… (Enter to send, Shift+Enter for newline)",
-        "chatSend": "Send",
-        "chatDoneHint": "AI drafted answer candidates from the conversation — review and edit before submitting",
-        "chatMaxTurns": "Reached the question limit — switch to \"Fill directly\" to complete the remaining answers",
-        "chatFailed": "AI interview failed: {{reason}}",
-        "chatRetry": "Retry",
-        "aiPrefill": "AI Prefill",
-        "aiPrefilling": "Drafting…",
-        "aiPrefillFailed": "AI prefill failed: {{reason}} (you can keep typing manually)",
-        "title": "「{{stage}}」stage interview",
-        "placeholder": "Say it in your own words — AI handles the professional phrasing…",
-        "submit": "Generate artifact & submit gate",
-        "failed": "Submit failed: {{reason}}",
-        "doneTitle": "Artifact generated",
-        "doneDesc": "Your answers are now a formal artifact, with plain-to-pro mapping below. Pass the gate in the decision inbox to advance.",
-        "mappingTitle": "You said → pro term (side-by-side)",
-        "goInbox": "Decide"
-      }
-    },
     "importWizard": {
-      "title": "Import existing project",
       "connect": "Connect repository",
       "scan": "AI archaeology",
-      "done": "Done",
-      "connectHint": "Enter the project's local path to connect. AI will read-only scan the repository to draft the project profile (tech stack / module map / conventions / risks / tech debts) — no files will be modified.",
-      "localPath": "Local path",
-      "remoteUrl": "Remote repository (optional)",
-      "invalidWorkspace": "Path is invalid or not a Git repository. Please check and retry.",
-      "dispatchFailed": "Failed to dispatch archaeology: no available CLI (Claude Code / Codex / ZCode) detected on this machine.",
-      "connecting": "Connecting…",
-      "connectAndScan": "Connect & start archaeology",
-      "scanning": "AI is scanning the repository ({{steps}} steps produced)…",
-      "scanFailed": "Archaeology failed ({{status}}). You can retry from the profile page later.",
-      "runInBackground": "Run in background",
-      "doneHint": "Archaeology finished: {{created}} profile drafts generated. Review them one by one to activate.",
-      "ingestFailed": "Archaeology artifacts failed validation ({{reason}}). The CLI may not have produced a structured result — try re-running.",
-      "goReview": "Review in profile"
+      "done": "Done"
     },
     "detail": {
       "loading": "Loading project...",
@@ -2309,7 +1824,6 @@
       "tasksCompleted": "Tasks Completed",
       "ofTotal": "of total",
       "thisWeek": "this week",
-      "projectHealth": "Project Health",
       "teamVelocity": "Team Velocity",
       "active": "Active",
       "inReview": "In Review",
@@ -2337,8 +1851,7 @@
       "noSchedule": "No schedule",
       "notAvailable": "N/A",
       "remaining": "Remaining",
-      "ideal": "Ideal",
-      "pointsShort": "pts"
+      "ideal": "Ideal"
     },
     "sidebar": {
       "loading": "Loading",
@@ -2432,10 +1945,6 @@
       "activeTask": "Active",
       "doneTask": "Done",
       "workload": "Workload",
-      "syncTasks": "Sync team tasks",
-      "syncCompleteTitle": "Team sync complete",
-      "syncCompleteDesc": "added {{added}}, updated {{updated}}, conflicts {{conflicts}}",
-      "syncFailedTitle": "Team sync failed",
       "noMembers": "No members yet.",
       "noMatch": "No members matched your search.",
       "aiAgents": "AI Agents",
@@ -2625,34 +2134,6 @@
       "disconnectSuccess": "{{name}} disconnected",
       "disconnectFailed": "Failed to disconnect, please try again",
       "catalog": {
-        "linear": {
-          "desc": "Sync issues, cycles, and projects from Linear into Ordo tasks.",
-          "longDesc": "Connect your Linear workspace to import and two-way sync issues as tasks. AI agents can create Linear issues directly, and acceptance results are posted back as issue comments.",
-          "f1": {
-            "label": "Issue sync",
-            "desc": "Import and sync Linear issues as Ordo tasks"
-          },
-          "f2": {
-            "label": "Two-way sync",
-            "desc": "Changes in either system propagate automatically"
-          },
-          "f3": {
-            "label": "AI issue creation",
-            "desc": "Agents can create Linear issues directly"
-          },
-          "f4": {
-            "label": "Comment sync",
-            "desc": "Acceptance results posted as Linear comments"
-          },
-          "f5": {
-            "label": "Member mapping",
-            "desc": "Map Linear members to Ordo team members"
-          },
-          "f6": {
-            "label": "Cycle tracking",
-            "desc": "Import cycle progress into milestone view"
-          }
-        },
         "jira": {
           "desc": "Import Jira tickets and epics; push AI-generated work back to your board.",
           "longDesc": "Use your Jira Cloud or Data Center instance as a task source. Import epics, stories, and bugs. AI agents execute work tracked in Jira and post results as comments.",
@@ -2789,21 +2270,6 @@
         "meaningMergedComments": "Merged with review comments",
         "meaningChangesRequested": "Review rejected the change",
         "meaningClosed": "Closed without merging"
-      },
-      "linearIntegration": {
-        "notFound": "Integration not found",
-        "deleteTitle": "Delete Linear integration",
-        "deleteDesc": "Delete this Linear integration? Linked projects will lose sync but local data is preserved.",
-        "disable": "Disable",
-        "enable": "Enable",
-        "recentSync": "Recent sync activity",
-        "quickActions": "Quick actions",
-        "pullProject": "Pull a Linear project…",
-        "aboutSync": "About sync",
-        "syncProjects": "Projects: one-way (Linear → Ordo)",
-        "syncTasks": "Tasks: two-way with hybrid conflict policy",
-        "lockedFields": "Locked fields: name, description, icon, color, status, priority, health",
-        "editableLocally": "Editable locally: members, progress, AI context, custom metadata"
       }
     },
     "timezone": {
@@ -2826,7 +2292,6 @@
       "auckland": "UTC+12/13 Auckland"
     },
     "none": "None",
-    "runtimeBackToOverview": "Back to runtime overview",
     "general": "General",
     "groupAccount": "Account",
     "profile": "Profile",
@@ -2874,13 +2339,6 @@
     "dockItemSearch": "Command & search",
     "dockItemNotifications": "Notifications",
     "dockItemTheme": "Toggle theme",
-    "dockAiTitle": "Pinned AI colleagues",
-    "dockAiDesc": "Choose which AI colleagues stay in the Dock. Selecting none shows all of them.",
-    "dockAiEmpty": "No AI colleagues available to pin",
-    "dockAiAll": "Show all",
-    "dockAiPinned": "{{count}} pinned",
-    "dockAiDefaultBadge": "Default",
-    "dockAiDefaultLocked": "Default assistant — pinned first and cannot be turned off",
     "dockPreviewTitle": "Preview",
     "dockPreviewDesc": "A live preview of the full Dock below — changes take effect here immediately.",
     "dockPreviewAlwaysOn": "The preview always shows the full Dock, regardless of the \"Always visible\" switch.",
@@ -2893,25 +2351,10 @@
     "groupGeneral": "General",
     "groupWorkspace": "Workspace",
     "groupTools": "Developer Tools",
-    "groupAi": "AI",
     "groupIntegrations": "Integrations",
     "groupSystem": "System",
-    "aiManagement": "AI Management",
     "aiAgents": "Agent Management",
     "tokens": "Access Tokens",
-    "runtime": "Runtime",
-    "runtimeTitle": "Runtime & Daemons",
-    "desktopDaemonTitle": "Local Daemon",
-    "desktopDaemonDesc": "The AI execution runtime starts with the app; control it here.",
-    "desktopDaemonStart": "Start",
-    "desktopDaemonStop": "Stop",
-    "desktopDevtools": "Developer Tools",
-    "desktopDaemonRoots": "Workspace Roots",
-    "desktopDaemonAddRoot": "Add Folder",
-    "desktopDaemonRootsEmpty": "No workspace roots configured yet; the AI colleague cannot run file or code operations.",
-    "desktopDaemonRemoveRoot": "Remove this folder",
-    "desktopDaemonRootsTip": "Folders are synced to the local daemon as workspace roots for AI execution.",
-    "desktopDaemonTip": "The daemon starts automatically with the app and registers this machine. If it is missing from the machine list below, start it manually — it will come online within seconds.",
     "desktopProcessTitle": "Local Process Monitor",
     "desktopProcessDesc": "Processes hosted by the desktop shell — listening ports and memory usage, refreshing every 5 seconds.",
     "desktopProcessRefresh": "Refresh",
@@ -2970,61 +2413,8 @@
     "runtimeRegDesc": "ordo-runtime daemon registration and heartbeat status.",
     "runtimeOnline": "Online",
     "runtimeOffline": "Offline",
-    "runtimeChecking": "Checking runtime status...",
-    "runtimeNavOnline": "{{n}} machine(s) online",
-    "runtimeNavOffline": "No machine online",
-    "runtimeHeartbeat": "Last heartbeat",
-    "runtimeEmptyTitle": "No daemons registered",
-    "runtimeEmptyDesc": "Run ordo daemon start on a worker machine to join the execution fleet.",
-    "runtimeApprovalTitle": "Execution Approvals",
-    "runtimeApprovalDesc": "High-risk operations reported by daemons, awaiting resolution.",
-    "runtimeApprove": "Approve",
-    "runtimeReject": "Reject",
-    "runtimeApproved": "Approval granted",
-    "runtimeRejected": "Approval rejected",
-    "runtimeResolveFailed": "Failed to submit resolution, please retry",
-    "runtimeApprovalEmpty": "No pending approvals",
-    "runtimeDispatchTitle": "Dispatch History",
-    "runtimeDispatchDesc": "Recent CLI task dispatches and execution status.",
-    "runtimeDispatchEmpty": "No dispatches yet",
-    "runtimeColRun": "Execution",
-    "runtimeColProvider": "Provider",
-    "runtimeColStatus": "Status",
-    "runtimeColTime": "Updated",
-    "runtimeGuideTitle": "CLI Setup Guide",
-    "runtimeGuideDesc": "Install the ordo CLI on worker machines and start the daemon.",
-    "runtimeGuideTip": "Create a token on the Access Tokens page first for CLI login-free access.",
     "runtimeGuideToken": "access-token",
-    "runtimeGuideExecutions": "For execution history, visit",
-    "runtimeGuideExecutionsPath": "AI → AI Execution Center.",
-    "runtimeMachinesDesc": "Machines and cloud workers running CLIs for agents.",
     "runtimeMachineCountLabel": "machines",
-    "runtimeMachineRuntimes": "{{n}} runtimes",
-    "runtimeMachineWorkspaces": "{{n}} workspaces",
-    "runtimeMachineRuntimesTitle": "Runtimes",
-    "runtimeMachineRuntimesDesc": "CLI runtimes auto-detected by the daemon on this machine; built-ins appear automatically.",
-    "runtimeMachineColRuntime": "Runtime",
-    "runtimeMachineColHealth": "Health",
-    "runtimeMachineColAgents": "Agents",
-    "runtimeMachineColCost": "Cost · 7d",
-    "runtimeMachineColCli": "CLI",
-    "runtimeBadgeBuiltin": "Built-in",
-    "runtimeCliVersion": "CLI version",
-    "runtimeDaemonStart": "Start runtime",
-    "runtimeDaemonRestart": "Restart runtime",
-    "runtimeDaemonStarting": "Starting…",
-    "runtimeDaemonRestarting": "Restarting…",
-    "runtimeDaemonStarted": "Runtime started, daemon re-registering",
-    "runtimeDaemonActionFailed": "Runtime operation failed",
-    "runtimeJustNow": "just now",
-    "runtimeMinutesAgo": "{{n}} min ago",
-    "runtimeHoursAgo": "{{n}} h ago",
-    "runtimeMachineEmptyRuntimes": "No CLI runtimes reported by this machine",
-    "runtimeMachineNotFound": "Runtime registration not found for this machine",
-    "runtimeMachineNotFoundDesc": "The machine may be offline or its registration was cleaned up. Go back to the list.",
-    "runtimeMonitorUp": "Healthy",
-    "runtimeMonitorDown": "Failed",
-    "runtimeMonitorFrequency": "Check interval {{n}}s",
     "tokensTitle": "Access Tokens",
     "tokensListTitle": "Tokens",
     "tokensListDesc": "Long-lived credentials for AI and external tools to call the API without login.",
@@ -3074,11 +2464,8 @@
     "checklistsDesc": "Checklists for completeness audits: system presets are read-only while team checklists can be created and maintained. Matched by project type and tech stack during audits.",
     "shortIdDesc": "Issue short-id stats, backfill and prefix config.",
     "templatesDesc": "Issue templates for projects and tasks.",
-    "promptsDesc": "Prompt injection toggles, usage stats and layered editing.",
     "dockDesc": "Display and arrangement of the bottom dock.",
     "gitPageDesc": "Default Git provider, commit identity and sync behavior.",
-    "terminalPageDesc": "Default shell, working directory and terminal preferences.",
-    "runtimeDesc": "Register and manage local runtime machines.",
     "storageDesc": "Configure a local file system path to automatically sync document content to disk.",
     "unsavedChanges": "You have unsaved changes",
     "discardChanges": "Discard changes",
@@ -3138,16 +2525,6 @@
     "gitSshKey": "SSH Key Path",
     "gitAutoSync": "Enable automatic Git sync",
     "gitShowWhitespace": "Show whitespace changes in diff",
-    "terminal": "Terminal",
-    "terminalTitle": "Terminal Configuration",
-    "terminalDesc": "Configure default shell, output strategy and AI diagnostics preferences.",
-    "terminalShell": "Default Shell",
-    "terminalTheme": "Terminal Theme",
-    "terminalCwd": "Default Working Directory",
-    "terminalCwdPlaceholder": "Leave empty to use project directory",
-    "terminalHistory": "Command History Size",
-    "terminalAutoSave": "Automatically save command output",
-    "terminalAiDiag": "Enable AI diagnostics for terminal errors",
     "labels": "Labels",
     "statuses": "Statuses",
     "roles": "Roles",
@@ -3213,25 +2590,8 @@
     "roleLoadFailed": "Failed to load roles",
     "rolesDesc": "Define roles and permission scopes for project members.",
     "quickAdd": "Quick add:",
-    "terminalStatus": "Terminal Connection Status",
-    "terminalStatusDesc": "Check WebSocket terminal service connection status",
     "terminalConnected": "Connected",
     "terminalDisconnected": "Disconnected",
-    "terminalTesting": "Testing...",
-    "terminalTest": "Test",
-    "terminalChecking": "Checking terminal status...",
-    "terminalAvailable": "Terminal Available",
-    "terminalUnavailable": "Terminal Unavailable",
-    "terminalPlatform": "Platform",
-    "terminalDefaultShell": "Default Shell",
-    "terminalActiveSessions": "Active Sessions",
-    "terminalAvailableShells": "Available Shells",
-    "terminalNoShells": "No available shells found",
-    "terminalCheckFailed": "Terminal check failed",
-    "terminalShellPath": "Shell Executable Path",
-    "terminalShellPathDesc": "Enter the path to the shell executable. Use \"pwsh\" to search in PATH, or specify the full path.",
-    "terminalShellPlaceholder": "pwsh or C:\\Program Files\\PowerShell\\7\\pwsh.exe",
-    "terminalPathRequired": "Please enter a shell path",
     "themes": {
       "light": "Light",
       "dark": "Dark",
@@ -3310,8 +2670,6 @@
     "storageSyncedFilesDesc": "View all document files in the storage directory",
     "storageRefreshHint": "Click \"Refresh\" to load the file list",
     "storageNoFiles": "No files synced yet",
-    "memory": "Memory",
-    "prompts": "Prompts",
     "issueTypes": "Issue Types",
     "issueTypesPageDesc": "Manage all task types in this space.",
     "addIssueType": "Add Type",
@@ -3520,8 +2878,6 @@
     "gitNotFound": "Git not detected",
     "gitProviderLocal": "Local",
     "tokenCliTitle": "CLI usage",
-    "runtimeDaemon": "daemon",
-    "runtimeMachinesTitle": "Runtime machines",
     "templateFilterAll": "All",
     "templateFilterProject": "Projects",
     "templateFilterTask": "Tasks",
@@ -3602,18 +2958,10 @@
     "clearDueDate": "Clear due date"
   },
   "issueDetail": {
-    "linkedDocs": "Linked Documents",
-    "noLinkedDocs": "No linked documents yet. Add them from the \"Linked Tasks\" panel on the document page.",
-    "documentFallback": "Document {{id}}",
-    "sectionLabel": "Section: {{title}}",
     "parentTaskLabel": "Parent task"
   },
   "taskDetail": {
-    "promptPanel": "Task prompt",
     "promptPlaceholder": "Custom instructions for AI executing this task (injected as 'Task Instructions')...",
-    "promptPickTemplate": "Pick from templates",
-    "promptSave": "Save",
-    "promptRevert": "Revert",
     "notExists": "Task does not exist",
     "switchType": "Switch issue type",
     "manageTypes": "Manage issue types",
@@ -3629,8 +2977,6 @@
     "next": "Next task",
     "addDescription": "Add description…",
     "addComment": "Add comment…",
-    "dispatchAi": "Assign to AI",
-    "dispatchAiAgain": "Re-dispatch AI",
     "send": "Send",
     "deleteTitle": "Delete Task",
     "deleteConfirm": "This action cannot be undone. Delete \"{{title}}\"?",
@@ -3698,12 +3044,6 @@
     "execActionSubmitReview": "Submit for review",
     "execActionApprove": "Approve & complete",
     "execActionAbandon": "Supersede",
-    "execActionDispatchCli": "Dispatch CLI",
-    "execActionRetryCli": "Re-execute (new execution)",
-    "execDispatchCliSuccess": "CLI dispatch started, execution item is now in progress",
-    "execDispatchCliError": "CLI dispatch failed",
-    "execRetryCliSuccess": "New execution created and dispatched",
-    "execRetryCliError": "Re-execute failed",
     "execRetryOf": "Retried from",
     "execActionViewLog": "View execution log",
     "execActionMore": "More actions",
@@ -3711,15 +3051,6 @@
     "drawerNoAgents": "No AI members are available to assign yet. Create one in member management first.",
     "aiGoalTemplate": "Generate a next-step execution plan for \"{{title}}\" and prepare a status write-back",
     "approvalReasonWrite": "This execution writes back task status or results and requires human confirmation",
-    "splitWithAi": "Split into subtasks with AI",
-    "splitRunning": "Splitting…",
-    "splitDone": "AI proposed {{count}} subtasks — confirm them below",
-    "splitDescOnly": "Description tidied up per the AI split suggestion",
-    "splitNoop": "AI considers this task simple enough — no split needed",
-    "splitFailed": "Split failed",
-    "splitReplaceTitle": "Split again?",
-    "splitReplaceDesc": "There are pending split suggestions. Splitting again replaces them (already confirmed subtasks are not affected)",
-    "splitReplaceConfirm": "Split again",
     "splitPendingTitle": "AI split suggestions · {{count}} pending",
     "splitAccept": "Add as subtask",
     "splitAcceptAll": "Add all",
@@ -3848,10 +3179,8 @@
       "teamProjects": "Teams & Projects",
       "projects": "Projects",
       "teams": "Teams",
-      "activities": "Activity",
-      "grants": "Tool Grants"
+      "activities": "Activity"
     },
-    "saving": "Saving…",
     "stats": {
       "todo": "To do",
       "inProgress": "In progress",
@@ -3859,9 +3188,6 @@
       "lastActive": "Last active",
       "never": "Never"
     },
-    "personalPrompt": "Personal prompt",
-    "personalPromptDesc": "Personal instructions injected into dispatch and chat context",
-    "personalPromptEmpty": "(not configured)",
     "costRate": "Daily rate",
     "costRateUnit": " / day",
     "boundProjects": "Projects",
@@ -3883,9 +3209,6 @@
       "email": "Email",
       "phone": "Phone",
       "timezone": "Timezone",
-      "model": "Model config",
-      "thinkingLevel": "Thinking level",
-      "default": "Default",
       "avatar": "Avatar"
     },
     "tasks": {
@@ -3919,33 +3242,6 @@
       "cliRunsDesc": "Executions dispatched to this member (with tokens & cost)",
       "noRuns": "No execution records yet",
       "noRunsDesc": "CLI run records appear here once a task is dispatched to this member"
-    },
-    "grants": {
-      "title": "Tools & access grants",
-      "save": "Save grants",
-      "saving": "Saving…",
-      "saved": "Grants saved",
-      "saveFailed": "Failed to save",
-      "whitelistMode": "Whitelist mode: only selected items are available; dispatches are narrowed accordingly.",
-      "unrestrictedMode": "No grants configured (unrestricted). Selecting any item switches to whitelist mode.",
-      "cliTool": "CLI tool",
-      "cliToolHint": "The CLI provider this member uses for dispatches",
-      "mcp": "External MCP servers",
-      "mcpHint": "MCP services this member can access (platform config + CLI local assets)",
-      "skill": "Skills",
-      "skillHint": "Skills this member can use (platform config + CLI local assets)",
-      "singleSelect": " (single select)",
-      "unrestricted": "Unrestricted (all CLI tools)",
-      "unrestrictedShort": "Unrestricted",
-      "serverLocal": "Server local",
-      "noRuntime": "No CLI runtime reported by this machine",
-      "cliConfigHint": "Execution overrides (optional): override model & thinking level for this member; leave empty to use the CLI default config.",
-      "modelOverride": "Model",
-      "modelPlaceholder": "Empty = CLI default model",
-      "thinkingOverride": "Thinking",
-      "cliDefault": "CLI default",
-      "cliSource": "CLI local assets (read from the CLI tool)",
-      "disabled": " (disabled)"
     }
   },
   "teams": {
@@ -4012,7 +3308,7 @@
       "members": "Members",
       "projects": "Projects",
       "hierarchy": "Hierarchy",
-      "prompt": "Prompt",
+      "tags": "Tags",
       "stats": "Stats",
       "invites": "Invites"
     },
@@ -4090,10 +3386,7 @@
     "fields": {
       "status": "Status",
       "members": "Members",
-      "projects": "Projects",
-      "teamPrompt": "Team prompt",
-      "configured": "Configured",
-      "notConfigured": "Not configured"
+      "projects": "Projects"
     }
   },
   "tabs": {
@@ -4167,17 +3460,6 @@
     },
     "task": {
       "project": "Project"
-    },
-    "workflow": {
-      "definition": "Definition",
-      "version": "Version",
-      "steps": "Steps",
-      "moreSteps": "{{count}} more steps",
-      "updatedAt": "Updated"
-    },
-    "document": {
-      "folder": "Folder",
-      "words": "Words"
     },
     "repository": {
       "project": "Project",
@@ -4268,7 +3550,6 @@
     "title": {
       "task": "Create Task",
       "bug": "Create Bug",
-      "doc": "Create Document",
       "project": "Create Project",
       "milestone": "Create Milestone"
     },
@@ -4281,10 +3562,8 @@
       "task": "Task",
       "bug": "Bug",
       "doc": "Document",
-      "project": "Project",
       "milestone": "Milestone"
     },
-    "aiSuggestions": "AI Suggestions",
     "quickStats": "Quick Stats",
     "inProgressTasks": "In Progress",
     "remainingTokens": "Remaining Tokens",
@@ -4320,7 +3599,6 @@
     "placeholder": {
       "task": "Task title",
       "bug": "Bug title",
-      "doc": "Document title",
       "project": "Project name",
       "milestone": "Milestone name"
     },
@@ -4341,26 +3619,19 @@
       "dueDate": "Due date",
       "targetDate": "Target date",
       "type": "Type",
-      "me": "Me",
       "none": "None",
       "clearDueDate": "Clear due date"
     },
     "error": {
       "taskTitle": "Please enter a task title",
       "bugTitle": "Please enter a bug title",
-      "docTitle": "Please enter a document title",
       "projectName": "Please enter a project name",
       "milestoneName": "Please enter a milestone name",
       "projectRequired": "Please select a project",
-      "prompt": "Please describe what to create",
-      "createFailed": "Failed to create",
-      "noDraft": "AI could not produce a usable draft — try adding the type or more keywords",
-      "aiFailed": "AI generation failed",
-      "suggestionFailed": "AI suggestions unavailable"
+      "createFailed": "Failed to create"
     },
     "mode": {
-      "manual": "Manual",
-      "ai": "AI agent"
+      "manual": "Manual"
     },
     "quickPrompt": "Smart Auto-fill",
     "quickPromptPlaceholder": "Describe in one sentence (e.g. Redesign login page, due Friday, high priority), press Enter to fill…",
@@ -4378,27 +3649,6 @@
     "edit": "Edit",
     "preview": "Preview",
     "previewEmpty": "No description yet. Switch to edit mode to write Markdown.",
-    "aiPanel": {
-      "hint": "Describe what you want to create in one sentence; the AI agent turns it into a structured draft. Confirm to create. Switch the type above to pin the target (auto-detected by default).",
-      "inputPlaceholder": "e.g. Create a task \"Login page redesign\", due Friday, high priority, tag frontend",
-      "generate": "Generate draft",
-      "parsing": "Parsing…",
-      "regen": "Regenerate",
-      "draftBadge": "Draft · {{type}}",
-      "fieldTitle": "Title",
-      "fieldDesc": "Description",
-      "fieldPriority": "Priority",
-      "fieldSeverity": "Severity",
-      "fieldDue": "Due",
-      "fieldCategory": "Category",
-      "fieldLabels": "Labels",
-      "confirm": "Confirm & create",
-      "editManually": "Edit manually",
-      "fallback": "Ask assistant",
-      "fallbackTitle": "Fallback when the AI agent fails: forward to the assistant chat",
-      "forwardedToast": "Forwarded to Xiao Zhou — send it in the chat at the bottom right",
-      "typeSwitchHint": "Confirming will switch to {{type}} and create it"
-    },
     "agentPresence": {
       "immediate": "After creation, {{agent}} starts working immediately.",
       "approval": "After creation, {{agent}} starts once the request is approved.",
@@ -4411,11 +3661,6 @@
       "immediate": "Execute immediately",
       "approval": "Requires approval",
       "manual": "Backlog only"
-    },
-    "shuttle": {
-      "toAi": "Switch to AI agent",
-      "toManual": "Back to manual editing",
-      "draftApplied": "AI draft applied to the form for further editing"
     },
     "bug": {
       "injectTemplate": "Fill in the standard bug triage template"
@@ -4444,19 +3689,10 @@
     },
     "projectSource": {
       "label": "Project source",
-      "scratch": "Start from scratch",
-      "existing": "Import existing project",
-      "ai": "AI agent · conversational",
-      "existingHint": "Project already in progress? After creation you'll enter the onboarding wizard: AI scans the repo read-only and drafts a project profile for you to review.",
-      "grillHint": "Confirm the summary in the conversation above to create"
+      "existingHint": "Project already in progress? After creation you'll enter the onboarding wizard: AI scans the repo read-only and drafts a project profile for you to review."
     },
     "suggestions": {
-      "title": "Suggestions",
-      "generating": "Generating…",
-      "regen": "Regenerate",
-      "empty": "No suggestions yet",
-      "emptyHint": "Tap \"AI suggestions\" above to generate completions from what you've filled in",
-      "appliedToast": "Applied: {{label}}"
+      "regen": "Regenerate"
     },
     "linear": {
       "new": "New",
@@ -4464,7 +3700,6 @@
       "status": "Status",
       "priority": "Priority",
       "assignee": "Assignee",
-      "labels": "Labels",
       "project": "Project",
       "sprint": "Sprint",
       "estimate": "Estimate",
@@ -4498,20 +3733,12 @@
         "createFailed": "Failed to create"
       }
     },
-    "draftApply": {
-      "title": "Apply AI Draft",
-      "desc": "The form already has content; applying will overwrite filled fields.",
-      "confirm": "Apply & Overwrite"
-    },
     "readiness": {
-      "unavailableTitle": "AI is unavailable",
       "unavailableDesc": "No usable AI provider is configured, so natural-language creation is off. Configure one to create tasks, bugs, docs and projects in one sentence.",
       "unconfiguredTitle": "No default AI model set",
       "unconfiguredDesc": "A usable provider exists, but no default model is set. Set one to create with a single sentence.",
       "unverifiedTitle": "Default model failed its last health check",
-      "unverifiedDesc": "The provider behind the default model last failed a connectivity check; generation may fail.",
-      "goConfig": "Configure",
-      "goManual": "Switch to Manual"
+      "unverifiedDesc": "The provider behind the default model last failed a connectivity check; generation may fail."
     }
   },
   "form": {
@@ -4964,109 +4191,12 @@
       "urlRequired": "Remote URL is required"
     }
   },
-  "aiMemberCreate": {
-    "title": "Create AI Teammate",
-    "subtitle": "Describe the teammate you want in one sentence — AI drafts the full profile, and nothing is created until you confirm it item by item.",
-    "briefLabel": "What kind of AI teammate do you want?",
-    "briefPlaceholder": "e.g. A senior code reviewer — strict but constructive, mainly for PR reviews",
-    "generate": "Draft profile with AI",
-    "generating": "Understanding your description, matching models and roles, writing the profile…",
-    "generateFailed": "AI drafting failed",
-    "manualFallback": "The built-in AI is not configured yet, so drafting is unavailable. Set up AI first, or create one manually.",
-    "openManual": "Create manually (members page)",
-    "confirmHint": "AI only drafts — review every item before it is saved; every field is editable.",
-    "sectionIdentity": "Identity",
-    "sectionModel": "Model suggestion",
-    "sectionPrompt": "Personal prompt",
-    "sectionExecution": "Execution setup",
-    "fieldDisplayName": "Display name",
-    "fieldHandle": "Handle",
-    "fieldTitle": "Title",
-    "fieldDescription": "Description",
-    "fieldProvider": "Provider",
-    "fieldModel": "Model",
-    "fieldCliProvider": "Default CLI",
-    "fieldExecutionRole": "Execution role",
-    "fieldThinkingLevel": "Thinking level",
-    "aiNotGiven": "Not provided by AI — please fill in",
-    "regenerate": "Regenerate",
-    "feedbackPlaceholder": "Feedback on the previous draft (optional): e.g. \"name too casual\", \"be stricter\"",
-    "submit": "Create",
-    "submitting": "Creating…",
-    "missingRequired": "Display name and model suggestion (provider + model) are required to create",
-    "createdToast": "AI teammate created"
-  },
   "aiHub": {
-    "readiness": {
-      "unavailableTitle": "Built-in AI is not configured — AI features are unavailable",
-      "unavailableDesc": "AI assistant, AI drafting and requirement review all need at least one model provider with a saved API key",
-      "unconfiguredTitle": "Default model not set",
-      "unconfiguredDesc": "A usable provider was detected but no default model is set: AI features fall back to the first available provider — setting one explicitly is recommended",
-      "unverifiedTitle": "Default model failed its last validation",
-      "unverifiedDesc": "The provider behind the default model failed its latest live check; AI features may be unavailable",
-      "goConfigure": "Configure",
-      "goCheck": "Check",
-      "later": "Not now"
-    },
-    "title": "AI Management",
-    "description": "Configure model services, CLI tools, MCP servers, and skills",
     "settings": "Settings",
-    "overview": "Overview",
-    "tabModels": "Models",
-    "quickSettings": "Quick Settings",
-    "quickSettingsDesc": "Set the essentials in one place: default model and provider toggles",
-    "defaultModel": "Default Model",
-    "defaultModelHint": "The default model for all AI features; falls back to the first available provider (OpenAI preferred) when unset",
-    "defaultModelNotSet": "No default model set",
-    "defaultModelBadge": "Default",
-    "defaultModelSaved": "Default model saved (connection verified)",
-    "defaultModelSaving": "Verifying connection…",
-    "defaultModelSaveFailed": "Failed to save default model: {{message}}",
-    "defaultModelNoProviders": "No model provider configured yet",
-    "selectModelHint": "Pick a provider and model, then save",
-    "providerToggles": "Model Providers",
-    "quickJudge": "AI Quick Judge",
-    "quickJudgeToggle": "Enable judgement channel (advisory)",
-    "quickJudgeLoading": "Loading channel settings…",
-    "quickJudgeOnHint": "Enabled: approval risk grading and evidence precheck will carry AI pre-judgements (current model {{model}})",
-    "quickJudgeOffHint": "Disabled: approvals and acceptance keep pure rule-based behaviour, unaffected",
-    "quickJudgeAdminOnly": "Admin only",
-    "quickJudgeNote": "AI conclusions are advisory only and never change approval or acceptance authority; low-confidence results are explicitly flagged",
-    "detectModels": "Query Models",
-    "detectModelsHint": "Fetch the real model list from the provider's models endpoint",
-    "detectModelsSuccess": "Found {{count}} models",
-    "detectModelsFailed": "Model query failed: {{message}}",
-    "modelsEndpointHint": "Models endpoint URL; leave empty to use the default (Base URL + /models)",
-    "balanceTitle": "Balance",
-    "balanceRemainingLabel": "Remaining balance",
-    "balanceUnavailable": "Account unavailable",
-    "balanceLoadFailed": "Balance query failed; check the API key or endpoint URL",
-    "balanceRetry": "Retry",
-    "balanceRefresh": "Refresh balance",
-    "balanceUnknownHint": "Unrecognized balance format; configure a custom balance endpoint and retry",
-    "balanceEndpointHint": "Balance endpoint URL; leave empty for the default (Base URL origin + /user/balance)",
-    "balancePeriod5h": "5-hour quota",
-    "balancePeriodDay": "Daily quota",
-    "balancePeriodWeek": "Weekly quota",
-    "balancePeriodMonth": "Monthly quota",
-    "balanceWindowRemaining": "{{amount}} left",
-    "balanceResets": "resets {{time}}",
-    "pricingSourceTitle": "Reference Pricing (models.dev)",
-    "pricingSourceOnline": "Loaded",
-    "pricingSourceNever": "Not loaded yet — click refresh to fetch the catalog",
-    "pricingSourceStale": "Stale",
-    "pricingSourceCoverage": "{{providers}} providers · {{models}} models",
-    "pricingSourceRefresh": "Refresh pricing catalog",
-    "pricingSourceRefreshed": "Pricing catalog updated",
-    "pricingSourceRefreshFailed": "Refresh failed: {{message}}",
-    "pricingSourceHint": "The model list always follows the vendor /models endpoint; models.dev only provides reference unit prices (USD per million tokens) for cost estimates.",
-    "providers": "Providers",
     "mcpServers": "MCP Servers",
-    "skills": "Skills",
     "roles": "Roles",
     "activeAiModel": "Active AI Model",
     "activeAiModelDesc": "Switch between available models",
-    "active": "Active",
     "quickSetup": "Quick Setup",
     "setupMcpServers": "Setup MCP Servers",
     "setupMcpServersDesc": "Connect tools & integrations",
@@ -5079,10 +4209,8 @@
     "activeServers": "Active Servers",
     "aiProviderConfig": "AI Provider Configuration",
     "aiProviderConfigDesc": "Connect to AI providers like OpenAI, Anthropic, or local models. Each provider requires an API key.",
-    "availableModels": "Available models:",
     "apiConfiguration": "API Configuration",
     "apiConfigurationDesc": "Configure API keys for selected provider",
-    "apiKey": "API Key",
     "apiKeyPlaceholder": "••••••••••••••••",
     "update": "Update",
     "mcpTitle": "Model Context Protocol (MCP)",
@@ -5106,7 +4234,6 @@
     "improvements": "Suggest code improvements",
     "projectManagement": "Help with project management",
     "sprintPlanning": "Assist with sprint planning",
-    "enabled": "Enabled",
     "disabled": "Disabled",
     "rolesTitle": "AI Roles & Personas",
     "rolesDesc": "Define AI personas with specific expertise and permissions. Activate the role that best fits your current workflow.",
@@ -5118,12 +4245,6 @@
     "securityPermissions": "Security & Permissions",
     "securityDesc": "Control what AI can access and modify in your project. Enable only the permissions you need for security.",
     "changesTakeEffect": "Changes take effect immediately",
-    "connected": "Connected",
-    "disconnected": "Disconnected",
-    "error": "Error",
-    "selectProvider": "Select provider",
-    "selectModel": "Select model",
-    "configureKeyFirst": "Configure API key first",
     "provider": "Provider",
     "quotaHourly": "Hourly",
     "quotaWeekly": "Weekly",
@@ -5132,43 +4253,9 @@
     "balance": "Balance: ${{amount}}",
     "trustLevel": "Trust level",
     "aiAutonomyLevel": "AI autonomy level",
-    "testConnection": "Test connection",
     "cliProviders": "CLI providers",
     "mcpLocalStatus": "Live status of local MCP / CLI providers",
-    "redetect": "Re-detect",
-    "modelLabel": "model",
-    "baseUrl": "Base URL",
-    "default": "default",
-    "saving": "Saving",
-    "saved": "Saved",
-    "deleting": "Deleting",
-    "checking": "Checking",
-    "valid": "Valid",
-    "invalid": "Invalid",
-    "deleteSavedKey": "Delete saved API key",
-    "apiKeySavedHint": "API key is saved. Click Delete to remove and enter a new one.",
-    "apiKeyNewHint": "Enter an API key and click Save to configure this provider.",
-    "apiKeySavedPlaceholder": "••••••••••••",
-    "apiKeyNewPlaceholder": "sk-...",
-    "pressEnterSave": "Press Enter to save immediately.",
-    "emptyFallsBack": "Empty will fall back to default:",
-    "apiKeySavedToast": "{{name}} API key saved",
-    "apiKeyDeletedToast": "{{name}} API key deleted",
-    "apiKeySaveFailed": "Failed to save API key: {{message}}",
-    "apiKeyDeleteFailed": "Failed to delete API key: {{message}}",
-    "baseUrlEmpty": "Base URL cannot be empty",
-    "baseUrlUpdatedToast": "{{name}} base URL updated",
-    "baseUrlUpdateFailed": "Failed to update {{name}}: {{message}}",
-    "baseUrlResetToast": "{{name}} base URL reset to default",
-    "baseUrlResetFailed": "Failed to reset {{name}}: {{message}}",
-    "noApiKeyConfigured": "{{name}}: No API key configured",
-    "connectedToast": "{{name}}: Connected",
-    "connectionFailedToast": "{{name}}: {{message}}",
-    "testConnectionTimeout": "Test connection timed out (60s): the provider is responding too slowly; validation continues in the background, try again later",
-    "connectionFailed": "Connection failed",
     "testFailed": "Test failed",
-    "detectComplete": "CLI provider detection complete",
-    "detectFailed": "Detection failed: {{message}}",
     "skillNameCodeReview": "Code Review",
     "skillNameBugAnalysis": "Bug Analysis",
     "skillNameTestGeneration": "Test Generation",
@@ -5181,34 +4268,22 @@
     "roleNamePm": "Project Manager",
     "roleNameQa": "QA Engineer",
     "agentManagementTitle": "Agent Management",
-    "cliTools": "CLI Tools",
     "statusOnline": "Online",
     "statusOffline": "Offline",
     "statusUnknown": "Unknown",
-    "copy": "Copy",
     "refreshAll": "Refresh all",
     "addServer": "Add Server",
     "addServerTitle": "Add MCP Server",
     "editServerTitle": "Edit MCP Server",
     "externalMcpTitle": "External MCP Servers",
     "externalMcpDesc": "Connect external tool servers via stdio / HTTP / SSE. Status is probed with listTools.",
-    "cliHealthTitle": "CLI Provider Health",
-    "cliHealthDesc": "Local agent CLIs detected on this machine",
-    "mcpHealthTitle": "MCP Server Health",
-    "mcpHealthDesc": "External MCP servers configured for this workspace",
-    "mcpHealthEmpty": "No MCP servers configured yet — add one from the MCP Servers tab.",
     "toolsCount": "{{count}} tools",
     "noMcpServers": "No MCP servers configured",
     "addFirstServer": "Add your first server",
     "probe": "Probe",
     "probedAt": "probed {{time}}",
     "notProbed": "not probed yet",
-    "install": "Install",
-    "test": "Test",
     "disable": "Disable",
-    "kpiErrors": "Errors",
-    "needsAttention": "needs attention",
-    "allGood": "all good",
     "mcpDialogDesc": "stdio runs a local command; http/sse connect to a remote endpoint. The server is probed on save.",
     "mcpFieldName": "Name",
     "mcpFieldDescription": "Description",
@@ -5229,49 +4304,13 @@
     "serverOfflineToast": "\"{{name}}\" offline",
     "serverOfflineErrToast": "\"{{name}}\" offline: {{message}}",
     "serverProbeFailed": "Probe failed: {{message}}",
-    "providerOnlineToast": "{{name}} is online",
-    "providerOnlineMsToast": "{{name}} is online · {{ms}}ms",
-    "providerOfflineToast": "{{name}} is offline",
-    "providerOfflineErrToast": "{{name}} is offline: {{message}}",
-    "healthCheckFailed": "Health check failed: {{message}}",
     "toggleOnToast": "\"{{name}}\" enabled",
     "toggleOffToast": "\"{{name}}\" disabled",
-    "skillToggledOnToast": "Skill \"{{name}}\" enabled",
-    "skillToggledOffToast": "Skill \"{{name}}\" disabled",
     "updateFailed": "Update failed: {{message}}",
     "deleteFailed": "Delete failed: {{message}}",
     "refreshFailed": "Refresh failed: {{message}}",
     "refreshedAllToast": "All MCP servers refreshed",
-    "createFailed": "Create failed: {{message}}",
-    "cliToolsDesc": "Local agent CLIs detected on this machine. Enable/disable providers, or probe one to test its online status.",
-    "skillsRegistryDesc": "Agent skill registry — toggles and instruction content are persisted on the server.",
-    "skillEmpty": "No skills yet",
-    "skillEmptyDesc": "Import existing skills from local, or create one manually",
-    "skillCreate": "New Skill",
-    "skillImport": "Import from Local",
-    "skillCreateTitle": "New Skill",
-    "skillImportTitle": "Import from local SKILL.md",
-    "skillEditTitle": "Edit Skill",
-    "skillDialogDesc": "Skill instructions are injected into AI scenarios (e.g. grilling).",
-    "skillImportDesc": "Reads a local SKILL.md: frontmatter provides name/description, the body is materialized as content, and the path is kept for traceability.",
-    "skillFieldSourcePath": "Local file path",
-    "skillFieldKey": "Key",
-    "skillFieldDescription": "Description",
-    "skillFieldCategory": "Category",
-    "skillFieldName": "Name",
-    "skillFieldContent": "Instruction content",
-    "skillContentPlaceholder": "You are… (driving instructions for the AI)",
-    "skillKeyFromPath": "leave empty to derive from path",
-    "skillKeyInvalid": "Key may only contain lowercase letters, digits and hyphens",
-    "skillOptional": "optional",
-    "skillImportAction": "Import",
-    "skillCreatedToast": "Skill \"{{name}}\" created",
-    "skillImportedToast": "Skill \"{{name}}\" imported",
-    "skillUpdatedToast": "Skill \"{{name}}\" saved",
-    "skillDeleteTitle": "Delete skill \"{{name}}\"?",
-    "skillDeleteDesc": "This cannot be undone; builtin skills cannot be deleted, only disabled.",
-    "skillDeletedToast": "Skill \"{{name}}\" deleted",
-    "tabJudgment": "Judgment"
+    "createFailed": "Create failed: {{message}}"
   },
   "shell": {
     "mainNav": "Main",
@@ -5281,7 +4320,6 @@
     "pipeline": "Lifecycle Pipeline",
     "collaboration": "Collaboration & Assets",
     "stageDiscovery": "Discovery",
-    "stageIntake": "Intake",
     "stageDispatch": "Execute",
     "stageDelivery": "Deliver",
     "stagePlanning": "Planning",
@@ -5300,17 +4338,12 @@
     "openDashboard": "Open Dashboard",
     "openTasks": "Open Tasks",
     "openBugs": "Open Bugs",
-    "openDocuments": "Open Documents",
     "openMembers": "Open Members",
     "openTeams": "Open Teams",
-    "openAiSpace": "Open AI Space",
     "openAgents": "Open Agent Management",
-    "openAnalytics": "Open Analytics",
-    "openWorkflows": "Open Workflows",
     "openAcceptance": "Open Acceptance",
     "openDecisions": "Open Decision Inbox",
     "openExecutions": "Open Executions",
-    "openOffice": "Open Office",
     "openRepositories": "Open Repositories",
     "openNotifications": "Open Notifications",
     "openSearch": "Open Search",
@@ -5328,7 +4361,6 @@
     "appName": "Ordo",
     "createTask": "Create Task",
     "createBug": "Create Bug",
-    "createDoc": "Create Document",
     "createProject": "Create Project",
     "createMilestone": "Create Milestone"
   },
@@ -5358,16 +4390,6 @@
     "searchResults": "Search Results",
     "searchHint": "Type to search issues and projects",
     "searching": "Searching…",
-    "askAi": "Ask AI",
-    "askAiAbout": "Press Enter to ask the AI assistant:",
-    "aiPlaceholder": "Ask AI anything…",
-    "aiEmpty": "Type a question and press Enter",
-    "aiSendHint": "Send",
-    "aiGenerating": "Generating…",
-    "youAsked": "You asked:",
-    "aiError": "Failed to generate. Please try again.",
-    "aiRuntimeDelegated": "Delegated to a CLI colleague; the reply will land in the AI assistant panel.",
-    "relatedPages": "Related pages",
     "ungrouped": "Ungrouped",
     "hintNavigate": "Navigate",
     "hintSelect": "Select",
@@ -5481,59 +4503,14 @@
     "noRecentSync": "No recent sync"
   },
   "document": {
-    "title": "Documents",
-    "description": "Manage project documents, API specifications and technical guides",
-    "columns": {
-      "title": "Title",
-      "status": "Status",
-      "category": "Category",
-      "project": "Project",
-      "id": "ID",
-      "updated": "Updated"
-    },
     "tab": {
-      "new": "New Document",
-      "edit": "Edit Document"
+      "new": "New Document"
     },
-    "newDocument": "New Document",
-    "totalDocuments": "Total Documents",
-    "published": "Published",
-    "reviewing": "Reviewing",
-    "draft": "Draft",
-    "rejected": "Rejected",
-    "allCategories": "All Categories",
-    "allStatus": "All Status",
-    "noDocuments": "No documents",
-    "noMatch": "No matching documents found",
-    "noMatchDesc": "Try a different keyword, or clear the status / category filters",
-    "searchPlaceholder": "Search documents...",
-    "publicDoc": "Public document",
-    "createFirst": "Start creating your first document",
     "categories": {
-      "requirement": "Requirements",
-      "design": "Design Documents",
-      "api": "API Documents",
-      "test": "Test Documents",
-      "testing": "Test Documents",
-      "guide": "User Guides",
-      "custom": "Custom"
+      "test": "Test Documents"
     },
     "actions": {
-      "view": "View",
-      "edit": "Edit",
-      "delete": "Delete",
-      "preview": "Preview",
-      "link": "Link",
-      "versionHistory": "Version History",
-      "more": "More actions"
-    },
-    "loading": "Loading documents...",
-    "loadFailed": "Failed to load documents",
-    "revisionImpact": {
-      "pending": "Requirement revised: {{issues}} linked tasks with {{criteria}} acceptance criteria awaiting confirmation",
-      "goInbox": "Review in decision inbox",
-      "applied": "Revision impact confirmed: {{count}} acceptance criteria marked for re-check",
-      "dismissed": "This revision impact was confirmed as no action needed"
+      "link": "Link"
     },
     "linkType": {
       "references": "References",
@@ -5542,70 +4519,13 @@
       "implements": "Implements"
     },
     "filter": {
-      "all": "All",
-      "status": "Status",
-      "category": "Category"
-    },
-    "syncBanner": {
-      "title": "Local file sync failed ({{count}})",
-      "item": "{{title}} · {{attempts}} retries · {{error}}",
-      "dismiss": "Dismiss",
-      "more": "...and {{count}} more",
-      "close": "Close alerts"
-    },
-    "export": {
-      "label": "Export"
+      "all": "All"
     },
     "view": {
       "list": "List",
       "grid": "Grid",
       "cards": "Cards"
-    },
-    "deleteConfirm": {
-      "title": "Delete document",
-      "description": "Delete document \"{{title}}\"? This action cannot be undone."
-    },
-    "sectionLinks": {
-      "loadFailed": "Failed to load section task links. Please retry.",
-      "noSections": "No sections parsed for this document",
-      "noSectionsDesc": "Section task links become available once the document parses"
     }
-  },
-  "linearSync": {
-    "button": "Sync Linear",
-    "syncing": "Syncing…",
-    "synced": "Synced",
-    "pending": "Pending changes",
-    "error": "Sync error",
-    "neverSynced": "Never synced",
-    "conflict": "Conflict",
-    "failedTitle": "Sync failed",
-    "unknownError": "Unknown error",
-    "completed": "Sync Completed",
-    "failed": "Sync Failed",
-    "fetching": "Fetching Issues...",
-    "syncingTasks": "Syncing Tasks...",
-    "starting": "Starting...",
-    "initializing": "Initializing...",
-    "current": "Current:",
-    "added": "Added:",
-    "updated": "Updated:",
-    "conflicts": "Conflicts:",
-    "errors": "Errors:",
-    "minimize": "Minimize to Button",
-    "done": "Done",
-    "cancel": "Cancel",
-    "log": "Sync log",
-    "logTitle": "Linear sync log",
-    "notLinked": "Not linked to Linear",
-    "push": "Push to Linear",
-    "pushTitle": "Push task to Linear?",
-    "pushDesc": "This will create a Linear issue for this task. The issue will be linked bidirectionally — local updates will push to Linear, and Linear updates will sync back to this task.",
-    "pushing": "Pushing…",
-    "openInLinear": "Open in Linear",
-    "syncNow": "Sync now",
-    "lastSync": "Last sync: {{time}}",
-    "syncErrorTip": "The last sync attempt failed. Click \"Sync now\" to retry, or check the integration logs from the Integrations page."
   },
   "contract": {
     "noWorkspace": {
@@ -5657,8 +4577,7 @@
       "conflicted": "Conflicted",
       "skipped_detached": "Skipped (detached)",
       "missing_file": "File missing",
-      "aligned_with_drift": "Drift (AI: benign)",
-      "aiImpactTitle": "AI drift impact judgement (advisory): judged benign so not escalated to a decision card; the drift keeps being tracked"
+      "aligned_with_drift": "Drift (AI: benign)"
     },
     "result": {
       "seedTitle": "Last seed result",
@@ -5668,29 +4587,6 @@
   "projectSettings": {
     "loading": "Loading project settings...",
     "sidebarTitle": "Project Settings",
-    "ai": {
-      "title": "AI Prompt",
-      "desc": "Project-level instructions injected into every dispatch prompt of this project (as 'Project Instructions')"
-    },
-    "prompt": {
-      "title": "Project prompt",
-      "desc": "Markdown supported; applies to the next dispatch after saving and is materialized into the workspace AGENTS.md managed block. Leave empty to disable injection.",
-      "placeholder": "e.g. Tech stack conventions, coding standards, domain background...",
-      "save": "Save",
-      "revert": "Revert",
-      "saved": "Project prompt saved",
-      "agentsSynced": "Saved and synced to AGENTS.md",
-      "agentsUnsynced": "Saved in Ordo (AGENTS.md not synced: {{reason}})",
-      "adopted": "Adopted the AGENTS.md file-side content",
-      "drifted": "The managed block in AGENTS.md differs from the Ordo-side config (it may have been edited directly in the workspace).",
-      "adoptFile": "Adopt file side",
-      "previewPickTask": "Pick a sample task to preview injection…",
-      "previewRun": "Preview with this task",
-      "previewHint": "Shows the full segmented dispatch prompt for any task in this project (what you see is what gets dispatched).",
-      "previewTitle": "Dispatch prompt preview",
-      "previewDesc": "Assembled from the same source as real dispatch, {{chars}} chars in total",
-      "previewLoading": "Dry-running assembly…"
-    },
     "contract": {
       "title": "Contract Files",
       "desc": "Binding status, seeding and alignment management for project contract files",
@@ -5701,9 +4597,7 @@
     },
     "tabs": {
       "general": "General",
-      "ai": "AI Prompt",
       "team": "Team",
-      "playbook": "Pipeline Playbook",
       "gitTerminal": "Git & Terminal",
       "contract": "Contract Files",
       "cloudSync": "Cloud Sync",
@@ -5719,15 +4613,6 @@
       "taskCount": "{{count}} tasks"
     },
     "playbook": {
-      "title": "Requirement Pipeline Playbook",
-      "unmountedTitle": "Playbook not mounted",
-      "mountedDesc": "Five-stage progress (read-only); interviews and gates live in the full page",
-      "unmountedDesc": "Once mounted, requirements advance through Research → Clarify → Analysis → Breakdown → Acceptance Draft",
-      "empty": "Playbook not mounted yet; pick a template in the full page",
-      "openFull": "Open full playbook page",
-      "gatePending": "Gate pending",
-      "gateHint": "A gate is pending; handle it in the decision inbox or the full playbook page",
-      "skipReason": "Skip reason",
       "stageStatus": {
         "done": "Done",
         "active": "Active",
@@ -6079,70 +4964,22 @@
     }
   },
   "office": {
-    "title": "Office",
-    "trust": {
-      "entry": "Trust levels",
-      "title": "AI member trust levels",
-      "desc": "Three-tier delegated authorization: the higher the tier, the more an AI member may do autonomously. Red-line items always require human confirmation at every tier. Click the tier badge on a colleague card to adjust.",
-      "adjustHint": "Adjust trust level"
-    },
-    "handoff": {
-      "badge": "Handoff",
-      "gates": "Governance gates",
-      "gatePassed": "Ready",
-      "gateBlocked": "Blocked",
-      "gatePending": "Checking"
-    },
-    "totals": "{{colleagues}} AI colleagues · {{working}} working · {{needYou}} need you · {{blocking}} blocking",
-    "projectFilter": "Filter by project",
-    "allProjects": "All projects",
     "status": {
       "needYou": "Needs you",
-      "working": "Working",
       "suggestions": "Has suggestions",
       "idle": "Idle"
     },
     "executionRole": {
-      "coder": "Coder",
       "reviewer": "Reviewer",
       "pm": "PM",
       "qa": "QA",
       "general": "General"
     },
     "acceptability": {
-      "available": "Available",
       "busy": "Getting busy",
       "saturated": "Saturated"
     },
-    "card": {
-      "blockingTitle": "Blocking decisions need your call",
-      "noActiveRun": "No active execution",
-      "lastRun": "Last run {{time}}",
-      "neverRun": "Never ran",
-      "viaProvider": "via {{provider}}",
-      "capacity": "Active runs {{active}}/{{limit}}",
-      "weeklyUsage": "This week {{tokens}} tokens · ${{cost}}",
-      "budgetUsage": "Budget {{pct}}%",
-      "decisions": "Pending: {{blocking}} blocking · {{advisory}} advisory",
-      "detail": "Detail",
-      "chat": "Chat",
-      "chatDraft": "I'd like to check in on {{name}}'s current work and running executions."
-    },
-    "empty": {
-      "title": "No AI colleagues in the office yet",
-      "hint": "Create AI members in the Members page and bind them to a project — they will show up here."
-    },
     "collaboration": {
-      "title": "API Collaboration",
-      "subtitle": "{{n}} cards",
-      "empty": "No collaboration cards yet. Frontend AI will raise one here when a new endpoint is needed.",
-      "rounds": "{{n}} clarify rounds",
-      "verify": "Approve",
-      "reject": "Send back",
-      "cancel": "Cancel",
-      "toDecisions": "Open decisions inbox",
-      "payload": "Structured payload",
-      "timeline": "Timeline",
       "status": {
         "requested": "Awaiting reply",
         "committed": "Committed",
@@ -6156,27 +4993,13 @@
     }
   },
   "memory": {
-    "title": "Memory Archive",
-    "description": "Long-term application-side memory of your AI colleagues (preferences/conclusions/notes). Truth lives in the database — models only read. Here you can inspect, edit, pin, and forget.",
-    "scopeFilter": "Memory scope",
-    "scopeGlobal": "Global profile",
-    "scopeProject": "Project memory",
-    "showArchived": "Show archived",
-    "pinned": "Pinned",
-    "confidence": "Confidence {{pct}}%",
-    "hits": "{{n}} hits",
-    "pin": "Pin (skip decay)",
-    "unpin": "Unpin",
-    "archive": "Archive (kept as evidence, not injected)",
-    "empty": "No memory in this scope yet. Chat with your AI colleagues a few times — the digester will settle notes and preferences automatically.",
     "type": {
       "preference": "Preference",
       "conclusion": "Conclusion",
       "summary": "Note",
       "relationship": "Relationship",
       "capability": "Capability"
-    },
-    "atomsList": "Memory atoms"
+    }
   },
   "viewDisplay": {
     "title": "Display Options",
@@ -6186,7 +5009,6 @@
       "board": "Board",
       "gantt": "Gantt",
       "table": "Table",
-      "grid": "Grid",
       "cards": "Cards"
     },
     "sections": {
@@ -6266,7 +5088,6 @@
   },
   "trust": {
     "unrated": "Unrated",
-    "unratedDesc": "No trust tier assigned yet",
     "tier1": {
       "name": "Observer",
       "desc": "Can only read context and suggest; every write needs human confirmation",
@@ -6288,350 +5109,38 @@
       "allow2": "Commit code and open pull requests automatically",
       "allow3": "Key results are still reviewed by human"
     },
-    "delegationTitle": "What AI can do automatically at this tier",
-    "redlineTitle": "Red lines: always require human confirmation at any tier",
-    "redlinePublish": "Publishing / releases",
-    "redlineDelete": "Deleting data",
-    "redlineSpending": "Spending money (subscriptions / API billing)",
-    "redlineMembers": "Member and permission changes",
-    "redlineNote": "Red-line actions always require human confirmation at any tier; tiers only govern delegation for routine work.",
-    "currentTier": "Current tier",
-    "adjustTitle": "Adjust trust — {{name}}",
-    "adjustDesc": "Choose a trust tier for this AI member; the tier governs what it may do automatically.",
-    "adjustSaved": "Trust tier updated",
-    "adjustFailed": "Failed to update trust tier"
+    "currentTier": "Current tier"
   },
   "promptEditor": {
     "empty": "No content yet",
     "metaStats": "{{chars}} chars · ~{{tokens}} tokens",
-    "injectionOn": "Prompt enabled",
-    "injectionOff": "Prompt disabled",
-    "resizeHandle": "Drag to resize editor height",
-    "draft": "AI draft",
-    "draftTitle": "AI draft comparison",
-    "draftDesc": "Current content on the left, AI draft on the right; clicking \"Apply\" writes it into the editor — saving still requires your confirmation.",
-    "draftCurrent": "Current content",
-    "draftSuggestion": "AI draft",
-    "draftLoading": "Generating draft…",
-    "draftFailed": "Draft generation failed, you can retry",
-    "draftEmpty": "AI returned no draft (possibly insufficient information)",
-    "draftRegenerate": "Regenerate",
-    "draftApply": "Apply draft"
-  },
-  "prompt": {
-    "sections": {
-      "system": "System guide",
-      "executor": "Executor (role + personal)",
-      "team": "Team rules",
-      "project": "Project prompt",
-      "task": "Task prompt",
-      "skills": "Project skills",
-      "taskBody": "Task body",
-      "context": "Context JSON",
-      "closing": "Fixed closing",
-      "unknown": "Unknown section"
-    },
-    "templatePicker": {
-      "title": "Pick from templates",
-      "desc": "The selected template is previewed with real task facts; \"Apply\" writes it into the editor — saving still requires your confirmation.",
-      "empty": "No templates of this type",
-      "builtin": "Built-in",
-      "preview": "Interpolated preview",
-      "previewing": "Interpolating preview…",
-      "missingVars": "These variables have no facts yet and stay as placeholders; they are honestly annotated at dispatch: {{vars}}",
-      "cancel": "Cancel",
-      "apply": "Apply"
-    },
-    "templateEditor": {
-      "createTitle": "New prompt template",
-      "editTitle": "Edit template",
-      "desc": "Template bodies support {{issue.title}}, {{issue.acceptanceItems}} and other variables, interpolated per-issue facts at dispatch.",
-      "namePlaceholder": "Template name",
-      "descPlaceholder": "What it's for (optional)",
-      "bodyPlaceholder": "Template body (Markdown)",
-      "variableHint": "Available variables: issue.title / issue.description / issue.priority / issue.acceptanceItems / project.name / today, etc.; missing variables keep placeholders instead of being silently dropped.",
-      "untitled": "Untitled template",
-      "cancel": "Cancel",
-      "save": "Save template"
-    },
-    "target": {
-      "task": "Task",
-      "project": "Project",
-      "role": "Role",
-      "member": "Member"
-    }
+    "resizeHandle": "Drag to resize editor height"
   },
   "prompts": {
-    "toggles": {
-      "title": "Prompt injection switches",
-      "desc": "Control which sections are injected into dispatch prompts. Changes apply to the next dispatch; switching everything off still dispatches with the minimal task prompt."
-    },
     "toggle": {
-      "system": "System guide",
       "systemDesc": "Built-in Ordo collaboration baseline & reporting spec (read-only assets)",
-      "project": "Project prompt",
       "projectDesc": "Project-level instructions, edited in project settings (synced to the workspace AGENTS.md on save)",
-      "executor": "Executor (role + personal)",
       "executorDesc": "Role conventions and member personal prompt merged into one executor section (incl. reasoning effort)",
-      "role": "Role hint",
       "roleDesc": "Project role promptHint (## Your Role)",
-      "team": "Team rules",
       "teamDesc": "Active teams' teamPrompt of the dispatched member (## Team Rules)",
-      "member": "Member instructions",
       "memberDesc": "Member personalPrompt and reasoning effort",
-      "task": "Task prompt",
       "taskDesc": "Issue-level custom prompt, edited in task detail (## Task Instructions)",
       "taskBody": "Task body",
       "taskBodyDesc": "Task title and description (minimal dispatch payload, not gated by switches)",
-      "skills": "Project skills",
       "skillsDesc": "Enabled skills section (also gated by the project-level skills toggle)",
-      "context": "Context JSON",
       "contextDesc": "Task execution context pack (issue facts, acceptance criteria, related data)"
     },
-    "usage": {
-      "title": "Injection stats",
-      "desc": "Recent real dispatch payloads analyzed per section — see at a glance whether your prompts actually took effect and what they cost.",
-      "empty": "No dispatch records to analyze yet",
-      "emptyDesc": "Dispatch a task and this panel will show each section's actual injection rate and size.",
-      "sample": "Based on the latest {{count}} dispatches · {{chars}} chars on average",
-      "row": "{{ratio}}% · {{chars}} chars avg"
-    },
-    "system": {
-      "title": "System prompts",
-      "desc": "Built-in prompts that standardize how AI agents understand and work within Ordo. Read-only: upgrades ship with releases, no manual editing.",
-      "builtin": "Built-in",
-      "empty": "No system prompts",
-      "charCount": "{{count}} characters"
-    },
-    "templates": {
-      "title": "Prompt template library",
-      "desc": "Reusable prompt assets: built-in templates ship with releases (read-only, duplicable), custom templates are maintained here.",
-      "hint": "Pick templates inline in task/project prompt editors; task-level templates interpolate per issue facts.",
-      "create": "New template",
-      "empty": "No templates",
-      "builtin": "Built-in",
-      "edit": "Edit",
-      "duplicate": "Duplicate as custom"
-    },
     "where": {
-      "title": "Where layered prompts are edited",
-      "desc": "System level is read-only here; other layers are edited in their management surfaces",
-      "project": "Project prompt — Project settings → AI Prompt (synced to AGENTS.md on save)",
-      "task": "Task prompt — Task detail right sidebar → Task prompt (template picker & AI draft)",
-      "executor": "Executor prompt — Member profile (personal) + Role management (shared conventions)",
       "role": "Role hint — Workspace settings → Roles → edit role",
       "member": "Member personal prompt — Team member profile (existing entry)"
-    }
-  },
-  "onboarding": {
-    "steps": {
-      "welcome": {
-        "title": "Welcome",
-        "description": "Get to know Ordo's core capabilities"
-      },
-      "workspaceRoot": {
-        "title": "Working folders",
-        "description": "Set where your AI teammate works"
-      },
-      "environment": {
-        "title": "Environment",
-        "description": "Check your local base environment"
-      },
-      "createProject": {
-        "title": "Create project",
-        "description": "Set up your first project"
-      },
-      "connectRepository": {
-        "title": "Connect repo",
-        "description": "Link a Git repository"
-      },
-      "configureAi": {
-        "title": "Configure AI",
-        "description": "Connect an AI model service"
-      },
-      "complete": {
-        "title": "All set",
-        "description": "Start using Ordo"
-      }
-    },
-    "common": {
-      "skip": "Skip",
-      "next": "Next",
-      "prev": "Back",
-      "escClose": "Press ESC to close"
-    },
-    "skipConfirm": {
-      "title": "Skip AI setup?",
-      "body": "The built-in AI powers the AI assistant, AI drafting, requirement review and more. Skipping leaves them unavailable — you can set things up anytime in Settings → AI Management, and the app will keep reminding you.",
-      "confirm": "Skip anyway",
-      "cancel": "Keep configuring"
-    },
-    "rail": {
-      "title": "Initial setup",
-      "subtitle": "Every step is skippable",
-      "navAria": "Onboarding steps"
-    },
-    "environment": {
-      "heading": "Check your local environment",
-      "description": "Verify the tools your AI teammates need. Ordo only detects and guides — it never installs anything for you.",
-      "recheck": "Re-check",
-      "checking": "Checking…",
-      "toolCount": "{{count}} tools",
-      "installed": "Ready",
-      "notInstalled": "Not found",
-      "unknown": "Unknown",
-      "requiresNode": "Requires Node.js installed first",
-      "copy": "Copy",
-      "copied": "Copied",
-      "officialSite": "Download",
-      "installHint": "Copy the command into your terminal. You may need to restart Ordo after installing so new CLI tools are picked up. The environment can also be set up later — it won't block you.",
-      "install": "Install",
-      "installing": "Installing…",
-      "installFailed": "Install failed"
-    },
-    "welcome": {
-      "title": "Welcome to Ordo",
-      "subtitle": "The AI-powered project management platform for better teamwork",
-      "features": {
-        "projects": {
-          "title": "Projects & tasks",
-          "description": "Create projects, manage work, track progress at a glance"
-        },
-        "git": {
-          "title": "Git integration",
-          "description": "Connect repositories, track branches and commits"
-        },
-        "ai": {
-          "title": "AI teammate",
-          "description": "Takes tasks, writes code, delivers acceptance evidence"
-        },
-        "governance": {
-          "title": "Governance loop",
-          "description": "AI drafts the plan, you just review and approve"
-        },
-        "dataSafety": {
-          "title": "Data safety",
-          "description": "Your data stays on your machine — backup & restore in Settings"
-        }
-      },
-      "aiIntro": {
-        "title": "Meet your AI teammate",
-        "body": "The built-in AI teammate picks up tasks, writes code and submits acceptance evidence just like a team member; every execution runs under acceptance gates and your approvals — AI does the work, you make the decisions. Configure the AI service in a later step to enable it."
-      },
-      "durationHint": "Initial setup takes about 3 minutes — skip anything you're not interested in",
-      "later": "Set up later",
-      "start": "Get started"
-    },
-    "workspaceRoot": {
-      "heading": "Configure working folders",
-      "description": "Your AI teammate will read/write code and run commands inside these folders",
-      "hint": "Pick a folder to store project code. You can change this anytime in Settings → Runtime.",
-      "removeAria": "Remove {{root}}",
-      "choose": "Choose folder",
-      "choosing": "Choosing...",
-      "chooseDialogTitle": "Choose the working folder for AI execution",
-      "webHint": "Working folders are provided by AI runtime (daemon) registrations. In web mode this step shows online runtimes' working folders read-only; adjust them in the daemon config or Settings → Runtime.",
-      "webRegistered": "Working folders of online runtimes",
-      "webEmpty": "No online AI runtime detected. Working folders follow runtime registrations and per-project workspace settings — you can skip this step for now without blocking anything."
-    },
-    "createProject": {
-      "heading": "Create your first project",
-      "description": "A project is the container for your tasks, members and goals",
-      "nameLabel": "Project name",
-      "namePlaceholder": "e.g. My project",
-      "descriptionLabel": "Description",
-      "descriptionPlaceholder": "Briefly describe the project goals and scope...",
-      "typeLabel": "Project type",
-      "type": {
-        "team": "Team",
-        "personal": "Personal",
-        "enterprise": "Enterprise"
-      },
-      "creating": "Creating...",
-      "submit": "Create project"
-    },
-    "connectRepository": {
-      "heading": "Connect a Git repository",
-      "description": "Link your code repository to track changes and branches",
-      "bind": "Bind repository",
-      "bindAnother": "Bind another repository",
-      "bindHint": "Once bound, your AI teammates can read and write code in this repository. Works with GitHub, GitLab, Gitee and local repositories.",
-      "noProjectHint": "Create a project in the previous step to bind a repository right here. You can also skip — repositories can be bound inside a project anytime later."
-    },
-    "configureAi": {
-      "heading": "Configure AI models",
-      "description": "Connect AI services to enable intelligent assistance",
-      "quick": {
-        "providerLabel": "Pick a model service",
-        "loading": "Loading model services…",
-        "configured": "Key configured",
-        "notConfigured": "Not configured",
-        "apiKeyLabel": "API Key",
-        "apiKeyPlaceholder": "Paste your API key (stored locally in this workspace only)",
-        "baseUrlLabel": "Base URL (optional)",
-        "baseUrlPlaceholder": "Leave empty to use the provider default",
-        "testAndSave": "Test & save as primary AI",
-        "testing": "Testing connection…",
-        "testPassed": "Connection successful",
-        "testFailed": "Test failed — check your key and base URL",
-        "modelsFound": "Connected. {{count}} models available; the first one is now your primary AI",
-        "savedToast": "{{name}} saved and set as primary AI",
-        "defaultModelFailed": "Key saved, but setting the primary AI failed — you can set it later in Settings → AI Management",
-        "agentCreateFailed": "Key saved, but creating the default AI teammate failed — you can create one later on the Members page",
-        "hint": "Pick a service, paste your API key — once the test passes it's saved and set as your primary AI (the built-in default). Fine-tune multiple slots, model lists and endpoints anytime in Settings → AI Management. It's safe to skip this step for now."
-      },
-      "agentDefaults": {
-        "displayName": "AI Assistant",
-        "title": "General AI Worker"
-      }
-    },
-    "complete": {
-      "heading": "You're all set!",
-      "subtitle": "Your workspace is ready. Next, spend 90 seconds watching how the pipeline works",
-      "projectReady": {
-        "title": "Project space is ready",
-        "description": "Create projects anytime, manage tasks, docs and members"
-      },
-      "repoReady": {
-        "title": "Repositories can be connected anytime",
-        "description": "Connect to start tracking code changes and branches"
-      },
-      "aiReady": {
-        "title": "AI teammate is standing by",
-        "description": "Configure a model in Settings → AI Management to start executing tasks"
-      },
-      "aiReadiness": {
-        "backToStep": "Back to AI setup",
-        "checking": "Checking built-in AI status…",
-        "cannotConfirm": "AI configuration status is unavailable right now"
-      },
-      "inboxHint": {
-        "title": "First stop: the notification center",
-        "description": "When the AI finishes work it sends a merge proposal that only takes effect after your approval — check the notification center to see your first AI proposal, your first confirmation moment"
-      },
-      "createAgent": {
-        "title": "Create your first AI teammate",
-        "description": "You skipped model configuration — without an AI teammate there is no one to assign work to. Click to create one on the Members page; you can configure a model later in Settings → AI Management"
-      },
-      "watchReplay": "Watch how it works first (90 sec · no model config needed)",
-      "enterApp": "Enter Ordo directly",
-      "viewDocs": "View documentation"
     }
   },
   "aiJudge": {
     "advisoryTooltip": "AI quick judgment · advisory only, never overrides human decisions",
     "lowConfidence": "Low conf.",
     "estimatedProbability": "AI est.",
-    "matrixTitle": "Scenario matrix",
-    "matrixDescOn": "Each scenario toggles independently; disabled spots fall back to rule-only behavior silently. Defaults follow the master switch",
-    "matrixDescOff": "Master switch is off — toggles below take effect once it is enabled",
-    "logsTitle": "Decision log",
-    "logsDesc": "Decision log across scenarios, newest first — verdicts and confidences are auditable",
-    "logsFilterAll": "All",
-    "logsEmpty": "No decisions yet — enable the channel and trigger a judged action",
     "scenario": {
       "approval_risk": {
-        "name": "Approval risk grading",
         "desc": "When AI execution approvals are created"
       },
       "evidence_precheck": {
@@ -6647,7 +5156,6 @@
         "desc": "Decomposition review (quick mode)"
       },
       "contract_drift": {
-        "name": "Contract drift triage",
         "desc": "When alignment checks detect drift"
       },
       "trust_evaluation": {
@@ -6683,7 +5191,6 @@
         "desc": "Completeness audit coverage checks"
       }
     },
-    "quickMode": "JEV quick",
     "estimateAction": "AI estimate",
     "estimateHint": "Estimate each criterion success probability from current evidence (AI quick judgment, advisory only)",
     "completionTypeMismatch": "AI suggests {{type}}",
@@ -6707,14 +5214,12 @@
       "checksum": "Checksum (SHA-256)",
       "checksumSkipped": "Not computed",
       "createdAt": "Created",
-      "document": "Document",
       "execution": "Source execution",
       "issue": "Owning issue",
       "kind": "Source",
       "lineage": "Lineage",
       "lineageEmpty": "Manually uploaded artifact",
       "name": "Name",
-      "openDocument": "Open document",
       "properties": "Properties",
       "size": "Size",
       "type": "Type",

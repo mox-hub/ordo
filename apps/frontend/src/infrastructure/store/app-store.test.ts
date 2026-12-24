@@ -38,7 +38,6 @@ describe('useAppStore', () => {
         'updated',
         'status',
       ],
-      aiPanelOpen: false,
     });
   });
 
@@ -76,11 +75,6 @@ describe('useAppStore', () => {
   it('should set view mode', () => {
     useAppStore.getState().setViewMode('list');
     expect(useAppStore.getState().viewMode).toBe('list');
-  });
-
-  it('should set AI panel open state', () => {
-    useAppStore.getState().setAiPanelOpen(true);
-    expect(useAppStore.getState().aiPanelOpen).toBe(true);
   });
 
   it('should toggle favorite page on and off', () => {
@@ -133,9 +127,10 @@ describe('统一创建面板（全局唤起）', () => {
   });
 
   it('closeCreateDialog 仅置关闭、保留类型以便下次复用', () => {
-    useAppStore.getState().openCreateDialog({ type: 'doc' });
+    // 原用 doc 类型验证（文档创建已随文档模块退役，2026-12），改用 milestone
+    useAppStore.getState().openCreateDialog({ type: 'milestone' });
     useAppStore.getState().closeCreateDialog();
-    expect(useAppStore.getState().createDialog).toEqual({ open: false, type: 'doc' });
+    expect(useAppStore.getState().createDialog).toEqual({ open: false, type: 'milestone' });
   });
 });
 
@@ -143,7 +138,6 @@ describe('Dock 配置', () => {
   beforeEach(() => {
     useAppStore.setState({
       dockItems: [...DOCK_ITEM_IDS],
-      dockHiddenAssistantIds: [],
       dockAlwaysVisible: false,
     });
   });
@@ -196,15 +190,13 @@ describe('Dock 配置', () => {
     expect(useAppStore.getState().dockAlwaysVisible).toBe(false);
   });
 
-  it('resetDockSettings 还原功能按钮、AI 常驻名单与常驻显示开关', () => {
+  it('resetDockSettings 还原功能按钮与常驻显示开关', () => {
     useAppStore.setState({
       dockItems: ['theme'],
-      dockHiddenAssistantIds: ['m-2'],
       dockAlwaysVisible: true,
     });
     useAppStore.getState().resetDockSettings();
     expect(useAppStore.getState().dockItems).toEqual([...DOCK_ITEM_IDS]);
-    expect(useAppStore.getState().dockHiddenAssistantIds).toEqual([]);
     expect(useAppStore.getState().dockAlwaysVisible).toBe(false);
   });
 });

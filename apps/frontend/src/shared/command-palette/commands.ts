@@ -16,9 +16,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   Bell,
-  Brain,
-  Building2,
-  ChartColumn,
   CircleHelp,
   CircleUserRound,
   ClipboardCheck,
@@ -30,20 +27,15 @@ import {
   LayoutDashboard,
   LayoutTemplate,
   ListChecks,
-  ListTree,
   LogOut,
-  MessagesSquare,
   Palette,
   Plug,
   Rocket,
   Search,
-  Server,
   Settings,
   Shapes,
-  Sparkles,
   SunMoon,
   Tag,
-  TerminalSquare,
   UserCog,
 } from 'lucide-react';
 import type { EntityKind } from '@/shared/entity-icons/entity-icons';
@@ -58,10 +50,10 @@ export type CommandGroupId =
   | 'actions';
 
 /** 需要运行时回调的命令动作 id（shell-layout 负责绑定实现） */
-export type CommandActionId = 'toggleTheme' | 'openAiPanel' | 'openGlobalSearch' | 'logout';
+export type CommandActionId = 'toggleTheme' | 'openGlobalSearch' | 'logout';
 
 /** 创建类命令：声明后命令即唤起统一创建面板并预置实体类型（无需 action 回调） */
-export type CommandCreateType = 'task' | 'bug' | 'doc' | 'project' | 'milestone';
+export type CommandCreateType = 'task' | 'bug' | 'project' | 'milestone';
 
 export type CommandEntry = {
   id: string;
@@ -108,19 +100,13 @@ export const commandEntries: CommandEntry[] = [
   { id: 'cmd-dashboard', labelKey: 'shell.openDashboard', to: '/app/projects/dashboard', group: 'navigation', icon: LayoutDashboard, keywords: ['dashboard', '仪表盘'] },
   { id: 'cmd-tasks', labelKey: 'shell.openTasks', to: '/app/issues', group: 'navigation', entity: 'issue', keywords: ['task', 'tasks', 'issue', 'issues', '任务', '工单'] },
   { id: 'cmd-bugs', labelKey: 'shell.openBugs', to: '/app/bugs', group: 'navigation', entity: 'bug', keywords: ['bug', 'bugs', '缺陷'] },
-  { id: 'cmd-documents', labelKey: 'shell.openDocuments', to: '/app/documents', group: 'navigation', entity: 'document', keywords: ['docs', 'documents', '文档'] },
   { id: 'cmd-members', labelKey: 'shell.openMembers', to: '/app/members', group: 'navigation', entity: 'member', keywords: ['member', 'members', 'team', '成员'] },
   { id: 'cmd-teams', labelKey: 'shell.openTeams', to: '/app/teams', group: 'navigation', entity: 'team', keywords: ['team', 'teams', '团队'] },
-  { id: 'cmd-analytics', labelKey: 'shell.openAnalytics', to: '/app/analytics', group: 'navigation', icon: ChartColumn, keywords: ['analytics', 'metrics', '分析', '统计'] },
   // —— 工作流与治理 ——
-  { id: 'cmd-workflows', labelKey: 'shell.openWorkflows', to: '/app/workflows', group: 'workflow', entity: 'workflow', keywords: ['workflow', '工作流', '流'] },
   { id: 'cmd-acceptance', labelKey: 'shell.openAcceptance', to: '/app/acceptance', group: 'workflow', entity: 'acceptance', keywords: ['acceptance', '验收', '门禁'] },
   { id: 'cmd-executions', labelKey: 'shell.openExecutions', to: '/app/executions', group: 'workflow', entity: 'execution', keywords: ['execution', '执行', 'run', '运行'] },
   { id: 'cmd-releases', labelKey: 'nav.releases', to: '/app/releases', group: 'workflow', icon: Rocket, keywords: ['release', '发版', '交付', 'changelog'] },
-  { id: 'cmd-intake', labelKey: 'nav.intake', to: '/app/intake', group: 'workflow', entity: 'document', keywords: ['intake', '需求', '承接'] },
-  { id: 'cmd-delivery', labelKey: 'nav.delivery', to: '/app/delivery', group: 'workflow', icon: ListTree, keywords: ['delivery', '交付视图'] },
   // —— 协作与工具 ——
-  { id: 'cmd-office', labelKey: 'shell.openOffice', to: '/app/office', group: 'collaboration', icon: Building2, keywords: ['office', '办公', '办公室'] },
   { id: 'cmd-repositories', labelKey: 'shell.openRepositories', to: '/app/repositories', group: 'collaboration', entity: 'repository', keywords: ['repository', 'repo', 'git', '仓库', '代码'] },
   // 决策收件箱命令已取消（页面并入通知中心）：决策/收件箱关键词迁到通知命令保证可达
   { id: 'cmd-notifications', labelKey: 'shell.openNotifications', to: '/app/notifications', group: 'collaboration', icon: Bell, keywords: ['notification', '通知', '消息', 'message', 'decision', '决策', '收件箱', 'inbox'] },
@@ -134,29 +120,13 @@ export const commandEntries: CommandEntry[] = [
     action: 'openGlobalSearch',
     hotkeyId: 'global-search',
   },
-  // AI 表面随路由 DEV-only 化（2026-10-11 裁决）：生产命令面板不再出现死入口
-  ...(import.meta.env.DEV
-    ? [
-        {
-          id: 'cmd-ai-surface',
-          labelKey: 'nav.aiSurface',
-          to: '/app/ai-surface',
-          group: 'collaboration' as const,
-          icon: Sparkles,
-          keywords: ['ai', 'surface', '表面', '同事'],
-        },
-      ]
-    : []),
   // —— 设置（二级页全量登记，路由与 router.tsx 对齐）——
-  { id: 'cmd-ai', labelKey: 'shell.openAiSpace', to: '/app/settings/ai', group: 'settings', icon: Sparkles, keywords: ['ai', 'assistant', 'agent', 'mcp', '助手', '智能体', '模型'] },
-  { id: 'cmd-settings-integrations', labelKey: 'settings.integrations', to: '/app/settings/integrations', group: 'settings', icon: Plug, keywords: ['integration', 'github', 'linear', '集成'] },
-  { id: 'cmd-settings-runtime', labelKey: 'settings.runtime', to: '/app/settings/runtime', group: 'settings', icon: Server, keywords: ['runtime', 'daemon', '运行时', '守护进程'] },
-  { id: 'cmd-settings-memory', labelKey: 'settings.memory', to: '/app/settings/memory', group: 'settings', icon: Brain, keywords: ['memory', '记忆'] },
+  { id: 'cmd-settings-mcp', labelKey: 'aiHub.mcpServers', to: '/app/settings/mcp', group: 'settings', icon: Plug, keywords: ['mcp', 'server', 'server', '接入'] },
+  { id: 'cmd-settings-integrations', labelKey: 'settings.integrations', to: '/app/settings/integrations', group: 'settings', icon: Plug, keywords: ['integration', 'github', '集成'] },
   { id: 'cmd-settings-tokens', labelKey: 'settings.tokens', to: '/app/settings/tokens', group: 'settings', icon: KeyRound, keywords: ['token', 'pat', '令牌', '访问令牌'] },
   { id: 'cmd-settings-shortcuts', labelKey: 'settings.shortcuts', to: '/app/settings/shortcuts', group: 'settings', icon: Keyboard, keywords: ['shortcut', 'hotkey', '快捷键', '键位'] },
   { id: 'cmd-settings-appearance', labelKey: 'settings.appearance', to: '/app/settings/appearance', group: 'settings', icon: Palette, keywords: ['appearance', 'theme', '外观', '主题'] },
   { id: 'cmd-settings-git', labelKey: 'settings.git', to: '/app/settings/git', group: 'settings', icon: GitBranch, keywords: ['git'] },
-  { id: 'cmd-settings-terminal', labelKey: 'settings.terminal', to: '/app/settings/terminal', group: 'settings', icon: TerminalSquare, keywords: ['terminal', '终端'] },
   { id: 'cmd-settings-labels', labelKey: 'settings.labels', to: '/app/settings/labels', group: 'settings', icon: Tag, keywords: ['label', '标签'] },
   { id: 'cmd-settings-statuses', labelKey: 'settings.statuses', to: '/app/settings/statuses', group: 'settings', icon: ListChecks, keywords: ['status', '状态'] },
   { id: 'cmd-settings-issue-types', labelKey: 'settings.issueTypes', to: '/app/settings/issue-types', group: 'settings', icon: Shapes, keywords: ['type', '类型', '工单类型'] },
@@ -174,7 +144,6 @@ export const commandEntries: CommandEntry[] = [
   // 创建类命令：唤起统一创建面板并预置实体类型（openCreateDialog 走 app-store 全局实例）
   { id: 'cmd-create-task', labelKey: 'shell.createTask', group: 'actions', entity: 'issue', createType: 'task', keywords: ['create', 'new', 'task', 'issue', '创建', '新建', '任务', '工单'] },
   { id: 'cmd-create-bug', labelKey: 'shell.createBug', group: 'actions', entity: 'bug', createType: 'bug', keywords: ['create', 'new', 'bug', '创建', '新建', '缺陷', '报缺陷'] },
-  { id: 'cmd-create-doc', labelKey: 'shell.createDoc', group: 'actions', entity: 'document', createType: 'doc', keywords: ['create', 'new', 'doc', 'document', '创建', '新建', '文档'] },
   { id: 'cmd-create-project', labelKey: 'shell.createProject', group: 'actions', entity: 'project', createType: 'project', keywords: ['create', 'new', 'project', '创建', '新建', '项目', '立项'] },
   { id: 'cmd-create-milestone', labelKey: 'shell.createMilestone', group: 'actions', entity: 'milestone', createType: 'milestone', keywords: ['create', 'new', 'milestone', '创建', '新建', '里程碑'] },
   {
@@ -185,16 +154,6 @@ export const commandEntries: CommandEntry[] = [
     icon: SunMoon,
     keywords: ['theme', 'dark', 'light', '主题', '深色', '浅色'],
     action: 'toggleTheme',
-  },
-  {
-    id: 'cmd-ask-ai',
-    labelKey: 'assistant.palette.ask',
-    group: 'actions',
-    // 显示键走快捷键注册表（缺省 Alt+A），随用户在设置 · 快捷键中的改键实时反映
-    hotkeyId: 'ai-assistant',
-    icon: MessagesSquare,
-    keywords: ['ai', 'assistant', 'ask', 'chat', '提问'],
-    action: 'openAiPanel',
   },
   {
     id: 'cmd-logout',

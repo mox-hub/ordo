@@ -7,7 +7,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  User,
   FolderGit2,
   MoreHorizontal,
 } from 'lucide-react';
@@ -16,7 +15,6 @@ import { CapsuleSelect, DateCapsuleField } from '@/shared/components/property-pa
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { Member } from '@/modules/team-member/types';
 import type { BugSeverity, TaskPriority } from '@/modules/issue/api/issue-api';
-import type { DocumentCategory as DocCategory } from '@/modules/document/api/document-api';
 import type { CreateType } from './unified-create-dialog';
 
 export interface PropertyPillsBarProps {
@@ -53,15 +51,6 @@ export interface PropertyPillsBarProps {
   moduleId?: string;
   onModuleChange?: (modId: string) => void;
   modules?: { id: string; name: string }[];
-
-  // Doc specific
-  docCategory?: DocCategory;
-  onDocCategoryChange?: (cat: DocCategory) => void;
-  docCategoryOptions?: { value: DocCategory }[];
-  /** 文档状态（J15：原 document-new-page 侧栏状态选择并入） */
-  docStatus?: string;
-  onDocStatusChange?: (s: string) => void;
-  docStatusOptions?: { value: string }[];
 
   // Project specific
   projectPriority?: string;
@@ -100,12 +89,6 @@ export function PropertyPillsBar({
   moduleId,
   onModuleChange,
   modules = [],
-  docCategory,
-  onDocCategoryChange,
-  docCategoryOptions = [],
-  docStatus,
-  onDocStatusChange,
-  docStatusOptions = [],
   projectPriority,
   onProjectPriorityChange,
   milestoneStatus,
@@ -356,63 +339,6 @@ export function PropertyPillsBar({
             />
           </div>
         )}
-      </div>
-    );
-  }
-
-  // 渲染文档（Doc）胶囊
-  if (activeType === 'doc') {
-    return (
-      <div className="flex flex-wrap items-center gap-1.5 py-1 text-xs">
-        {/* 类目 */}
-        {onDocCategoryChange && (
-          <div className="inline-flex items-center">
-            <span className="sr-only">类目</span>
-            <CapsuleSelect
-              value={docCategory || 'requirement'}
-              options={docCategoryOptions.map((c) => ({
-                value: c.value,
-                label: t(`unifiedCreate.category.${c.value}`, { defaultValue: c.value }),
-              }))}
-              onChange={(v) => onDocCategoryChange(v as DocCategory)}
-              active
-            />
-          </div>
-        )}
-
-        {/* 状态（J15：原 document-new-page 侧栏状态选择并入；draft 走服务端默认） */}
-        {onDocStatusChange && (
-          <div className="inline-flex items-center">
-            <span className="sr-only">{t('unifiedCreate.field.status')}</span>
-            <CapsuleSelect
-              value={docStatus || 'draft'}
-              options={docStatusOptions.map((s) => ({
-                value: s.value,
-                label: t(`unifiedCreate.docStatus.${s.value}`, { defaultValue: s.value }),
-              }))}
-              onChange={(v) => onDocStatusChange(v || 'draft')}
-              active={docStatus !== 'draft'}
-            />
-          </div>
-        )}
-
-        {/* 作者 */}
-        <div className="inline-flex items-center gap-1.5 h-6 px-2 rounded-md border border-border/70 bg-background/60 text-muted-foreground">
-          <User className="size-3 opacity-60" />
-          <span>{t('unifiedCreate.field.author', { defaultValue: '作者' })}: {t('unifiedCreate.field.me', { defaultValue: '我' })}</span>
-        </div>
-
-        {/* 所属项目 */}
-        <div className="inline-flex items-center">
-          <span className="sr-only">{t('unifiedCreate.field.project')}</span>
-          <CapsuleSelect
-            value={projectId}
-            options={projectOptions}
-            onChange={onProjectChange}
-            active={!!projectId}
-            placeholder={t('unifiedCreate.linear.noProject', { defaultValue: '无项目' })}
-          />
-        </div>
       </div>
     );
   }

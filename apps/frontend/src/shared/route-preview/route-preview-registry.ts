@@ -13,14 +13,12 @@ export type RoutePreviewType =
   | 'project'
   | 'task'
   | 'bug'
-  | 'document'
   | 'repository'
   | 'member'
   | 'team'
   | 'acceptance'
   | 'execution'
   | 'release'
-  | 'workflow'
   | 'generic';
 
 export interface RoutePreviewMatch {
@@ -34,14 +32,12 @@ const DYNAMIC_RULES: Array<{ prefix: string; type: RoutePreviewType }> = [
   { prefix: '/app/projects/', type: 'project' },
   { prefix: '/app/issues/', type: 'task' },
   { prefix: '/app/bugs/', type: 'bug' },
-  { prefix: '/app/documents/', type: 'document' },
   { prefix: '/app/repositories/', type: 'repository' },
   { prefix: '/app/members/', type: 'member' },
   { prefix: '/app/teams/', type: 'team' },
   { prefix: '/app/acceptance/', type: 'acceptance' },
   { prefix: '/app/executions/', type: 'execution' },
   { prefix: '/app/releases/', type: 'release' },
-  { prefix: '/app/workflows/', type: 'workflow' },
 ];
 
 /** 保留字路径段：命中时不作为实体 id 解析，回退通用卡片 */
@@ -65,7 +61,7 @@ export function resolveRoutePreview(path: string): RoutePreviewMatch {
 
 /** ordo:// kind → 预览卡类型（v2 纪要 §13：引用与路由两入口汇入同一 Match） */
 const ORDO_REF_PREVIEW_TYPE: Record<string, RoutePreviewType> = {
-  doc: 'document',
+  // doc（文档）已随文档模块退役：不再映射预览卡，resolveOrdoRefMatch 返回 null 走 generic 兜底
   issue: 'task',
   bug: 'bug',
   member: 'member',

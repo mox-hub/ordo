@@ -160,6 +160,5 @@ export const resetTestState = () => {
     currentTaskId: null,
     sidebarCollapsed: false,
     viewMode: 'kanban',
-    aiPanelOpen: false,
   });
 };

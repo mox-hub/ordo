@@ -1,24 +1,18 @@
-import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
+import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { motion, AnimatePresence } from 'motion/react';
-import { Bell, Search, Sun, Moon, Plus, Sparkles } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Bell, Search, Sun, Moon, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { DockUserPopover } from './dock-user-popover';
-import { DockMetricBadge } from './dock-metric-badge';
-import { DockPromptBar } from './dock-prompt-bar';
-import { STATUS_DOT_CLASS, useDockAiColleagues, type DockAiColleague } from './use-dock-ai-colleagues';
 import { useAppStore, type DockItemId } from '@/infrastructure/store/app-store';
-import { DOCK_ROOT_ATTR, isWithinAiCollabSurface } from '@/shared/lib/floating-layers';
+import { DOCK_ROOT_ATTR } from '@/shared/lib/floating-layers';
 import { useTheme } from '@/shared/theme/theme-context';
 import { useUnreadNotificationsCount } from '@/modules/notification/hooks/use-notifications';
-import { MemberAvatar } from '@/modules/team-member/components/member-avatar';
 import { OPEN_COMMAND_PALETTE_EVENT } from '@/shared/command-palette/open-command-palette-event';
 import { formatComboForDisplay } from '@/shared/hotkeys/hotkey-utils';
 import { getEffectiveCombo } from '@/shared/hotkeys/hotkey-store';
-
-export type { DockAiColleague };
 
 export interface BottomDockProps {
   /**
@@ -94,20 +88,9 @@ export function BottomDock({ preview = false }: BottomDockProps = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { resolvedMode, toggleTheme } = useTheme();
-  const openAssistantWithDraft = useAppStore((s) => s.openAssistantWithDraft);
-  const setAiPanelOpen = useAppStore((s) => s.setAiPanelOpen);
   const openCreateDialog = useAppStore((s) => s.openCreateDialog);
   const dockItems = useAppStore((s) => s.dockItems);
-  const dockHiddenAssistantIds = useAppStore((s) => s.dockHiddenAssistantIds);
   const { data: unreadCount = 0 } = useUnreadNotificationsCount();
-
-  // 可供协同的 AI 同事清单（与「设置 · Dock 栏」共用同一数据源）
-  const { colleagues: aiColleagues } = useDockAiColleagues();
-
-  // 展开状态：是否变形展开为 Prompt 输入框
-  const [isPromptOpen, setIsPromptOpen] = useState(false);
-  const [promptText, setPromptText] = useState('');
-  const [selectedColleagueId, setSelectedColleagueId] = useState<string>('assistant');
 
   /**
    * 自动隐藏（默认）：平时只留徽章栏贴底，鼠标靠近底部区域才浮出 Dock，
@@ -121,7 +104,7 @@ export function BottomDock({ preview = false }: BottomDockProps = {}) {
   const [dockRevealed, setDockRevealed] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const autoHide = !preview && !dockAlwaysVisible;
-  const dockVisible = !autoHide || dockRevealed || isPromptOpen;
+  const dockVisible = !autoHide || dockRevealed;
 
   /**
    * 「靠近区域」= Dock 自身包围盒向外扩 APPROACH_PX、并向下延伸到视口底边。
@@ -160,68 +143,6 @@ export function BottomDock({ preview = false }: BottomDockProps = {}) {
       document.removeEventListener('mouseleave', handleMouseLeaveWindow);
     };
   }, [autoHide]);
-
-  // 派生当前选中的 AI 同事
-  const selectedColleague = useMemo(() => {
-    return aiColleagues.find((c) => c.id === selectedColleagueId) || aiColleagues[0];
-  }, [aiColleagues, selectedColleagueId]);
-
-  // 常驻配置：隐藏名单为空 = 全部展示（默认）；默认助手（小周）始终在场，不受名单影响
-  const visibleColleagues = useMemo(
-    () => aiColleagues.filter((c) => c.isMain || !dockHiddenAssistantIds.includes(c.id)),
-    [aiColleagues, dockHiddenAssistantIds],
-  );
-
-  // Sparkles 快捷呼出的默认角色：优先第一个常驻同事，常驻配置失效时回落主助手
-  const defaultColleagueId = visibleColleagues[0]?.id ?? aiColleagues[0]?.id ?? 'assistant';
-
-  // 退出展开：默认同时关闭 AI 对话面板（按 Esc、点 X 或点外部均同步关闭）
-  const handleClosePrompt = useCallback(
-    (closePanel = true) => {
-      setIsPromptOpen(false);
-      setPromptText('');
-      if (closePanel) {
-        setAiPanelOpen(false);
-      }
-    },
-    [setAiPanelOpen],
-  );
-
-  // 展开时自动聚焦输入框的职责已随 DockPromptBar 抽取（挂载即聚焦）
-
-  // 点击「AI 协同交互面」之外的区域才收起输入栏并关闭对话面板。
-  // 判定不能用 dockContainerRef.contains()——对话浮窗与决策侧栏都在 Dock 容器之外，
-  // 那样会把「点对话面板内部（含其按钮、决策侧栏收起按钮）」误判为外部点击，连带关闭主窗口。
-  useEffect(() => {
-    if (!isPromptOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (!isWithinAiCollabSurface(e.target)) {
-        handleClosePrompt(true);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isPromptOpen, handleClosePrompt]);
-
-  // 处理 Prompt 发送：打通系统现有的 AI 助手对话机制
-  const handleSendPrompt = () => {
-    const trimmed = promptText.trim();
-    if (!trimmed) return;
-
-    // 唤起主助手并注入用户输入的 Prompt
-    const isMainAssistant =
-      selectedColleague.id === 'assistant' ||
-      selectedColleague.name === t('assistant.personaName');
-    const fullDraft = isMainAssistant
-      ? trimmed
-      : `[@${selectedColleague.name}] ${trimmed}`;
-    openAssistantWithDraft(fullDraft);
-
-    // 发送后输入栏保持展开（dock 是唯一对话输入口，收起会打断连续追问）：
-    // 只清空文本承接下一条输入；收起走显式出口（Esc / X / 点击交互面之外），
-    // 上方 AI 对话面板同步保持开启以查看实时回复。
-    setPromptText('');
-  };
 
   // 全局命令面板快捷触发：走命令式 CustomEvent（不伪造键位事件，
   // 天然兼容用户在设置 · 快捷键中的自定义改键）
@@ -297,14 +218,7 @@ export function BottomDock({ preview = false }: BottomDockProps = {}) {
         !dockVisible && 'pointer-events-none',
       )}
     >
-      {/* 1. 双轨成本与执行微徽章 (常驻 / 变形响应)；Dock 收起时落到底边成为唯一可见元素 */}
-      <DockMetricBadge
-        isPromptOpen={isPromptOpen}
-        activeModel={selectedColleague.name}
-        collapsed={!dockVisible}
-      />
-
-      {/* 2. 可平滑形变的 Dock 主体容器（收起态下沉淡出；外层包一层承载位移，
+      {/* Dock 主体容器（收起态下沉淡出；外层包一层承载位移，
           避免与 framer-motion 的 layout 动画争夺 transform） */}
       <div
         data-testid="dock-capsule"
@@ -319,32 +233,13 @@ export function BottomDock({ preview = false }: BottomDockProps = {}) {
         className={cn(
           'relative flex h-12 items-center rounded-full border border-border/70 shadow-xs backdrop-blur-xl',
           'transition-colors duration-normal',
-          isPromptOpen
-            ? 'w-144 max-w-[calc(100vw-2rem)] bg-popover/95 px-2 py-1.5 ring-2 ring-accent-purple/20'
-            : 'w-auto bg-popover/85 px-2.5 py-1',
+          'w-auto bg-popover/85 px-2.5 py-1',
         )}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          {isPromptOpen ? (
-            // ================= 状态 B：展开后的 Prompt 输入栏（DockPromptBar 语义件） =================
-            <DockPromptBar
-              key="prompt-bar"
-              colleague={selectedColleague}
-              value={promptText}
-              onValueChange={setPromptText}
-              onSend={handleSendPrompt}
-              onClose={() => handleClosePrompt(true)}
-            />
-          ) : (
-            // ================= 状态 A：常规模式 Dock 栏 =================
-            <motion.div
-              key="standard-dock"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className="flex items-center gap-1 whitespace-nowrap"
-            >
+        <motion.div
+          key="standard-dock"
+          className="flex items-center gap-1 whitespace-nowrap"
+        >
               {/* ① 人类控制面：定制化工作区 & 真实身份 Popover */}
               <DockUserPopover />
 
@@ -372,75 +267,7 @@ export function BottomDock({ preview = false }: BottomDockProps = {}) {
                 <div className="h-4 w-px bg-border/70 mx-1 shrink-0" aria-hidden="true" />
               )}
 
-              {/* ③ AI 协同执行面：Sparkles 快捷呼出 | 真实 AI 成员头像群 */}
-              <div className="flex items-center gap-1.5 pl-0.5 pr-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedColleagueId(defaultColleagueId);
-                    setIsPromptOpen(true);
-                    setAiPanelOpen(true);
-                  }}
-                  className="flex size-7 items-center justify-center rounded-full text-accent-purple hover:bg-accent/60 transition-colors"
-                  title="点击呼出 AI 快捷指令栏与对话面板"
-                >
-                  <Sparkles className="size-4 text-accent-yellow" />
-                </button>
-
-                {visibleColleagues.length > 0 && (
-                  <div className="h-4 w-px bg-border/60" aria-hidden="true" />
-                )}
-
-                {/* AI 同事头像群（真实数据接入，支持点击指定角色直接展开针对该角色的 Prompt 输入；
-                    展示哪些同事由「设置 · Dock 栏」的常驻配置决定，未配置 = 全部展示） */}
-                <div className="flex items-center gap-1.5">
-                  {visibleColleagues.map((colleague) => {
-                    const statusDotColor =
-                      STATUS_DOT_CLASS[colleague.status] || STATUS_DOT_CLASS.idle;
-
-                    return (
-                      <motion.button
-                        key={colleague.id}
-                        type="button"
-                        whileHover={{ scale: 1.15, y: -2 }}
-                        whileTap={{ scale: 0.92 }}
-                        onClick={() => {
-                          setSelectedColleagueId(colleague.id);
-                          setIsPromptOpen(true);
-                          setAiPanelOpen(true);
-                        }}
-                        /*
-                          容器尺寸与头像档位对齐（size-8 = md = 32px），头像才能**完全填满**圆。
-                          描边用 ring 而不是 border：border 会占掉 1px 内容盒、逼头像缩小 2px，
-                          ring 是盒阴影不占布局，于是「填满」与「描边」可以同时成立。
-                          不再用 overflow-hidden —— 状态点挂在右下角外侧，裁切会把它切掉。
-                        */
-                        className="relative flex size-8 items-center justify-center rounded-full shadow-xs ring-1 ring-border/70"
-                        title={`点击向 [${colleague.name}] 发送指令 · 状态: ${colleague.status}`}
-                      >
-                        {/* 同选中态：真实头像优先，无则用该 AI 身份的确定性头像 */}
-                        <MemberAvatar
-                          member={{
-                            type: 'ai_agent',
-                            displayName: colleague.name,
-                            avatarUrl: colleague.avatarUrl,
-                          }}
-                          size="md"
-                          showBadge={false}
-                        />
-                        {/* 真实状态指示点 */}
-                        <span
-                          className={cn('absolute -bottom-0.5 -right-0.5 size-2 rounded-full', statusDotColor)}
-                          aria-hidden="true"
-                        />
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        </motion.div>
       </motion.div>
       </div>
     </div>

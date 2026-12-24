@@ -12,7 +12,7 @@ import {
   useUpdateStorageConfig,
   useStorageFiles,
   useDetectDefaultStoragePath,
-} from '@/modules/document/hooks/use-document-storage';
+} from '@/modules/settings/hooks/use-storage-config';
 import { cn } from '@/lib/utils';
 
 export function StorageSettings() {

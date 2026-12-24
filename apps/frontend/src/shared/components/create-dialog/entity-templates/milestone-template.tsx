@@ -11,7 +11,7 @@ import {
   PropertyRow,
 } from '@/shared/components/property-panel';
 import type { CreateMilestoneRequest } from '@/modules/project/api/project-api';
-import type { DraftFields, EntityAdapter, TemplateCtx } from './types';
+import type { EntityAdapter, TemplateCtx } from './types';
 
 export interface MilestoneFormValues {
   name: string;
@@ -57,22 +57,6 @@ export const milestoneTemplate: EntityAdapter = {
     return Boolean(v.name.trim() || v.description.trim());
   },
   submit: (f, ctx) => submitMilestone(asForm(f), ctx),
-  applyDraft: (f, draft) => {
-    const fields = draft.fields as DraftFields;
-    const form = asForm(f);
-    form.setValue('name', fields.title ?? '');
-    if (fields.description) form.setValue('description', fields.description);
-    if (fields.dueDate) form.setValue('dueDate', fields.dueDate);
-  },
-  applySuggestion: (f, s) => {
-    const form = asForm(f);
-    const v = s.value.trim();
-    if (!v) return;
-    if (s.field === 'dueDate') form.setValue('dueDate', v);
-    else if (s.field === 'title' || s.field === 'name') {
-      if (!form.getValues().name) form.setValue('name', v);
-    }
-  },
   Properties: ({ form, ctx }) => {
     const { t } = useTranslation();
     const f = asForm(form);
@@ -109,13 +93,5 @@ export const milestoneTemplate: EntityAdapter = {
       dueDate: form.watch('dueDate'),
       onDueDateChange: (dd: string) => form.setValue('dueDate', dd),
     };
-  },
-  serializeContext: (f) => {
-    const v = asForm(f).getValues();
-    const parts: string[] = [];
-    if (v.name.trim()) parts.push(`里程碑名=${v.name.trim()}`);
-    if (v.description.trim()) parts.push(`描述=${v.description.trim()}`);
-    if (v.dueDate) parts.push(`目标日期=${v.dueDate}`);
-    return parts.join('、');
   },
 };

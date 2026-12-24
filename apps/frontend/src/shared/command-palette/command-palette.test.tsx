@@ -34,15 +34,7 @@ vi.mock('@/modules/search/api/search-api', () => ({
   searchApi: { search: vi.fn() },
 }));
 
-// 内嵌 AI 问答走 assistantApi：单测里 mock 掉（不触真实 LLM 通道）
-vi.mock('@/modules/assistant/api/assistant-api', () => ({
-  assistantApi: { send: vi.fn() },
-}));
-
-import { assistantApi } from '@/modules/assistant/api/assistant-api';
-
 const searchMock = vi.mocked(searchApi.search);
-const sendMock = vi.mocked(assistantApi.send);
 
 // jsdom 未实现 scrollIntoView（列表滚动定位）与 Web Animations API
 // （base-ui ScrollArea viewport 淡入动画调 getAnimations），补空实现
@@ -125,11 +117,10 @@ describe('command palette registry (commands.ts)', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('包含一级命令 workflows / acceptance / notifications 且路由与 router.tsx 对齐', () => {
+  it('包含一级命令 acceptance / notifications 且路由与 router.tsx 对齐', () => {
     const byId = new Map(commandEntries.map((entry) => [entry.id, entry]));
-    expect(byId.get('cmd-workflows')?.to).toBe('/app/workflows');
+    // ADR-023：workflows / office 模块退役，对应一级命令已移除
     expect(byId.get('cmd-acceptance')?.to).toBe('/app/acceptance');
-    expect(byId.get('cmd-office')?.to).toBe('/app/office');
     expect(byId.get('cmd-executions')?.to).toBe('/app/executions');
     expect(byId.get('cmd-repositories')?.to).toBe('/app/repositories');
     expect(byId.get('cmd-notifications')?.to).toBe('/app/notifications');
@@ -147,10 +138,10 @@ describe('command palette registry (commands.ts)', () => {
     expect(notifications?.keywords).toContain('收件箱');
   });
 
-  it('已删除与 cmd-ai 重复的 cmd-ai-management', () => {
+  it('内置 AI 族退役：cmd-ai 与 cmd-ai-management 命令均已移除', () => {
     const ids = commandEntries.map((entry) => entry.id);
     expect(ids).not.toContain('cmd-ai-management');
-    expect(ids).toContain('cmd-ai');
+    expect(ids).not.toContain('cmd-ai');
   });
 
   it('假 chord 快捷键已全部移除；真实快捷键走 hotkeyId 注册表声明（CAP-A-17）', () => {
@@ -161,8 +152,9 @@ describe('command palette registry (commands.ts)', () => {
     const hotkeyIds = commandEntries
       .map((entry) => entry.hotkeyId)
       .filter((id): id is string => Boolean(id));
-    // v0.7.4：global-search 热键收编（与面板同一下浮层的全局搜索入口）
-    expect(hotkeyIds).toEqual(['global-search', 'ai-assistant']);
+    // v0.7.4：global-search 热键收编（与面板同一下浮层的全局搜索入口）；
+    // ADR-023：ai-assistant 热键随内置 AI 族退役移除
+    expect(hotkeyIds).toEqual(['global-search']);
   });
 
   it('每个条目都有 labelKey 与合法分组，图标二选一（entity 或 icon）已填充', () => {
@@ -368,7 +360,7 @@ describe('命令面板实体搜索（P1-13：工单/项目接入 /search）', ()
     expect(screen.getByTestId('palette-open').textContent).toBe('false');
   });
 
-  it('返回零命中时不渲染搜索分组，空态提示让位「询问 AI」空态块', async () => {
+  it('返回零命中时不渲染搜索分组，由零命中空态块接管（AI 问答空态已随内置 AI 族退役）', async () => {
     searchMock.mockResolvedValue({ items: [], total: 0 });
     renderProvider();
     const input = await openPaletteReal();
@@ -383,7 +375,7 @@ describe('命令面板实体搜索（P1-13：工单/项目接入 /search）', ()
       expect(screen.getByTestId('palette-zero-hits')).toBeTruthy(),
     );
     expect(screen.queryByTestId('palette-entity-search-hint')).toBeNull();
-    // t() mock 优先返回 defaultValue：askAiAbout 与插值 strong 同段，取孤立的 empty 文案断言
+    // t() mock 优先返回 defaultValue：取孤立的 empty 文案断言
     expect(screen.getByText('commandPalette.empty')).toBeTruthy();
   });
 });
@@ -397,10 +389,10 @@ describe('coss p-command 引擎行为（base-ui autocomplete 替换 cmdk 后）'
     searchMock.mockResolvedValue({ items: [], total: 0 });
     renderProvider();
     const input = await openPaletteReal();
-    fireEvent.change(input, { target: { value: 'workflow' } });
+    fireEvent.change(input, { target: { value: 'acceptance' } });
 
     await waitFor(() =>
-      expect(screen.getByText('shell.openWorkflows')).toBeTruthy(),
+      expect(screen.getByText('shell.openAcceptance')).toBeTruthy(),
     );
     expect(screen.queryByText('shell.openProjects')).toBeNull();
   });
@@ -409,113 +401,19 @@ describe('coss p-command 引擎行为（base-ui autocomplete 替换 cmdk 后）'
     searchMock.mockResolvedValue({ items: [], total: 0 });
     renderProvider();
     const input = await openPaletteReal();
-    fireEvent.change(input, { target: { value: 'workflow' } });
+    fireEvent.change(input, { target: { value: 'acceptance' } });
 
     // 等 base-ui autoHighlight 把首条置为高亮（data-highlighted）再回车
     await waitFor(() => {
-      const item = screen.getByText('shell.openWorkflows').closest('[data-slot=command-item]');
+      const item = screen.getByText('shell.openAcceptance').closest('[data-slot=command-item]');
       expect(item?.hasAttribute('data-highlighted')).toBe(true);
     });
     fireEvent.keyDown(input, { key: 'Enter' });
 
     await waitFor(() =>
-      expect(screen.getByTestId('location-probe').textContent).toBe('/app/workflows'),
+      expect(screen.getByTestId('location-probe').textContent).toBe('/app/acceptance'),
     );
     expect(screen.getByTestId('palette-open').textContent).toBe('false');
-  });
-
-  it('零命中回车带词进入内嵌 AI 问答并直接提问（assistantApi.send 真通道 mock）', async () => {
-    sendMock.mockResolvedValue({
-      conversationId: 'conv-1',
-      mode: 'sync',
-      message: { id: 'msg-1', role: 'assistant', content: '这是面板回答' },
-    });
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    searchMock.mockResolvedValue({ items: [], total: 0 });
-    render(
-      <MemoryRouter initialEntries={['/app/projects']}>
-        <QueryClientProvider client={queryClient}>
-          <CommandPaletteProvider
-            initialCommands={[{ id: 'cmd-projects', label: 'shell.openProjects', to: '/app/projects' }]}
-          >
-            <OpenProbe />
-          </CommandPaletteProvider>
-        </QueryClientProvider>
-      </MemoryRouter>,
-    );
-    act(() => {
-      window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT));
-    });
-    const input = await screen.findByPlaceholderText('commandPalette.placeholder');
-    fireEvent.change(input, { target: { value: 'zzz-无匹配' } });
-
-    await waitFor(() =>
-      expect(screen.getByText('按 Enter 询问 AI 助手：')).toBeTruthy(),
-    );
-    fireEvent.keyDown(input, { key: 'Enter' });
-
-    // 进入 AI 模式并自动提问：send 收到原查询词，回答内嵌渲染，面板保持打开
-    await waitFor(() => expect(sendMock).toHaveBeenCalledTimes(1));
-    expect(sendMock.mock.calls[0]?.[0]).toEqual({ content: 'zzz-无匹配' });
-    await waitFor(() =>
-      expect(screen.getByText('这是面板回答')).toBeTruthy(),
-    );
-    expect(screen.getByTestId('palette-open').textContent).toBe('true');
-  });
-
-  it('Tab 进入内嵌 AI 问答模式（不再跳转系统助手）', async () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    render(
-      <MemoryRouter initialEntries={['/app/projects']}>
-        <QueryClientProvider client={queryClient}>
-          <CommandPaletteProvider
-            initialCommands={[{ id: 'cmd-projects', label: 'shell.openProjects', to: '/app/projects' }]}
-          >
-            <OpenProbe />
-          </CommandPaletteProvider>
-        </QueryClientProvider>
-      </MemoryRouter>,
-    );
-    act(() => {
-      window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT));
-    });
-    const input = await screen.findByPlaceholderText('commandPalette.placeholder');
-    fireEvent.keyDown(input, { key: 'Tab' });
-
-    // AI 模式输入框出现（placeholder 走 t 兜底文案），仍处于打开态
-    expect(await screen.findByPlaceholderText('问问 AI…')).toBeTruthy();
-    expect(screen.getByTestId('palette-open').textContent).toBe('true');
-  });
-
-  it('AI 模式下 Esc 返回搜索模式而非关闭面板', async () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    render(
-      <MemoryRouter initialEntries={['/app/projects']}>
-        <QueryClientProvider client={queryClient}>
-          <CommandPaletteProvider
-            initialCommands={[{ id: 'cmd-projects', label: 'shell.openProjects', to: '/app/projects' }]}
-          >
-            <OpenProbe />
-          </CommandPaletteProvider>
-        </QueryClientProvider>
-      </MemoryRouter>,
-    );
-    act(() => {
-      window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT));
-    });
-    const input = await screen.findByPlaceholderText('commandPalette.placeholder');
-    fireEvent.keyDown(input, { key: 'Tab' });
-    expect(await screen.findByPlaceholderText('问问 AI…')).toBeTruthy();
-
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(await screen.findByPlaceholderText('commandPalette.placeholder')).toBeTruthy();
-    expect(screen.getByTestId('palette-open').textContent).toBe('true');
   });
 
   it('Ctrl+1..9 快速选择可见条目（首条=导航分组第一项）', async () => {

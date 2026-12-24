@@ -42,7 +42,6 @@ import {
   type TriggerSource,
 } from './run-details-format';
 import { RunEventList } from './run-event-list';
-import { RunDiagnosisSection } from './run-diagnosis-section';
 import { RunArtifactsSection } from './run-artifacts-section';
 import { RunApprovalsSection } from './run-approvals-section';
 import { RunInfoPanel } from './run-info-panel';
@@ -348,14 +347,6 @@ export function RunDetailsDialog({
                 </p>
               </div>
             ) : null}
-
-            {/* 失败诊断区（批一 P0 切片 3）：机械归类 + 按需 AI 诊断 + 按诊断重试 */}
-            <RunDiagnosisSection
-              runId={data.id}
-              status={data.status}
-              classification={data.failureClassification ?? null}
-              projectId={data.projectId ?? null}
-            />
 
             {/* 审批段（CAP-A-27）：人工执行验收流审批单 + AI 风险定级附注 */}
             <RunApprovalsSection approvals={data.approvals} />

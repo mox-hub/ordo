@@ -8,15 +8,17 @@ import { fileURLToPath } from "node:url";
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // 设计宪法 §6 图标治理（docs/design/PRINCIPLES.md）：
-// UI 图标唯一库 lucide-react；@lobehub/icons 仅限 AI 供应商/品牌 logo。
+// UI 图标唯一库 lucide-react。原「@lobehub/icons 仅限 AI 供应商/品牌 logo」的例外随内置 AI
+// 与 CLI 服务商退役一并取消（ADR-023，2026-12-22），该依赖已摘除，重新引入会被本规则拦下。
 // 其余图标库 import 一律禁止。
 const ROOT = join(PKG_ROOT, "src");
 const TARGET_EXT = new Set([".ts", ".tsx"]);
 
-const ALLOWED_ICON_IMPORTS = new Set(["lucide-react", "@lobehub/icons"]);
+const ALLOWED_ICON_IMPORTS = new Set(["lucide-react"]);
 const ICON_IMPORT_REGEX = /from\s+["']([^"']+)["']/g;
 // 常见图标库包名特征（按需扩充）
 const ICON_PACKAGE_HINTS = [
+  /^@lobehub\/icons(-react)?(\/|$)/,
   /^@?react-icons(\/|$)/,
   /^@heroicons(\/|$)/,
   /^@phosphor-icons(\/|$)/,
@@ -62,7 +64,7 @@ for (const file of walk(ROOT)) {
 if (offenders.length > 0) {
   const lines = offenders.map((o) => `${o.file}: "${o.pkg}"`);
   console.error(
-    "Found non-approved icon library imports (宪法 §6：UI 图标唯一 lucide-react，@lobehub/icons 仅限 AI 品牌标):\n" +
+    "Found non-approved icon library imports (宪法 §6：UI 图标唯一 lucide-react):\n" +
       lines.join("\n")
   );
   process.exit(1);

@@ -6,7 +6,7 @@ import type { RequestBodyOf } from '@/infrastructure/api-client/contract';
  * 在服务端补 @ApiOkResponse 之前仍维持手写 interface。
  */
 export type ExecutionRole = 'coder' | 'reviewer' | 'pm' | 'qa' | 'general';
-export type CliProviderId = 'claude-code' | 'codex' | 'zcode';
+// ADR-023：角色级「默认 CLI Provider」随派发链退役，不再收发；服务端遗留列值不进前端类型。
 
 export interface ProjectRole {
   id: string;
@@ -15,7 +15,6 @@ export interface ProjectRole {
   name: string;
   description: string | null;
   executionRole: ExecutionRole;
-  defaultCliProviderId: CliProviderId | null;
   promptHint: string | null;
   defaultAssigneeIds: unknown | null;
   metadata: Record<string, unknown> | null;
@@ -28,7 +27,6 @@ export interface CreateProjectRoleInput {
   name: string;
   description?: string;
   executionRole?: ExecutionRole;
-  defaultCliProviderId?: CliProviderId | string | null;
   promptHint?: string;
 }
 

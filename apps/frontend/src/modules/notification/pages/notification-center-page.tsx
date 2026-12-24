@@ -36,15 +36,14 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { CORE_AI_PAGE_IDS } from '@/shared/ai/identifiers';
 import { cn } from '@/lib/utils';
 import { DecisionCard } from '@/shared/decision-card/decision-card';
 import { DecisionReviewModal } from '@/shared/decision-card/decision-review-modal';
 import { NotificationSettingsDialog } from '../components/notification-settings-dialog';
 import { InboxItemRow } from '../components/inbox-item-row';
-import { DecompositionReviewPanel } from '@/modules/decision/components/decomposition-review-panel';
 import { useActionableInbox } from '../hooks/use-actionable-inbox';
 import type { ActionableInboxItem, InboxTab } from '../types/inbox';
+import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
 export function NotificationCenterPage() {
   const { t } = useTranslation();
@@ -329,7 +328,7 @@ export function NotificationCenterPage() {
                   </div>
                 </SheetHeader>
 
-                {/* 核心现实卡片直接渲染（五段式文法就地拍板）；plan 卡下方随挂拆解质量评估（原决策收件箱右栏承载，CAP-P-01 切片 3） */}
+                {/* 核心现实卡片直接渲染（五段式文法就地拍板）；plan 卡下方随挂拆解质量评估；拆解质量评估面板已随内置 AI 族退役（ADR-023） */}
                 <div className="min-h-0 flex-1 overflow-y-auto p-4">
                   <DecisionCard
                     decision={selectedItem.rawDecision}
@@ -337,7 +336,6 @@ export function NotificationCenterPage() {
                     onAction={handleDecisionAction}
                     variant="vertical"
                   />
-                  <DecompositionReviewPanel decision={selectedItem.rawDecision} />
                 </div>
               </>
             ) : selectedItem ? (

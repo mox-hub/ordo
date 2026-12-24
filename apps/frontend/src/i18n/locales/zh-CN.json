@@ -1,52 +1,9 @@
 {
   "testMode": {
-    "fabTitle": "实机测试模式",
-    "panelTitle": "实机测试模式",
-    "idleHint": "进入后将持续记录操作轨迹、网络请求与控制台输出；随时可抓取现场，标注后一键生成 bug 工单。",
-    "enter": "进入实机测试模式",
-    "exit": "退出模式",
-    "notActive": "未开启",
-    "recording": "采集中",
-    "captureFull": "抓取全屏现场",
-    "captureElement": "选择组件抓取",
-    "elementMode": "组件模式",
-    "elementSelector": "组件选择器（CSS，可修改）",
-    "record": {
-      "paused": "操作录制待确认开始",
-      "start": "开始录制操作",
-      "restart": "从头开始录制",
-      "clear": "清除已录操作",
-      "recordingN": "已录 {{count}} 条操作"
-    },
-    "capturedSummary": "{{operations}} 条操作 · {{network}} 条请求",
-    "errorRequests": "{{count}} 条异常请求",
-    "formTitle": "问题标题",
-    "formTitlePlaceholder": "一句话描述问题",
-    "titleRequired": "请填写问题标题",
-    "severity": "严重级",
     "severity_critical": "致命",
     "severity_high": "严重",
     "severity_medium": "一般",
-    "severity_low": "轻微",
-    "expectedResult": "预期结果",
-    "actualResult": "实际结果",
-    "stepsToReproduce": "复现步骤（自动生成，可修改）",
-    "description": "补充描述",
-    "submit": "提交生成工单",
-    "submitSuccess": "bug 工单已创建",
-    "submitQueued": "后端不可达，现场已落盘并加入补交队列",
-    "saveBundleFailed": "现场落盘失败",
-    "backToCapture": "返回",
-    "queue": "待补交（{{count}}）",
-    "queueRetry": "重试",
-    "queueRemove": "移除",
-    "annotator": {
-      "rect": "矩形标注",
-      "pen": "画笔",
-      "undo": "撤销",
-      "clear": "清除标注",
-      "annotated": "已标注"
-    }
+    "severity_low": "轻微"
   },
   "common": {
     "noProject": "无项目",
@@ -119,7 +76,6 @@
     "export": "导出",
     "grid": "卡片",
     "cards": "卡片",
-    "prevPage": "上一页",
     "nextPage": "下一页",
     "saving": "保存中…",
     "formDialog": {
@@ -321,7 +277,6 @@
   },
   "nav": {
     "dashboard": "仪表盘",
-    "intake": "需求承接",
     "projects": "项目",
     "tasks": "任务",
     "settings": "设置",
@@ -340,146 +295,14 @@
     "repositories": "仓库",
     "terminal": "终端",
     "integrations": "集成",
-    "analytics": "分析",
     "acceptance": "验收",
     "members": "成员",
     "decisions": "决策收件箱",
     "teams": "团队",
-    "office": "办公室",
-    "aiSurface": "AI 表面",
-    "aiSurfaceReplay": "AI 回放",
-    "workflow": "工作流",
-    "delivery": "交付视图",
-    "releases": "发版交付",
-    "onboarding": "引导"
-  },
-  "analytics": {
-    "title": "分析",
-    "cost": {
-      "range": "统计范围",
-      "range7d": "近 7 天",
-      "range30d": "近 30 天",
-      "rangeAll": "全部",
-      "totalTokens": "总 Token",
-      "totalCost": "估算成本",
-      "totalCalls": "调用总数",
-      "conversationCalls": "对话调用",
-      "silentCalls": "静默调用",
-      "executionCalls": "执行链调用",
-      "emptyTitle": "暂无 AI 用量记录",
-      "emptyHint": "AI 对话、静默调用与 CLI 执行的 Token 消耗都会在此汇总",
-      "dailyCost": "按日成本",
-      "monthlyCost": "按月成本",
-      "heatmap": "AI 活跃热力图",
-      "heatmapRange": "近一年",
-      "noDaily": "暂无按日记录",
-      "byModel": "按模型",
-      "model": "模型",
-      "tokens": "Token",
-      "cost": "估算成本",
-      "share": "成本占比",
-      "attributionTitle": "验收成本归因",
-      "attributionAvgCost": "单位验收成本",
-      "attributionReworkCost": "返工成本",
-      "attributionReworkPct": "返工占比",
-      "attributionAvgEmptyHint": "尚无验收单关联",
-      "attributionEmptyTitle": "暂无执行成本数据",
-      "attributionEmptyHint": "AI 执行链产生成本并关联工单/验收单后，这里会展示归因明细",
-      "attributionAcceptance": "验收单",
-      "attributionIssue": "工单",
-      "attributionIssueType": "类型",
-      "attributionExecutionCount": "执行次数",
-      "attributionReworkCount": "返工次数",
-      "attributionReworkCountUnit": "返工 {{n}} 次",
-      "attributionCost": "归因成本",
-      "attributionReworkDist": "返工分布（按工单类型）",
-      "attributionNoAcceptance": "暂无关联验收单的成本记录"
-    },
-    "mockDataBadge": "演示数据 · 后端未接入，非真实统计",
-    "quality": {
-      "avgScore": "平均质量分",
-      "avgScoreSub": "全部项目综合",
-      "refactorRatio": "重构占比",
-      "refactorRatioSub": "AI 变更中重构的比例",
-      "patchRatio": "补丁占比",
-      "patchRatioSub": "较 W08 的 52% 回落",
-      "complexityDrift": "复杂度漂移",
-      "complexityDriftSub": "平均复杂度下降（向好）",
-      "trendTitle": "代码变更质量趋势",
-      "seriesPatch": "补丁 %",
-      "seriesRefactor": "重构 %",
-      "seriesComplexity": "复杂度",
-      "byProjectTitle": "各项目质量分",
-      "covLabel": "覆盖率",
-      "legendQuality": "质量",
-      "legendCoverage": "覆盖率"
-    },
-    "team": {
-      "activeMembers": "活跃成员",
-      "activeMembersSub": "今日有贡献",
-      "aiExecutionsSub": "今日全部 Agent 合计",
-      "conflictsDetected": "检测到冲突",
-      "conflictsSub": "Agent 工作重叠区间",
-      "stuckTasks": "停滞任务",
-      "stuckTasksSub": "超 5 天无进展",
-      "activityByMember": "成员 AI 活跃度（今日）",
-      "usageBreakdown": "成员 AI 用量拆解",
-      "unitRuns": "次执行",
-      "unitAcceptances": "个验收"
-    }
+    "releases": "发版交付"
   },
   "intake": {
-    "title": "需求承接",
-    "heroTitle": "提出一句需求，AI 同事接手",
-    "heroDesc": "从一句原始需求开始：AI 同事连续追问澄清目标，访谈补全细节，分析评估可行性与影响面，生成任务族与验收清单，确认后落库进工单。",
-    "cta": "提出需求",
-    "pipelineTitle": "承接管道",
-    "step1Title": "需求澄清",
-    "step1Desc": "AI 同事连续追问，澄清原始需求与目标",
-    "step2Title": "访谈补全",
-    "step2Desc": "结构化访谈补全背景、边界与验收期望",
-    "step25Title": "分析评估",
-    "step25Desc": "AI 代写可行性、影响面、依赖与风险，人确认归档",
-    "step3Title": "生成与确认",
-    "step3Desc": "AI 生成任务族与验收清单，批卡确认后落库",
-    "step4Title": "审计把关",
-    "step4Desc": "完整性审计校验验收标准，缺口黄牌提示",
-    "docsTitle": "需求纪要",
-    "docsDesc": "澄清纪要与访谈产物（需求类文档）",
-    "docsEmpty": "尚无需求纪要",
-    "docsEmptyDesc": "提出第一条需求后，澄清纪要与访谈产物会出现在这里",
-    "analysisCta": "AI 生成分析报告",
-    "analysisTitle": "AI 生成需求分析报告",
-    "analysisDesc": "AI 同事读取调研/澄清纪要与项目契约绑定，代写可行性、影响面、依赖、风险与验收预清单；确认后归档为分析报告（草稿）。",
-    "analysisResearch": "调研纪要（必选一项来源）",
-    "analysisSelectDoc": "选择文档",
-    "analysisClarify": "澄清纪要（可选，补充边界与约束）",
-    "analysisSelectOptional": "不指定",
-    "analysisFailed": "生成失败，请重试",
-    "analysisFeasibility": "可行性",
-    "analysisImpact": "影响面",
-    "analysisDependencies": "依赖",
-    "analysisRisks": "风险",
-    "analysisAcceptancePreview": "验收要点（预清单）",
-    "analysisGenerate": "生成分析报告",
-    "analysisRegenerate": "重新生成",
-    "analysisConfirmSave": "确认归档为分析报告",
-    "analysisDocsTitle": "分析报告",
-    "analysisDocsDesc": "AI 代写、人确认归档的可行性/影响面/风险分析（分析类文档）",
-    "analysisDocsEmpty": "尚无分析报告",
-    "analysisDocsEmptyDesc": "从上方需求纪要生成分析报告后，会归档在这里供拆解与验收引用",
     "pipelineCards": {
-      "title": "管道总览",
-      "desc": "每条需求一条管道：五阶段进度与下一步动作（CAP-P-01 生命周期主入口）",
-      "empty": "尚无进行中的需求管道；提出第一条需求后，管道会出现在这里",
-      "notAssessed": "未评估",
-      "assessHint": "评估需求完备性",
-      "activeStage": "当前 · {{stage}}",
-      "allStagesDone": "全阶段完成",
-      "analysisCta": "AI 生成分析报告",
-      "continueCta": "继续 · {{stage}}",
-      "viewCta": "查看管道",
-      "mountCta": "挂载承接剧本",
       "stageStatus": {
         "done": "已完成",
         "active": "进行中",
@@ -488,23 +311,11 @@
       }
     },
     "readiness": {
-      "title": "完备性评估",
-      "desc": "AI 同事对照六维度评估这条需求的信息是否够开工，并给出缺口账；评估仅供你判断，不拦截任何操作。",
-      "sourceHint": "评估依据：需求纪要与分析报告（如有）。",
-      "failed": "评估失败，请重试",
       "verdict": {
         "ready": "可开工",
         "needs-clarification": "待澄清",
         "blocked": "阻塞"
-      },
-      "gapsTitle": "缺口账",
-      "blocking": "阻塞",
-      "why": "为什么",
-      "howToFill": "怎么补",
-      "disclaimer": "AI 评估仅供人审，不作为开工依据",
-      "goFill": "去补",
-      "run": "开始评估",
-      "reRun": "重新评估"
+      }
     }
   },
   "release": {
@@ -641,7 +452,6 @@
       "loading": "发版详情",
       "failureTitle": "发布失败",
       "notesTitle": "发版说明",
-      "aiDraft": "AI 起草",
       "notesSaved": "发版说明已保存",
       "noNotes": "暂无发版说明——可用 AI 起草后人工修订",
       "notesPlaceholder": "用 Markdown 记录发版说明：版本亮点、已知问题、升级提示…",
@@ -650,28 +460,6 @@
       "secNotes": "发版说明",
       "secDeliverables": "交付成果",
       "secTrace": "前因后果",
-      "notesDraft": {
-        "title": "AI 起草发版说明",
-        "description": "AI 按范围工单与交付物清单起草面向内测用户的发版说明；您编辑确认后才保存，取消不会改动现有说明",
-        "generating": "AI 正在起草发版说明…",
-        "generateFailed": "AI 起草失败",
-        "emptyDraft": "AI 没能起草出有效的说明：范围与交付物信息可能不足，请先补充后重试",
-        "gapsTitle": "AI 提示：以下信息缺失，说明可能不完整",
-        "editableHint": "草稿可直接修改，确认后写回发版说明",
-        "confirm": "确认写入",
-        "saving": "保存中…",
-        "saveFailed": "保存失败，草稿已保留，可重试",
-        "sourcesToggle": "查看 AI 的输入来源（范围工单 {{count}} 条 · 交付物 {{items}} 项）",
-        "sourcesCollapse": "收起输入来源",
-        "sourceScope": "范围工单（标题与结论状态）",
-        "sourceScopeSummary": "已圈定 {{count}} 条工单，完整清单见下方「发版范围」区",
-        "sourceScopeEmpty": "未圈定范围",
-        "sourceDeliverables": "交付物清单",
-        "sourceDeliverablesEmpty": "尚未登记交付物",
-        "sourceCurrentNotes": "已有说明（作为改写基础）",
-        "sourceCurrentNotesYes": "有——AI 会保留其中仍然成立的内容",
-        "sourceCurrentNotesNone": "无已有说明"
-      },
       "tag": "Git Tag",
       "tagPending": "发布时创建",
       "project": "所属项目",
@@ -866,52 +654,19 @@
     "nodeType.http": "HTTP 请求",
     "nodeType.unknown": "步骤"
   },
-  "aiSlot": {
-    "badge": "AI 解释",
-    "error": "这次没能生成解释",
-    "retry": "重试",
-    "askMore": "继续追问",
-    "askDraft": "关于「{{title}}」，展开讲讲？",
-    "close": "恢复原卡片",
-    "nextStep": "建议下一步：",
-    "empty": "这张卡片暂时没有可解释的内容。"
-  },
   "assistant": {
-    "personaName": "小周",
-    "personaRole": "项目管理搭档",
-    "palette": {
-      "ask": "问主 AI"
-    },
     "panel": {
       "close": "收起助手"
     },
-    "colleague": {
-      "open": "主 AI 助手"
-    },
-    "status": {
-      "needYou": "需要你",
-      "suggestions": "有建议",
-      "working": "工作中",
-      "idle": "空闲"
-    },
     "report": {
-      "title": "项目现状",
-      "intro": "我是{{name}}，你的项目管理搭档。先看一眼今天的现状：",
       "decideToday": "今天需要你决定的事"
     },
     "chat": {
       "inputPlaceholder": "给{{name}}留言…（可选）",
-      "outboundFailed": "发送失败，请稍后重试",
       "quickPromptsTitle": "试试这样问",
       "send": "发送",
-      "thinking": "正在思考…",
       "retry": "重试",
-      "quickPrompt1": "总结一下项目现状",
-      "quickPrompt2": "本周有什么风险？",
-      "quickPrompt3": "有什么需要我现在决定的？",
-      "working": "小周正在处理…",
-      "toolUse": "使用了工具 {{tool}}",
-      "dismissError": "知道了"
+      "toolUse": "使用了工具 {{tool}}"
     },
     "subscribe": {
       "title": "订阅",
@@ -926,7 +681,6 @@
       "output": "结果",
       "error": "出错",
       "resultCount": "{{count}} 条结果",
-      "view": "查看",
       "deleted": "已删除",
       "verb": {
         "create": "创建",
@@ -959,24 +713,7 @@
       }
     },
     "run": {
-      "dispatch": "转执行",
-      "dispatched": "已派发给 CLI 执行 · 可以离开面板继续干活",
-      "dispatchFailed": "派发失败：{{message}}",
-      "running": "正在执行",
-      "completed": "执行完成",
-      "failed": "执行失败",
-      "viewDetail": "前往执行中心",
-      "retry": "重试"
-    },
-    "history": {
-      "open": "历史对话",
-      "new": "新建对话",
-      "untitled": "新对话",
-      "empty": "还没有历史对话",
-      "justNow": "刚刚",
-      "minutesAgo": "{{n}} 分钟前",
-      "hoursAgo": "{{n}} 小时前",
-      "daysAgo": "{{n}} 天前"
+      "dispatch": "转执行"
     },
     "model": {
       "label": "模型",
@@ -986,30 +723,17 @@
       "cliNeedsProject": "需项目上下文"
     },
     "context": {
-      "label": "正在查看",
-      "task": "任务",
-      "bug": "缺陷",
-      "document": "文档",
-      "repository": "仓库",
-      "member": "成员",
-      "project": "项目",
-      "remove": "不再附带此上下文"
+      "label": "正在查看"
     },
     "fab": {
       "open": "打开小助理",
-      "close": "收起小助理",
-      "expand": "放大",
-      "collapse": "还原"
+      "close": "收起小助理"
     },
     "anchorQa": {
       "open": "问 AI",
       "placeholder": "就此任务问点什么…",
-      "send": "发送",
       "thinking": "小周正在查看这个任务…",
       "failed": "回答失败，请重试",
-      "applied": "已应用",
-      "escalatePanel": "让我细聊",
-      "escalateOffice": "进办公室",
       "escalateDraft": "刚才就「{{question}}」你回答过：{{answer}}。我想继续深入聊聊。",
       "escalatePlain": "想继续深入聊聊这个任务。"
     }
@@ -1040,27 +764,6 @@
     "fullPromptCopied": "已复制",
     "fullPromptEmptyTitle": "该执行未持久化 Prompt",
     "fullPromptEmptyDesc": "完整 Prompt 持久化随提示词治理功能上线，此前派发的执行没有留存完整 Prompt 记录。",
-    "diagnosis": {
-      "title": "失败诊断",
-      "mechanicalLabel": "初步判断",
-      "aiButton": "AI 诊断",
-      "aiRunning": "诊断中…",
-      "aiFailed": "AI 诊断暂不可用",
-      "reasonLabel": "原因分析",
-      "recommendationLabel": "建议下一步",
-      "missingInfoLabel": "还缺这些信息：",
-      "actionContinue": "原样重试大概率能过",
-      "actionRetryAdjusted": "先调整输入或环境再重试",
-      "actionEscalate": "需要人来处理，自助重试无意义",
-      "retryWithDiagnosis": "按诊断重试",
-      "retrySuccess": "已按诊断创建新执行",
-      "category": {
-        "environment": "环境问题",
-        "input": "输入问题",
-        "dependency": "依赖问题",
-        "unknown": "原因待查"
-      }
-    },
     "viewDetail": "运行详情",
     "loadFailed": "运行详情加载失败或无权限",
     "duration": "用时",
@@ -1196,7 +899,7 @@
     "stats": {
       "toggle": "快捷统计"
     },
-    "agentConsole": "Agent 控制台",
+    "agentConsole": "Agent 接入",
     "filter": {
       "searchPlaceholder": "搜索执行目标或任务…",
       "statusGroup": "状态",
@@ -1230,20 +933,12 @@
       "cost": "费用",
       "viewAcceptance": "查看验收",
       "cancel": "取消执行",
-      "retry": "重新执行",
-      "retrySuccess": "已创建新执行并重新派发",
-      "retryError": "重新执行失败",
       "retryOf": "重试自"
     }
   },
   "decision": {
     "title": "决策收件箱",
-    "digestNote": "未处理项 48h 后升级进日报 · 沉默 ≠ 同意",
     "decompReview": {
-      "title": "拆解质量评估",
-      "run": "AI 评估拆解",
-      "reRun": "重新评估",
-      "failed": "评估失败，请重试",
       "verdict": {
         "healthy": "健康",
         "needs-review": "待复核",
@@ -1252,13 +947,7 @@
       "granularity": {
         "too-big": "颗粒度过大",
         "too-small": "颗粒度过小"
-      },
-      "weakTestability": "不可测",
-      "suggestion": "建议",
-      "uncovered": "以下需求点没有任务承接：{{points}}",
-      "orphans": "以下任务对不上需求点：{{indexes}}",
-      "okSummary": "其余 {{count}} 个任务颗粒度与可测性正常",
-      "disclaimer": "AI 评估仅供批卡参考，批卡决定不受影响"
+      }
     },
     "detail": {
       "emptyTitle": "选择一条决策",
@@ -1286,11 +975,6 @@
       "quickPass": "勾选通过",
       "quickReject": "驳回",
       "shortcuts": "[1/Enter] 勾选通过 · [2] 驳回 · [F] 翻面 · [←/→] 翻页 · [Esc] 退出"
-    },
-    "metrics": {
-      "pending": "待决",
-      "blocking": "阻断",
-      "advisory": "排队"
     },
     "section": {
       "blocking": "执行暂停 · 需立即处理",
@@ -1536,18 +1220,12 @@
     "kpis": {
       "team": "团队成员",
       "teamSub": "活跃贡献者",
-      "ai": "AI 活动",
-      "aiSub": "本月会话 · 本周 +{{count}}",
-      "cost": "本月成本",
-      "costSub": "低于预算 {{pct}}%",
-      "costNotSet": "预算基线未设置",
       "costTrend": "较上月 -${{pct}}",
       "bugs": "严重 Bug",
       "bugsSub": "共 {{count}} 个待修复",
       "tasks": "进行中任务",
       "tasksSub": "共 {{count}} 个任务",
       "health": "健康分",
-      "healthSub": "项目整体健康度",
       "risks": "活跃风险",
       "risksSub": "需要关注"
     },
@@ -1589,16 +1267,13 @@
       "title": "快捷操作",
       "tasks": "查看任务",
       "bugs": "查看 Bug",
-      "aiHub": "AI 中心",
       "repos": "代码仓库"
     },
     "dialog": {
       "team": "团队概览",
-      "ai": "AI 用量分析",
       "cost": "成本概览",
       "bugs": "Bug 分析",
       "tasks": "任务分析",
-      "health": "健康分详情",
       "risks": "风险评估"
     },
     "team": {
@@ -1608,11 +1283,6 @@
       "activity": "成员活跃度",
       "active": "进行中",
       "done": "已完成"
-    },
-    "ai": {
-      "conversations": "会话总数",
-      "tokens": "Token 用量",
-      "topActivities": "高频 AI 活动"
     },
     "cost": {
       "monthTotal": "本月支出",
@@ -1628,12 +1298,6 @@
       "active": "进行中",
       "total": "任务总数",
       "byPriority": "按优先级分布"
-    },
-    "health": {
-      "healthy": "健康",
-      "atRisk": "有风险",
-      "critical": "危急",
-      "projects": "各项目健康分"
     },
     "risks": {
       "impact": "影响：",
@@ -1740,10 +1404,8 @@
       "filteredDesc": "换个关键词，或清除筛选条件再试"
     },
     "descriptionAcrossProjects": "个跨项目任务",
-    "dispatchToAi": "派发 AI",
     "create": "创建任务",
     "edit": "编辑任务",
-    "delete": "删除任务",
     "selection": {
       "confirmTitle": "删除选中的 {{count}} 项？",
       "confirmDescription": "该操作会删除选中的任务及其子任务，且不可撤销。",
@@ -1961,29 +1623,7 @@
       "grid": "卡片",
       "cards": "卡片"
     },
-    "batchDispatch": {
-      "crossProjectError": "选中项来自多个项目（或含未归属项目的收件箱任务），批量派发仅支持同一项目的任务，请调整选择后重试",
-      "dialogTitle": "批量派发 {{count}} 条任务给 AI 员工",
-      "dialogDesc": "将逐条派发以下任务给选中的 AI 员工，按角色绑定 CLI 自动执行：",
-      "issueListPreview": "{{first}} 等 {{count}} 条",
-      "success": "已派发 {{count}} 条任务给 AI 员工",
-      "cliFailedCount": "其中 {{count}} 条指派成功但 CLI 自动派发失败，可在执行面板重新派发",
-      "partial": "已派发 {{success}} 条、失败 {{failed}} 条：{{detail}}{{more}}",
-      "andMore": "等 {{count}} 条"
-    },
     "aiAssign": {
-      "dialogTitle": "派发任务给 AI 员工",
-      "dialogDesc": "选择系统中注册的 AI 员工，按角色绑定 CLI 自动执行：",
-      "assigned": "已将任务指派给 AI 员工",
-      "assignedWithRun": "已派发任务给 AI 员工（执行 {{id}}）",
-      "assignedButDispatchFailed": "已指派给 AI 员工，但 CLI 自动派发失败：{{error}}",
-      "failed": "派发失败：{{message}}",
-      "loadingMembers": "加载 AI 员工…",
-      "noMembers": "系统中还没有注册的 AI 员工。",
-      "noMembersHint": "请先到成员管理创建 AI 员工。",
-      "goCreateAgent": "用 AI 创建 AI 同事",
-      "dispatching": "派发中…",
-      "dispatchAndExecute": "派发并执行",
       "dispatchedWithExecution": "已派发给 AI 员工 (Execution {{id}}…)",
       "assignedButDispatchFailedShort": "指派成功但自动派发失败: {{error}}"
     },
@@ -2032,14 +1672,6 @@
       "create": "创建 Sprint"
     },
     "init": {
-      "grilled": {
-        "title": "AI 需求澄清完成",
-        "desc": "已按你们的对话生成需求澄清纪要，并自动挂载「需求承接」项目步骤——继续访谈可把需求拆成任务和验收清单。",
-        "scope": "这一期做什么",
-        "nonGoals": "明确不做什么",
-        "acceptance": "怎么算做完",
-        "gotoPlaybook": "去完成需求访谈（支持 AI 预填）"
-      },
       "workspace": {
         "title": "绑定工作区目录",
         "desc": "指定项目在本机的目录路径，契约文件与 AI 执行都以它为根。"
@@ -2051,16 +1683,6 @@
       "next": {
         "title": "下一步",
         "desc": "项目已就绪，可以选择继续配置或直接开始",
-        "playbook": {
-          "title": "进入项目步骤",
-          "desc": "访谈式收集项目信息，生成完整的项目步骤",
-          "titleGrilled": "完成需求访谈",
-          "descGrilled": "「需求承接」项目步骤已自动挂载，访谈时可按澄清纪要 AI 预填"
-        },
-        "profile": {
-          "title": "接入已有仓库",
-          "desc": "运行 AI 只读考古扫描，自动入库项目知识"
-        },
         "overview": {
           "title": "返回项目概览",
           "desc": "稍后再配置，先看看项目全貌"
@@ -2080,12 +1702,9 @@
     },
     "health": {
       "healthy": "健康",
-      "atRisk": "风险",
       "unhealthy": "不健康",
-      "onTrack": "正常",
       "fair": "一般",
-      "critical": "严重",
-      "offTrack": "偏离轨道"
+      "critical": "严重"
     },
     "columns": {
       "icon": "图标",
@@ -2157,114 +1776,10 @@
       "priority": "优先级",
       "tags": "标签"
     },
-    "profilePage": {
-      "title": "项目档案",
-      "description": "项目的技术栈、模块地图、约定、风险与技术债——AI 与团队共享的项目认知底座。",
-      "completeness": "档案完备度",
-      "runArchaeology": "重新考古",
-      "importExisting": "导入已有项目",
-      "archaeologyStarting": "考古任务派发中…",
-      "archaeologyRunning": "AI 正在只读扫描仓库（{{status}}，已产出 {{steps}} 步），完成后产物将进入下方草稿区。",
-      "ingesting": "考古产物入库中…",
-      "ingestDone": "考古完成：新增 {{created}} 条草稿，去重跳过 {{skipped}} 条。请在各槽位草稿区校对。",
-      "ingestFailed": "考古产物入库失败：{{reason}}。可点「重新考古」重试。",
-      "archaeologyFailed": "考古任务派发失败：请确认项目已配置 Git 工作区路径，且本机 CLI 可用。",
-      "loadFailed": "档案加载失败",
-      "loadFailedDesc": "无法加载项目档案，请稍后重试。",
-      "filled": "已填充",
-      "notFilled": "待补充",
-      "add": "添加",
-      "draftArea": "AI 草稿（{{count}}）——批准后生效",
-      "emptySlot": "此槽位暂无内容。点击「添加」手动补充，或运行考古由 AI 生成草稿。",
-      "edit": "编辑（替换留痕）",
-      "approveAll": "全部接受（{{count}}）",
-      "delete": "删除",
-      "approve": "批准",
-      "reject": "驳回",
-      "confidence": "置信度",
-      "aiDraft": "AI 产出",
-      "source": "溯源",
-      "addTo": "添加到「{{slot}}」",
-      "addPlaceholder": "一条一个事实，如「前端 React 19 + Vite 7」",
-      "avgConfidence": "平均置信度",
-      "staleSlots": "{{n}} 个槽位超 90 天未刷新",
-      "staleHint": "这些槽位长期未刷新，且对应区域近期有改动——可点「重新考古」更新"
-    },
-    "playbookPage": {
-      "title": "流程",
-      "description": "挂载项目步骤后，AI 按阶段推进：人话访谈收集信息、产出正式工件、闸门由你拍板。阶段可跳过，跳过会留痕。",
-      "loadFailed": "流程状态加载失败",
-      "pickHint": "选择一套项目步骤挂载到项目（可随时在设置中调整）：",
-      "audienceNovice": "新手托管",
-      "audienceMaintenance": "维护型",
-      "mount": "挂载项目步骤",
-      "statusDone": "已通过",
-      "statusActive": "进行中",
-      "statusSkipped": "已跳过",
-      "gateRejections": "闸门被驳回 {{n}} 次",
-      "intake": {
-        "title": "AI 生成任务族提案",
-        "desc": "按任务拆解与验收草案两份工件，AI 代写「任务族 + 验收清单」组合件提案，你在决策收件箱一次批卡即可建好任务和验收标准。",
-        "generate": "生成提案",
-        "generating": "生成中…",
-        "goInbox": "去决策收件箱批卡",
-        "proposalTitle": "是否按此任务族开工？",
-        "proposalDetail": "AI 按需求承接工件代写的组合件：{{n}} 个任务（含验收标准），批卡后原子落库",
-        "createdToast": "组合件提案已进决策收件箱",
-        "failedToast": "提案创建失败：{{reason}}",
-        "failed": "生成失败：{{reason}}"
-      },
-      "gatePending": "闸门待拍板",
-      "goInbox": "去决策收件箱",
-      "startInterview": "开始访谈",
-      "skip": "跳过此阶段",
-      "skippedReason": "跳过原因：{{reason}}",
-      "skipTitle": "跳过此阶段？",
-      "skipHint": "放行但记事件：后面验收出问题时，AI 会提醒「当时跳过了这个阶段」。",
-      "skipReasonPlaceholder": "跳过原因（可选，留痕）",
-      "skipConfirm": "确认跳过",
-      "interview": {
-        "requirementPlaceholder": "用一句话说说需求（可选，AI 据此预填答案候选）",
-        "modeChat": "AI 会话访谈",
-        "modeForm": "直接填写",
-        "chatThinking": "AI 正在思考下一个追问…",
-        "chatPlaceholder": "输入你的回答…（Enter 发送，Shift+Enter 换行）",
-        "chatSend": "发送",
-        "chatDoneHint": "AI 已根据对话生成答案候选——请核对修改后提交",
-        "chatMaxTurns": "追问已达轮数上限，请切换到「直接填写」补全剩余答案",
-        "chatFailed": "AI 追问失败：{{reason}}",
-        "chatRetry": "重试",
-        "aiPrefill": "AI 预填",
-        "aiPrefilling": "预填中…",
-        "aiPrefillFailed": "AI 预填失败：{{reason}}（可继续手填）",
-        "title": "「{{stage}}」阶段访谈",
-        "placeholder": "用你自己的话说就行，专业转写交给 AI…",
-        "submit": "生成工件并提交闸门",
-        "failed": "提交失败：{{reason}}",
-        "doneTitle": "工件已生成",
-        "doneDesc": "你的回答已转写为正式工件，人话与专业对照如下。到决策收件箱过闸门后进入下一阶段。",
-        "mappingTitle": "你说的 → 专业术语（对照翻译）",
-        "goInbox": "去拍板"
-      }
-    },
     "importWizard": {
-      "title": "接入已有项目",
       "connect": "连接仓库",
       "scan": "AI 考古",
-      "done": "完成",
-      "connectHint": "填写项目在本机的路径完成接入。AI 将只读扫描仓库生成项目档案（技术栈/模块地图/约定/风险/技术债），不会修改任何文件。",
-      "localPath": "本地路径",
-      "remoteUrl": "远程仓库（可选）",
-      "invalidWorkspace": "路径无效或不是 Git 仓库，请检查后重试。",
-      "dispatchFailed": "考古任务派发失败：本机未检测到可用 CLI（Claude Code / Codex / ZCode）。",
-      "connecting": "连接中…",
-      "connectAndScan": "连接并开始考古",
-      "scanning": "AI 正在扫描仓库（已产出 {{steps}} 步）…",
-      "scanFailed": "考古执行失败（{{status}}），可稍后在档案页重试。",
-      "runInBackground": "后台运行",
-      "doneHint": "考古完成：已生成 {{created}} 条档案草稿，逐条校对后即可生效。",
-      "ingestFailed": "考古产物校验未通过（{{reason}}）。CLI 可能未产出有效结构化结果，可重试考古。",
-      "goReview": "去档案页校对"
+      "done": "完成"
     },
     "detail": {
       "loading": "加载项目...",
@@ -2309,7 +1824,6 @@
       "tasksCompleted": "已完成任务",
       "ofTotal": "/ 总计",
       "thisWeek": "本周",
-      "projectHealth": "项目健康度",
       "teamVelocity": "团队速度",
       "active": "活跃",
       "inReview": "审核中",
@@ -2337,8 +1851,7 @@
       "noSchedule": "暂无排期",
       "notAvailable": "暂无",
       "remaining": "剩余",
-      "ideal": "理想线",
-      "pointsShort": "分"
+      "ideal": "理想线"
     },
     "sidebar": {
       "loading": "加载中",
@@ -2432,10 +1945,6 @@
       "activeTask": "活跃",
       "doneTask": "已完成",
       "workload": "工作负载",
-      "syncTasks": "同步团队任务",
-      "syncCompleteTitle": "团队同步完成",
-      "syncCompleteDesc": "新增 {{added}}，更新 {{updated}}，冲突 {{conflicts}}",
-      "syncFailedTitle": "团队同步失败",
       "noMembers": "暂无成员。",
       "noMatch": "没有匹配的成员。",
       "aiAgents": "AI Agent",
@@ -2625,34 +2134,6 @@
       "disconnectSuccess": "{{name}} 已断开连接",
       "disconnectFailed": "断开连接失败，请重试",
       "catalog": {
-        "linear": {
-          "desc": "把 Linear 的问题、周期与项目同步为 Ordo 任务。",
-          "longDesc": "连接你的 Linear 工作区，导入并双向同步问题为任务。AI 同事可直接创建 Linear 问题，验收结果会作为问题评论回传。",
-          "f1": {
-            "label": "问题同步",
-            "desc": "导入 Linear 问题并与 Ordo 任务保持同步"
-          },
-          "f2": {
-            "label": "双向同步",
-            "desc": "任一系统的变更自动互相传播"
-          },
-          "f3": {
-            "label": "AI 建单",
-            "desc": "AI 同事可直接创建 Linear 问题"
-          },
-          "f4": {
-            "label": "评论同步",
-            "desc": "验收结果以 Linear 评论回传"
-          },
-          "f5": {
-            "label": "成员映射",
-            "desc": "把 Linear 成员映射到 Ordo 团队成员"
-          },
-          "f6": {
-            "label": "周期跟踪",
-            "desc": "把周期进度导入里程碑视图"
-          }
-        },
         "jira": {
           "desc": "导入 Jira 工单与史诗，AI 产出的工作成果回推到你的看板。",
           "longDesc": "把 Jira Cloud 或 Data Center 实例作为任务源。导入史诗、故事与缺陷，AI 同事执行 Jira 中跟踪的工作并把结果以评论回传。",
@@ -2789,21 +2270,6 @@
         "meaningMergedComments": "合并但带有评审意见",
         "meaningChangesRequested": "评审被打回",
         "meaningClosed": "未合并即关闭"
-      },
-      "linearIntegration": {
-        "notFound": "找不到该集成",
-        "deleteTitle": "删除 Linear 集成",
-        "deleteDesc": "确定删除此 Linear 集成？已关联的项目将失去同步，但本地数据会保留。",
-        "disable": "停用",
-        "enable": "启用",
-        "recentSync": "最近同步动态",
-        "quickActions": "快捷操作",
-        "pullProject": "拉取 Linear 项目…",
-        "aboutSync": "关于同步",
-        "syncProjects": "项目：单向（Linear → Ordo）",
-        "syncTasks": "任务：双向同步，采用混合冲突策略",
-        "lockedFields": "锁定字段：名称、描述、图标、颜色、状态、优先级、健康度",
-        "editableLocally": "本地可编辑：成员、进度、AI 上下文、自定义元数据"
       }
     },
     "timezone": {
@@ -2826,7 +2292,6 @@
       "auckland": "UTC+12/13 奥克兰"
     },
     "none": "无",
-    "runtimeBackToOverview": "返回运行时总览",
     "general": "通用",
     "groupAccount": "账号",
     "profile": "个人资料",
@@ -2874,13 +2339,6 @@
     "dockItemSearch": "命令与搜索",
     "dockItemNotifications": "通知",
     "dockItemTheme": "主题切换",
-    "dockAiTitle": "常驻 AI 助手",
-    "dockAiDesc": "选择常驻在 Dock 栏的 AI 同事；一个都不选表示展示全部。",
-    "dockAiEmpty": "当前没有可常驻的 AI 同事",
-    "dockAiAll": "全部展示",
-    "dockAiPinned": "已常驻 {{count}} 位",
-    "dockAiDefaultBadge": "默认",
-    "dockAiDefaultLocked": "默认助手，固定首位且不可关闭",
     "dockPreviewTitle": "预览",
     "dockPreviewDesc": "下方为完整 Dock 栏本体实时预览——改动下面的配置会立刻反映在这里。",
     "dockPreviewAlwaysOn": "预览始终展示 Dock 的完整形态（不受「常驻显示」开关影响）。",
@@ -2893,25 +2351,10 @@
     "groupGeneral": "通用",
     "groupWorkspace": "工作区",
     "groupTools": "开发工具",
-    "groupAi": "AI",
     "groupIntegrations": "集成",
     "groupSystem": "系统",
-    "aiManagement": "AI 管理",
     "aiAgents": "Agent 管理",
     "tokens": "访问 Token",
-    "runtime": "运行时",
-    "runtimeTitle": "运行时与守护进程",
-    "desktopDaemonTitle": "本机守护进程",
-    "desktopDaemonDesc": "AI 执行运行时随应用自动启动，此处可手动控制。",
-    "desktopDaemonStart": "启动",
-    "desktopDaemonStop": "停止",
-    "desktopDevtools": "开发者工具",
-    "desktopDaemonRoots": "工作目录",
-    "desktopDaemonAddRoot": "添加目录",
-    "desktopDaemonRootsEmpty": "尚未配置工作目录，AI 同事将无法执行文件与代码操作。",
-    "desktopDaemonRemoveRoot": "移除此目录",
-    "desktopDaemonRootsTip": "目录会同步给本机守护进程，作为 AI 执行任务的工作根目录。",
-    "desktopDaemonTip": "守护进程已随应用自动启动并注册本机；如下方机器列表未显示本机，可手动启动，几秒后会自动上线。",
     "desktopProcessTitle": "本机进程监控",
     "desktopProcessDesc": "桌面壳托管的本地进程——监听端口与内存占用，每 5 秒自动刷新。",
     "desktopProcessRefresh": "刷新",
@@ -2970,61 +2413,8 @@
     "runtimeRegDesc": "ordo-runtime 守护进程注册与心跳状态。",
     "runtimeOnline": "在线",
     "runtimeOffline": "离线",
-    "runtimeChecking": "正在检查运行时状态...",
-    "runtimeNavOnline": "{{n}} 台机器在线",
-    "runtimeNavOffline": "暂无机器在线",
-    "runtimeHeartbeat": "最近心跳",
-    "runtimeEmptyTitle": "暂无守护进程注册",
-    "runtimeEmptyDesc": "在工作机执行 ordo daemon start 接入执行集群。",
-    "runtimeApprovalTitle": "执行审批",
-    "runtimeApprovalDesc": "守护进程执行中上报的高危操作，等待决议。",
-    "runtimeApprove": "通过",
-    "runtimeReject": "驳回",
-    "runtimeApproved": "审批已通过",
-    "runtimeRejected": "审批已驳回",
-    "runtimeResolveFailed": "决议提交失败，请稍后再试",
-    "runtimeApprovalEmpty": "没有待处理的审批",
-    "runtimeDispatchTitle": "派发记录",
-    "runtimeDispatchDesc": "最近的 CLI 任务派发与执行状态。",
-    "runtimeDispatchEmpty": "暂无派发记录",
-    "runtimeColRun": "执行 ID",
-    "runtimeColProvider": "Provider",
-    "runtimeColStatus": "状态",
-    "runtimeColTime": "更新时间",
-    "runtimeGuideTitle": "CLI 接入指引",
-    "runtimeGuideDesc": "在工作机安装 ordo CLI 并启动守护进程。",
-    "runtimeGuideTip": "先在「访问 Token」页创建 token，供 CLI 免登录使用。",
     "runtimeGuideToken": "访问 Token",
-    "runtimeGuideExecutions": "执行历史与验收进度请前往",
-    "runtimeGuideExecutionsPath": "「AI → AI 执行中心」。",
-    "runtimeMachinesDesc": "为智能体跑 CLI 活动的机器与云端 worker。",
     "runtimeMachineCountLabel": "台机器",
-    "runtimeMachineRuntimes": "{{n}} 个运行时",
-    "runtimeMachineWorkspaces": "{{n}} 个工作区",
-    "runtimeMachineRuntimesTitle": "运行时",
-    "runtimeMachineRuntimesDesc": "由守护进程在本机自动检测的 CLI 运行时，内置项会自动出现。",
-    "runtimeMachineColRuntime": "运行时",
-    "runtimeMachineColHealth": "健康度",
-    "runtimeMachineColAgents": "智能体",
-    "runtimeMachineColCost": "费用 · 7 天",
-    "runtimeMachineColCli": "CLI",
-    "runtimeBadgeBuiltin": "内置",
-    "runtimeCliVersion": "CLI 版本",
-    "runtimeDaemonStart": "启动运行时",
-    "runtimeDaemonRestart": "重启运行时",
-    "runtimeDaemonStarting": "启动中…",
-    "runtimeDaemonRestarting": "重启中…",
-    "runtimeDaemonStarted": "运行时已启动，守护进程正在重新接入",
-    "runtimeDaemonActionFailed": "运行时操作失败",
-    "runtimeJustNow": "刚刚",
-    "runtimeMinutesAgo": "{{n}} 分钟前",
-    "runtimeHoursAgo": "{{n}} 小时前",
-    "runtimeMachineEmptyRuntimes": "该机器未上报任何 CLI 运行时",
-    "runtimeMachineNotFound": "未找到该机器的运行时注册",
-    "runtimeMachineNotFoundDesc": "机器可能已离线或注册已被清理，返回列表查看当前机器。",
-    "runtimeMonitorUp": "正常",
-    "runtimeMonitorDown": "故障",
-    "runtimeMonitorFrequency": "检测频率 {{n}} 秒",
     "tokensTitle": "访问 Token",
     "tokensListTitle": "Token 列表",
     "tokensListDesc": "供 AI 与外部工具免登录调用 API 的长期凭证。",
@@ -3074,11 +2464,8 @@
     "checklistsDesc": "完整性审计的检查清单：系统预置只读，团队自定义可创建与维护；审计时按项目类型与技术栈匹配。",
     "shortIdDesc": "工单短号统计、回填与前缀配置。",
     "templatesDesc": "项目与任务的工单模板。",
-    "promptsDesc": "提示词注入开关、注入率统计与分层编辑入口。",
     "dockDesc": "底部协同 Dock 栏的显示与排列。",
     "gitPageDesc": "Git 默认供应商、提交身份与同步行为。",
-    "terminalPageDesc": "默认 Shell、工作目录与终端偏好。",
-    "runtimeDesc": "本机执行节点注册与运行时管理。",
     "storageDesc": "配置本地文件系统路径，自动将文档内容同步到磁盘。",
     "unsavedChanges": "有未保存更改",
     "discardChanges": "放弃更改",
@@ -3138,16 +2525,6 @@
     "gitSshKey": "SSH 密钥路径",
     "gitAutoSync": "启用自动 Git 同步",
     "gitShowWhitespace": "在差异中显示空白字符变更",
-    "terminal": "终端",
-    "terminalTitle": "终端配置",
-    "terminalDesc": "配置默认 shell、输出策略与 AI 诊断偏好。",
-    "terminalShell": "默认 Shell",
-    "terminalTheme": "终端主题",
-    "terminalCwd": "默认工作目录",
-    "terminalCwdPlaceholder": "留空使用项目目录",
-    "terminalHistory": "命令历史大小",
-    "terminalAutoSave": "自动保存命令输出",
-    "terminalAiDiag": "启用终端错误的 AI 诊断",
     "labels": "标签",
     "statuses": "状态",
     "roles": "角色",
@@ -3213,25 +2590,8 @@
     "roleLoadFailed": "加载角色失败",
     "rolesDesc": "为项目成员定义角色与权限范围。",
     "quickAdd": "快速添加：",
-    "terminalStatus": "终端连接状态",
-    "terminalStatusDesc": "检查 WebSocket 终端服务连接状态",
     "terminalConnected": "已连接",
     "terminalDisconnected": "未连接",
-    "terminalTesting": "测试中...",
-    "terminalTest": "测试",
-    "terminalChecking": "正在检查终端状态...",
-    "terminalAvailable": "终端可用",
-    "terminalUnavailable": "终端不可用",
-    "terminalPlatform": "平台",
-    "terminalDefaultShell": "默认 Shell",
-    "terminalActiveSessions": "活跃会话",
-    "terminalAvailableShells": "可用 Shell",
-    "terminalNoShells": "未找到可用的 Shell",
-    "terminalCheckFailed": "终端检查失败",
-    "terminalShellPath": "Shell 可执行文件路径",
-    "terminalShellPathDesc": "输入 Shell 可执行文件路径。使用 \"pwsh\" 搜索 PATH，或指定完整路径。",
-    "terminalShellPlaceholder": "pwsh 或 C:\\Program Files\\PowerShell\\7\\pwsh.exe",
-    "terminalPathRequired": "请输入 Shell 路径",
     "themes": {
       "light": "浅色",
       "dark": "深色",
@@ -3310,8 +2670,6 @@
     "storageSyncedFilesDesc": "查看存储目录下的所有文档文件",
     "storageRefreshHint": "点击\"刷新\"加载文件列表",
     "storageNoFiles": "尚未同步任何文件",
-    "memory": "记忆档案",
-    "prompts": "提示词",
     "issueTypes": "工单类型",
     "issueTypesPageDesc": "管理空间所有的任务类型。",
     "addIssueType": "添加任务类型",
@@ -3520,8 +2878,6 @@
     "gitNotFound": "未检测到 Git",
     "gitProviderLocal": "本地",
     "tokenCliTitle": "CLI 登录用法",
-    "runtimeDaemon": "守护进程",
-    "runtimeMachinesTitle": "守护机器",
     "templateFilterAll": "全部",
     "templateFilterProject": "项目",
     "templateFilterTask": "任务",
@@ -3602,18 +2958,10 @@
     "clearDueDate": "清除截止日期"
   },
   "issueDetail": {
-    "linkedDocs": "关联文档",
-    "noLinkedDocs": "暂无关联文档。在文档详情页的\"关联任务\"面板可添加。",
-    "documentFallback": "文档 {{id}}",
-    "sectionLabel": "段落: {{title}}",
     "parentTaskLabel": "父任务"
   },
   "taskDetail": {
-    "promptPanel": "任务提示词",
     "promptPlaceholder": "给执行本任务 AI 的自定义指令（以「Task Instructions」段注入）...",
-    "promptPickTemplate": "从模板选用",
-    "promptSave": "保存",
-    "promptRevert": "撤销",
     "notExists": "任务不存在",
     "switchType": "切换工单类型",
     "manageTypes": "管理工单类型",
@@ -3629,8 +2977,6 @@
     "next": "下一个任务",
     "addDescription": "添加描述…",
     "addComment": "添加评论…",
-    "dispatchAi": "指派 AI",
-    "dispatchAiAgain": "重新派发 AI",
     "send": "发送",
     "deleteTitle": "删除任务",
     "deleteConfirm": "此操作不可撤销，确定要删除 \"{{title}}\" 吗？",
@@ -3698,12 +3044,6 @@
     "execActionSubmitReview": "提交验收",
     "execActionApprove": "验收通过",
     "execActionAbandon": "废弃",
-    "execActionDispatchCli": "派发 CLI 执行",
-    "execActionRetryCli": "重新执行（新建执行）",
-    "execDispatchCliSuccess": "CLI 派发成功，执行项已进入执行中",
-    "execDispatchCliError": "CLI 派发失败",
-    "execRetryCliSuccess": "已创建新执行并重新派发",
-    "execRetryCliError": "重新执行失败",
     "execRetryOf": "重试自",
     "execActionViewLog": "查看执行日志",
     "execActionMore": "更多操作",
@@ -3711,15 +3051,6 @@
     "drawerNoAgents": "系统中还没有可指派的 AI 员工。请先在成员管理中创建 AI 员工。",
     "aiGoalTemplate": "为任务「{{title}}」生成下一步执行计划并准备状态回写",
     "approvalReasonWrite": "需要对任务状态或执行结果进行写回，请人工确认",
-    "splitWithAi": "AI 拆分子任务",
-    "splitRunning": "拆分中…",
-    "splitDone": "AI 已拆分出 {{count}} 条子任务，请在下方确认",
-    "splitDescOnly": "AI 已按拆分建议整理描述",
-    "splitNoop": "AI 认为当前任务已足够简单，无需拆分",
-    "splitFailed": "拆分失败",
-    "splitReplaceTitle": "重新拆分？",
-    "splitReplaceDesc": "已有待确认的拆分建议，重新拆分会替换现有建议（已确认的子任务不受影响）",
-    "splitReplaceConfirm": "重新拆分",
     "splitPendingTitle": "AI 拆分建议 · {{count}} 条待确认",
     "splitAccept": "加入子任务",
     "splitAcceptAll": "全部加入",
@@ -3848,10 +3179,8 @@
       "teamProjects": "团队与项目",
       "projects": "参与项目",
       "teams": "所属团队",
-      "activities": "活动",
-      "grants": "工具授权"
+      "activities": "活动"
     },
-    "saving": "保存中…",
     "stats": {
       "todo": "待办任务",
       "inProgress": "进行中",
@@ -3859,9 +3188,6 @@
       "lastActive": "最近活跃",
       "never": "从未"
     },
-    "personalPrompt": "个人提示词",
-    "personalPromptDesc": "注入任务派发与聊天上下文的个人指令",
-    "personalPromptEmpty": "（未配置）",
     "costRate": "日费率",
     "costRateUnit": "/ 天",
     "boundProjects": "已参与项目",
@@ -3883,9 +3209,6 @@
       "email": "邮箱",
       "phone": "电话",
       "timezone": "时区",
-      "model": "模型配置",
-      "thinkingLevel": "思考强度",
-      "default": "默认",
       "avatar": "头像"
     },
     "tasks": {
@@ -3919,33 +3242,6 @@
       "cliRunsDesc": "派发给该成员的执行记录（含 token 与成本）",
       "noRuns": "还没有执行记录",
       "noRunsDesc": "派发任务给该成员后，CLI 调用记录会出现在这里"
-    },
-    "grants": {
-      "title": "工具与访问授权",
-      "save": "保存授权",
-      "saving": "保存中…",
-      "saved": "授权已保存",
-      "saveFailed": "保存失败",
-      "whitelistMode": "当前为白名单模式：仅选定的对象可用，派发任务时按此收敛工具集。",
-      "unrestrictedMode": "尚未配置授权（不限制）。选择对象后即切换为白名单模式。",
-      "cliTool": "CLI 工具",
-      "cliToolHint": "派发任务时该成员使用的 CLI Provider",
-      "mcp": "外部 MCP Server",
-      "mcpHint": "该成员可访问的外部 MCP 服务（平台配置 + CLI 本机资产）",
-      "skill": "技能",
-      "skillHint": "该成员可启用的技能（平台配置 + CLI 本机资产）",
-      "singleSelect": "（单选白名单）",
-      "unrestricted": "不限制（可用全部 CLI 工具）",
-      "unrestrictedShort": "不限制",
-      "serverLocal": "服务器本地",
-      "noRuntime": "该机器未上报 CLI 运行时",
-      "cliConfigHint": "执行配置（可选）：为该成员覆盖此 CLI 的模型与思考强度；留空使用 CLI 默认配置。",
-      "modelOverride": "模型",
-      "modelPlaceholder": "留空使用 CLI 默认模型",
-      "thinkingOverride": "思考强度",
-      "cliDefault": "CLI 默认",
-      "cliSource": "CLI 本机资产（从 CLI 工具读取）",
-      "disabled": "（未启用）"
     }
   },
   "teams": {
@@ -4012,7 +3308,7 @@
       "members": "成员",
       "projects": "项目",
       "hierarchy": "层级视图",
-      "prompt": "提示词",
+      "tags": "标签",
       "stats": "统计",
       "invites": "邀请"
     },
@@ -4090,10 +3386,7 @@
     "fields": {
       "status": "状态",
       "members": "成员数",
-      "projects": "绑定项目",
-      "teamPrompt": "团队提示词",
-      "configured": "已配置",
-      "notConfigured": "未配置"
+      "projects": "绑定项目"
     }
   },
   "tabs": {
@@ -4167,17 +3460,6 @@
     },
     "task": {
       "project": "所属项目"
-    },
-    "workflow": {
-      "definition": "定义",
-      "version": "版本",
-      "steps": "步骤数",
-      "moreSteps": "另有 {{count}} 步",
-      "updatedAt": "更新"
-    },
-    "document": {
-      "folder": "所属目录",
-      "words": "字数"
     },
     "repository": {
       "project": "所属项目",
@@ -4268,7 +3550,6 @@
     "title": {
       "task": "创建任务",
       "bug": "创建 Bug",
-      "doc": "创建文档",
       "project": "创建项目",
       "milestone": "创建里程碑"
     },
@@ -4281,10 +3562,8 @@
       "task": "任务",
       "bug": "Bug",
       "doc": "文档",
-      "project": "项目",
       "milestone": "里程碑"
     },
-    "aiSuggestions": "AI 建议",
     "quickStats": "快速统计",
     "inProgressTasks": "进行中任务",
     "remainingTokens": "剩余 Token",
@@ -4320,7 +3599,6 @@
     "placeholder": {
       "task": "任务标题",
       "bug": "Bug 标题",
-      "doc": "文档标题",
       "project": "项目名称",
       "milestone": "里程碑名称"
     },
@@ -4341,26 +3619,19 @@
       "dueDate": "截止日期",
       "targetDate": "目标日期",
       "type": "类型",
-      "me": "我",
       "none": "无",
       "clearDueDate": "清除截止日期"
     },
     "error": {
       "taskTitle": "请输入任务标题",
       "bugTitle": "请输入 Bug 标题",
-      "docTitle": "请输入文档标题",
       "projectName": "请输入项目名称",
       "milestoneName": "请输入里程碑名称",
       "projectRequired": "请选择所属项目",
-      "prompt": "请描述要创建的内容",
-      "createFailed": "创建失败",
-      "noDraft": "AI 没有解析出可用的创建草稿，试试补充类型或关键词",
-      "aiFailed": "AI 生成失败",
-      "suggestionFailed": "AI 建议暂不可用"
+      "createFailed": "创建失败"
     },
     "mode": {
-      "manual": "手动创建",
-      "ai": "AI 代理"
+      "manual": "手动创建"
     },
     "quickPrompt": "智能填单",
     "quickPromptPlaceholder": "输入一句话描述（如：建一个登录页重构任务，周五截止，高优先级），Enter 自动提取填单…",
@@ -4378,27 +3649,6 @@
     "edit": "编辑",
     "preview": "预览",
     "previewEmpty": "暂无描述内容，切换至编辑模式即可书写 Markdown。",
-    "aiPanel": {
-      "hint": "用一句话描述你想创建的内容，AI 代理解析为结构化草稿；确认后直接创建。可先用上方类型切换指定目标（默认按描述自动判断）。",
-      "inputPlaceholder": "例如：建一个任务「登录页改版」，本周五截止，优先级高，打上 frontend 标签",
-      "generate": "生成草稿",
-      "parsing": "解析中…",
-      "regen": "重新生成",
-      "draftBadge": "草稿 · {{type}}",
-      "fieldTitle": "标题",
-      "fieldDesc": "描述",
-      "fieldPriority": "优先级",
-      "fieldSeverity": "严重度",
-      "fieldDue": "截止",
-      "fieldCategory": "类目",
-      "fieldLabels": "标签",
-      "confirm": "确认创建",
-      "editManually": "回手动编辑",
-      "fallback": "转小助理",
-      "fallbackTitle": "AI 代理解析失败时的兜底：转小助理对话创建",
-      "forwardedToast": "已转给小周，在右下角对话里发送即可",
-      "typeSwitchHint": "确认后将切换到{{type}}并直接创建"
-    },
     "agentPresence": {
       "immediate": "创建后 {{agent}} 会立即开始工作。",
       "approval": "创建后需经审批，通过后 {{agent}} 才会工作。",
@@ -4411,11 +3661,6 @@
       "immediate": "立即执行",
       "approval": "需审批",
       "manual": "仅建待办"
-    },
-    "shuttle": {
-      "toAi": "切换到智能体",
-      "toManual": "返回手动编辑",
-      "draftApplied": "AI 草稿已回填表单，可继续精修"
     },
     "bug": {
       "injectTemplate": "填入标准缺陷排查模板"
@@ -4444,19 +3689,10 @@
     },
     "projectSource": {
       "label": "项目来源",
-      "scratch": "从零开始",
-      "existing": "导入已有项目",
-      "ai": "AI 代理 · 对话创建",
-      "existingHint": "项目已在进行中？创建后自动进入接入向导：AI 只读扫描仓库，生成项目档案草稿供你校对。",
-      "grillHint": "在上面的对话里确认摘要后即可创建"
+      "existingHint": "项目已在进行中？创建后自动进入接入向导：AI 只读扫描仓库，生成项目档案草稿供你校对。"
     },
     "suggestions": {
-      "title": "智能建议",
-      "generating": "生成中…",
-      "regen": "再生成",
-      "empty": "暂无建议",
-      "emptyHint": "点上方「AI 建议」，按已填内容生成补全",
-      "appliedToast": "已应用：{{label}}"
+      "regen": "再生成"
     },
     "linear": {
       "new": "新建",
@@ -4464,7 +3700,6 @@
       "status": "状态",
       "priority": "优先级",
       "assignee": "负责人",
-      "labels": "标签",
       "project": "项目",
       "sprint": "Sprint",
       "estimate": "预估",
@@ -4498,20 +3733,12 @@
         "createFailed": "创建失败"
       }
     },
-    "draftApply": {
-      "title": "回填 AI 草稿",
-      "desc": "表单已有内容，回填将覆盖已填字段。",
-      "confirm": "回填并覆盖"
-    },
     "readiness": {
-      "unavailableTitle": "AI 暂不可用",
       "unavailableDesc": "当前没有可用的 AI 提供商，自然语言创建不可用。配置后即可用一句话创建任务、缺陷、文档等项目。",
       "unconfiguredTitle": "AI 尚未配置默认模型",
       "unconfiguredDesc": "已有可用 AI 提供商，但还没有设置默认模型。设置后即可用一句话创建。",
       "unverifiedTitle": "AI 默认模型最近实测失败",
-      "unverifiedDesc": "默认模型指向的提供商最近一次连通性实测未通过，生成可能失败。",
-      "goConfig": "去配置",
-      "goManual": "转手动创建"
+      "unverifiedDesc": "默认模型指向的提供商最近一次连通性实测未通过，生成可能失败。"
     }
   },
   "form": {
@@ -4964,109 +4191,12 @@
       "urlRequired": "远程 URL 为必填"
     }
   },
-  "aiMemberCreate": {
-    "title": "创建 AI 同事",
-    "subtitle": "一句话描述你想要的 AI 同事，AI 代写全部入职档案，你逐项确认后才创建。",
-    "briefLabel": "你想要一位什么样的 AI 同事？",
-    "briefPlaceholder": "例：资深代码评审工程师，严格但给建设性意见，主要负责 PR 评审",
-    "generate": "AI 代写档案",
-    "generating": "正在理解描述、对照可用模型与角色，撰写档案…",
-    "generateFailed": "AI 代写失败",
-    "manualFallback": "内置 AI 尚未配置，暂时无法代写档案。你可以先去完成 AI 配置，或直接手动创建。",
-    "openManual": "手动创建（成员页）",
-    "confirmHint": "AI 只代写，落库前请逐项过目——任何字段都可以改。",
-    "sectionIdentity": "身份",
-    "sectionModel": "模型建议",
-    "sectionPrompt": "个人提示词",
-    "sectionExecution": "执行配置",
-    "fieldDisplayName": "显示名",
-    "fieldHandle": "Handle",
-    "fieldTitle": "职务",
-    "fieldDescription": "描述",
-    "fieldProvider": "厂家",
-    "fieldModel": "模型",
-    "fieldCliProvider": "默认 CLI",
-    "fieldExecutionRole": "执行角色",
-    "fieldThinkingLevel": "思考强度",
-    "aiNotGiven": "AI 未给出，请手动补",
-    "regenerate": "重新生成",
-    "feedbackPlaceholder": "对上一稿的反馈（可选）：比如「名字太随意」「更严格一些」",
-    "submit": "确认创建",
-    "submitting": "创建中…",
-    "missingRequired": "显示名与模型建议（厂家+模型）必填才能创建",
-    "createdToast": "AI 同事已创建"
-  },
   "aiHub": {
-    "readiness": {
-      "unavailableTitle": "内置 AI 尚未配置，AI 功能不可用",
-      "unavailableDesc": "AI 助理、AI 起草、需求评估等能力需要先配置至少一个模型厂家并保存 API Key",
-      "unconfiguredTitle": "内置模型未设置",
-      "unconfiguredDesc": "已检测到可用模型厂家，但未设置默认模型：AI 功能会自动回落到首个可用厂家，建议显式设置",
-      "unverifiedTitle": "默认模型最近一次验证失败",
-      "unverifiedDesc": "内置模型指向的厂家实测未通过，AI 功能可能不可用",
-      "goConfigure": "去配置",
-      "goCheck": "去检查",
-      "later": "暂不"
-    },
-    "title": "AI 管理",
-    "description": "配置模型服务、CLI 工具、MCP 服务器与技能",
     "settings": "设置",
-    "overview": "概览",
-    "tabModels": "模型服务",
-    "quickSettings": "快捷设置",
-    "quickSettingsDesc": "常用配置一处搞定：内置模型与模型服务厂家启停",
-    "defaultModel": "内置模型",
-    "defaultModelHint": "全部 AI 功能的默认模型；未设置时回落到第一个可用厂家（优先 OpenAI）",
-    "defaultModelNotSet": "未设置内置模型",
-    "defaultModelBadge": "内置",
-    "defaultModelSaved": "内置模型已保存（实测走通）",
-    "defaultModelSaving": "实测走通中…",
-    "defaultModelSaveFailed": "内置模型保存失败：{{message}}",
-    "defaultModelNoProviders": "尚未配置任何模型服务厂家",
-    "selectModelHint": "选择厂家与模型后保存",
-    "providerToggles": "模型服务厂家",
-    "quickJudge": "AI 快速判断",
-    "quickJudgeToggle": "启用判断通道（advisory）",
-    "quickJudgeLoading": "读取通道设置中…",
-    "quickJudgeOnHint": "已启用：审批风险定级与验收证据预审将附 AI 初审结论（当前模型 {{model}}）",
-    "quickJudgeOffHint": "未启用：审批与验收保持纯规则行为，不受影响",
-    "quickJudgeAdminOnly": "仅管理员可修改",
-    "quickJudgeNote": "AI 结论仅作初审参考展示，不改变审批与验收判定权；低置信结论会显式标注",
-    "detectModels": "查询模型",
-    "detectModelsHint": "从厂家模型查询端点拉取真实模型清单",
-    "detectModelsSuccess": "查询到 {{count}} 个模型",
-    "detectModelsFailed": "模型查询失败：{{message}}",
-    "modelsEndpointHint": "模型查询链接，留空使用默认端点（Base URL + /models）",
-    "balanceTitle": "余额",
-    "balanceRemainingLabel": "剩余余额",
-    "balanceUnavailable": "账户不可用",
-    "balanceLoadFailed": "余额查询失败，请检查 API key 或查询链接",
-    "balanceRetry": "重试",
-    "balanceRefresh": "刷新余额",
-    "balanceUnknownHint": "暂无法识别该厂家的余额格式，可配置自定义余额查询链接后重试",
-    "balanceEndpointHint": "余额查询链接，留空使用默认端点（Base URL 域名 + /user/balance）",
-    "balancePeriod5h": "5 小时限额",
-    "balancePeriodDay": "今日额度",
-    "balancePeriodWeek": "本周额度",
-    "balancePeriodMonth": "本月额度",
-    "balanceWindowRemaining": "剩余 {{amount}}",
-    "balanceResets": "{{time}} 重置",
-    "pricingSourceTitle": "参考价源（models.dev）",
-    "pricingSourceOnline": "已加载",
-    "pricingSourceNever": "尚未加载——点击右侧按钮拉取价目目录",
-    "pricingSourceStale": "已过期",
-    "pricingSourceCoverage": "{{providers}} 家厂家 · {{models}} 个模型",
-    "pricingSourceRefresh": "刷新价目目录",
-    "pricingSourceRefreshed": "价目目录已更新",
-    "pricingSourceRefreshFailed": "刷新失败：{{message}}",
-    "pricingSourceHint": "模型清单始终以供应商 /models 端点为权威；models.dev 仅提供成本估算参考单价（USD/百万 tokens）。",
-    "providers": "提供商",
     "mcpServers": "MCP 服务器",
-    "skills": "技能",
     "roles": "角色",
     "activeAiModel": "当前 AI 模型",
     "activeAiModelDesc": "在可用模型之间切换",
-    "active": "活跃",
     "quickSetup": "快速设置",
     "setupMcpServers": "设置 MCP 服务器",
     "setupMcpServersDesc": "连接工具和集成",
@@ -5079,10 +4209,8 @@
     "activeServers": "活跃服务器",
     "aiProviderConfig": "AI 提供商配置",
     "aiProviderConfigDesc": "连接到 OpenAI、Anthropic 或本地模型等 AI 提供商。每个提供商都需要 API 密钥。",
-    "availableModels": "可用模型:",
     "apiConfiguration": "API 配置",
     "apiConfigurationDesc": "为所选提供商配置 API 密钥",
-    "apiKey": "API 密钥",
     "apiKeyPlaceholder": "••••••••••••••••",
     "update": "更新",
     "mcpTitle": "模型上下文协议 (MCP)",
@@ -5106,7 +4234,6 @@
     "improvements": "建议代码改进",
     "projectManagement": "协助项目管理",
     "sprintPlanning": "协助 Sprint 规划",
-    "enabled": "已启用",
     "disabled": "已禁用",
     "rolesTitle": "AI 角色和角色设定",
     "rolesDesc": "定义具有特定专业知识和权限的 AI 角色。激活最适合您当前工作流程的角色。",
@@ -5118,12 +4245,6 @@
     "securityPermissions": "安全和权限",
     "securityDesc": "控制 AI 可以访问和修改项目中的内容。仅启用您需要的安全权限。",
     "changesTakeEffect": "更改立即生效",
-    "connected": "已连接",
-    "disconnected": "已断开",
-    "error": "错误",
-    "selectProvider": "选择提供商",
-    "selectModel": "选择模型",
-    "configureKeyFirst": "先配置 API 密钥",
     "provider": "提供商",
     "quotaHourly": "小时限额",
     "quotaWeekly": "周限额",
@@ -5132,43 +4253,9 @@
     "balance": "余额：${{amount}}",
     "trustLevel": "信任等级",
     "aiAutonomyLevel": "AI 自主等级",
-    "testConnection": "测试连接",
     "cliProviders": "CLI 提供商",
     "mcpLocalStatus": "本机可用的 MCP / CLI Provider 实时状态",
-    "redetect": "重新探测",
-    "modelLabel": "模型",
-    "baseUrl": "Base URL",
-    "default": "默认",
-    "saving": "保存中",
-    "saved": "已保存",
-    "deleting": "删除中",
-    "checking": "检查中",
-    "valid": "有效",
-    "invalid": "无效",
-    "deleteSavedKey": "删除已保存的 API 密钥",
-    "apiKeySavedHint": "API 密钥已保存。点击删除后重新录入。",
-    "apiKeyNewHint": "输入 API 密钥并点击保存以配置该提供商。",
-    "apiKeySavedPlaceholder": "••••••••••••",
-    "apiKeyNewPlaceholder": "sk-...",
-    "pressEnterSave": "按 Enter 立即保存。",
-    "emptyFallsBack": "留空将回退到默认值：",
-    "apiKeySavedToast": "{{name}} API 密钥已保存",
-    "apiKeyDeletedToast": "{{name}} API 密钥已删除",
-    "apiKeySaveFailed": "保存 API 密钥失败：{{message}}",
-    "apiKeyDeleteFailed": "删除 API 密钥失败：{{message}}",
-    "baseUrlEmpty": "Base URL 不能为空",
-    "baseUrlUpdatedToast": "{{name}} Base URL 已更新",
-    "baseUrlUpdateFailed": "更新 {{name}} 失败：{{message}}",
-    "baseUrlResetToast": "{{name}} Base URL 已重置为默认",
-    "baseUrlResetFailed": "重置 {{name}} 失败：{{message}}",
-    "noApiKeyConfigured": "{{name}}：未配置 API 密钥",
-    "connectedToast": "{{name}}：连接成功",
-    "connectionFailedToast": "{{name}}：{{message}}",
-    "testConnectionTimeout": "测试连接超时（60s）：供应商响应过慢，验证仍在后台进行，可稍后重试",
-    "connectionFailed": "连接失败",
     "testFailed": "测试失败",
-    "detectComplete": "CLI 提供商探测完成",
-    "detectFailed": "探测失败：{{message}}",
     "skillNameCodeReview": "代码审查",
     "skillNameBugAnalysis": "缺陷分析",
     "skillNameTestGeneration": "测试生成",
@@ -5181,34 +4268,22 @@
     "roleNamePm": "项目经理",
     "roleNameQa": "测试工程师",
     "agentManagementTitle": "Agent 管理",
-    "cliTools": "CLI 工具",
     "statusOnline": "在线",
     "statusOffline": "离线",
     "statusUnknown": "未知",
-    "copy": "复制",
     "refreshAll": "全部刷新",
     "addServer": "添加服务器",
     "addServerTitle": "添加 MCP 服务器",
     "editServerTitle": "编辑 MCP 服务器",
     "externalMcpTitle": "外部 MCP 服务器",
     "externalMcpDesc": "通过 stdio / HTTP / SSE 连接外部工具服务器，保存时用 listTools 探测状态。",
-    "cliHealthTitle": "CLI Provider 健康状态",
-    "cliHealthDesc": "本机检测到的本地 Agent CLI",
-    "mcpHealthTitle": "MCP 服务器健康状态",
-    "mcpHealthDesc": "当前工作区配置的外部 MCP 服务器",
-    "mcpHealthEmpty": "尚未配置 MCP 服务器 — 可到「MCP 服务器」页签添加。",
     "toolsCount": "{{count}} 个工具",
     "noMcpServers": "尚未配置 MCP 服务器",
     "addFirstServer": "添加第一个服务器",
     "probe": "探测",
     "probedAt": "探测于 {{time}}",
     "notProbed": "尚未探测",
-    "install": "安装",
-    "test": "测试",
     "disable": "禁用",
-    "kpiErrors": "错误",
-    "needsAttention": "需关注",
-    "allGood": "一切正常",
     "mcpDialogDesc": "stdio 运行本地命令；http/sse 连接远程端点。保存时会探测服务器。",
     "mcpFieldName": "名称",
     "mcpFieldDescription": "描述",
@@ -5229,49 +4304,13 @@
     "serverOfflineToast": "“{{name}}”离线",
     "serverOfflineErrToast": "“{{name}}”离线：{{message}}",
     "serverProbeFailed": "探测失败：{{message}}",
-    "providerOnlineToast": "{{name}} 在线",
-    "providerOnlineMsToast": "{{name}} 在线 · {{ms}}ms",
-    "providerOfflineToast": "{{name}} 离线",
-    "providerOfflineErrToast": "{{name}} 离线：{{message}}",
-    "healthCheckFailed": "健康检查失败：{{message}}",
     "toggleOnToast": "“{{name}}”已启用",
     "toggleOffToast": "“{{name}}”已禁用",
-    "skillToggledOnToast": "技能“{{name}}”已启用",
-    "skillToggledOffToast": "技能“{{name}}”已禁用",
     "updateFailed": "更新失败：{{message}}",
     "deleteFailed": "删除失败：{{message}}",
     "refreshFailed": "刷新失败：{{message}}",
     "refreshedAllToast": "全部 MCP 服务器已刷新",
-    "createFailed": "创建失败：{{message}}",
-    "cliToolsDesc": "本机检测到的本地 Agent CLI。可启用/禁用提供商，或探测其在线状态。",
-    "skillsRegistryDesc": "Agent 技能注册表 — 开关与指令正文会持久化到服务端。",
-    "skillEmpty": "还没有技能",
-    "skillEmptyDesc": "从本地导入已有技能，或手动新建一个",
-    "skillCreate": "新建技能",
-    "skillImport": "从本地导入",
-    "skillCreateTitle": "新建技能",
-    "skillImportTitle": "从本地 SKILL.md 导入",
-    "skillEditTitle": "编辑技能",
-    "skillDialogDesc": "技能指令会在 AI 场景（如 grill 需求拷问）中注入会话。",
-    "skillImportDesc": "读取本地 SKILL.md：frontmatter 提供 name/description，正文物化为指令内容，路径留档可追溯。",
-    "skillFieldSourcePath": "本地文件路径",
-    "skillFieldKey": "Key",
-    "skillFieldDescription": "描述",
-    "skillFieldCategory": "分类",
-    "skillFieldName": "名称",
-    "skillFieldContent": "指令内容",
-    "skillContentPlaceholder": "你是…（写给 AI 的驱动指令）",
-    "skillKeyFromPath": "留空则从路径派生",
-    "skillKeyInvalid": "Key 只能含小写字母、数字与连字符",
-    "skillOptional": "可选",
-    "skillImportAction": "导入",
-    "skillCreatedToast": "技能“{{name}}”已创建",
-    "skillImportedToast": "技能“{{name}}”已导入",
-    "skillUpdatedToast": "技能“{{name}}”已保存",
-    "skillDeleteTitle": "删除技能“{{name}}”？",
-    "skillDeleteDesc": "删除后不可恢复；内置技能不可删除，只能禁用。",
-    "skillDeletedToast": "技能“{{name}}”已删除",
-    "tabJudgment": "判断介入"
+    "createFailed": "创建失败：{{message}}"
   },
   "shell": {
     "mainNav": "主导航",
@@ -5281,7 +4320,6 @@
     "pipeline": "研发生命周期",
     "collaboration": "协同与底座",
     "stageDiscovery": "需求调研",
-    "stageIntake": "需求承接",
     "stageDispatch": "派发执行",
     "stageDelivery": "交付发布",
     "stagePlanning": "规划拆解",
@@ -5300,17 +4338,12 @@
     "openDashboard": "打开仪表盘",
     "openTasks": "打开任务",
     "openBugs": "打开 Bugs",
-    "openDocuments": "打开文档",
     "openMembers": "打开成员管理",
     "openTeams": "打开团队",
-    "openAiSpace": "打开 AI 空间",
     "openAgents": "打开 Agent 管理",
-    "openAnalytics": "打开分析",
-    "openWorkflows": "打开工作流",
     "openAcceptance": "打开验收",
     "openDecisions": "打开决策收件箱",
     "openExecutions": "打开执行记录",
-    "openOffice": "打开办公室",
     "openRepositories": "打开仓库",
     "openNotifications": "打开通知",
     "openSearch": "打开搜索",
@@ -5328,7 +4361,6 @@
     "appName": "Ordo",
     "createTask": "创建任务",
     "createBug": "创建缺陷",
-    "createDoc": "创建文档",
     "createProject": "创建项目",
     "createMilestone": "创建里程碑"
   },
@@ -5358,16 +4390,6 @@
     "searchResults": "搜索结果",
     "searchHint": "输入以搜索工单/项目",
     "searching": "搜索中…",
-    "askAi": "询问 AI",
-    "askAiAbout": "按 Enter 询问 AI 助手：",
-    "aiPlaceholder": "问问 AI…",
-    "aiEmpty": "输入问题，按 Enter 获取回答",
-    "aiSendHint": "发送",
-    "aiGenerating": "生成中…",
-    "youAsked": "你问过：",
-    "aiError": "生成失败，请重试。",
-    "aiRuntimeDelegated": "已转交 CLI 同事异步执行，回答将在 AI 助手面板回流。",
-    "relatedPages": "相关页面",
     "ungrouped": "其他",
     "hintNavigate": "导航",
     "hintSelect": "选择",
@@ -5481,59 +4503,14 @@
     "noRecentSync": "暂无同步记录"
   },
   "document": {
-    "title": "文档管理",
-    "description": "管理项目文档、API规范和技术指南",
-    "columns": {
-      "title": "标题",
-      "status": "状态",
-      "category": "分类",
-      "project": "项目",
-      "id": "短 ID",
-      "updated": "更新时间"
-    },
     "tab": {
-      "new": "新建文档",
-      "edit": "编辑文档"
+      "new": "新建文档"
     },
-    "newDocument": "新建文档",
-    "totalDocuments": "总文档数",
-    "published": "已发布",
-    "reviewing": "审核中",
-    "draft": "草稿",
-    "rejected": "已拒绝",
-    "allCategories": "全部分类",
-    "allStatus": "全部状态",
-    "noDocuments": "暂无文档",
-    "noMatch": "未找到匹配的文档",
-    "noMatchDesc": "换个关键词，或清除状态 / 分类筛选再试",
-    "searchPlaceholder": "搜索文档...",
-    "publicDoc": "公共文档",
-    "createFirst": "开始创建你的第一个文档",
     "categories": {
-      "requirement": "需求文档",
-      "design": "设计文档",
-      "api": "API文档",
-      "test": "测试文档",
-      "testing": "测试文档",
-      "guide": "用户指南",
-      "custom": "自定义"
+      "test": "测试文档"
     },
     "actions": {
-      "view": "查看",
-      "edit": "编辑",
-      "delete": "删除",
-      "preview": "预览",
-      "link": "关联",
-      "versionHistory": "版本历史",
-      "more": "更多操作"
-    },
-    "loading": "正在加载文档...",
-    "loadFailed": "文档加载失败",
-    "revisionImpact": {
-      "pending": "需求已修订：{{issues}} 个关联任务、{{criteria}} 条验收标准待确认处理",
-      "goInbox": "去决策收件箱批阅",
-      "applied": "修订影响已确认：{{count}} 条验收标准已标记为待复核",
-      "dismissed": "本次需求修订影响已确认不处理"
+      "link": "关联"
     },
     "linkType": {
       "references": "引用",
@@ -5542,70 +4519,13 @@
       "implements": "实现"
     },
     "filter": {
-      "all": "全部",
-      "status": "状态",
-      "category": "分类"
-    },
-    "syncBanner": {
-      "title": "本地文件同步失败 ({{count}})",
-      "item": "{{title}} · 重试 {{attempts}} 次 · {{error}}",
-      "dismiss": "知道了",
-      "more": "...还有 {{count}} 个",
-      "close": "关闭预警"
-    },
-    "export": {
-      "label": "导出"
+      "all": "全部"
     },
     "view": {
       "list": "列表",
       "grid": "卡片",
       "cards": "卡片"
-    },
-    "deleteConfirm": {
-      "title": "删除文档",
-      "description": "确定要删除文档「{{title}}」吗？此操作不可撤销。"
-    },
-    "sectionLinks": {
-      "loadFailed": "段落任务关联加载失败，请稍后重试",
-      "noSections": "文档尚未解析出章节",
-      "noSectionsDesc": "文档解析完成后即可在这里关联段落任务"
     }
-  },
-  "linearSync": {
-    "button": "同步 Linear",
-    "syncing": "同步中…",
-    "synced": "已同步",
-    "pending": "待同步变更",
-    "error": "同步错误",
-    "neverSynced": "从未同步",
-    "conflict": "同步冲突",
-    "failedTitle": "同步失败",
-    "unknownError": "未知错误",
-    "completed": "同步完成",
-    "failed": "同步失败",
-    "fetching": "正在获取 Issue…",
-    "syncingTasks": "正在同步任务…",
-    "starting": "正在启动…",
-    "initializing": "初始化中…",
-    "current": "当前：",
-    "added": "新增：",
-    "updated": "更新：",
-    "conflicts": "冲突：",
-    "errors": "错误：",
-    "minimize": "最小化到按钮",
-    "done": "完成",
-    "cancel": "取消",
-    "log": "同步日志",
-    "logTitle": "Linear 同步日志",
-    "notLinked": "未关联 Linear",
-    "push": "推送到 Linear",
-    "pushTitle": "推送任务到 Linear？",
-    "pushDesc": "将为该任务创建 Linear Issue 并建立双向关联——本地更新会推送到 Linear，Linear 的变更也会同步回本地。",
-    "pushing": "推送中…",
-    "openInLinear": "在 Linear 中打开",
-    "syncNow": "立即同步",
-    "lastSync": "上次同步：{{time}}",
-    "syncErrorTip": "上次同步失败。点击「立即同步」重试，或到集成管理页查看集成日志。"
   },
   "contract": {
     "noWorkspace": {
@@ -5657,8 +4577,7 @@
       "conflicted": "冲突",
       "skipped_detached": "独立模式跳过",
       "missing_file": "文件缺失",
-      "aligned_with_drift": "有漂移（AI 判无害）",
-      "aiImpactTitle": "AI 漂移语义判定（advisory）：判为无害故未升级决策卡，漂移仍会持续跟踪"
+      "aligned_with_drift": "有漂移（AI 判无害）"
     },
     "result": {
       "seedTitle": "最近一次种生结果",
@@ -5668,29 +4587,6 @@
   "projectSettings": {
     "loading": "正在加载项目设置…",
     "sidebarTitle": "项目设置",
-    "ai": {
-      "title": "AI 提示词",
-      "desc": "项目级提示词，注入该项目全部派发 prompt（以「Project Instructions」段）"
-    },
-    "prompt": {
-      "title": "项目提示词",
-      "desc": "支持 Markdown；保存后下次派发生效，并同步物化到工作区 AGENTS.md 受管区块；留空即关闭注入。",
-      "placeholder": "如：技术栈约定、编码规范、领域背景……",
-      "save": "保存",
-      "revert": "撤销",
-      "saved": "项目提示词已保存",
-      "agentsSynced": "已保存并同步到 AGENTS.md",
-      "agentsUnsynced": "已保存到 Ordo（AGENTS.md 未同步：{{reason}}）",
-      "adopted": "已以 AGENTS.md 文件侧内容为准",
-      "drifted": "AGENTS.md 文件侧的受管区块与 Ordo 侧配置不一致（可能在工作区被直接修改）。",
-      "adoptFile": "以文件为准",
-      "previewPickTask": "选择示例任务预览注入效果…",
-      "previewRun": "按此任务预览",
-      "previewHint": "展示该项目任一任务的完整派发 prompt 分段（所见即所派）。",
-      "previewTitle": "派发 Prompt 预览",
-      "previewDesc": "与真实派发同源组装，共 {{chars}} 字符",
-      "previewLoading": "正在干跑组装…"
-    },
     "contract": {
       "title": "契约文件",
       "desc": "项目契约文件的绑定状态、种生与对齐管理",
@@ -5701,9 +4597,7 @@
     },
     "tabs": {
       "general": "常规",
-      "ai": "AI 提示词",
       "team": "团队",
-      "playbook": "需求剧本",
       "gitTerminal": "Git 与终端",
       "contract": "契约文件",
       "cloudSync": "云端同步",
@@ -5719,15 +4613,6 @@
       "taskCount": "{{count}} 个任务"
     },
     "playbook": {
-      "title": "需求承接剧本",
-      "unmountedTitle": "未挂载需求承接剧本",
-      "mountedDesc": "五阶段进度（只读）；访谈与闸门操作在完整页进行",
-      "unmountedDesc": "挂载后按「调研 → 澄清 → 分析 → 拆解 → 验收草案」推进需求",
-      "empty": "尚未挂载剧本，进入完整页选择模板",
-      "openFull": "打开完整剧本页",
-      "gatePending": "闸门待决",
-      "gateHint": "有闸门待决，请到决策收件箱或完整剧本页处理",
-      "skipReason": "跳过原因",
       "stageStatus": {
         "done": "已完成",
         "active": "进行中",
@@ -6079,70 +4964,22 @@
     }
   },
   "office": {
-    "title": "办公室",
-    "trust": {
-      "entry": "信任等级",
-      "title": "AI 成员信任等级",
-      "desc": "三级分级授权：等级越高，AI 可自动执行的范围越大；红线条目在任何等级都永远须人确认。点击同事卡上的等级徽标可调整。",
-      "adjustHint": "调整信任等级"
-    },
-    "handoff": {
-      "badge": "交接",
-      "gates": "治理门禁",
-      "gatePassed": "已就绪",
-      "gateBlocked": "阻断",
-      "gatePending": "校验中"
-    },
-    "totals": "{{colleagues}} 位 AI 同事 · {{working}} 人在忙 · {{needYou}} 人等你拍板 · {{blocking}} 件阻塞待决",
-    "projectFilter": "按项目过滤",
-    "allProjects": "全部项目",
     "status": {
       "needYou": "等你拍板",
-      "working": "工作中",
       "suggestions": "有建议",
       "idle": "空闲"
     },
     "executionRole": {
-      "coder": "开发",
       "reviewer": "评审",
       "pm": "项目经理",
       "qa": "测试",
       "general": "通用"
     },
     "acceptability": {
-      "available": "可接活",
       "busy": "趋于饱和",
       "saturated": "已满载"
     },
-    "card": {
-      "blockingTitle": "有阻塞待决需要你处理",
-      "noActiveRun": "暂无进行中的执行",
-      "lastRun": "最近执行 {{time}}",
-      "neverRun": "从未执行",
-      "viaProvider": "经 {{provider}} 派发",
-      "capacity": "在途执行 {{active}}/{{limit}}",
-      "weeklyUsage": "本周 {{tokens}} tokens · ${{cost}}",
-      "budgetUsage": "预算已用 {{pct}}%",
-      "decisions": "待决：{{blocking}} 阻塞 · {{advisory}} 建议",
-      "detail": "详情",
-      "chat": "开聊",
-      "chatDraft": "我想了解 {{name}} 当前的工作进展和手头的执行。"
-    },
-    "empty": {
-      "title": "办公室还没有 AI 同事",
-      "hint": "到「成员」页创建 AI 成员并绑定到项目，他就会出现在这间办公室里。"
-    },
     "collaboration": {
-      "title": "接口协作",
-      "subtitle": "{{n}} 张协作卡",
-      "empty": "暂无协作卡。前端 AI 需要新端点时会在这里发起接口协作卡。",
-      "rounds": "澄清 {{n}} 轮",
-      "verify": "验证通过",
-      "reject": "打回",
-      "cancel": "取消",
-      "toDecisions": "去决策收件箱",
-      "payload": "结构化负载",
-      "timeline": "流转日志",
       "status": {
         "requested": "待答复",
         "committed": "已承诺",
@@ -6156,27 +4993,13 @@
     }
   },
   "memory": {
-    "title": "记忆档案",
-    "description": "AI 同事的应用侧长期记忆（偏好/结论/纪要）。真相在数据库，模型只读；这里是人可翻查、修正、钉住与遗忘的地方。",
-    "scopeFilter": "记忆作用域",
-    "scopeGlobal": "全局档案",
-    "scopeProject": "项目记忆",
-    "showArchived": "显示已归档",
-    "pinned": "已钉住",
-    "confidence": "置信度 {{pct}}%",
-    "hits": "命中 {{n}} 次",
-    "pin": "钉住（不参与衰减）",
-    "unpin": "取消钉住",
-    "archive": "归档（不再注入，证据可查）",
-    "empty": "这个作用域还没有记忆。与 AI 同事多聊几次，消化器会自动沉淀纪要与偏好。",
     "type": {
       "preference": "偏好",
       "conclusion": "结论",
       "summary": "纪要",
       "relationship": "关系",
       "capability": "能力"
-    },
-    "atomsList": "记忆原子"
+    }
   },
   "viewDisplay": {
     "title": "显示配置",
@@ -6186,7 +5009,6 @@
       "board": "看板",
       "gantt": "甘特图",
       "table": "表格",
-      "grid": "卡片",
       "cards": "卡片"
     },
     "sections": {
@@ -6266,7 +5088,6 @@
   },
   "trust": {
     "unrated": "未评估",
-    "unratedDesc": "尚未设定信任等级",
     "tier1": {
       "name": "观察者",
       "desc": "只能读取上下文、给出建议，所有写操作都须人确认后执行",
@@ -6288,350 +5109,38 @@
       "allow2": "自动提交代码与创建 Pull Request",
       "allow3": "关键结果仍由人审查把关"
     },
-    "delegationTitle": "该等级 AI 可自动做什么",
-    "redlineTitle": "红线：任何等级都必须由人确认",
-    "redlinePublish": "发布 / 发版",
-    "redlineDelete": "删除数据",
-    "redlineSpending": "花钱（订阅 / API 计费）",
-    "redlineMembers": "成员与权限变更",
-    "redlineNote": "红线操作在任何等级都永远须人确认，等级只决定常规工作的放权范围。",
-    "currentTier": "当前等级",
-    "adjustTitle": "调整信任——{{name}}",
-    "adjustDesc": "选择该 AI 成员的信任等级；等级决定其可自动执行的范围。",
-    "adjustSaved": "信任等级已更新",
-    "adjustFailed": "信任等级更新失败"
+    "currentTier": "当前等级"
   },
   "promptEditor": {
     "empty": "暂无内容",
     "metaStats": "{{chars}} 字符 · 约 {{tokens}} tokens",
-    "injectionOn": "提示词已启用",
-    "injectionOff": "提示词已停用",
-    "resizeHandle": "拖动调整编辑器高度",
-    "draft": "AI 起草",
-    "draftTitle": "AI 起草对照",
-    "draftDesc": "左侧为当前内容，右侧为 AI 草稿；点「采用」才会写入编辑框，保存仍由你手动确认。",
-    "draftCurrent": "当前内容",
-    "draftSuggestion": "AI 草稿",
-    "draftLoading": "正在生成草稿…",
-    "draftFailed": "草稿生成失败，可重试",
-    "draftEmpty": "AI 没有给出草稿（可能信息不足）",
-    "draftRegenerate": "重新生成",
-    "draftApply": "采用草稿"
-  },
-  "prompt": {
-    "sections": {
-      "system": "系统规范",
-      "executor": "执行者（角色+个人）",
-      "team": "团队规则",
-      "project": "项目提示词",
-      "task": "任务提示词",
-      "skills": "项目技能",
-      "taskBody": "任务本体",
-      "context": "上下文 JSON",
-      "closing": "固定结尾",
-      "unknown": "未知段"
-    },
-    "templatePicker": {
-      "title": "从模板选用",
-      "desc": "选中模板会按任务事实插值预览；「采用」写入编辑框，保存仍由你手动确认。",
-      "empty": "暂无该类型模板",
-      "builtin": "内置",
-      "preview": "插值预览",
-      "previewing": "正在插值预览…",
-      "missingVars": "以下变量暂无事实来源，已保留占位，派发时仍会如实标注：{{vars}}",
-      "cancel": "取消",
-      "apply": "采用"
-    },
-    "templateEditor": {
-      "createTitle": "新建提示词模板",
-      "editTitle": "编辑模板",
-      "desc": "模板正文支持 {{issue.title}}、{{issue.acceptanceItems}} 等变量，注入时按当单事实自动插值。",
-      "namePlaceholder": "模板名称",
-      "descPlaceholder": "用途说明（可选）",
-      "bodyPlaceholder": "模板正文（Markdown）",
-      "variableHint": "可用变量：issue.title / issue.description / issue.priority / issue.acceptanceItems / project.name / today 等；缺失变量保留占位不静默清空。",
-      "untitled": "未命名模板",
-      "cancel": "取消",
-      "save": "保存模板"
-    },
-    "target": {
-      "task": "任务级",
-      "project": "项目级",
-      "role": "角色级",
-      "member": "成员级"
-    }
+    "resizeHandle": "拖动调整编辑器高度"
   },
   "prompts": {
-    "toggles": {
-      "title": "提示词注入开关",
-      "desc": "控制派发 prompt 注入哪些段落，变更下次派发生效；全部关闭时仍会以最小任务提示词派发，不阻断执行。"
-    },
     "toggle": {
-      "system": "系统规范",
       "systemDesc": "内置 Ordo 协作基线与汇报规范（只读资产，随版本升级）",
-      "project": "项目提示词",
       "projectDesc": "项目级指令，在项目设置中编辑（保存后同步到工作区 AGENTS.md）",
-      "executor": "执行者（角色+个人）",
       "executorDesc": "角色共享约定与成员个人提示词合并为一个执行者段（含思考强度）",
-      "role": "角色提示",
       "roleDesc": "项目角色 promptHint（## Your Role 段）",
-      "team": "团队规则",
       "teamDesc": "派发成员所在活跃团队的 teamPrompt（## Team Rules 段）",
-      "member": "成员个人提示词",
       "memberDesc": "成员 personalPrompt 与思考强度",
-      "task": "任务提示词",
       "taskDesc": "工单级自定义提示词，在任务详情编辑（## Task Instructions 段）",
       "taskBody": "任务本体",
       "taskBodyDesc": "任务标题与描述（派发最小载荷，不受开关控制）",
-      "skills": "项目技能",
       "skillsDesc": "已启用技能段（同时受项目级技能开关叠加控制）",
-      "context": "上下文 JSON",
       "contextDesc": "任务执行上下文包（工单事实、验收标准、关联数据）"
     },
-    "usage": {
-      "title": "注入率统计",
-      "desc": "最近执行的真实派发载荷按段统计——写的提示词有没有生效、花了多少字符，一眼看清。",
-      "empty": "还没有可统计的派发记录",
-      "emptyDesc": "派发一次任务后，这里会展示各段实际注入率与字符开销。",
-      "sample": "基于最近 {{count}} 条派发 · 平均整条 {{chars}} 字符",
-      "row": "{{ratio}}% · 均 {{chars}} 字"
-    },
-    "system": {
-      "title": "系统提示词",
-      "desc": "内置提示词，规范 AI agent 对 Ordo 的理解与协作行为。只读：升级随版本发布，不提供人工修改通道。",
-      "builtin": "内置",
-      "empty": "暂无系统提示词",
-      "charCount": "{{count}} 字符"
-    },
-    "templates": {
-      "title": "提示词模板库",
-      "desc": "可复用的提示词资产：内置模板随版本发布（只读，可复制为自定义），自定义模板在此维护。",
-      "hint": "任务/项目提示词编辑处可就地选用模板；任务级模板支持按工单事实插值。",
-      "create": "新建模板",
-      "empty": "暂无模板",
-      "builtin": "内置",
-      "edit": "编辑",
-      "duplicate": "复制为自定义"
-    },
     "where": {
-      "title": "分层提示词编辑入口",
-      "desc": "系统级在此只读查看，其余层级在各管理面编辑",
-      "project": "项目提示词 — 项目设置 → AI 提示词（保存后同步 AGENTS.md）",
-      "task": "任务提示词 — 任务详情右栏 → 任务提示词（支持模板选用与 AI 起草）",
-      "executor": "执行者提示词 — 成员资料（个人补充）+ 角色管理（共享约定）",
       "role": "角色提示 — 工作区设置 → 角色管理 → 编辑角色",
       "member": "成员个人提示词 — 团队成员资料（既有入口）"
-    }
-  },
-  "onboarding": {
-    "steps": {
-      "welcome": {
-        "title": "欢迎",
-        "description": "了解 Ordo 的核心功能"
-      },
-      "workspaceRoot": {
-        "title": "工作目录",
-        "description": "设置 AI 同事执行任务的工作目录"
-      },
-      "environment": {
-        "title": "环境检查",
-        "description": "检测本机基础环境是否就绪"
-      },
-      "createProject": {
-        "title": "创建项目",
-        "description": "建立您的第一个项目"
-      },
-      "connectRepository": {
-        "title": "连接仓库",
-        "description": "关联 Git 仓库"
-      },
-      "configureAi": {
-        "title": "配置 AI",
-        "description": "连接 AI 模型服务"
-      },
-      "complete": {
-        "title": "完成设置",
-        "description": "开始使用 Ordo"
-      }
-    },
-    "common": {
-      "skip": "跳过",
-      "next": "下一步",
-      "prev": "上一步",
-      "escClose": "按 ESC 关闭"
-    },
-    "skipConfirm": {
-      "title": "跳过配置 AI？",
-      "body": "内置 AI 是 AI 助理对话、AI 起草、需求评估等智能能力的前提。跳过后这些功能将不可用；你随时可以在「设置 → AI 管理」补配，应用也会持续提醒。",
-      "confirm": "仍要跳过",
-      "cancel": "继续配置"
-    },
-    "rail": {
-      "title": "初始设置",
-      "subtitle": "全部步骤均可跳过",
-      "navAria": "引导步骤导航"
-    },
-    "environment": {
-      "heading": "检查本地基础环境",
-      "description": "检测 AI 同事干活所需的工具是否就绪。Ordo 只做检测与指引，不会替你安装任何东西。",
-      "recheck": "重新检测",
-      "checking": "检测中…",
-      "toolCount": "共 {{count}} 项",
-      "installed": "已就绪",
-      "notInstalled": "未检测到",
-      "unknown": "检测失败",
-      "requiresNode": "需要先安装 Node.js",
-      "copy": "复制",
-      "copied": "已复制",
-      "officialSite": "官方下载",
-      "installHint": "复制命令到终端执行即可；安装后可能需要重启 Ordo 才能识别新装的命令行工具。环境也可以稍后再配，不影响继续使用。",
-      "install": "一键安装",
-      "installing": "安装中…",
-      "installFailed": "安装失败"
-    },
-    "welcome": {
-      "title": "欢迎使用 Ordo",
-      "subtitle": "AI 驱动的项目管理平台，让团队协作更高效",
-      "features": {
-        "projects": {
-          "title": "项目与任务",
-          "description": "创建项目、管理工单，进度一目了然"
-        },
-        "git": {
-          "title": "Git 集成",
-          "description": "连接仓库，跟踪分支与提交"
-        },
-        "ai": {
-          "title": "AI 同事",
-          "description": "接任务、写代码、交验收证据"
-        },
-        "governance": {
-          "title": "治理闭环",
-          "description": "AI 代写方案，您只需确认把关"
-        },
-        "dataSafety": {
-          "title": "数据安全",
-          "description": "数据都在您自己的电脑上，设置页支持备份与恢复"
-        }
-      },
-      "aiIntro": {
-        "title": "认识您的 AI 同事",
-        "body": "Ordo 内置 AI 同事可以像团队成员一样接任务、写代码、提交验收证据；所有执行都在验收门禁与您的审批之下进行——AI 负责干活，您负责决策。后续步骤中配置好 AI 服务即可启用。"
-      },
-      "durationHint": "完成初始设置需要约 3 分钟，您随时可以跳过不感兴趣的部分",
-      "later": "稍后设置",
-      "start": "开始设置"
-    },
-    "workspaceRoot": {
-      "heading": "配置工作目录",
-      "description": "AI 同事将在这些目录内读写代码、执行命令",
-      "hint": "选择一个存放项目代码的文件夹。您可以稍后在「设置 → 运行时」中随时修改。",
-      "removeAria": "移除 {{root}}",
-      "choose": "选择目录",
-      "choosing": "选择中...",
-      "chooseDialogTitle": "选择 AI 执行的工作目录",
-      "webHint": "工作目录由 AI 运行时（守护进程）注册提供。Web 模式下此处只读展示在线运行时的工作目录；调整请到守护进程配置或「设置 → 运行时」。",
-      "webRegistered": "当前在线运行时的工作目录",
-      "webEmpty": "尚未检测到在线的 AI 运行时。工作目录跟随运行时注册与各项目的工作区设置——这一步可以先跳过，不影响继续使用。"
-    },
-    "createProject": {
-      "heading": "创建您的第一个项目",
-      "description": "项目是您管理任务、成员和目标的容器",
-      "nameLabel": "项目名称",
-      "namePlaceholder": "例如：我的项目",
-      "descriptionLabel": "项目描述",
-      "descriptionPlaceholder": "简要描述项目目标和范围...",
-      "typeLabel": "项目类型",
-      "type": {
-        "team": "团队",
-        "personal": "个人",
-        "enterprise": "企业"
-      },
-      "creating": "创建中...",
-      "submit": "创建项目"
-    },
-    "connectRepository": {
-      "heading": "连接 Git 仓库",
-      "description": "关联您的代码仓库，跟踪代码变更和分支",
-      "bind": "绑定仓库",
-      "bindAnother": "再绑定一个仓库",
-      "bindHint": "填写仓库信息后，AI 同事即可在该仓库内读写代码与提交。支持 GitHub、GitLab、Gitee 与本地仓库。",
-      "noProjectHint": "先在上一步创建项目，即可在这里直接绑定仓库；也可以先跳过——进入 Ordo 后在项目内随时绑定，不影响使用。"
-    },
-    "configureAi": {
-      "heading": "配置 AI 模型",
-      "description": "连接 AI 服务，启用智能辅助",
-      "quick": {
-        "providerLabel": "选择模型服务",
-        "loading": "正在加载模型服务…",
-        "configured": "已配置 Key",
-        "notConfigured": "未配置",
-        "apiKeyLabel": "API Key",
-        "apiKeyPlaceholder": "粘贴 API Key（仅保存在本机工作区）",
-        "baseUrlLabel": "接入点 Base URL（可选）",
-        "baseUrlPlaceholder": "留空使用厂家默认接入点",
-        "testAndSave": "测试并保存为主 AI",
-        "testing": "正在测试连接…",
-        "testPassed": "连接成功",
-        "testFailed": "测试未通过，请检查 Key 与接入点",
-        "modelsFound": "连接成功，检测到 {{count}} 个可用模型，已将第一个设为主 AI",
-        "savedToast": "{{name}} 已保存并设为主 AI",
-        "defaultModelFailed": "Key 已保存，但主 AI 设置未成功——可在「设置 → AI 管理」中补设",
-        "agentCreateFailed": "Key 已保存，但默认 AI 员工创建未成功——可稍后到「成员」页手动创建",
-        "hint": "选择一家模型服务并填入 API Key，测试通过后会自动保存并设为主 AI（内置模型）。此后可随时在「设置 → AI 管理」中调整多槽位、模型清单与端点——此步可以先跳过。"
-      },
-      "agentDefaults": {
-        "displayName": "AI 助手",
-        "title": "通用 AI 执行者"
-      }
-    },
-    "complete": {
-      "heading": "设置完成！",
-      "subtitle": "工作区已经建好了。下一步建议先花 90 秒看一遍这条管道怎么干活",
-      "projectReady": {
-        "title": "项目空间已就绪",
-        "description": "随时创建项目，管理任务、文档与成员"
-      },
-      "repoReady": {
-        "title": "代码仓库可随时连接",
-        "description": "连接后开始跟踪代码变更和分支"
-      },
-      "aiReady": {
-        "title": "AI 同事整装待发",
-        "description": "在「设置 → AI 管理」配置模型后即可执行任务"
-      },
-      "aiReadiness": {
-        "backToStep": "回到上一步配置",
-        "checking": "正在检测内置 AI 状态…",
-        "cannotConfirm": "暂时无法确认 AI 配置状态"
-      },
-      "inboxHint": {
-        "title": "第一站：通知中心",
-        "description": "AI 完成工作后会发来合入提议，您确认后才会真正生效——去通知中心看看 AI 的合入提议，这是您的第一个确认时刻"
-      },
-      "createAgent": {
-        "title": "创建你的第一个 AI 员工",
-        "description": "刚才跳过了模型配置——没有 AI 员工就无法给 AI 派活。点击前往成员页创建，之后可再回「设置 → AI 管理」补配模型"
-      },
-      "watchReplay": "先看一遍它怎么干活（90 秒 · 不需要配置模型）",
-      "enterApp": "直接进入 Ordo",
-      "viewDocs": "查看文档"
     }
   },
   "aiJudge": {
     "advisoryTooltip": "AI 快速判断 · 仅辅助参考，不改变判定权",
     "lowConfidence": "低置信",
     "estimatedProbability": "AI 预估",
-    "matrixTitle": "场景介入矩阵",
-    "matrixDescOn": "每个场景独立开关：关闭后该位置不再出现 AI 判断（静默回落规则行为）；默认全部跟随总开关",
-    "matrixDescOff": "总开关未启用——以下开关暂不生效，启用总开关后按此矩阵介入",
-    "logsTitle": "判定记录",
-    "logsDesc": "全部判断场景的判定流水，按时间倒序分页——结论与置信度可审计",
-    "logsFilterAll": "全部",
-    "logsEmpty": "暂无判定记录——启用通道并在对应业务动作触发后可见",
     "scenario": {
       "approval_risk": {
-        "name": "审批风险定级",
         "desc": "AI 执行审批创建时"
       },
       "evidence_precheck": {
@@ -6647,7 +5156,6 @@
         "desc": "拆解评估（快筛档）"
       },
       "contract_drift": {
-        "name": "契约漂移判定",
         "desc": "契约对齐检查检出漂移时"
       },
       "trust_evaluation": {
@@ -6683,7 +5191,6 @@
         "desc": "完整性审计覆盖检查"
       }
     },
-    "quickMode": "JEV 快筛",
     "estimateAction": "AI 预估",
     "estimateHint": "按当前证据状态逐条预估标准达成概率（AI 快速判断，仅辅助参考）",
     "completionTypeMismatch": "AI 认为完成形态应为 {{type}}",
@@ -6767,8 +5274,6 @@
       "lineage": "溯源",
       "issue": "归属工单",
       "execution": "来源执行",
-      "document": "文档",
-      "openDocument": "打开文档",
       "lineageEmpty": "人工上传产物",
       "name": "名称"
     },

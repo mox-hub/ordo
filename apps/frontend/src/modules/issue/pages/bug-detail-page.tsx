@@ -60,7 +60,6 @@ import { formatDate } from '@/lib/format';
 import { useTabs } from '@/shared/tabs/tabs-context';
 import { useDebouncedCallback } from '@/shared/hooks/use-debounced-callback';
 import { useEntityNavigation } from '@/shared/hooks/use-entity-navigation';
-import { LinkedDocsPanel } from '../components/linked-docs-panel';
 import { ArtifactSection } from '@/shared/components/artifact/artifact-section';
 import { IssueDetailHeading } from '../components/issue-detail-heading';
 import { ActivityFeed } from '@/modules/activity';
@@ -496,8 +495,6 @@ export function BugDetailPage() {
             </PropertyRow>
           </PropsCard>
 
-          {/* Linked documents（与 Properties 同一套 SidebarPanel 形态） */}
-          <LinkedDocsPanel issueId={bugId} />
           </>
         }
       />

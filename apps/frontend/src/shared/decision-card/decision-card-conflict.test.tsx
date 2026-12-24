@@ -73,6 +73,7 @@ describe('DecisionCard contract_conflict（契约冲突卡）', () => {
       level: vi.fn(() => 'detailed' as never),
       feedback: vi.fn().mockResolvedValue(undefined),
       isLoading: false,
+      learnable: false,
     });
   });
 

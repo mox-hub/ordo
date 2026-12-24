@@ -1,7 +1,8 @@
 /**
- * MCP Server / CLI Provider API
+ * MCP Server 接入 API
  *
- * 与后端 apps/server/src/modules/cli-provider/ 对应的 REST API
+ * 与后端 apps/server/src/modules/mcp-server/ 对应的 REST API。
+ * CLI 服务商（cli-provider）配置接口随派发链退役（ADR-023，2026-12）。
  */
 
 import { api } from '@/infrastructure/api-client';
@@ -11,32 +12,6 @@ import type { RequestBodyOf } from '@/infrastructure/api-client/contract';
  * 请求体类型单源于 openapi 契约（components.schemas 的 SaveMcpServerDto，
  * create/update 共用；env/headers 现为 string 值的开放键值对象）。
  */
-
-export const CLI_PROVIDER_IDS = ['claude-code', 'codex', 'zcode', 'opencode'] as const;
-export type CliProviderId = (typeof CLI_PROVIDER_IDS)[number];
-
-export interface CliProviderStatus {
-  providerId: CliProviderId;
-  available: boolean;
-  version?: string;
-  error?: string;
-  commandPath: string;
-  configuredPath?: string;
-  model?: string;
-  env?: Record<string, string>;
-  allowedTools?: string[];
-  enabled: boolean;
-  lastDetectedAt?: string;
-  metadata?: Record<string, unknown>;
-}
-
-export interface CliProvidersResponse {
-  providers: CliProviderStatus[];
-  defaultProvider: CliProviderId | null;
-}
-
-export type ConfigureCliProviderRequest =
-  RequestBodyOf<'CliProviderController_configureProvider'>;
 
 // ── 外部 MCP Server 接入（/mcp/servers）────────────────────────────────────
 
@@ -69,28 +44,6 @@ export type SaveMcpServerRequest =
   RequestBodyOf<'McpServersController_createServer'>;
 
 export const mcpServersApi = {
-  /** List all CLI providers with status */
-  listCliProviders: () =>
-    api.get<CliProvidersResponse>('/cli-providers'),
-
-  /** Force re-detection of all providers on the server */
-  detectCliProviders: () =>
-    api.post<{ providers: CliProviderStatus[] }>('/cli-providers/detect'),
-
-  /** Health check single provider */
-  healthCheckCliProvider: (providerId: CliProviderId) =>
-    api.get<CliProviderStatus>(`/cli-providers/${providerId}/health`),
-
-  /** Update (upsert) provider config */
-  configureCliProvider: (
-    providerId: CliProviderId,
-    data: ConfigureCliProviderRequest,
-  ) => api.put<CliProviderStatus>(`/cli-providers/${providerId}`, data),
-
-  /** Delete provider config (reset to built-in defaults) */
-  deleteCliProvider: (providerId: CliProviderId) =>
-    api.delete<{ success: boolean }>(`/cli-providers/${providerId}`),
-
   /** Get MCP server status */
   getMcpStatus: () =>
     api.get<{
@@ -125,18 +78,4 @@ export const mcpServersApi = {
   /** Probe all enabled MCP servers in parallel */
   refreshAllMcpServers: () =>
     api.post<{ servers: McpServerStatus[] }>('/mcp/servers/refresh-all'),
-};
-
-export const PROVIDER_DISPLAY_NAMES: Record<CliProviderId, string> = {
-  'claude-code': 'Claude Code',
-  codex: 'Codex',
-  zcode: 'ZCode',
-  opencode: 'OpenCode',
-};
-
-export const PROVIDER_DESCRIPTIONS: Record<CliProviderId, string> = {
-  'claude-code': 'Anthropic Claude Code CLI',
-  codex: 'OpenAI Codex CLI',
-  zcode: 'ZCode Local Agent',
-  opencode: 'OpenCode Coding Agent (anomalyco)',
 };

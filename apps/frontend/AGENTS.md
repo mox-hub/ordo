@@ -3,13 +3,13 @@
 > **适用范围**：`apps/frontend`（React 19 + Vite + TypeScript）
 > **设计宪法（最高依据）**：`docs/design/PRINCIPLES.md`——**本文件不承载任何设计规则**（§3 为纯指针），样式规则一律以宪法为准；两者冲突时不静默覆盖，须提交 PR 删除冲突段落。按宪法《版本号规则》，此处**不抄写宪法版本号**。
 > **组件索引**：`COMPONENTS.md`（开发第一入口）
-> **版本**：v1.5（2026-09-27：§3「已知缺口」表由**三族**收为**两族**——圆角已由宪法 §4.5 覆盖，表内改为指向该节；§6.1 移除 `components/ui/README.md` 引用（该文件已删，组件索引单点收敛到 `COMPONENTS.md`）；v1.4 同日：§3 由「宪法摘要」改为**纯指针**（摘要会随宪法静默过期）、删 `src/templates/` 失效引用、删 `src/lib/design-tokens.ts` 空壳引用、页面开发流程改「同域最近似页面 + §6.2 骨架约定」；v1.3 同日：字阶/字重/行高/动效/阴影全面语义 token 化并配 `lint:spacing` 机器强制，主题归一为 `default` 单套；v1.2 2026-08：Tailwind v4 @theme + shadcn CLI 官方管理 + base-ui 唯一基线，radix 清零）
+> **版本**：v1.6（2026-12-23，ADR-023「Agent 干活，Ordo 管账」定位重审：平台无内置 AI、执行侧经 MCP 接入；§1 定位行、§2 目录树（shared 22 子目录、components 含 raw/semantic/registry.ts）、§5/§6.1/§6.2/§7 画廊引用改注册表对账、§6.5 设计系统预览页退役、§6.6 delivery 退役、§6.7 历史页存档；v1.5（2026-09-27：§3「已知缺口」表由**三族**收为**两族**——圆角已由宪法 §4.5 覆盖，表内改为指向该节；§6.1 移除 `components/ui/README.md` 引用（该文件已删，组件索引单点收敛到 `COMPONENTS.md`）；v1.4 同日：§3 由「宪法摘要」改为**纯指针**（摘要会随宪法静默过期）、删 `src/templates/` 失效引用、删 `src/lib/design-tokens.ts` 空壳引用、页面开发流程改「同域最近似页面 + §6.2 骨架约定」；v1.3 同日：字阶/字重/行高/动效/阴影全面语义 token 化并配 `lint:spacing` 机器强制，主题归一为 `default` 单套；v1.2 2026-08：Tailwind v4 @theme + shadcn CLI 官方管理 + base-ui 唯一基线，radix 清零）
 
 ---
 
 ## 1. 项目整体介绍
 
-Ordo 是一个 AI 驱动的项目管理工具。前端为单页应用（SPA），采用 **React 19 + Vite 7 + TypeScript 5 + TailwindCSS 4**，UI 组件为 **shadcn/ui 官方配方（base-ui 原语）+ 产品自研组件** 构建。
+Ordo 是**异构编程 agent 的工程账本与验收台**（「Agent 干活，Ordo 管账」，ADR-023）。前端为单页应用（SPA），采用 **React 19 + Vite 7 + TypeScript 5 + TailwindCSS 4**，UI 组件为 **shadcn/ui 官方配方（base-ui 原语）+ 产品自研组件** 构建；平台无内置 AI，执行侧由外部编程 agent 经 MCP 接入。
 
 ### 技术栈
 
@@ -42,6 +42,9 @@ apps/frontend/
 │   │   └── router.tsx              # 路由表（/boot /login /app/* 等）
 │   ├── components/
 │   │   ├── ui/                     # ★ 基础组件库（shadcn 官方 base-ui 配方 + 产品自研）
+│   │   ├── raw/                    # 无样式原语（raw-button/raw-input/raw-select）
+│   │   ├── semantic/               # 语义组件
+│   │   ├── registry.ts             # ★ 组件注册表（五态治理账本；ADR-023 后画廊退役，对账真相）
 │   │   ├── brand/                  # 品牌 Logo
 │   │   └── icons/                  # 自定义图标
 │   ├── shared/
@@ -52,8 +55,7 @@ apps/frontend/
 │   │   ├── confirm/                # 确认对话框
 │   │   ├── tabs/                   # 多标签页上下文
 │   │   ├── filters/                # 筛选状态适配
-│   │   ├── mdx/                    # MDX 渲染相关
-│   │   └── lib/                    # 共享工具
+│   │   └── lib/                    # 共享工具（22 个子目录；原 mdx/、ai/、ai-providers/、ai-slot/、prompt/、runtime/ 已随 ADR-023 退役）
 │   ├── modules/                    # ★ 业务模块（每个模块自包含）
 │   │   └── {module}/
 │   │       ├── api/                # TanStack Query 客户端
@@ -69,7 +71,7 @@ apps/frontend/
 │   └── index.css                   # ★ 全局样式 + 主题变量 + @theme token（统一调整只改这里）
 ├── scripts/                            # 设计门禁脚本（逐项说明见 §6.4）
 │   ├── check-spacing-governance.mjs    # 刻度类：字阶/间距/行高/字重/动效/阴影（含注释感知扫描）
-│   ├── check-palette.mjs               # 原生色板类 + Loader2 直用 + ai-surface 内联裸色
+│   ├── check-palette.mjs               # 原生色板类 + Loader2 直用（原 ai-surface 内联裸色检查随该模块退役）
 │   ├── check-semantic-classes.mjs      # 语义类白名单对账
 │   ├── check-tailwind-arbitrary.mjs    # 禁任意值（白名单制）
 │   ├── check-component-registry.mjs    # 组件登记对账（COMPONENTS.md）
@@ -178,7 +180,7 @@ apps/frontend/
    - **先在 `COMPONENTS.md` 登记**（引用格式 `ui/<文件名>.tsx`，`pnpm lint:registry` 强制对账）；
    - 放置到 `components/ui/`（通用）或 `modules/{module}/components/`（领域）；
    - 基于 @base-ui/react 原语构建（禁止引入 radix），导出 `cn` 合并的 className；
-   - 在 `src/modules/design-system/pages/design-system-page.tsx` 中补充展示用例；
+   - 同步更新组件注册表 `src/components/registry.ts`（ADR-023 起画廊退役，注册表与 `COMPONENTS.md` 对账为准，不再要求画廊展示用例）；
    - 遵循宪法 §5 的语义 token 规则（`lint:semantic` / `lint:palette` 强制）。
 4. **禁止**：
    - 页面中直接写裸 `<button>`/`<input>`/`<table>`（用 Button/Input/Table 组件）；
@@ -193,7 +195,7 @@ apps/frontend/
 ### 6.1 新增/修改组件
 
 - 先查 `COMPONENTS.md` 组件索引确认是否已有组件。
-- 修改基础组件默认样式会全局生效：改前评估所有调用点（可用 `Select-String` 全仓搜索），并在 Design System 页面验证。
+- 修改基础组件默认样式会全局生效：改前评估所有调用点（可用 `Select-String` 全仓搜索），并在组件注册表（`src/components/registry.ts`）与 `COMPONENTS.md` 中保持登记一致（原「Design System 页面验证」已随画廊退役，ADR-023）。
 - 保留扩展变体：refer 对齐只调整默认样式，业务侧新增的 variant（如 `danger`、`warning`、`size="xs"`）不得删除。
 
 ### 6.2 页面结构约定（骨架与装配）
@@ -221,9 +223,9 @@ export function MyPage() {
 }
 ```
 
-> PageHeader 规则：单行高度，无 `description` 副标题；操作按钮一律用 `HeaderActionButton`（正圆形仅图标，hover 展开胶囊，见 `/app/design-system#page-header`），不要放普通文本 Button。
+> PageHeader 规则：单行高度，无 `description` 副标题；操作按钮一律用 `HeaderActionButton`（正圆形仅图标，hover 展开胶囊；原演示路由 `/app/design-system#page-header` 已随画廊退役，ADR-023），不要放普通文本 Button。
 
-列表页在 PageHeader 之下使用 `ToolbarRow`（见 `/app/design-system#toolbar`）：
+列表页在 PageHeader 之下使用 `ToolbarRow`：
 
 ```tsx
 import { ToolbarRow, useToolbarViews } from '@/components/ui/toolbar-row'
@@ -245,9 +247,9 @@ useEffect(() => { toolbar.updateActiveSnapshot({ ...当前全部相关状态 }) 
 />
 ```
 
-> ToolbarRow 规则：自身**无上下分界线**（单行）；不放搜索框（搜索在筛选下拉内）；左侧视图胶囊由 `useToolbarViews` 持久化管理；居中样式切换用 `SegmentedControl variant="rect"`（delivery 风格圆角矩形滑块）；右侧按钮组复用 HeaderActionButton（默认 筛选/显示/下载 三个下拉按钮，`badge` 显示筛选数量红点角标）。
+> ToolbarRow 规则：自身**无上下分界线**（单行）；不放搜索框（搜索在筛选下拉内）；左侧视图胶囊由 `useToolbarViews` 持久化管理；居中样式切换用 `SegmentedControl variant="rect"`（圆角矩形滑块）；右侧按钮组复用 HeaderActionButton（默认 筛选/显示/下载 三个下拉按钮，`badge` 显示筛选数量红点角标）。
 
-二级子页面（详情页）用 `SubPageToolbar`（见 `/app/design-system#sub-page-toolbar`）放在 PageHeader 之上：
+二级子页面（详情页）用 `SubPageToolbar` 放在 PageHeader 之上：
 
 ```tsx
 import { SubPageToolbar } from '@/components/ui/sub-page-toolbar'
@@ -276,7 +278,7 @@ import { SubPageToolbar } from '@/components/ui/sub-page-toolbar'
 ```bash
 pnpm --filter frontend lint                 # 全部设计门禁 + eslint（下方逐项）
 pnpm --filter frontend lint:spacing         # 刻度类：字阶/间距/行高/字重/动效/阴影
-pnpm --filter frontend lint:palette         # 原生色板类 + Loader2 直用 + ai-surface 内联裸色
+pnpm --filter frontend lint:palette         # 原生色板类 + Loader2 直用
 pnpm --filter frontend lint:semantic        # 语义类白名单对账
 pnpm --filter frontend lint:tokens          # 禁任意值（白名单制）
 pnpm --filter frontend lint:registry        # 组件登记对账（COMPONENTS.md）
@@ -289,11 +291,9 @@ pnpm --filter frontend test -- --run        # 单测
 
 > `lint:undefined` **依赖构建产物**（比对「源码里写了什么」与「CSS 里生成了什么」），必须先 `build` 才有意义；CI 已排在 build 之后（`.github/workflows/quality-gate.yml` 的 `test-frontend`）。它专抓「类名合法但 Tailwind 没生成」这类静默失效（`--duration-*` 命名空间错写即由它兜底）。
 
-### 6.5 设计系统预览页
+### 6.5 设计系统预览页（已退役）
 
-- 路由 `/app/design-system`，**仅 `import.meta.env.DEV` 注册**（生产不打包）。
-- 页面：`src/modules/design-system/pages/design-system-page.tsx`，纯前端渲染，覆盖颜色/字体/间距/圆角/阴影/按钮/卡片/表单/表格/弹窗等全部核心组件。
-- 新组件必须在此页补充展示，用于验证复用效果与样式还原质量。
+> **退役注记（2026-12-22，ADR-023）**：原 §6.5「设计系统预览页」（路由 `/app/design-system`，`modules/design-system`）已随画廊退役删除——路由、页面与画廊覆盖率门禁均不复存在；组件准入对账以 `src/components/registry.ts`（五态治理账本）与 `COMPONENTS.md` 为准。
 
 ### 6.6 与 refer 的差异约定（已与产品确认）
 
@@ -303,16 +303,13 @@ pnpm --filter frontend test -- --run        # 单测
 | 默认主题 | `default`（唯一预设；原 `figma` 已随主题归一删除） |
 | Badge/Card/Input/PageHeader | 默认样式已对齐 refer，保留扩展变体 |
 | 改名/废弃页面（Git/GlobalTeam/Plugins/Terminal） | 保留现有路由映射，不新增 mock 页 |
-| 缺失页面（Delivery/Metadata） | ✅ Delivery 已还原为 dev-only 页面（`/app/delivery`）；Metadata 内容已并入设置页（`/app/settings`），`modules/metadata` 已于 2026-08 清理删除 |
+| 缺失页面（Delivery/Metadata） | ⚠️ **ADR-023（2026-12-22）修订**：`modules/delivery`（dev-only 交付树）已随定位重审退役删除；Metadata 内容仍并入设置页（`/app/settings`），`modules/metadata` 已于 2026-08 清理删除 |
 
-### 6.7 页面级对齐约定（refer 还原）
+### 6.7 页面级对齐约定（refer 还原，ADR-023 后仅 §通用约定仍有效）
 
 - **对齐原则**：页面只对齐展示形态（布局/间隔/颜色/字体/交互），不改变数据流。**mock 数据的唯一来源是 msw 网络层**（宪法 §9，生产禁用）；页面内的 `data-mock="true"` + `// MOCK DATA` 只是**待替换区块的检索标记**，不是「允许写静态 mock 数据」的许可。
-- **组件复用**：页面必须基于 `components/ui/*` 组件组合；refer 中出现的复合组件（TaskDetailDialog→task-detail-drawer、MemberPicker→member-picker、DatePicker→calendar/popover、PriorityPicker/StatusPicker→select、NotificationPopover、AIAssistantPanel→ai-hub 组件）优先复用项目已有等价物，不新建相似组件。
-- **已还原页面**：
-  - `modules/delivery`（dev-only）：交付树三视图 + 验收矩阵 + Agent 状态 + 列/视图配置 + 导出 + 标注（mock）
-  - `modules/analytics`：5-Tab（Overview 真实 API；Cost/Quality/Risk/Team 为 mock）
-  - `modules/search`：类型过滤 + 分组 + 键盘导航（mock 数据）
+- **组件复用**：页面必须基于 `components/ui/*` 组件组合；refer 中出现的复合组件（TaskDetailDialog→task-detail-drawer、MemberPicker→member-picker、DatePicker→calendar/popover、PriorityPicker/StatusPicker→select、NotificationPopover 等）优先复用项目已有等价物，不新建相似组件。
+- **历史还原页存档**：原 `modules/delivery`、`modules/analytics`、AIAssistantPanel→ai-hub 链路已随 ADR-023（2026-12-22）退役删除；`modules/search` 保留。
 - **已移除页面**：
   - `modules/metadata`（dev-only）：Labels/Statuses/Roles/Templates 四 Tab 已并入设置页（`/app/settings`），对应 manager 组件仍由 `modules/core-config` 提供。
 - **dev-only 页面规范**：路由仅 `import.meta.env.DEV` 注册，Sidebar 入口带 `(DEV)` 标注；页面顶层加 `data-ai-page` 与 `data-mock` 属性。
@@ -325,4 +322,4 @@ pnpm --filter frontend test -- --run        # 单测
 - 修改范围（文件/模块）
 - 变更类型（feature/refactor/fix/config/docs）
 - 影响分析（组件改动波及的调用点）
-- 同步状态（Design System 页面、AGENTS.md、token 文档是否同步）
+- 同步状态（`registry.ts` / `COMPONENTS.md`、AGENTS.md、token 文档是否同步；原「Design System 页面」已随画廊退役，ADR-023）

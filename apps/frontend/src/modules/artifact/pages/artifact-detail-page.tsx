@@ -185,19 +185,8 @@ export function ArtifactDetailPage() {
                   </Button>
                 </PropertyRow>
               )}
-              {artifact.kind === 'document' && artifact.documentId && (
-                <PropertyRow label={t('artifact.aside.document', '文档')}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => navigate(`/app/documents/${artifact.documentId}`)}
-                  >
-                    {t('artifact.aside.openDocument', '打开文档')}
-                    <ExternalLink className="size-3" />
-                  </Button>
-                </PropertyRow>
-              )}
-              {!artifact.issueId && !executionVersion?.executionId && artifact.kind !== 'document' && (
+              {/* document 来源分支已随文档管理退役（2026-12） */}
+              {!artifact.issueId && !executionVersion?.executionId && (
                 <p className="text-xs text-muted-foreground">
                   {t('artifact.aside.lineageEmpty', '人工上传产物')}
                 </p>

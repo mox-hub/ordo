@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * COMPONENTS.md 再生器 —— 单向：src/modules/design-system/registry.ts → COMPONENTS.md
+ * COMPONENTS.md 再生器 —— 单向：src/components/registry.ts → COMPONENTS.md
  *
  * 用法：node scripts/gen-components-md.mjs
  *   （尚未登记为 package.json script —— 本批禁止改动 package.json；建议后续补
@@ -16,9 +16,9 @@
  *   `(?<!shared/)` 锚定，文档侧恢复自然写法。
  *
  * 同源链的另外两环（本脚本不负责）：
- *   ② registry.ts ──渲染──► design-system 页（正文 demo 手写 + Registry 对账区遍历豁免账；
- *      覆盖率由 check-component-registry.mjs §4.2 ④ 门禁强制恒 100%，H 类批 H3 起 error）
- *   ③ registry.ts ──校验──► lint:registry（扫真实引用回填 consumers，判定 §19.3 的 LU）
+ *   ② registry.ts ──渲染──► 设计系统页（2026-12-22 随 ADR-023 退役；再建展示页时按
+ *      registry 驱动渲染，覆盖率门禁口径见 check-component-registry.mjs §4.2 注释）
+ *   ③ registry.ts ──校验──► lint:registry（扫真实引用判定 §19.3 的 LU）
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -28,7 +28,7 @@ import { fileURLToPath } from "node:url";
 // 根目录锚定「脚本自身位置」而非 process.cwd()：与 check-component-registry.mjs 同因
 // （脚本有 `pnpm --filter frontend run ...` 与 lint-staged 两条调用路径）。
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const REGISTRY = join(PKG_ROOT, "src", "modules", "design-system", "registry.ts");
+const REGISTRY = join(PKG_ROOT, "src", "components", "registry.ts");
 const DOC = join(PKG_ROOT, "COMPONENTS.md");
 
 // ---------------------------------------------------------------------------
@@ -66,9 +66,8 @@ if (entries.length === 0) {
 // ---------------------------------------------------------------------------
 // ② 渲染辅助
 // ---------------------------------------------------------------------------
-// 画廊分区体系（2026-09-29 重组）：按组件类型的 11 组，与 design-system 页 SECTIONS /
-// SECTION_GROUPS 同口径。modules/ 与 shared/ 组件不在画廊分区体系内（保留 'App Components'，
-// AI 执行面模块件沿用 'AI Execution'），其分区归属由该页 SECTIONS 承载、本清单由 LAYER 维度承载。
+// 画廊分区体系（2026-09-29 重组）：按组件类型的 11 组。modules/ 与 shared/ 组件不在该
+// 分区体系内（保留 'App Components'，AI 执行面模块件沿用 'AI Execution'），其分区归属由 LAYER 维度承载。
 const SECTION_ORDER = [
   "Governance",
   "Foundations",
@@ -94,7 +93,7 @@ const LAYER_OF = (file) => {
 };
 const LAYER_LABEL = {
   ui: "UI 原子层 `src/components/ui/`",
-  raw: "原语层 `src/components/raw/`（G 类：非动作交互元素具名直通出口，internal 态不出画廊）",
+  raw: "原语层 `src/components/raw/`（G 类：非动作交互元素具名直通出口，internal 态不对外展示）",
   semantic: "语义组件层 `src/components/semantic/`（G 类：新增组件默认落点）",
   "shared-ui": "错位目录 `src/shared/ui/`（E7 清退候选）",
   shared: "跨模块业务组件 `src/shared/components/`",
@@ -128,7 +127,7 @@ function expNote(e) {
 }
 /** `galleryExempt`（H 类画廊豁免槽位）渲染后缀：两处表格的说明列共用，保证豁免**可见**。 */
 function gallNote(e) {
-  return e.galleryExempt ? `（**画廊豁免**：${esc(e.galleryExempt)}）` : "";
+  return e.galleryExempt ? `（**原画廊豁免**：${esc(e.galleryExempt)}）` : "";
 }
 /** `aiNotes`（§22.7 AI 编码代理契约摘要）渲染后缀：两处表格的说明列共用，保证契约**可见**。 */
 function aiNote(e) {
@@ -155,36 +154,36 @@ for (const e of entries) {
 
 push("# COMPONENTS.md — 前端组件清单（agent 与人的共用索引）");
 push();
-push("> **⚠️ 本文件由 `src/modules/design-system/registry.ts` 再生，请勿手工编辑。**");
+push("> **⚠️ 本文件由 `src/components/registry.ts` 再生，请勿手工编辑。**");
 push("> 再生命令：`node scripts/gen-components-md.mjs`（在 `apps/frontend/` 下执行）。");
 push("> 要增删改组件条目 → 改 `registry.ts` → 重跑上面这条命令；`lint:registry` 会校验双向对账。");
 push();
 push("> **用途**：开发页面前的第一入口。任何页面开发/改造前先查此表，优先复用；**新增 `components/ui/` 组件必须先登记**（登记表 = registry.ts）。");
 push("> **设计宪法**：样式规则最高依据是 `docs/design/PRINCIPLES.md`——分区策略、语义字阶、间距 4px 网格、语义色、阴影档、lucide 唯一 UI 图标、动效白名单、三态 token。本表管「有哪些组件」，宪法管「怎么用」。");
 push("> **导入方式**：按文件路径直接导入（如 `@/components/ui/button`），不使用 barrel。");
-push("> **展示预览**：`/app/design-system`（dev-only）可查看组件实际效果，并正在改造为「对账面 + 裁决面」（registry 驱动渲染）。");
+push("> **展示预览**：设计系统画廊页已随 ADR-023 退役（2026-12-22）；注册表 `src/components/registry.ts` 作为治理账本保留， COMPONENTS.md 是它唯一的人读出口。");
 push("> **消费方列**：本表不写推测值——`consumers` 由 `lint:registry` 扫描真实引用后回填 registry，再经本脚本再生。空 `—` = 待回填。");
 push();
 push("## 治理计数（registry 派生）");
 push();
-push("| 状态 | 数量 | 计入 LU 分母 | 必须在画廊展示 | 是否需消费方 |");
-push("|---|---|---|---|---|");
+push("| 状态 | 数量 | 计入 LU 分母 | 是否需消费方 |");
+push("|---|---|---|---|");
 const STATUS_RULE = {
-  canonical: ["✅ 计入", "✅ 必须", "✅ 必须 ≥1"],
-  standby: ["❌ 不计", "✅ 必须", "❌ 不要求"],
-  internal: ["❌ 不计", "❌ 免", "—"],
-  review: ["❌ 暂不计", "✅ 必须（带醒目标记）", "❌ 暂不要求"],
-  deprecated: ["❌ 不计", "✅ 标记 deprecated", "—"],
+  canonical: ["✅ 计入", "✅ 必须 ≥1"],
+  standby: ["❌ 不计", "❌ 不要求"],
+  internal: ["❌ 不计", "—"],
+  review: ["❌ 暂不计", "❌ 暂不要求"],
+  deprecated: ["❌ 不计", "—"],
 };
 for (const s of ["canonical", "standby", "internal", "review", "deprecated"]) {
   if (!counts[s]) continue;
-  const [lu, gallery, consumer] = STATUS_RULE[s];
-  push(`| ${STATUS_MARK[s]} | ${counts[s]} | ${lu} | ${gallery} | ${consumer} |`);
+  const [lu, consumer] = STATUS_RULE[s];
+  push(`| ${STATUS_MARK[s]} | ${counts[s]} | ${lu} | ${consumer} |`);
 }
-push(`| **合计** | **${entries.length}** | | | |`);
+push(`| **合计** | **${entries.length}** | | |`);
 push();
 push(
-  "> **画廊豁免（H 类，2026-09-29 裁决）**：任何状态条目可登记 `galleryExempt`（一句话理由）豁免画廊 demo——豁免后不入覆盖率分母（`check-component-registry.mjs` §4.2 ④ 机器强制），但在设计系统页 Registry 对账区可见；**demo 豁免 ≠ 清退豁免**，五态裁决面不受影响。"
+  "> **展示豁免（H 类，2026-09-29 裁决；画廊已于 2026-12-22 随 ADR-023 退役）**：条目可登记 `galleryExempt`（一句话理由）豁免展示 demo。展示页退役后该槽位无门禁效力，仅作历史裁决痕迹保留在说明列；**展示豁免 ≠ 清退豁免**，五态裁决面不受影响。"
 );
 push();
 const zeroStatuses = ["internal", "deprecated"].filter((s) => !counts[s]);
@@ -196,7 +195,7 @@ if (zeroStatuses.length) {
   );
   push();
 }
-push("分区分布（画廊组件类型 11 组分区口径，2026-09-29 重组；modules / shared 组件不在画廊分区体系、保留 'App Components'）：");
+push("分区分布（组件类型 11 组分区口径，2026-09-29 重组；modules / shared 组件不在该分区体系、保留 'App Components'）：");
 push();
 push("| 分区 | 数量 |");
 push("|---|---|");
@@ -212,11 +211,11 @@ push();
 // ---------------------------------------------------------------------------
 // ④ 裁决清单（对账面：所有待人工裁决的条目）
 // ---------------------------------------------------------------------------
-push("## 待裁决清单（设计系统页「只看待裁决」视图同源）");
+push("## 待裁决清单");
 push();
 push(
   `共 **${reviewList.length}** 项：\`status: review\`（${counts.review || 0}）或 \`status: standby\` 但带 review 数据（${reviewList.length - (counts.review || 0)}）。` +
-    "按方案 §七 D 项裁决：**先标记、不删除**，人工在 `/app/design-system` 审阅后由批 9 执行清退（决策写入 `component-review-decisions.json`）。"
+    "按方案 §七 D 项裁决：**先标记、不删除**，人工审阅后由后续批次执行清退（决策写入 `component-review-decisions.json`）。"
 );
 push();
 push("| 组件 | 路径 | 状态 | 建议 | 理由 | 裁决期限 |");
@@ -290,9 +289,7 @@ for (const [k, v] of [
   ["全局实体引用", "`SlashRefTextarea`（shared/entity-ref/）：`/` 触发补全；渲染侧 `OrdoRefLink`"],
   ["提示词编辑/查看", "`PromptEditor`（shared/components/）"],
   ["决策卡/收件箱", "`DecisionCard`/`DecisionCardShell`（shared/decision-card/）"],
-  ["主 AI 助手", "`AssistantPanel` 等（modules/assistant/components/）"],
-  ["局部侵入问答", "`AISlotLayer`（shared/ai-slot/）+ `useCardExplain`"],
-  ["工作流运行面板", "`WorkflowRunPanel`/`WorkflowRunTimeline`/`buildRunView`（modules/workflow/）"],
+  ["工作流运行面板", "`WorkflowRunPanel`/`WorkflowRunTimeline`/`buildRunView`（modules/workflow/；冻结保留，入口已隐藏）"],
 ]) {
   push(`| ${k} | ${v} |`);
 }
@@ -303,7 +300,7 @@ push(
   "- **Select label 契约（2026-09-11）**：base-ui `Select.Value` 只在 Root 收到 `items` 时才能把 value 映射成 label，否则回退 `String(value)`。用 `Select` 裸件且 value ≠ 展示文本时**必须传 `items`**（`{value,label}[]` 或 Record），或改用 `SelectValue` 函数式 children；哨兵项也要写进 `items`。"
 );
 push(
-  "- **组件准入（§19.6）**：新增 `components/ui/` 组件必须 ① 过 `lint:duplicate`（无同名/近义件）② registry.ts 已登记 ③ 画廊已收录 ④ 有真实消费方或登记为 `standby` ⑤ 外部注册表来源需注明。"
+  "- **组件准入（§19.6）**：新增 `components/ui/` 组件必须 ① 过 `lint:duplicate`（无同名/近义件）② registry.ts 已登记 ③ 有真实消费方或登记为 `standby` ④ 外部注册表来源需注明。"
 );
 push(
   "- **禁止裸组件（§19.2）**：`components/ui/` 之外禁止 `<button>` `<input>` `<select>` `<textarea>` `<label>` `<table>` `<img>`（站内跳转禁用裸 `<a>`）；豁免走 `design-governance.allowlist.json`（必填 `expiresAt`，最长 90 天）。"

@@ -33,7 +33,6 @@ import {
   RotateCcw,
   Search,
   SunMoon,
-  Users,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -43,9 +42,7 @@ import {
   type DockItemId,
 } from '@/infrastructure/store/app-store';
 import { BottomDock } from '@/shared/components/bottom-dock';
-import { useDockAiColleagues } from '@/shared/components/bottom-dock/use-dock-ai-colleagues';
 import { GlobalCreateDialog } from '@/shared/components/global-create-dialog';
-import { MemberAvatar } from '@/modules/team-member/components/member-avatar';
 
 const DOCK_ITEM_ICONS: Record<DockItemId, LucideIcon> = {
   create: Plus,
@@ -61,7 +58,7 @@ const DOCK_ITEM_LABEL_KEYS: Record<DockItemId, string> = {
   theme: 'settings.dockItemTheme',
 };
 
-/** Dock 栏设置子页：功能按钮显隐与排序 + 常驻 AI 助手 */
+/** Dock 栏设置子页：功能按钮显隐与排序 */
 export function DockSettingsSection() {
   const { t } = useTranslation();
 
@@ -71,7 +68,6 @@ export function DockSettingsSection() {
       { id: 'dock-preview', label: t('settings.dockPreviewTitle') },
       { id: 'dock-display', label: t('settings.dockDisplayTitle') },
       { id: 'dock-actions', label: t('settings.dockActionsTitle') },
-      { id: 'dock-ai', label: t('settings.dockAiTitle') },
     ],
     [t],
   );
@@ -93,7 +89,6 @@ export function DockSettingsSection() {
       <DockPreviewCard />
       <DockDisplayCard />
       <DockActionsCard />
-      <DockAiColleaguesCard />
       {/* 设置页不在 ShellLayout 内，预览里的「新建」需要一个就近的宿主 */}
       <GlobalCreateDialog />
     </PageShell>
@@ -241,123 +236,6 @@ function DockActionsCard() {
             {t('settings.dockReset')}
           </Button>
         </div>
-    </SettingsSectionCard>
-  );
-}
-
-/**
- * 常驻 AI 助手：勾选 = 展示在 Dock；全部取消勾选后 Dock 仍保留 Sparkles 快捷呼出。
- * 默认助手（小周）固定首位且不可关闭——它是主协同助手，列表里必须始终在场。
- */
-function DockAiColleaguesCard() {
-  const { t } = useTranslation();
-  const { colleagues } = useDockAiColleagues();
-  const hiddenIds = useAppStore((s) => s.dockHiddenAssistantIds);
-  const setHiddenIds = useAppStore((s) => s.setDockHiddenAssistantIds);
-
-  // 默认助手置顶：列表顺序即用户先看到谁；sort 稳定，不扰乱其余同事的相对次序
-  const orderedColleagues = useMemo(
-    () => [...colleagues].sort((a, b) => Number(b.isMain) - Number(a.isMain)),
-    [colleagues],
-  );
-
-  // 默认助手永远计入「已常驻」，不受隐藏名单影响
-  const visibleCount = colleagues.filter(
-    (c) => c.isMain || !hiddenIds.includes(c.id),
-  ).length;
-
-  const setVisible = (id: string, visible: boolean) => {
-    setHiddenIds(
-      visible ? hiddenIds.filter((x) => x !== id) : [...hiddenIds, id],
-    );
-  };
-
-  return (
-    <SettingsSectionCard
-      id="dock-ai"
-      icon={Users}
-      tone="purple"
-      title={t('settings.dockAiTitle')}
-      description={t('settings.dockAiDesc')}
-      actions={
-        hiddenIds.length > 0 ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 text-xs"
-            onClick={() => setHiddenIds([])}
-            data-testid="dock-ai-show-all"
-          >
-            {t('settings.dockAiAll')}
-          </Button>
-        ) : undefined
-      }
-    >
-        {colleagues.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('settings.dockAiEmpty')}</p>
-        ) : (
-          <>
-            <ul className="divide-y divide-border rounded-lg border border-border">
-              {orderedColleagues.map((colleague) => {
-                // 默认助手永远视为已常驻，且开关禁用（不可手动关闭）
-                const locked = colleague.isMain;
-                const visible = locked || !hiddenIds.includes(colleague.id);
-                return (
-                  <li key={colleague.id} className="flex items-center gap-3 p-3">
-                    {/* 与成员管理页同源：成员信息里有真实头像就显示真实头像 */}
-                    <MemberAvatar
-                      member={{
-                        type: 'ai_agent',
-                        displayName: colleague.name,
-                        avatarUrl: colleague.avatarUrl,
-                      }}
-                      size="md"
-                      showBadge={false}
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className={cn(
-                          'flex items-center gap-1.5 truncate text-sm',
-                          visible ? 'text-foreground' : 'text-muted-foreground',
-                        )}
-                      >
-                        {colleague.name}
-                        {locked && (
-                          <span
-                            className="shrink-0 rounded-full bg-accent-purple-light px-1.5 text-3xs font-semibold text-accent-purple"
-                            title={t('settings.dockAiDefaultLocked')}
-                            data-testid={`dock-ai-default-badge-${colleague.id}`}
-                          >
-                            {t('settings.dockAiDefaultBadge')}
-                          </span>
-                        )}
-                      </span>
-                      {colleague.title && (
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {colleague.title}
-                        </span>
-                      )}
-                    </span>
-                    <Switch
-                      checked={visible}
-                      disabled={locked}
-                      onCheckedChange={(checked) => setVisible(colleague.id, checked)}
-                      aria-label={
-                        locked
-                          ? `${colleague.name} ${t('settings.dockAiDefaultLocked')}`
-                          : `${colleague.name} ${t('settings.dockVisible')}`
-                      }
-                      data-testid={`dock-ai-visible-${colleague.id}`}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="mt-3 text-xs text-muted-foreground">
-              {t('settings.dockAiPinned', { count: visibleCount })}
-            </p>
-          </>
-        )}
     </SettingsSectionCard>
   );
 }

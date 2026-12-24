@@ -29,6 +29,8 @@ const AI_PAGE_LEGACY_ALLOWLIST = new Set([]);
 // 这 29 页**一个 `data-ai-action` 都没有**——不是「豁免」，是**未埋点**。
 // 本批不改页面行为（红线：不删组件、不做裁决），先登记为过渡余额，
 // 逐个见 docs/design 批 7 台账；补埋点是 D6 §12.2 的后续工作。
+// 2026-12-22（ADR-023）：已退役页面（设计系统画廊、文档三页、需求入口、办公室、剧本）的条目随页面移除；
+// project-team-page 新登记——其唯一交互元素是 Linear 双向同步按钮，随 Linear 集成退役后页面已无交互元素。
 const AI_ACTION_LEGACY_ALLOWLIST = new Set([
   "src/modules/acceptance/pages/acceptance-detail-page.tsx",
   "src/modules/admin/pages/admin-page.tsx",
@@ -37,22 +39,16 @@ const AI_ACTION_LEGACY_ALLOWLIST = new Set([
   "src/modules/auth/pages/register-page.tsx",
   "src/modules/auth/pages/welcome-page.tsx",
   "src/modules/boot/pages/boot-page.tsx",
-  "src/modules/design-system/pages/design-system-page.tsx",
   "src/modules/desktop/pages/desktop-init-page.tsx",
-  "src/modules/document/pages/document-edit-page.tsx",
-  "src/modules/document/pages/document-new-page.tsx",
-  "src/modules/document/pages/document-view-page.tsx",
   "src/modules/executions/pages/executions-page.tsx",
   "src/modules/git/pages/repository-detail-page.tsx",
   "src/modules/git/pages/repository-settings-page.tsx",
   "src/modules/help/pages/help-page.tsx",
-  "src/modules/intake/pages/requirement-intake-page.tsx",
   "src/modules/issue/pages/bug-detail-page.tsx",
   "src/modules/issue/pages/bugs-page.tsx",
   "src/modules/notification/pages/notification-center-page.tsx",
-  "src/modules/office/pages/office-page.tsx",
   "src/modules/project/pages/dashboard-page.tsx",
-  "src/modules/project/pages/project-playbook-page.tsx",
+  "src/modules/project/pages/project-team-page.tsx",
   "src/modules/project/pages/project-tasks-page.tsx",
   "src/modules/release/pages/release-detail-page.tsx",
   "src/modules/release/pages/release-list-page.tsx",

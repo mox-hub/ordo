@@ -119,10 +119,6 @@ vi.mock('@/modules/issue/components/iteration-form-dialog', () => ({
   },
 }));
 
-vi.mock('@/shared/ai/identifiers', () => ({
-  CORE_AI_PAGE_IDS: { projectMilestones: 'project-milestones' },
-}));
-
 function renderPage(route = '/app/projects/p1/milestones') {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(

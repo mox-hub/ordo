@@ -3,47 +3,12 @@ import { defineConfig, searchForWorkspaceRoot } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import tsconfigPaths from 'vite-tsconfig-paths'
-import mdx from '@mdx-js/rollup'
-import remarkGfm from 'remark-gfm'
-import rehypeSlug from 'rehype-slug'
-import rehypeAutolinkHeadings from 'rehype-autolink-headings'
-import rehypeExternalLinks from 'rehype-external-links'
-import rehypeHighlight from 'rehype-highlight'
 
+// MDX 插件与 CodeMirror 独立分块已随文档模块退役（ADR-023，2026-12-22）：
+// 仓内不再有 .mdx 源文件，MDX 编辑器是 CodeMirror 的唯一使用方。
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-    tsconfigPaths(),
-    mdx({
-      remarkPlugins: [remarkGfm],
-      rehypePlugins: [
-        rehypeSlug,
-        [rehypeAutolinkHeadings, { behavior: 'wrap' }],
-        [rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] }],
-        rehypeHighlight,
-      ],
-      providerImportSource: '@mdx-js/react',
-    }),
-  ],
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          codemirror: [
-            '@codemirror/state',
-            '@codemirror/view',
-            '@codemirror/language',
-            '@codemirror/lang-markdown',
-            '@codemirror/commands',
-            '@codemirror/search',
-            '@codemirror/autocomplete',
-          ],
-        },
-      },
-    },
-  },
+  plugins: [react(), tailwindcss(), tsconfigPaths()],
   server: {
     // worktree 场景 node_modules 经 junction 指向主仓，依赖文件解析到主仓真实路径
     // （如 @fontsource 字体），须把 junction 目标根一并加入 serving allow list

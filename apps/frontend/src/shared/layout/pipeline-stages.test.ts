@@ -2,26 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { PIPELINE_STAGES } from './pipeline-stages';
 import { PAGE_REGISTRY } from './page-registry';
 
-describe('研发生命周期六站（CAP-A-15 / GAP-T-24）', () => {
-  it('六站路由与理想管道①-⑥一一对应且顺序固定', () => {
+describe('研发生命周期五站（CAP-A-15 / GAP-T-24；需求承接站 2026-12 退役）', () => {
+  it('五站路由顺序固定（原 01 需求承接站已随 /app/intake 下线移除）', () => {
     expect(PIPELINE_STAGES.map((s) => s.to)).toEqual([
-      '/app/intake',
       '/app/issues',
       '/app/repositories',
       '/app/executions',
       '/app/acceptance',
       '/app/releases',
     ]);
+    expect(PIPELINE_STAGES.map((s) => s.to)).not.toContain('/app/intake');
   });
 
-  it('阶段编号 01-06 连续且各站配有阶段语义 hint 键', () => {
+  it('阶段编号 01-05 连续且各站配有阶段语义 hint 键', () => {
     expect(PIPELINE_STAGES.map((s) => s.stageNumber)).toEqual([
       '01',
       '02',
       '03',
       '04',
       '05',
-      '06',
     ]);
     for (const stage of PIPELINE_STAGES) {
       expect(stage.hintKey).toMatch(/^shell\.stage/);
@@ -37,9 +36,8 @@ describe('研发生命周期六站（CAP-A-15 / GAP-T-24）', () => {
     expect(routes).not.toContain('/app/documents');
   });
 
-  it('PAGE_REGISTRY 登记 intake / executions / workflows（收藏解析不再退化）', () => {
-    expect(PAGE_REGISTRY['/app/intake']).toBeDefined();
+  it('PAGE_REGISTRY 登记 executions（收藏解析不再退化）；工作流入口冻结后不再登记（ADR-023）', () => {
     expect(PAGE_REGISTRY['/app/executions']).toBeDefined();
-    expect(PAGE_REGISTRY['/app/workflows']).toBeDefined();
+    expect(PAGE_REGISTRY['/app/workflows']).toBeUndefined();
   });
 });

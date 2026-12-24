@@ -21,8 +21,8 @@ import { useProjectList } from '@/modules/project/hooks/use-project-list';
 import { formatBytes, formatNumber } from '@/lib/format';
 
 /**
- * 产物列表页（CAP-A-32）：三源统一视图（upload/execution/document），
- * list/table 双视图 + 项目/kind 筛选 + 上传入口；document 行点击跳文档详情，
+ * 产物列表页（CAP-A-32）：双源统一视图（upload/execution；document 源已随文档管理退役），
+ * list/table 双视图 + 项目/kind 筛选 + 上传入口；
  * 其余打开预览弹窗。
  */
 export function ArtifactsPage() {
@@ -53,14 +53,10 @@ export function ArtifactsPage() {
     { value: 'all', label: t('artifact.kind.all', '全部') },
     { value: 'upload', label: t('artifact.kind.upload', '上传') },
     { value: 'execution', label: t('artifact.kind.execution', '执行产物') },
-    { value: 'document', label: t('artifact.kind.document', '文档') },
   ];
 
+  // document 来源已随文档管理退役（2026-12）：产物只剩 upload / execution，一律进详情页
   const handleItemClick = (item: Artifact) => {
-    if (item.kind === 'document' && item.documentId) {
-      navigate(`/app/documents/${item.documentId}`);
-      return;
-    }
     navigate(`/app/artifacts/${item.id}`);
   };
 

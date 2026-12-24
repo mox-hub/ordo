@@ -13,11 +13,11 @@ describe('resolveRoutePreview', () => {
     expect(resolveRoutePreview('/app/projects/dashboard/sub')).toEqual({ type: 'generic' });
   });
 
-  it('解析任务 / Bug / 文档 / 仓库 / 成员 / 团队 / 验收 / 执行 / 发版详情', () => {
+  it('解析任务 / Bug / 仓库 / 成员 / 团队 / 验收 / 执行 / 发版详情', () => {
     expect(resolveRoutePreview('/app/issues/t1')).toEqual({ type: 'task', id: 't1' });
     expect(resolveRoutePreview('/app/bugs/b1')).toEqual({ type: 'bug', id: 'b1' });
-    expect(resolveRoutePreview('/app/documents/d1')).toEqual({ type: 'document', id: 'd1' });
-    expect(resolveRoutePreview('/app/documents/d1/edit')).toEqual({ type: 'document', id: 'd1' });
+    // 文档路由已随文档模块退役：直链回退通用卡片
+    expect(resolveRoutePreview('/app/documents/d1')).toEqual({ type: 'generic' });
     expect(resolveRoutePreview('/app/repositories/r1')).toEqual({ type: 'repository', id: 'r1' });
     expect(resolveRoutePreview('/app/repositories/r1/settings')).toEqual({ type: 'repository', id: 'r1' });
     expect(resolveRoutePreview('/app/members/m1')).toEqual({ type: 'member', id: 'm1' });
@@ -27,13 +27,7 @@ describe('resolveRoutePreview', () => {
     expect(resolveRoutePreview('/app/releases/v1')).toEqual({ type: 'release', id: 'v1' });
   });
 
-  it('解析工作流详情（v0.7.4 增量）', () => {
-    expect(resolveRoutePreview('/app/workflows/w1')).toEqual({ type: 'workflow', id: 'w1' });
-    expect(resolveRoutePreview('/app/workflows')).toEqual({ type: 'generic' });
-  });
-
   it('新建页保留字回退通用卡片', () => {
-    expect(resolveRoutePreview('/app/documents/new')).toEqual({ type: 'generic' });
     expect(resolveRoutePreview('/app/workspaces/new')).toEqual({ type: 'generic' });
   });
 

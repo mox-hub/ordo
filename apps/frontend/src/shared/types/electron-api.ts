@@ -39,11 +39,11 @@ export interface DesktopActionResult {
   error?: string;
 }
 
-/** 壳侧跨 origin 持久化的会话状态（desktop-state.json；键名与前端 localStorage 键对齐） */
+/** 壳侧跨 origin 持久化的会话状态（desktop-state.json；键名与前端 localStorage 键对齐）。
+ * 历史注：onboarding_completed 键已随引导向导退役停止读写（2026-12），壳侧旧文件残留值无消费方。 */
 export interface DesktopPersistentState {
   access_token?: string;
   'ordo-workspace-id'?: string;
-  onboarding_completed?: boolean;
   /** 关窗行为（ADR-015）：true（默认）= 最小化到托盘服务保活；false = 关窗即退出 */
   close_to_tray?: boolean;
   /** 主窗口位置与尺寸（正常态），下次启动恢复 */
@@ -60,16 +60,9 @@ export interface DesktopUpdateStatus {
   error?: string;
 }
 
-export interface RuntimeDaemonStatus {
-  running: boolean;
-  pid?: number;
-  startedAt?: string;
-  configPath: string;
-  workspaceRoots: string[];
-}
-
 /** 壳托管进程的角色化监控行（get_process_stats；无监听/未采到字段缺省） */
 export interface DesktopProcessStat {
+  /** daemon 角色随 ordo-runtime 守护进程退役（ADR-023）恒不出现，保留以匹配壳侧协议 */
   role: 'shell' | 'backend' | 'daemon' | 'frontend-dev';
   pid: number;
   running: boolean;
@@ -90,87 +83,6 @@ export interface DesktopLogSnapshot {
   counts: { INFO: number; WARN: number; ERROR: number; RAW: number };
   truncated: boolean;
   filePath: string;
-}
-
-// ---------- 实机测试模式（CAP-A-31 批 1）：desktop 壳 IPC 契约镜像 ----------
-
-export interface TestModeStatusResult {
-  active: boolean;
-  startedAt: string | null;
-  /** 操作轨迹录制门（用户确认「开始录制」后才记操作；网络/console 不受此门控） */
-  recordingOps: boolean;
-  networkCount: number;
-  consoleCount: number;
-  operationCount: number;
-  url: string;
-}
-
-export interface TestModeConsoleLine {
-  at: string;
-  level: string;
-  message: string;
-  sourceId?: string;
-  lineNumber?: number;
-}
-
-export interface TestModeOperation {
-  type: 'click' | 'input' | 'navigate';
-  at: number;
-  target?: {
-    tag: string | null;
-    id: string | null;
-    text: string;
-    entity: string | null;
-  } | null;
-  value?: string;
-  url?: string;
-}
-
-/** 组件选择模式元数据（CSS 选择器 + 截断的 outerHTML，随 bundle 落 element.json） */
-export interface TestModeElementMeta {
-  selector: string;
-  outerHTML?: string;
-}
-
-/** 抓取现场返回的快照摘要（无 headers——展示面只给脱敏后的 method/url/status） */
-export interface TestModeCaptureReport {
-  capturedAt: string;
-  url: string;
-  title: string;
-  networkSummary: Array<{ method: string; url: string; status?: number }>;
-  consoleLines: TestModeConsoleLine[];
-  operations: TestModeOperation[];
-  environmentText: string;
-  stepsToReproduce: string;
-  element?: TestModeElementMeta | null;
-}
-
-export interface TestModeCaptureResult {
-  screenshotDataUrl: string;
-  report: TestModeCaptureReport;
-}
-
-export interface BugReportSaveArgs {
-  title: string;
-  description?: string;
-  severity?: string;
-  expectedResult?: string;
-  actualResult?: string;
-  stepsToReproduce?: string;
-  screenshotDataUrl: string;
-}
-
-export interface BugReportSaveResult {
-  id: string;
-  bundlePath: string;
-}
-
-export interface BugReportQueueItem {
-  id: string;
-  bundlePath: string;
-  payload: Record<string, unknown>;
-  error?: string;
-  createdAt: string;
 }
 
 declare global {

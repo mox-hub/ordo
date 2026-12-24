@@ -1,67 +1,33 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
-import { QueryClientWrapper } from '@/test-utils/providers';
+import { describe, it, expect, vi } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
 import { useExpertise } from './use-expertise';
-import { expertiseApi } from '../api/expertise-api';
+import { api } from '@/infrastructure/api-client';
 
-vi.mock('../api/expertise-api', () => ({
-  expertiseApi: {
-    get: vi.fn(),
-    feedback: vi.fn(),
-  },
+vi.mock('@/infrastructure/api-client', () => ({
+  api: { get: vi.fn(), post: vi.fn() },
 }));
 
-const mockApi = vi.mocked(expertiseApi);
+const mockApi = vi.mocked(api);
 
-describe('useExpertise（档位 hook）', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockApi.get.mockResolvedValue({
-      domains: [
-        { domain: 'requirements', level: 'detailed', ignoreCount: 0 },
-        { domain: 'technical', level: 'detailed', ignoreCount: 0 },
-        { domain: 'acceptance', level: 'terse', ignoreCount: 3 },
-        { domain: 'process', level: 'suppressed', ignoreCount: 0 },
-      ],
-    });
-  });
+describe('useExpertise（ADR-023 断供适配后的无后端档位）', () => {
+  it('任意领域档位恒为 detailed，不请求已退役的 /memory/expertise', () => {
+    const { result } = renderHook(() => useExpertise());
 
-  it('level() 返回对应领域档位；未知领域默认 detailed', async () => {
-    const { result } = renderHook(() => useExpertise(), {
-      wrapper: QueryClientWrapper,
-    });
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.level('acceptance')).toBe('terse');
-    expect(result.current.level('process')).toBe('suppressed');
-    expect(result.current.level('unknown-domain')).toBe('detailed');
+    expect(result.current.level('acceptance')).toBe('detailed');
     expect(result.current.level(undefined)).toBe('detailed');
+    expect(result.current.domains).toEqual([]);
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.learnable).toBe(false);
+    expect(mockApi.get).not.toHaveBeenCalled();
   });
 
-  it('feedback 上报后失效缓存并拉新档位（suppress 立即生效）', async () => {
-    mockApi.feedback.mockResolvedValue({
-      domain: 'acceptance',
-      level: 'suppressed',
-      ignoreCount: 0,
-    });
-    // 第二次 get 返回抑制后的状态
-    mockApi.get
-      .mockResolvedValueOnce({
-        domains: [{ domain: 'acceptance', level: 'detailed', ignoreCount: 0 }],
-      })
-      .mockResolvedValueOnce({
-        domains: [{ domain: 'acceptance', level: 'suppressed', ignoreCount: 0 }],
-      });
+  it('feedback 为空操作：不抛错、不发起请求', async () => {
+    const { result } = renderHook(() => useExpertise());
 
-    const { result } = renderHook(() => useExpertise(), {
-      wrapper: QueryClientWrapper,
+    await act(async () => {
+      await result.current.feedback('acceptance', 'suppress', 'decision-card:knowledge');
     });
-    await waitFor(() => expect(result.current.level('acceptance')).toBe('detailed'));
 
-    await result.current.feedback('acceptance', 'suppress');
-
-    await waitFor(() => {
-      expect(result.current.level('acceptance')).toBe('suppressed');
-    });
-    expect(mockApi.feedback).toHaveBeenCalledWith('acceptance', 'suppress', undefined);
+    expect(mockApi.post).not.toHaveBeenCalled();
   });
 });

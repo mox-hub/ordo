@@ -1,5 +1,4 @@
-// Buffer polyfill 必须最先执行：gray-matter（文档 frontmatter）依赖裸 Buffer 全局，
-// 浏览器端缺失会让文档编辑页「保存」在 mergeFrontmatter 处同步抛 ReferenceError
+// Buffer polyfill 必须最先执行（浏览器端 Node 全局兜底，详见 ./polyfills）
 import "./polyfills"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
@@ -7,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider } from "react-router-dom"
 import { ThemeProvider } from "@/shared/theme/theme-context"
 import { ConfirmProvider } from "@/shared/confirm/confirm-provider"
-import { PromptProvider } from "@/shared/prompt/prompt-provider"
+import { PromptProvider } from "@/shared/components/prompt-dialog"
 import { ToastProvider } from "@/components/ui/toast"
 import { router } from "./app/router"
 import { UiI18nProvider } from "./app/ui-i18n-provider"

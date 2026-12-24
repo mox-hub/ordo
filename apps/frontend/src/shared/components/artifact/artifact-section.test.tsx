@@ -1,7 +1,8 @@
 /**
  * ArtifactSection 嵌入区块行为级测试（CAP-A-32 / GAP-T-75）：
- * 列表渲染（图标行+来源徽标）/ document 行点击跳文档详情 / 非 document 行打开预览弹窗 /
+ * 列表渲染（图标行+来源徽标）/ 产物行点击打开预览弹窗 /
  * 空态文案 / 上传按钮唤起上传对话框。
+ * ADR-023：document 来源退役（产物仅 upload / execution），跳文档详情的用例随之删除。
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -81,18 +82,21 @@ describe('ArtifactSection', () => {
     expect(screen.getAllByText('上传').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('document 行点击跳文档详情，不入预览', () => {
+  it('execution 行点击同样打开预览弹窗（不再跳外部页面）', async () => {
     useArtifacts.mockReturnValue({
       data: {
-        data: [makeArtifact({ kind: 'document', documentId: 'doc9', name: '需求文档' })],
+        data: [makeArtifact({ kind: 'execution', name: '执行产物.log' })],
         meta: { total: 1 },
       },
       isLoading: false,
     });
     render(<ArtifactSection projectId="p1" />);
 
-    fireEvent.click(screen.getByText('需求文档'));
-    expect(navigate).toHaveBeenCalledWith('/app/documents/doc9');
+    fireEvent.click(screen.getByText('执行产物.log'));
+    await waitFor(() =>
+      expect(screen.getAllByText('执行产物.log').length).toBeGreaterThanOrEqual(2),
+    );
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('upload 行点击打开预览弹窗（弹窗头出现文件名）', async () => {

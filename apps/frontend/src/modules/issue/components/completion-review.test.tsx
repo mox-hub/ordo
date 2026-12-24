@@ -36,9 +36,6 @@ vi.mock('@/modules/acceptance/components/acceptance-form-dialog', () => ({
   AcceptanceFormDialog: () => null,
 }));
 
-vi.mock('@/modules/acceptance/components/acceptance-draft-dialog', () => ({
-  AcceptanceDraftDialog: () => null,
-}));
 
 const activeAcceptance = {
   id: 'acc-1',

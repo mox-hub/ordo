@@ -2,13 +2,11 @@ import type { StatusIconComponent } from '@/shared/status/status-visuals';
 
 import {
   Bell,
-  Brain,
   ClipboardCheck,
   GitBranch,
   HardDrive,
   Hash,
   HelpCircle,
-  DoorOpen,
   KeyRound,
   Keyboard,
   LayoutDashboard,
@@ -16,20 +14,15 @@ import {
   ListChecks,
   Server,
   Shapes,
-  ListTree,
   Palette,
   Plug,
   Search,
   Settings,
   Star,
   Tag,
-  TerminalSquare,
   UserCog,
   UserRound,
-  BarChart3,
-  Sparkles,
   Rocket,
-  type LucideIcon,
 } from "lucide-react";
 import { getEntityIcon } from "@/shared/entity-icons/entity-icons";
 
@@ -50,10 +43,9 @@ export interface PageRegistryEntry {
  * 实体页面（projects/issues/bugs/…）的图标统一从 entity-icons 注册表取（规范 v0 第二批铺开）；
  * 非实体页面（dashboard/settings/help…）保留自有图标；storage 是存储设置页而非 workspace
  * 实体，保留 HardDrive。
+ * 已退役模块与冻结的工作流入口不再登记（ADR-023，2026-12-22）：旧收藏仍按存储的 label + Star 兜底展示。
  */
 export const PAGE_REGISTRY: Record<string, PageRegistryEntry> = {
-  "/app/intake": { icon: getEntityIcon("document").icon, labelKey: "nav.intake", label: "需求承接", color: "hsl(var(--accent-blue))" },
-  "/app/ai-surface": { icon: Sparkles, labelKey: "nav.aiSurface", color: "hsl(var(--accent-purple))" },
   "/app/search": { icon: Search, labelKey: "nav.search", color: "hsl(var(--accent-blue))" },
   "/app/notifications": { icon: Bell, labelKey: "nav.notifications", color: "hsl(var(--accent-yellow))" },
   "/app/projects/dashboard": { icon: LayoutDashboard, labelKey: "nav.dashboard", color: "hsl(var(--accent-green))" },
@@ -61,24 +53,19 @@ export const PAGE_REGISTRY: Record<string, PageRegistryEntry> = {
   "/app/issues": { icon: getEntityIcon("issue").icon, labelKey: "nav.tasks", color: "hsl(var(--accent-blue))" },
   "/app/bugs": { icon: getEntityIcon("bug").icon, labelKey: "task.bug.title", color: "hsl(var(--accent-red))" },
   "/app/executions": { icon: getEntityIcon("execution").icon, labelKey: "nav.executions", label: "执行记录", color: "hsl(var(--accent-blue))" },
-  "/app/workflows": { icon: getEntityIcon("workflow").icon, labelKey: "nav.workflow", color: "hsl(var(--accent-purple))" },
-  "/app/acceptance": { icon: getEntityIcon("acceptance").icon, labelKey: "nav.acceptance", color: "hsl(var(--accent-green))" },
-  "/app/documents": { icon: getEntityIcon("document").icon, labelKey: "document.title", color: "hsl(var(--accent-blue))" },
   "/app/artifacts": { icon: getEntityIcon("artifact").icon, labelKey: "artifact.title", color: "hsl(var(--accent-purple))" },
-  "/app/analytics": { icon: BarChart3, labelKey: "nav.analytics", color: "hsl(var(--accent-purple))" },
+  "/app/acceptance": { icon: getEntityIcon("acceptance").icon, labelKey: "nav.acceptance", color: "hsl(var(--accent-green))" },
   "/app/repositories": { icon: getEntityIcon("repository").icon, labelKey: "git.title", color: "hsl(var(--accent-red))" },
-  "/app/office": { icon: DoorOpen, labelKey: "nav.office", color: "hsl(var(--accent-purple))" },
   "/app/members": { icon: getEntityIcon("member").icon, labelKey: "nav.members", color: "hsl(var(--accent-yellow))" },
   "/app/teams": { icon: getEntityIcon("team").icon, labelKey: "nav.teams", color: "hsl(var(--accent-green))" },
   "/app/settings": { icon: Settings, labelKey: "nav.settings", color: "hsl(var(--muted-foreground))" },
   "/app/settings/profile": { icon: UserRound, labelKey: "settings.profile", color: "hsl(var(--accent-blue))" },
-  // 设置子路由（AI / 集成迁入设置页后的新路径，供收藏分区解析）
-  "/app/settings/ai": { icon: Brain, labelKey: "settings.aiManagement", color: "hsl(var(--accent-yellow))" },
+  // 设置子路由（集成迁入设置页后的新路径，供收藏分区解析）
+  "/app/settings/mcp": { icon: Server, labelKey: "aiHub.mcpServers", color: "hsl(var(--accent-green))" },
   "/app/settings/integrations": { icon: Plug, labelKey: "settings.integrations", color: "hsl(var(--accent-blue))" },
   // 设置其余子页（均有 PageHeader 可收藏，此前未登记会退化为 Star 兜底）
   "/app/settings/appearance": { icon: Palette, labelKey: "settings.appearance", color: "hsl(var(--accent-purple))" },
   "/app/settings/git": { icon: GitBranch, labelKey: "settings.git", color: "hsl(var(--accent-red))" },
-  "/app/settings/terminal": { icon: TerminalSquare, labelKey: "settings.terminal", color: "hsl(var(--accent-green))" },
   "/app/settings/labels": { icon: Tag, labelKey: "settings.labels", color: "hsl(var(--accent-blue))" },
   "/app/settings/statuses": { icon: ListChecks, labelKey: "settings.statuses", color: "hsl(var(--accent-blue))" },
   "/app/settings/issue-types": { icon: Shapes, labelKey: "settings.issueTypes", color: "hsl(var(--accent-blue))" },
@@ -89,14 +76,10 @@ export const PAGE_REGISTRY: Record<string, PageRegistryEntry> = {
   "/app/settings/short-id": { icon: Hash, labelKey: "settings.shortId", color: "hsl(var(--muted-foreground))" },
   "/app/settings/storage": { icon: HardDrive, labelKey: "settings.storage", color: "hsl(var(--accent-blue))" },
   "/app/settings/shortcuts": { icon: Keyboard, labelKey: "settings.shortcuts", color: "hsl(var(--accent-blue))" },
-  "/app/settings/memory": { icon: Brain, labelKey: "settings.memory", color: "hsl(var(--accent-yellow))" },
-  "/app/settings/runtime": { icon: Server, labelKey: "settings.runtime", color: "hsl(var(--accent-green))" },
   "/app/settings/tokens": { icon: KeyRound, labelKey: "settings.tokens", color: "hsl(var(--accent-red))" },
   "/app/help": { icon: HelpCircle, labelKey: "nav.help", color: "hsl(var(--accent-blue))" },
   // admin 域导航同上：UserCog（非验收实体）
   "/app/admin": { icon: UserCog, labelKey: "nav.admin", color: "hsl(var(--accent-red))" },
-  "/app/design-system": { icon: Palette, label: "Design System", color: "hsl(var(--accent-purple))" },
-  "/app/delivery": { icon: ListTree, labelKey: "nav.delivery", label: "交付视图", color: "hsl(var(--accent-green))" },
   "/app/releases": { icon: Rocket, labelKey: "nav.releases", label: "发版交付", color: "hsl(var(--accent-green))" },
   "/app/releases/:id": { icon: Rocket, labelKey: "nav.releases", label: "发版详情", color: "hsl(var(--accent-green))" },
 };

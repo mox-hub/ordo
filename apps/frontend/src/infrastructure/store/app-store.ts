@@ -39,12 +39,11 @@ export type ViewingEntityType =
 /**
  * 统一创建面板可创建的类型（与 `shared/components/create-dialog` 的 `CreateType` 结构一致）。
  * 定义在本处是为了让 store 不反向依赖 UI 层（ui → infrastructure 单向）。
- * CAP-A-18：'ai' 已不是类型——AI 代理是面板顶级 mode，不再从 store 传入。
+ * ADR-023 定位重审：'ai'/'doc' 已随内置 AI 族与文档模块退役删除。
  */
 export type CreateDialogType =
   | 'task'
   | 'bug'
-  | 'doc'
   | 'project'
   | 'milestone';
 
@@ -114,21 +113,6 @@ interface AppState {
   toggleFavoritePage: (entry: FavoritePageEntry) => void;
   isFavoritePage: (path: string) => boolean;
 
-  aiPanelOpen: boolean;
-  setAiPanelOpen: (open: boolean) => void;
-  /** 浮窗放大态（≈1/4 屏） */
-  assistantExpanded: boolean;
-  toggleAssistantExpanded: () => void;
-  /** 跨组件唤起助手并定位到指定会话（通知页/命令面板用）；nonce 防重复消费；draft 预填输入框 */
-  assistantOpenRequest: {
-    conversationId: string | null;
-    draft?: string;
-    nonce: number;
-  } | null;
-  openAssistantConversation: (conversationId: string, draft?: string) => void;
-  /** 唤起助手（跟随当前会话）并预填输入框（统一创建面板「AI 创建」用） */
-  openAssistantWithDraft: (draft: string) => void;
-
   /** 全局统一创建面板（ShellLayout 挂载；底部 Dock「新建」等入口唤起） */
   createDialog: CreateDialogState;
   openCreateDialog: (options?: {
@@ -144,13 +128,6 @@ interface AppState {
   /** 在可见列表内上/下移一位（direction: -1 上移 / 1 下移） */
   moveDockItem: (id: DockItemId, direction: -1 | 1) => void;
   /**
-   * Dock 上**不展示**的 AI 同事 id（名单制而非白名单制）：
-   * 空数组 = 全部展示（默认）。用「隐藏名单」是为了避免「空 = 全部」的歧义——
-   * 白名单下「取消最后一个勾选」会得到空数组，语义反转成全选。
-   */
-  dockHiddenAssistantIds: string[];
-  setDockHiddenAssistantIds: (ids: string[]) => void;
-  /**
    * Dock 是否常驻显示。
    * `false`（默认）= 自动隐藏：平时只留徽章栏在底部，鼠标靠近底部区域才浮出 Dock，
    * 且鼠标停留在该区域内时保持显示。
@@ -159,15 +136,6 @@ interface AppState {
   setDockAlwaysVisible: (visible: boolean) => void;
   /** 恢复 Dock 默认配置 */
   resetDockSettings: () => void;
-
-  onboardingCompleted: boolean;
-  setOnboardingCompleted: (completed: boolean) => void;
-  /**
-   * 引导向导手动打开开关（侧边栏「引导」项用）。非持久化——重开是会话内动作，
-   * 若持久化会在用户中途离开后下次启动误触发自动弹出，破坏「一台机器主动触及一次」。
-   */
-  onboardingOpen: boolean;
-  setOnboardingOpen: (open: boolean) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -264,32 +232,6 @@ export const useAppStore = create<AppState>()(
       isFavoritePage: (path) =>
         get().favoritePages.some((f) => f.path === path),
 
-      aiPanelOpen: false,
-      setAiPanelOpen: (open) => set({ aiPanelOpen: open }),
-      // 默认放大模式（2026-10-02 用户裁决：弹出窗口默认改为放大模式）
-      assistantExpanded: true,
-      toggleAssistantExpanded: () =>
-        set((state) => ({ assistantExpanded: !state.assistantExpanded })),
-      assistantOpenRequest: null,
-      openAssistantConversation: (conversationId, draft) =>
-        set((state) => ({
-          aiPanelOpen: true,
-          assistantOpenRequest: {
-            conversationId,
-            draft,
-            nonce: (state.assistantOpenRequest?.nonce ?? 0) + 1,
-          },
-        })),
-      openAssistantWithDraft: (draft) =>
-        set((state) => ({
-          aiPanelOpen: true,
-          assistantOpenRequest: {
-            conversationId: null,
-            draft,
-            nonce: (state.assistantOpenRequest?.nonce ?? 0) + 1,
-          },
-        })),
-
       createDialog: { open: false, type: 'task' },
       openCreateDialog: (options) =>
         set({
@@ -323,21 +265,13 @@ export const useAppStore = create<AppState>()(
           [next[index], next[target]] = [next[target], next[index]];
           return { dockItems: next };
         }),
-      dockHiddenAssistantIds: [],
-      setDockHiddenAssistantIds: (ids) => set({ dockHiddenAssistantIds: ids }),
       dockAlwaysVisible: false,
       setDockAlwaysVisible: (visible) => set({ dockAlwaysVisible: visible }),
       resetDockSettings: () =>
         set({
           dockItems: [...DOCK_ITEM_IDS],
-          dockHiddenAssistantIds: [],
           dockAlwaysVisible: false,
         }),
-
-      onboardingCompleted: false,
-      setOnboardingCompleted: (completed) => set({ onboardingCompleted: completed }),
-      onboardingOpen: false,
-      setOnboardingOpen: (open) => set({ onboardingOpen: open }),
     }),
     {
       name: 'app-storage',
@@ -364,9 +298,7 @@ export const useAppStore = create<AppState>()(
         projectListVisibleColumns: state.projectListVisibleColumns,
         favoritePages: state.favoritePages,
         dockItems: state.dockItems,
-        dockHiddenAssistantIds: state.dockHiddenAssistantIds,
         dockAlwaysVisible: state.dockAlwaysVisible,
-        onboardingCompleted: state.onboardingCompleted,
       }),
     },
   ),

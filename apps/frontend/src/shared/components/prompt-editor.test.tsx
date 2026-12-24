@@ -1,8 +1,7 @@
-import { describe, expect, it, vi, beforeEach, beforeAll } from 'vitest';
+import { describe, expect, it, beforeAll, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { estimateTokens, PromptEditor } from './prompt-editor';
-import { usePromptConfig } from '@/modules/prompt/api/prompt-api';
 
 // jsdom 无 PointerEvent：fireEvent 拿不到 clientY，补一个最小 polyfill
 beforeAll(() => {
@@ -34,12 +33,6 @@ vi.mock('react-i18next', () => ({
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
 
-vi.mock('@/modules/prompt/api/prompt-api', () => ({
-  usePromptConfig: vi.fn(),
-}));
-
-const mockConfig = vi.mocked(usePromptConfig);
-
 function renderWithProviders(ui: React.ReactElement) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>);
@@ -58,10 +51,6 @@ describe('estimateTokens（字符/4 粗估，与 server ai-hub 同口径）', ()
 });
 
 describe('PromptEditor（CAP-A-24 提示词编辑/查看复用组件）', () => {
-  beforeEach(() => {
-    mockConfig.mockReturnValue(undefined as never);
-  });
-
   it('只读态：渲染 markdown 正文与左上角字符数·预计 token，无输入件', () => {
     const value = '# 项目约定\n提交前自测';
     renderWithProviders(<PromptEditor value={value} readOnly />);
@@ -78,35 +67,6 @@ describe('PromptEditor（CAP-A-24 提示词编辑/查看复用组件）', () => 
   it('只读态：空值显示占位而不渲染空 markdown', () => {
     renderWithProviders(<PromptEditor value="" readOnly placeholder="prompts.emptyHint" />);
     expect(screen.getByText('prompts.emptyHint')).toBeTruthy();
-  });
-
-  it('只读态：传 injectionKey 时按系统注入开关显示启用状态徽标', () => {
-    mockConfig.mockReturnValue({
-      data: { toggles: { system: true } },
-    } as never);
-    const { container } = renderWithProviders(
-      <PromptEditor value="# 系统规范" readOnly injectionKey="system" />,
-    );
-    const badge = container.querySelector('[data-ai-component="shared.prompt-editor.injection"]');
-    expect(badge?.getAttribute('data-state')).toBe('on');
-    expect(screen.getByText('promptEditor.injectionOn')).toBeTruthy();
-  });
-
-  it('只读态：注入开关关闭时徽标显示停用态', () => {
-    mockConfig.mockReturnValue({
-      data: { toggles: { system: false } },
-    } as never);
-    const { container } = renderWithProviders(
-      <PromptEditor value="# 系统规范" readOnly injectionKey="system" />,
-    );
-    const badge = container.querySelector('[data-ai-component="shared.prompt-editor.injection"]');
-    expect(badge?.getAttribute('data-state')).toBe('off');
-    expect(screen.getByText('promptEditor.injectionOff')).toBeTruthy();
-  });
-
-  it('不传 injectionKey 时不读注入配置（零请求）', () => {
-    renderWithProviders(<PromptEditor value="x" readOnly />);
-    expect(mockConfig).not.toHaveBeenCalled();
   });
 
   it('编辑态：块渲染 + 点击块就地编辑，修改经 onChange 回写', () => {
@@ -202,33 +162,6 @@ describe('PromptEditor（CAP-A-24 提示词编辑/查看复用组件）', () => 
   it('编辑态：底部动作槽渲染（保存/撤销等调用方动作）', () => {
     renderWithProviders(<PromptEditor value="x" onChange={() => {}} actions={<button>保存</button>} />);
     expect(screen.getByText('保存')).toBeTruthy();
-  });
-
-  it('增强 B AI 起草：点起草→生成→对照弹层→采用写回 onChange', async () => {
-    const onChange = vi.fn();
-    const onDraft = vi.fn().mockResolvedValue('# AI 草稿\n由 AI 代写');
-    renderWithProviders(
-      <PromptEditor value="# 当前" onChange={onChange} onDraft={onDraft} />,
-    );
-    fireEvent.click(screen.getByText('promptEditor.draft'));
-    // 异步生成完成后弹层展示草稿
-    await screen.findByText('由 AI 代写');
-    expect(screen.getByText('promptEditor.draftSuggestion')).toBeTruthy();
-    fireEvent.click(screen.getByText('promptEditor.draftApply'));
-    expect(onChange).toHaveBeenCalledWith('# AI 草稿\n由 AI 代写');
-    // 弹层关闭（草稿态清空）
-    expect(screen.queryByText('promptEditor.draftApply')).toBeNull();
-  });
-
-  it('增强 B AI 起草：生成失败时展示失败提示，不写回', async () => {
-    const onChange = vi.fn();
-    const onDraft = vi.fn().mockRejectedValue(new Error('boom'));
-    renderWithProviders(
-      <PromptEditor value="" onChange={onChange} onDraft={onDraft} />,
-    );
-    fireEvent.click(screen.getByText('promptEditor.draft'));
-    await screen.findByText('promptEditor.draftFailed');
-    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('只读态支持 maxHeight 与内部滚动样式（默认 360px）', () => {

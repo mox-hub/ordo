@@ -47,11 +47,16 @@ const gateDecision: Decision = {
   createdAt: new Date().toISOString(),
 };
 
-const baseExpertise = (level: 'detailed' | 'terse' | 'suppressed') => ({
+const baseExpertise = (
+  level: 'detailed' | 'terse' | 'suppressed',
+  overrides: { learnable?: boolean } = {},
+) => ({
   domains: [],
   level: vi.fn(() => level as never),
   feedback: vi.fn().mockResolvedValue(undefined),
   isLoading: false,
+  learnable: true,
+  ...overrides,
 });
 
 function renderGate() {
@@ -128,6 +133,21 @@ describe('DecisionCard gate 知识夹层（v2 纪要 §2.2 四段式）', () => 
       'acceptance',
       'suppress',
       'decision-card:never-explain',
+    );
+  });
+
+  it('档位无后端（learnable=false，ADR-023 断供适配）：展开后不渲染抑制入口', () => {
+    const expertise = baseExpertise('detailed', { learnable: false });
+    mockUseExpertise.mockReturnValue(expertise as never);
+    const { ai } = renderGate();
+
+    fireEvent.click(ai('gate-knowledge-toggle'));
+    expect(ai('gate-knowledge-suppress')).toBeNull();
+    // 追问信号仍照常上报（hook 内部决定是否落库）
+    expect(expertise.feedback).toHaveBeenCalledWith(
+      'acceptance',
+      'asked',
+      'decision-card:knowledge',
     );
   });
 

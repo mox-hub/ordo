@@ -1,11 +1,11 @@
 /**
- * TaskDetailPage - 任务详情页（Linear 风格统一改版）
+ * TaskDetailPage - 任务详情页（统一改版；Linear 面板与关联文档面板已退役，2026-12）
  *
  * - Header: SubPageToolbar（面包屑 + prev/next 导航 + 收藏 + 侧栏开关）
  * - Main: 底框状态图标 + 标题(热编辑) + 元信息 + 描述(markdown 查看/热编辑)
  *         + 自定义字段(正文分区，fieldSchema 驱动) + 执行项/子任务/动态(均可收缩)
  *         + Activity 动态(评论/表情)
- * - Right (320px): 操作条(指派AI/删除) + Properties + 关联文档 + 外部集成(Linear/GitHub)/执行/验收
+ * - Right (320px): 操作条(指派AI/删除) + Properties + 外部集成(GitHub)/执行/验收
  *
  * 动态与评论走 modules/activity（markdown + 表情回应），操作记录由服务端自动落库。
  */
@@ -29,17 +29,11 @@ import {
   Plus,
   SlidersHorizontal,
   Sparkles,
-  Split,
   Tag,
   Trash2,
   User as UserIcon,
   X,
 } from 'lucide-react';
-import {
-  AnchorQaGhostButton,
-  AnchorQaThread,
-} from '@/modules/assistant/components/anchor-qa-thread';
-import type { AnchorQaAction } from '@/modules/assistant/hooks/use-anchor-qa';
 import { Spinner } from '@/components/ui/spinner';
 import { DetailSection } from '@/components/semantic/detail-section';
 import { DetailPageFrame } from '@/components/semantic/detail-page-frame';
@@ -88,26 +82,15 @@ import { formatDate, formatDateShort } from '@/lib/format';
 import { useTabs } from '@/shared/tabs/tabs-context';
 import { useDebouncedCallback } from '@/shared/hooks/use-debounced-callback';
 import { useEntityNavigation } from '@/shared/hooks/use-entity-navigation';
-import { AiAssignDialog } from '../components/ai-assign-dialog';
-import {
-  useSilentIssueDecompose,
-  parseIssueDecompose,
-} from '@/modules/assistant/hooks/use-silent-ai';
 import { ExecutionItemsPanel } from '../components/execution-items-panel';
 import { ArtifactSection } from '@/shared/components/artifact/artifact-section';
-import { TaskPromptPanel } from '../components/task-prompt-panel';
 import { useIssueExecutions } from '@/modules/execution/hooks/use-execution';
 import type { ExecutionStatus } from '@/modules/execution/api/execution-api';
 import { CompletionReview } from '../components/completion-review';
 import { AcceptanceCriteriaPreview } from '../components/acceptance-criteria-preview';
 import { IssueDependenciesSection } from '../components/issue-dependencies-section';
 import { useAcceptancesByTask } from '@/modules/acceptance/hooks/use-acceptance';
-import { LinkedDocsPanel } from '../components/linked-docs-panel';
 import { IssueDetailHeading } from '../components/issue-detail-heading';
-import { TaskLinearPanel } from '@/modules/linear/components/task-linear-panel';
-import { LinearConflictResolver } from '@/modules/linear/components/linear-conflict-resolver';
-import { LinearExternalRefBadge, LinearSyncStatusBadge } from '@/modules/linear/components/linear-status-badge';
-import { useLinearSyncEvents } from '@/modules/linear/hooks/use-linear-events';
 import { GithubPanelEmbedded } from '@/modules/github/components/github-panel';
 import { useIntegrations } from '@/modules/integration/hooks/use-integrations';
 import { ActivityFeed } from '@/modules/activity';
@@ -169,12 +152,10 @@ export function TaskDetailPage() {
 
   const [propsCollapsed, setPropsCollapsed] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [showAiAssignDialog, setShowAiAssignDialog] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
   // 右栏隐藏态受控（Frame 双模）：验收契约「编辑」入口需要命令口展开右栏
   const [asideHidden, setAsideHidden] = useState(false);
   // 行内锚点问答（候选 B）：hover 幽灵提示展开下沉线程
-  const [anchorQaOpen, setAnchorQaOpen] = useState(false);
   // 4d 关单软强制：置终态被未完成执行项拦截时，记录待强制关闭的目标状态
   const [forceCloseStatus, setForceCloseStatus] = useState<string | null>(null);
   const confirmDialog = useConfirm();
@@ -182,7 +163,6 @@ export function TaskDetailPage() {
   const { data: task, isLoading: taskLoading } = useTaskDetail(issueId);
   // 向 AI 助手侧边栏上报「正在查看」上下文（卸载自动清除）
   useSetViewingContext(task ? { type: 'task', id: task.id, title: task.title } : null);
-  useLinearSyncEvents(task?.projectId);
   const queryClient = useQueryClient();
   const { data: acceptances = [] } = useAcceptancesByTask(task?.id);
   const { data: project } = useProjectDetail(task?.projectId);
@@ -204,8 +184,6 @@ export function TaskDetailPage() {
 
   const updateTask = useUpdateTask();
   const deleteTask = useDeleteTask();
-  // AI 静默子任务拆分（issue-decompose 场景）
-  const decompose = useSilentIssueDecompose();
 
   const statusOptions = useTaskStatusOptions();
   const priorityOptions = usePriorityOptions();
@@ -366,67 +344,8 @@ export function TaskDetailPage() {
     }
   };
 
-  // ── AI 拆分子任务：建议批写入 metadata.splitProposal（子任务区「待确认」块消费），
-  //    描述去重改写随拆分直接生效；确认落库走既有 createSubTask（见 SubTaskSection）
-  const splitProposal = getIssueSplitProposal(task.metadata);
-  const handleDecompose = async () => {
-    if (splitProposal) {
-      const ok = await confirmDialog({
-        title: t('taskDetail.splitReplaceTitle'),
-        description: t('taskDetail.splitReplaceDesc'),
-        confirmText: t('taskDetail.splitReplaceConfirm'),
-      });
-      if (!ok) return;
-    }
-    descSuppressRef.current = true;
-    setDescriptionDraft(null);
-    try {
-      const res = await decompose.mutateAsync({
-        issueId: task.id,
-        projectId: task.projectId ?? undefined,
-      });
-      const parsed = parseIssueDecompose(res.data);
-      const descChanged =
-        !!parsed.revisedDescription &&
-        parsed.revisedDescription !== (task.description ?? '');
-      if (parsed.subtasks.length === 0 && !descChanged) {
-        toast.info(t('taskDetail.splitNoop'));
-        return;
-      }
-      await updateTask.mutateAsync({
-        issueId: task.id,
-        data: {
-          ...(descChanged ? { description: parsed.revisedDescription } : {}),
-          ...(parsed.subtasks.length > 0
-            ? {
-                metadata: {
-                  ...(task.metadata ?? {}),
-                  splitProposal: {
-                    batchId: `split-${Date.now()}`,
-                    createdAt: new Date().toISOString(),
-                    subtasks: parsed.subtasks,
-                  },
-                },
-              }
-            : {}),
-        },
-      });
-      if (parsed.subtasks.length > 0) {
-        toast.success(
-          t('taskDetail.splitDone', { count: parsed.subtasks.length }),
-        );
-      } else {
-        toast.success(t('taskDetail.splitDescOnly'));
-      }
-      invalidateActivities();
-    } catch (err) {
-      toast.error(
-        err instanceof Error && err.message
-          ? err.message
-          : t('taskDetail.splitFailed'),
-      );
-    }
-  };
+  // ── AI 拆分子任务入口已下线：建议批写入 metadata.splitProposal 的历史提案
+  //    仍由子任务区「待确认」块消费，确认落库走既有 createSubTask（见 SubTaskSection）
 
   return (
     <>
@@ -488,18 +407,6 @@ export function TaskDetailPage() {
                 <span className="font-mono">{shortId}</span>
                 <span className="opacity-50">•</span>
                 <span>{t('common.createdAt')} {formatDate(task.createdAt)}</span>
-                {task.externalIdentifier ? (
-                  <>
-                    <span className="opacity-50">•</span>
-                    <LinearExternalRefBadge
-                      identifier={task.externalIdentifier}
-                      url={task.externalUrl}
-                    />
-                  </>
-                ) : null}
-                {task.syncStatus ? (
-                  <LinearSyncStatusBadge status={task.syncStatus} />
-                ) : null}
               </>
             }
           />
@@ -513,27 +420,6 @@ export function TaskDetailPage() {
             className="group/desc"
             headerClassName="px-6 pt-4 pb-2"
             contentClassName="px-6 pb-4"
-            action={
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                data-ai-action="task.task-detail.split-ai.click"
-                title={
-                  decompose.isPending
-                    ? t('taskDetail.splitRunning')
-                    : t('taskDetail.splitWithAi')
-                }
-                className="opacity-0 transition-opacity focus-visible:opacity-100 group-hover/desc:opacity-100"
-                disabled={decompose.isPending}
-                onClick={() => void handleDecompose()}
-              >
-                {decompose.isPending ? (
-                  <Spinner className="size-3 text-inherit" />
-                ) : (
-                  <Split className="size-3" />
-                )}
-              </Button>
-            }
           >
             <MarkdownLiveEditor
               value={descriptionDraft ?? task.description ?? ''}
@@ -597,21 +483,8 @@ export function TaskDetailPage() {
         }
         aside={
           <>
-          {/* Top action bar — 按钮固定一行、靠右对齐；幽灵「✨ 问 AI」hover 显形（渐进披露②） */}
+          {/* Top action bar — 按钮固定一行、靠右对齐（ADR-023：问 AI / 指派 AI 入口已随内置 AI 族退役） */}
           <SidebarButtonGroup className="group/sidebar justify-end">
-            <AnchorQaGhostButton
-              open={anchorQaOpen}
-              onClick={() => setAnchorQaOpen((v) => !v)}
-            />
-            {/* 派发失败也可重派：已指派 AI 时按钮保留，仅文案区分 */}
-            <SidebarButton
-              variant="capsule"
-              icon={BotIcon}
-              label={task.assigneeType === 'ai_agent' ? t('taskDetail.dispatchAiAgain') : t('taskDetail.dispatchAi')}
-              onClick={() => setShowAiAssignDialog(true)}
-              data-ai-action="task.task-detail.assign-ai.click"
-              className="text-accent-purple"
-            />
             <SidebarButton
               icon={Trash2}
               label={t('common.delete')}
@@ -620,28 +493,6 @@ export function TaskDetailPage() {
               className="text-destructive hover:text-destructive"
             />
           </SidebarButtonGroup>
-
-          {/* 行内锚点问答线程：就地展开 > 弹层，Esc 收起零残留 */}
-          {anchorQaOpen && (
-            <AnchorQaThread
-              issueId={issueId ?? ''}
-              projectId={task?.projectId ?? undefined}
-              onOpenChange={(open) => {
-                if (!open) setAnchorQaOpen(false);
-              }}
-              onApplyAction={async (action: AnchorQaAction) => {
-                if (action.action === 'task.update_status') {
-                  await updateField({ status: action.params.status });
-                } else if (action.action === 'task.update_priority') {
-                  await updateField({
-                    priority: (action.params.priority as TaskPriority) ?? 'medium',
-                  });
-                } else if (action.action === 'task.update_due_date') {
-                  await updateField({ dueDate: action.params.dueDate });
-                }
-              }}
-            />
-          )}
 
           {/* Properties */}
           <PropsCard
@@ -775,30 +626,13 @@ export function TaskDetailPage() {
             </PropertyRow>
           </PropsCard>
 
-          {/* Linked documents（与 Properties 同一套 SidebarPanel 形态） */}
-          <LinkedDocsPanel issueId={task.id} />
-
           {task.projectId ? (
             <SidebarPanel
               title={t('taskDetail.externalSection')}
               icon={<Blocks className="size-3" />}
             >
-              <TaskLinearPanel
-                issueId={task.id}
-                projectId={task.projectId}
-                task={{
-                  externalProvider: task.externalProvider,
-                  externalIssueId: task.externalIssueId,
-                  externalIdentifier: task.externalIdentifier,
-                  externalUrl: task.externalUrl,
-                  syncStatus: task.syncStatus,
-                  lastExternalSyncAt: task.lastExternalSyncAt,
-                }}
-              />
-              {task.syncStatus === 'conflict' ? (
-                <LinearConflictResolver issueId={task.id} />
-              ) : null}
-              {/* GitHub PR 跟踪以嵌入子卡归入外部集成（配置存在时显示） */}
+              {/* GitHub PR 跟踪以嵌入子卡归入外部集成（配置存在时显示）；
+                  Linear 面板/冲突解决已随 Linear 集成退役（2026-12） */}
               {githubIntegration && (
                 <GithubPanelEmbedded
                   integrationId={githubIntegration.id}
@@ -807,17 +641,6 @@ export function TaskDetailPage() {
               )}
             </SidebarPanel>
           ) : null}
-
-          {/* ─── 任务提示词（CAP-A-24：metadata.taskPrompt 注入派发 prompt） ─── */}
-          <TaskPromptPanel
-            issueId={task.id}
-            metadata={task.metadata}
-            onSave={(value) =>
-              updateField({
-                metadata: { ...(task.metadata ?? {}), taskPrompt: value },
-              })
-            }
-          />
 
           {/* ─── 验收契约 ─── */}
           <SidebarPanel
@@ -852,15 +675,6 @@ export function TaskDetailPage() {
         </DialogContent>
       </Dialog>
 
-      {/* ─── AI Assign dialog（收件箱任务也可指派，无项目时仅保存指派不派发） ─── */}
-      <AiAssignDialog
-        open={showAiAssignDialog}
-        onOpenChange={setShowAiAssignDialog}
-        issueId={task.id}
-        projectId={task.projectId}
-        taskTitle={task.title}
-        defaultMemberId={task.aiAgentId ?? undefined}
-      />
     </>
   );
 }

@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Archive,
   BarChart3,
-  FileEdit,
+
   Folder,
   HardDriveDownload,
   Mail,
@@ -77,11 +77,11 @@ import { authApi } from '@/modules/auth/api/auth-api';
 import { MemberAvatar } from '../components/member-avatar';
 import { MemberCardPopover } from '../components/member-card-popover';
 import { MemberPicker } from '../components/member-picker';
-import { TeamPromptSection } from '../components/team-prompt-section';
 import { TeamStatsSection } from '../components/team-stats-section';
 import { TeamHierarchySection } from '../components/team-hierarchy-section';
+import { TeamTagsSection } from '../components/team-tags-section';
 
-type DetailTab = 'members' | 'projects' | 'hierarchy' | 'prompt' | 'stats' | 'invites';
+type DetailTab = 'members' | 'projects' | 'hierarchy' | 'tags' | 'stats' | 'invites';
 
 const MEMBER_ROLE_OPTIONS = ['owner', 'maintainer', 'member', 'guest'] as const;
 
@@ -263,7 +263,7 @@ export default function TeamDetailPage() {
     { value: 'members', label: t('teamDetail.tabs.members', '成员') },
     { value: 'projects', label: t('teamDetail.tabs.projects', '项目') },
     { value: 'hierarchy', label: t('teamDetail.tabs.hierarchy', '层级视图') },
-    { value: 'prompt', label: t('teamDetail.tabs.prompt', '提示词') },
+    { value: 'tags', label: t('teamDetail.tabs.tags', '标签') },
     { value: 'stats', label: t('teamDetail.tabs.stats', '统计') },
     { value: 'invites', label: t('teamDetail.tabs.invites', '邀请') },
   ];
@@ -640,7 +640,7 @@ export default function TeamDetailPage() {
             )}
 
             {activeTab === 'hierarchy' && <TeamHierarchySection teamId={team.id} />}
-            {activeTab === 'prompt' && <TeamPromptSection team={team} />}
+            {activeTab === 'tags' && <TeamTagsSection team={team} />}
             {activeTab === 'stats' && <TeamStatsSection teamId={team.id} />}
 
             {activeTab === 'invites' && (
@@ -923,17 +923,6 @@ export default function TeamDetailPage() {
             </PropertyRow>
           </PropsCard>
 
-          <PropsCard
-            title={t('teamDetail.tabs.prompt', '提示词')}
-            collapsed={propsCollapsed}
-            onToggleCollapse={() => setPropsCollapsed((v) => !v)}
-          >
-            <PropertyRow icon={<FileEdit className="size-3.5" />} label={t('teamDetail.fields.teamPrompt', '团队提示词')}>
-              <span className="truncate text-xs text-muted-foreground">
-                {team.teamPrompt ? t('teamDetail.fields.configured', '已配置') : t('teamDetail.fields.notConfigured', '未配置')}
-              </span>
-            </PropertyRow>
-          </PropsCard>
           </>
         }
       />

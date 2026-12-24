@@ -33,7 +33,6 @@ import { useCreateDialogDeepLink } from '@/shared/components/create-dialog';
 import { useAppStore } from '@/infrastructure/store/app-store';
 import { ListActionButton } from '@/shared/components/data-list';
 import { useConfirm } from '@/shared/confirm/use-confirm';
-import { CORE_AI_PAGE_IDS } from '@/shared/ai/identifiers';
 import { useProjectDetail } from '../hooks/use-project-detail';
 import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame';
 import {
@@ -42,7 +41,6 @@ import {
   useUpdateTask,
 } from '@/modules/issue/hooks/use-project-tasks';
 import type { Task } from '@/modules/issue/api/issue-api';
-import { AiAssignDialog } from '@/modules/issue/components/ai-assign-dialog';
 import { TaskSimpleList } from '@/modules/issue/components/task-simple-list';
 import { TaskTableView } from '@/modules/issue/components/task-table-view';
 import { BoardView, type BoardColumnDef } from '@/shared/components/board-view/board-view';
@@ -53,7 +51,7 @@ import {
   taskCardModel,
   taskCardRow3,
 } from '@/modules/issue/components/board-presets';
-import { useLinearSyncEvents } from '@/modules/linear/hooks/use-linear-events';
+import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
 type ViewMode = 'list' | 'board' | 'table';
 type GroupBy = 'none' | 'status' | 'severity';
@@ -105,9 +103,7 @@ export function ProjectTasksPage() {  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   // 筛选条件条（Linear 形态）：字段 + 算子 + 值集，空数组 = 无筛选
   const [conditions, setConditions] = useState<FilterCondition[]>([]);
-  const [dispatchTask, setDispatchTask] = useState<Task | null>(null);
 
-  useLinearSyncEvents(projectId);
   const { data: project } = useProjectDetail(projectId);
   const { data: tasksData, isLoading, refetch } = useProjectTasks(projectId, { pageSize: 500 });
   const deleteTask = useDeleteTask();
@@ -240,7 +236,6 @@ export function ProjectTasksPage() {  const { t } = useTranslation();
       contextBar={
         <>
           <ToolbarRow
-            aiId={CORE_AI_PAGE_IDS.projectBoard}
             views={toolbar.views}
             activeViewId={toolbar.activeViewId}
             onSelectView={toolbar.selectView}
@@ -263,7 +258,6 @@ export function ProjectTasksPage() {  const { t } = useTranslation();
             filterMenu={{
               render: () => (
                 <FilterCascadeMenu
-                  aiId={`${CORE_AI_PAGE_IDS.projectBoard}.filter-menu`}
                   fields={filterFields}
                   conditions={conditions}
                   onChange={setConditions}
@@ -311,7 +305,6 @@ export function ProjectTasksPage() {  const { t } = useTranslation();
           {/* 筛选条件条（Linear 形态，单开一行；有条件才占行） */}
           {conditions.length > 0 ? (
             <FilterChipsRow
-              aiId={`${CORE_AI_PAGE_IDS.projectBoard}.filter-chips`}
               className="mx-6 mb-2 md:mx-7"
               fields={filterFields}
               conditions={conditions}
@@ -333,17 +326,6 @@ export function ProjectTasksPage() {  const { t } = useTranslation();
             onGroupCreate={() => openCreateDialog({ type: 'task', projectId })}
             selectionActions={(selected, close) => (
               <>
-                <ListActionButton
-                  onClick={() => {
-                    const [first] = selected;
-                    if (first) setDispatchTask(first);
-                  }}
-                  disabled={selected.length === 0}
-                  title={t('task.dispatchToAi')}
-                  className="text-accent-purple"
-                >
-                  <BotIcon className="size-3.5" /> {t('task.dispatchToAi')}
-                </ListActionButton>
                 <ListActionButton
                   onClick={async () => {
                     const ok = await confirmAction({
@@ -375,17 +357,6 @@ export function ProjectTasksPage() {  const { t } = useTranslation();
             selectionActions={(selected, close) => (
               <>
                 <ListActionButton
-                  onClick={() => {
-                    const [first] = selected;
-                    if (first) setDispatchTask(first);
-                  }}
-                  disabled={selected.length === 0}
-                  title={t('task.dispatchToAi')}
-                  className="text-accent-purple"
-                >
-                  <BotIcon className="size-3.5" /> {t('task.dispatchToAi')}
-                </ListActionButton>
-                <ListActionButton
                   onClick={async () => {
                     const ok = await confirmAction({
                       title: t('task.selection.confirmTitle', { count: selected.length }),
@@ -413,24 +384,12 @@ export function ProjectTasksPage() {  const { t } = useTranslation();
             loading={isLoading}
             groupBy={groupBy === 'none' ? 'status' : groupBy}
             onTaskClick={handleTaskClick}
-            onDispatchTask={(task) => setDispatchTask(task)}
             onMoveTask={(task, data) => updateTask.mutate({ issueId: task.id, data })}
           />
         )}
       </section>
 
 
-      {/* AI Dispatch Dialog */}
-      {dispatchTask && projectId ? (
-        <AiAssignDialog
-          open={!!dispatchTask}
-          onOpenChange={(open) => { if (!open) setDispatchTask(null); }}
-          issueId={dispatchTask.id}
-          projectId={projectId}
-          taskTitle={dispatchTask.title}
-          onSuccess={() => { setDispatchTask(null); refetch(); }}
-        />
-      ) : null}
     </ProjectDetailFrame>
   );
 }
@@ -441,14 +400,12 @@ function ProjectTasksBoard({
   loading,
   groupBy,
   onTaskClick,
-  onDispatchTask,
   onMoveTask,
 }: {
   tasks: Task[];
   loading?: boolean;
   groupBy: GroupBy;
   onTaskClick: (task: Task) => void;
-  onDispatchTask: (task: Task) => void;
   onMoveTask: (task: Task, data: { status?: string; severity?: Task['severity'] }) => void;
 }) {
   const { t } = useTranslation();
@@ -494,17 +451,6 @@ function ProjectTasksBoard({
     row3: (task: Task) => (
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0 flex-1">{taskCardRow3(task)}</div>
-        <button
-          type="button"
-          className="shrink-0 rounded-md p-1 text-accent-purple transition-colors hover:bg-accent-purple/20"
-          onClick={(event) => {
-            event.stopPropagation();
-            onDispatchTask(task);
-          }}
-          title={t('task.dispatchToAi')}
-        >
-          <BotIcon size={12} />
-        </button>
       </div>
     ),
   };

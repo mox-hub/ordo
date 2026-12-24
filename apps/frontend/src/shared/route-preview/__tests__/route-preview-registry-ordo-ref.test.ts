@@ -2,11 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { resolveOrdoRefMatch } from '../route-preview-registry';
 
 describe('resolveOrdoRefMatch（ordo:// 引用入口）', () => {
-  it('doc/issue/bug/member/team/acceptance/release 映射到对应预览卡类型', () => {
-    expect(resolveOrdoRefMatch('ordo://ordo/doc/D17')).toEqual({
-      type: 'document',
-      id: 'D17',
-    });
+  it('issue/bug/member/team/acceptance/release 映射到对应预览卡类型', () => {
+    // doc（文档）已随文档模块退役：不再映射预览卡类型
+    expect(resolveOrdoRefMatch('ordo://ordo/doc/D17')).toBeNull();
     expect(resolveOrdoRefMatch('ordo://ordo/issue/ORDO-9')).toEqual({
       type: 'task',
       id: 'ORDO-9',

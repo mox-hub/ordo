@@ -38,7 +38,6 @@ import { useProjectList } from '@/modules/project/hooks/use-project-list';
 import type { Task } from '../api/issue-api';
 import { useCreateDialogDeepLink } from '@/shared/components/create-dialog';
 import { useTranslation } from 'react-i18next';
-import { AiAssignDialog, type AiAssignIssueRef } from '../components/ai-assign-dialog';
 import { TaskSimpleList } from '../components/task-simple-list';
 import {
   TaskTableView,
@@ -190,8 +189,6 @@ export function TasksPage() {
   // 筛选初值优先级（P1-16）：URL 参数 > 默认空
   const [search, setSearch] = useState(() => searchParams.get(SEARCH_PARAM) ?? '');
   const [conditions, setConditions] = useState<FilterCondition[]>(() => paramsToConditions(searchParams));
-  // 派发上下文（P0-5）：issues 多于一条时 AiAssignDialog 进入批量模式
-  const [dispatch, setDispatch] = useState<{ projectId: string; issues: AiAssignIssueRef[] } | null>(null);
   // 批量修改上下文（P1-12）：选中的工单进入批量改状态/优先级/负责人对话框
   const [batchUpdateIssues, setBatchUpdateIssues] = useState<BatchUpdateIssueRef[] | null>(null);
   // 导入导出（P1-15）：导出范围 = 当前筛选结果（对话框内明示）
@@ -630,31 +627,6 @@ export function TasksPage() {
     navigate(`/app/issues/${task.id}`);
   };
 
-  // P0-5：多选「指派 AI」真批量——同项目多选全部进入批量派发；
-  // 跨项目混选（含未归属项目的收件箱任务）显式报错，不再静默只取第一条
-  const handleDispatchSelected = useCallback(
-    (selected: Task[], close?: () => void) => {
-      const assignable = selected.filter((t) => t.projectId);
-      if (assignable.length === 0) return;
-      const projectIds = new Set(assignable.map((t) => t.projectId as string));
-      if (projectIds.size > 1 || assignable.length !== selected.length) {
-        toast.error(
-          t(
-            'task.batchDispatch.crossProjectError',
-            '选中项来自多个项目（或含未归属项目的收件箱任务），批量派发仅支持同一项目的任务，请调整选择后重试',
-          ),
-        );
-        return;
-      }
-      setDispatch({
-        projectId: assignable[0].projectId as string,
-        issues: assignable.map((t) => ({ id: t.id, title: t.title })),
-      });
-      close?.();
-    },
-    [t],
-  );
-
   // 多选悬浮操作（列表 / 表格视图共用；P1-12 增加批量修改状态/优先级/负责人）
   const buildSelectionActions = useCallback(
     (selected: Task[], close: () => void) => (
@@ -670,14 +642,6 @@ export function TasksPage() {
           className="text-accent-blue"
         >
           <SlidersHorizontal className="size-3.5" /> {t('task.batchUpdate.action', '批量修改')}
-        </ListActionButton>
-        <ListActionButton
-          onClick={() => handleDispatchSelected(selected, close)}
-          disabled={!selected.some((task) => task.projectId)}
-          title={t('taskDetail.dispatchAi')}
-          className="text-accent-purple"
-        >
-          <BotIcon className="size-3.5" /> {t('taskDetail.dispatchAi')}
         </ListActionButton>
         <ListActionButton
           onClick={async () => {
@@ -700,7 +664,7 @@ export function TasksPage() {
         </ListActionButton>
       </>
     ),
-    [t, handleDispatchSelected, confirmAction, deleteTask, refetch],
+    [t, confirmAction, deleteTask, refetch],
   );
 
   return (
@@ -749,19 +713,6 @@ export function TasksPage() {
           </>
         }
       />
-
-      {/* AI Dispatch Dialog（单条或批量，P0-5） */}
-      {dispatch && (
-        <AiAssignDialog
-          open
-          onOpenChange={(open) => { if (!open) setDispatch(null); }}
-          issueId={dispatch.issues[0].id}
-          projectId={dispatch.projectId}
-          taskTitle={dispatch.issues[0].title}
-          issues={dispatch.issues.length > 1 ? dispatch.issues : undefined}
-          onSuccess={() => { setDispatch(null); refetch(); }}
-        />
-      )}
 
       {/* Batch Update Dialog（P1-12：批量改状态/优先级/负责人，逐条 PATCH + 汇总 toast） */}
       {batchUpdateIssues && (
@@ -1013,9 +964,6 @@ export function TasksPage() {
               projects={projects}
               onTaskClick={handleTaskClick}
               getAiExecution={getIssueExecution}
-              onDispatchTask={(task, projectId) =>
-                setDispatch({ projectId, issues: [{ id: task.id, title: task.title }] })
-              }
               onMoveTask={(task, data) => updateTask.mutate({ issueId: task.id, data })}
             />
           ) : viewMode === 'gantt' ? (
@@ -1067,7 +1015,6 @@ function TasksBoardView({
   projects,
   onTaskClick,
   getAiExecution,
-  onDispatchTask,
   onMoveTask,
   loading,
 }: {
@@ -1077,7 +1024,6 @@ function TasksBoardView({
   loading?: boolean;
   onTaskClick: (task: Task) => void;
   getAiExecution?: (task: Task) => ActiveAiExecution | null;
-  onDispatchTask?: (task: Task, projectId: string) => void;
   onMoveTask?: (task: Task, data: { status?: string; severity?: Task['severity'] }) => void;
 }) {
   const { t } = useTranslation();
@@ -1140,19 +1086,6 @@ function TasksBoardView({
     row3: (task: Task) => (
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0 flex-1">{taskCardRow3(task)}</div>
-        {task.projectId && onDispatchTask ? (
-          <button
-            type="button"
-            className="shrink-0 rounded-md p-1 text-accent-purple transition-colors hover:bg-accent-purple/20"
-            onClick={(event) => {
-              event.stopPropagation();
-              onDispatchTask(task, task.projectId!);
-            }}
-            title={t('task.dispatchToAi')}
-          >
-            <BotIcon size={12} />
-          </button>
-        ) : null}
       </div>
     ),
   };

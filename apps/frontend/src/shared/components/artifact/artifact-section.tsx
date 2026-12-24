@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { PackageOpen, Plus } from 'lucide-react';
 import { DetailSection } from '@/components/semantic/detail-section';
 import { FileTypeIcon } from '@/components/semantic/file-type-icon';
@@ -16,6 +15,7 @@ import { useTranslation } from '@/hooks/useTranslation';
  * 产物区块（CAP-A-32 标准嵌入件）：工单详情/项目详情等业务页面即插即用。
  * props 收敛为归属（projectId + issueId?），上传/列表/预览/溯源全内置——
  * 宿主页面不接触 artifact 模块内部。
+ * ADR-023：产物来源收窄为 upload / execution（document 来源随文档管理退役）。
  */
 export interface ArtifactSectionProps {
   projectId: string;
@@ -32,7 +32,6 @@ export function ArtifactSection({
   defaultCollapsed,
 }: ArtifactSectionProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [uploadOpen, setUploadOpen] = useState(false);
   const [previewing, setPreviewing] = useState<Artifact | null>(null);
   const { data, isLoading } = useArtifacts({
@@ -43,10 +42,6 @@ export function ArtifactSection({
   const items = data?.data ?? [];
 
   const handleItemClick = (item: Artifact) => {
-    if (item.kind === 'document' && item.documentId) {
-      navigate(`/app/documents/${item.documentId}`);
-      return;
-    }
     setPreviewing(item);
   };
 
@@ -86,13 +81,7 @@ export function ArtifactSection({
                 <span className="min-w-0 flex-1 truncate text-sm">{item.name}</span>
                 <ArtifactSourceBadge
                   kind={item.kind as Artifact['kind']}
-                  to={
-                    item.kind === 'execution'
-                      ? '/app/executions'
-                      : item.kind === 'document' && item.documentId
-                        ? `/app/documents/${item.documentId}`
-                        : undefined
-                  }
+                  to={item.kind === 'execution' ? '/app/executions' : undefined}
                 />
                 {item.sizeBytes != null && (
                   <span className="font-mono text-xs tabular-nums text-muted-foreground">

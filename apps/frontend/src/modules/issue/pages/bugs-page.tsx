@@ -47,7 +47,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { BoardView, type BoardColumnDef } from '@/shared/components/board-view/board-view';
 import { useIssueRowMenu } from '@/shared/context-menu/use-issue-row-menu';
-import { AiAssignDialog } from '../components/ai-assign-dialog';
 import {
   bugCardModel,
   bugCardRow3,
@@ -83,7 +82,6 @@ export function BugsPage() {
   const [search, setSearch] = useState('');
   // 筛选条件条（Linear 形态）：字段 + 算子 + 值集，空数组 = 无筛选
   const [conditions, setConditions] = useState<FilterCondition[]>([]);
-  const [dispatchBug, setDispatchBug] = useState<{ bug: Task; projectId: string } | null>(null);
   const statsCards = usePersistentToggle('bugs-page.stats');
 
   // Linear 风格 Display 选项
@@ -348,18 +346,6 @@ export function BugsPage() {
       />
 
 
-      {/* AI Dispatch Dialog */}
-      {dispatchBug && (
-        <AiAssignDialog
-          open={!!dispatchBug}
-          onOpenChange={(open) => { if (!open) setDispatchBug(null); }}
-          issueId={dispatchBug.bug.id}
-          projectId={dispatchBug.projectId}
-          taskTitle={dispatchBug.bug.title}
-          onSuccess={() => { setDispatchBug(null); refetch(); }}
-        />
-      )}
-
       {/* Stats Cards（默认隐藏，header 幽灵按钮切换） */}
       {statsCards.visible ? (
         <div className="border-b border-border bg-background px-6 py-4">
@@ -567,7 +553,6 @@ export function BugsPage() {
               onBugClick={handleBugClick}
               getAiExecution={getIssueExecution}
               onMoveBug={(bug, data) => updateTask.mutate({ issueId: bug.id, data })}
-              onDispatchBug={(bug, projectId) => setDispatchBug({ bug, projectId })}
             />
           ) : viewMode === 'gantt' ? (
             <TaskGantt
@@ -633,7 +618,6 @@ function BugBoardView({
   onBugClick,
   onMoveBug,
   getAiExecution,
-  onDispatchBug,
   loading,
 }: {
   bugs: Task[];
@@ -643,7 +627,6 @@ function BugBoardView({
   onBugClick: (bug: Task) => void;
   getAiExecution?: (bug: Task) => IssueAiExecutionState | undefined;
   onMoveBug?: (bug: Task, data: { status?: string; severity?: Task['severity'] }) => void;
-  onDispatchBug?: (bug: Task, projectId: string) => void;
 }) {
   const { t } = useTranslation();
   // list 与 kanban 共享右键菜单：与 BugSimpleList 同源构建（bug 域标签 + /app/bugs 链接）
@@ -707,19 +690,6 @@ function BugBoardView({
     row3: (bug: Task) => (
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0 flex-1">{bugCardRow3(bug, getProjectName(bug.projectId), t)}</div>
-        {bug.projectId && onDispatchBug ? (
-          <button
-            type="button"
-            className="shrink-0 rounded-md p-1 text-accent-purple transition-colors hover:bg-accent-purple/20"
-            onClick={(event) => {
-              event.stopPropagation();
-              onDispatchBug(bug, bug.projectId!);
-            }}
-            title={t('task.dispatchToAi', '派发给 AI 修复')}
-          >
-            <Bot size={12} />
-          </button>
-        ) : null}
       </div>
     ),
   };

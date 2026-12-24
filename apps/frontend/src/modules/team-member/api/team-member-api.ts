@@ -7,9 +7,6 @@ import type {
   TeamMember,
   TaskAssignee,
   TaskWatcher,
-  DocumentAuthor,
-  DocumentReviewer,
-  DocumentTaskLinkAssignee,
   Mention,
 } from '../types';
 
@@ -451,59 +448,8 @@ export async function getMemberLoad(memberId: string, projectId?: string) {
   return res;
 }
 
-// ========== Document Authors / Reviewers / Link Assignees ==========
-
-export async function listDocumentAuthors(documentId: string): Promise<DocumentAuthor[]> {
-  const res = await api.get<DocumentAuthor[]>(`/document-bindings/document/${documentId}/authors`);
-  return res;
-}
-
-export async function addDocumentAuthor(data: RequestBodyOf<'DocumentMemberController_addAuthor'>) {
-  const res = await api.post('/document-bindings/authors', data);
-  return res;
-}
-
-export async function removeDocumentAuthor(documentId: string, memberId: string, role: string) {
-  const res = await api.delete(`/document-bindings/document/${documentId}/authors/${memberId}/role/${role}`);
-  return res;
-}
-
-export async function listDocumentReviewers(documentId: string): Promise<DocumentReviewer[]> {
-  const res = await api.get<DocumentReviewer[]>(`/document-bindings/document/${documentId}/reviewers`);
-  return res;
-}
-
-export async function addDocumentReviewer(data: RequestBodyOf<'DocumentMemberController_addReviewer'>) {
-  const res = await api.post('/document-bindings/reviewers', data);
-  return res;
-}
-
-export async function updateDocumentReviewer(id: string, data: { status: string; comment?: string }) {
-  const res = await api.patch(`/document-bindings/reviewers/${id}`, data);
-  return res;
-}
-
-export async function removeDocumentReviewer(id: string) {
-  const res = await api.delete(`/document-bindings/reviewers/${id}`);
-  return res;
-}
-
-export async function listDocTaskLinkAssignees(linkId: string): Promise<DocumentTaskLinkAssignee[]> {
-  const res = await api.get<DocumentTaskLinkAssignee[]>(`/document-bindings/doc-task-link/${linkId}/assignees`);
-  return res;
-}
-
-export async function addDocTaskLinkAssignee(data: RequestBodyOf<'DocumentMemberController_addLinkAssignee'>) {
-  const res = await api.post('/document-bindings/doc-task-link/assignees', data);
-  return res;
-}
-
-export async function removeDocTaskLinkAssignee(id: string) {
-  const res = await api.delete(`/document-bindings/doc-task-link/assignees/${id}`);
-  return res;
-}
-
 // ========== Mentions ==========
+// （文档成员 Authors/Reviewers/LinkAssignees 段已随文档管理退役删除，2026-12）
 
 export async function suggestMentions(q: string, limit = 8) {
   const res = await api.get<Array<{ id: string; type: string; handle: string; displayName: string; avatarUrl: string | null }>>(

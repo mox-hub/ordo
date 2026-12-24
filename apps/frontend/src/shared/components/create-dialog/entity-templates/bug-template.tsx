@@ -14,7 +14,7 @@ import {
 import { AcceptanceCriteriaField } from '../acceptance-criteria-field';
 import type { BugSeverity, TaskPriority } from '@/modules/issue/api/issue-api';
 import { cn } from '@/lib/utils';
-import type { CriterionItem, DraftFields, EntityAdapter, TemplateCtx } from './types';
+import type { CriterionItem, EntityAdapter, TemplateCtx } from './types';
 
 export interface BugFormValues {
   title: string;
@@ -85,29 +85,6 @@ export const bugTemplate: EntityAdapter = {
     return Boolean(v.title.trim() || v.description.trim());
   },
   submit: (f, ctx) => submitBug(asForm(f), ctx),
-  applyDraft: (f, draft) => {
-    const fields = draft.fields as DraftFields;
-    const form = asForm(f);
-    const okSeverity = ['critical', 'high', 'medium', 'low'].includes(fields.severity ?? '');
-    form.setValue('title', fields.title ?? '');
-    if (fields.description) form.setValue('description', fields.description);
-    if (okSeverity && fields.severity) form.setValue('severity', fields.severity as BugSeverity);
-    if (fields.priority) form.setValue('priority', fields.priority as TaskPriority);
-    if (fields.status) form.setValue('status', fields.status);
-    if (fields.dueDate) form.setValue('dueDate', fields.dueDate);
-    if (fields.labels?.length) form.setValue('labels', fields.labels);
-  },
-  applySuggestion: (f, s) => {
-    const form = asForm(f);
-    const v = s.value.trim();
-    if (!v) return;
-    if (s.field === 'labels') {
-      form.setValue('labels', v.split(/[,，、]/).map((x) => x.trim()).filter(Boolean));
-    } else if (s.field === 'dueDate') form.setValue('dueDate', v);
-    else if (s.field === 'title' || s.field === 'name') {
-      if (!form.getValues().title) form.setValue('title', v);
-    }
-  },
   ExtraMain: ({ form, ctx }) => {
     const criteria = ctx.criteria as CriterionItem[];
     return (
@@ -216,15 +193,5 @@ export const bugTemplate: EntityAdapter = {
       onOpenAcceptance: ctx.onOpenAcceptance,
       acceptanceCount: ctx.criteria.length,
     };
-  },
-  serializeContext: (f) => {
-    const v = asForm(f).getValues();
-    const parts: string[] = [];
-    if (v.title.trim()) parts.push(`标题=${v.title.trim()}`);
-    if (v.description.trim()) parts.push(`描述=${v.description.trim()}`);
-    if (v.severity) parts.push(`严重度=${v.severity}`);
-    if (v.priority) parts.push(`优先级=${v.priority}`);
-    if (v.dueDate) parts.push(`截止=${v.dueDate}`);
-    return parts.join('、');
   },
 };

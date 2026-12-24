@@ -30,7 +30,7 @@ import {
   usePinnedIssueIds,
 } from '@/shared/context-menu/pinned-issues-store';
 import { useConfirm } from '@/shared/confirm/use-confirm';
-import { usePrompt } from '@/shared/prompt/use-prompt';
+import { usePrompt } from '@/shared/components/prompt-dialog';
 import { useMembers } from '@/modules/team-member/hooks';
 import { useTags } from '@/modules/core-config/hooks/use-metadata';
 import type { Task } from '@/modules/issue/api/issue-api';

@@ -76,7 +76,6 @@ afterEach(() => {
     currentTaskId: null,
     sidebarCollapsed: false,
     viewMode: 'kanban',
-    aiPanelOpen: false,
   });
 });
 

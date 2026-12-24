@@ -162,15 +162,7 @@ export default function MembersPage() {
               label={t('members.statsToggle', '统计')}
               aiId="team-member.members.stats-toggle"
             />
-            {isAdmin && (
-              <HeaderActionButton
-                icon={Bot}
-                label={t('aiMemberCreate.title', '创建 AI 同事')}
-                onClick={() => navigate('/app/members/create/ai')}
-                data-ai-component="team-member.members.ai-create-button"
-                data-ai-action="team-member.members.ai-create-button.click"
-              />
-            )}
+            {/* 「创建 AI 同事」入口已随内置 AI 退役下线（2026-12） */}
             {isAdmin && (
               <HeaderActionButton
                 icon={Plus}

@@ -1,9 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
-import { assistantApi } from '@/modules/assistant/api/assistant-api';
 
 /**
  * 工作流草拟（CAP-A-12 切片④）：自然语言描述 → workflow-draft 静默场景
  * 生成 definition 草稿（name/description/steps），进画布编辑器人工修改后保存。
+ * 内置 AI 已随定位重审退役（2026-12）：工作流模块冻结保留（路由已摘、入口隐藏），
+ * 草拟通道不再可用，mutationFn 恒抛错；parseWorkflowDraft 保留供历史草稿收敛。
  */
 
 export interface WorkflowDraft {
@@ -32,14 +33,9 @@ export function parseWorkflowDraft(data: Record<string, unknown>): WorkflowDraft
 export function useWorkflowDraft() {
   return useMutation({
     mutationFn: async (input: { description: string }): Promise<WorkflowDraft> => {
-      const result = await assistantApi.silent('workflow-draft', {
-        context: { description: input.description },
-      });
-      const parsed = parseWorkflowDraft(result.data);
-      if (!parsed) {
-        throw new Error('AI 没有给出可用的流程草稿，请换个说法再试');
-      }
-      return parsed;
+      void input;
+      throw new Error('工作流 AI 草拟已随内置 AI 下线');
+      // 原静默场景调用已删（assistantApi.silent('workflow-draft', ...)）
     },
   });
 }

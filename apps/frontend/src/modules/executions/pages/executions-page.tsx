@@ -8,7 +8,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   Activity,
@@ -64,7 +64,6 @@ import {
   formatTokens,
 } from '../components/run-details-format';
 import { projectApi } from '@/modules/project/api/project-api';
-import { aiHubApi } from '@/modules/ai-hub/api/ai-hub-api';
 import { api } from '@/infrastructure/api-client';
 import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
 import { TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
@@ -101,24 +100,6 @@ export function ExecutionsPage() {
     projectId: projectFilter !== 'all' ? projectFilter : undefined,
     status: statusFilter !== 'all' ? statusFilter : undefined,
     limit: 100,
-  });
-
-  const qc = useQueryClient();
-  // 失败/阻塞执行一键重新执行（兜底改造批 5）：服务端克隆新建执行
-  //（retryOfId 血缘指回原执行）并走同一派发链，原执行终态留痕不丢
-  const redispatch = useMutation({
-    mutationFn: (run: ExecutionRunRecord) => aiHubApi.retryExecution(run.id),
-    onSuccess: () => {
-      toast.success(t('execution.row.retrySuccess'));
-      qc.invalidateQueries({ queryKey: ['executions'] });
-    },
-    onError: (err) => {
-      toast.error(
-        t('execution.row.retryError') +
-          ': ' +
-          (err instanceof Error ? err.message : String(err)),
-      );
-    },
   });
 
   // 获取项目列表
@@ -233,14 +214,6 @@ export function ExecutionsPage() {
         label: t('execution.row.viewAcceptance'),
         icon: <Target className="size-3.5" />,
         onClick: () => navigate(`/app/acceptance/${run.acceptanceId}`),
-      });
-    }
-    if ((run.status === 'failed' || run.status === 'blocked') && run.issueId) {
-      items.push({
-        id: 'redispatch',
-        label: t('execution.row.retry'),
-        icon: <RotateCcw className="size-3.5" />,
-        onClick: () => redispatch.mutate(run),
       });
     }
     if (!isTerminalRunStatus(run.status)) {
@@ -371,8 +344,8 @@ export function ExecutionsPage() {
             <HeaderActionButton
               variant="outline"
               icon={Bot}
-              label={t('execution.agentConsole', 'Agent 控制台')}
-              onClick={() => navigate('/app/settings/ai')}
+              label={t('execution.agentConsole', 'Agent 接入')}
+              onClick={() => navigate('/app/settings/mcp')}
             />
           </>
         }

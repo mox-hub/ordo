@@ -18,7 +18,6 @@ import {
   CalendarClock,
   FileText,
   Rocket,
-  Sparkles,
   XCircle,
 } from "lucide-react";
 import { PageShell } from "@/components/semantic/page-shell";
@@ -62,7 +61,6 @@ import {
   useReopenRelease,
   useUpdateRelease,
 } from "../hooks/use-releases";
-import { ReleaseNotesDraftDialog } from "../components/release-notes-draft-dialog";
 import { ReleaseTraceSection } from "../components/release-trace-section";
 import { ReleaseDeliverablesCard } from "../components/release-deliverables-card";
 import { ReleaseMetaBar } from "../components/release-meta-bar";
@@ -105,9 +103,7 @@ export function ReleaseDetailPage() {
   const { id } = useParams<{ id: string }>();
   const releaseQuery = useRelease(id);
   const release = releaseQuery.data;
-  // AI 起草说明对话框（CAP-A-18 样板推广二）：draft 态入口，
   // 生成/编辑/确认都在对话框内，页面 notes 只在确认写回后经 query 失效刷新
-  const [notesDialogOpen, setNotesDialogOpen] = useState(false);
   // CHANGELOG 再生文本预览（批四）：只读不写文件，任意状态可看
   const [changelogOpen, setChangelogOpen] = useState(false);
 
@@ -263,7 +259,7 @@ export function ReleaseDetailPage() {
                 </div>
 
                 {/* 发版说明（详情页改版）：PromptEditor 块级所见即所得——draft 可编辑，
-                  其他状态只读渲染；AI 起草对话框保留（诚实缺口层+来源展开是范式资产） */}
+                  其他状态只读渲染；ADR-023：AI 起草入口已随内置 AI 族退役 */}
                 <div id="release-detail-notes">
                   <Card>
                     <CardHeader className="flex-row items-center justify-between space-y-0">
@@ -272,17 +268,6 @@ export function ReleaseDetailPage() {
                         {t("release.detail.notesTitle")}
                       </CardTitle>
                       <div className="flex items-center gap-2">
-                        {release.status === "draft" ? (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-7 text-xs"
-                            onClick={() => setNotesDialogOpen(true)}
-                          >
-                            <Sparkles className="mr-1 size-3 text-accent-purple" />
-                            {t("release.detail.aiDraft")}
-                          </Button>
-                        ) : null}
                         <Button
                           variant="ghost"
                           size="sm"
@@ -300,15 +285,6 @@ export function ReleaseDetailPage() {
                     </CardContent>
                   </Card>
                 </div>
-
-                {/* AI 起草说明对话框（draft 态「AI 起草」按钮触发） */}
-                {release ? (
-                  <ReleaseNotesDraftDialog
-                    release={release}
-                    open={notesDialogOpen}
-                    onOpenChange={setNotesDialogOpen}
-                  />
-                ) : null}
 
                 {/* CHANGELOG 再生预览（批四：只读不写文件） */}
                 <ChangelogPreviewDialog

@@ -5,17 +5,13 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { NavStatusDot } from '@/components/semantic/nav-status-dot';
 import type { Tone } from '@/components/ui/tone';
-import { CORE_AI_PAGE_IDS } from '@/shared/ai/identifiers';
 import { readHistoryIdx, resolveBackSteps } from '@/shared/lib/history-back';
 import { useGitToolStatus } from '@/modules/git/hooks/use-git-tool';
-import {
-  pickRepresentativeRegistrations,
-  useRuntimeRegistrations,
-} from '@/shared/runtime/runtime-api';
 import { ArrowLeft, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { SETTINGS_NAV_GROUPS, type SettingsNavItem } from '../settings-nav';
+import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
 interface RenderedNavItem extends SettingsNavItem {
   label: string;
@@ -80,7 +76,6 @@ export function SettingsPage() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const { data: gitStatus, isLoading: gitStatusLoading } = useGitToolStatus();
-  const { data: registrations, isLoading: runtimeLoading } = useRuntimeRegistrations();
 
   const groups = useMemo<RenderedNavGroup[]>(
     () =>
@@ -89,15 +84,6 @@ export function SettingsPage() {
         items: group.items.map((item) => ({ ...item, label: t(item.labelKey) })),
       })),
     [t],
-  );
-
-  // 在线机器数：按设备去重（同一设备多注册只算一台），与运行时页同口径
-  const runtimeOnlineCount = useMemo(
-    () =>
-      pickRepresentativeRegistrations(registrations ?? []).filter(
-        (machine) => machine.status === 'online',
-      ).length,
-    [registrations],
   );
 
   // 业务层映射：status → tone + 文案（§19.5 上层；tone → class 由语义组件内的 tone.ts 负责）
@@ -112,15 +98,8 @@ export function SettingsPage() {
             : t('settings.gitUnavailable'),
         };
 
-  const runtimeDot: NavDot = runtimeLoading
-    ? { tone: 'default', label: t('settings.runtimeChecking'), loading: true }
-    : runtimeOnlineCount > 0
-      ? { tone: 'success', label: t('settings.runtimeNavOnline', { n: runtimeOnlineCount }) }
-      : { tone: 'default', label: t('settings.runtimeNavOffline') };
-
-  const dotByStatus: Record<'git' | 'runtime', NavDot> = {
+  const dotByStatus: Record<'git', NavDot> = {
     git: gitDot,
-    runtime: runtimeDot,
   };
 
   // 搜索过滤：按菜单项名称 / 路径过滤，过滤后为空的分组整体隐藏

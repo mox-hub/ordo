@@ -25,7 +25,6 @@ import { EmptyState } from '@/components/semantic/empty-state';
 import { DetailSection } from '@/components/semantic/detail-section';
 import { eventClient } from '@/infrastructure/event-client';
 import { cn } from '@/lib/utils';
-import { aiHubApi } from '@/modules/ai-hub/api/ai-hub-api';
 import { RunDetailsDialog } from '@/modules/executions/components/run-details-dialog';
 import {
   useIssueExecutions,
@@ -114,33 +113,22 @@ function ExecutionStatusBadge({ status }: { status: ExecutionStatus }) {
   );
 }
 
-/** 允许绑定派发的执行项状态（与后端 dispatch.service DISPATCHABLE_STATUSES 对齐） */
-const DISPATCHABLE_STATUSES: ExecutionStatus[] = ['draft', 'planned', 'failed', 'blocked'];
-/** 兜底批 5：failed/blocked 走「重新执行」（克隆新建），draft/planned 仍是首次派发 */
-const RETRYABLE_STATUSES: ExecutionStatus[] = ['failed', 'blocked'];
-
 interface ExecutionItemRowProps {
   execution: IssueExecution;
   subjectName?: string;
   disabled?: boolean;
   onTransition: (execution: IssueExecution, next: ExecutionStatus) => void;
-  onDispatchCli?: (execution: IssueExecution) => void;
-  onRetryCli?: (execution: IssueExecution) => void;
   onViewLog?: (execution: IssueExecution) => void;
   onViewRunById?: (runId: string) => void;
 }
 
-function ExecutionItemRow({ execution, subjectName, disabled, onTransition, onDispatchCli, onRetryCli, onViewLog, onViewRunById }: ExecutionItemRowProps) {
+function ExecutionItemRow({ execution, subjectName, disabled, onTransition, onViewLog, onViewRunById }: ExecutionItemRowProps) {
   const { t } = useTranslation();
   const isHuman = execution.subjectType === 'human';
   const SubjectIcon = isHuman ? UserRound : Bot;
   const allowed = EXECUTION_TRANSITIONS[execution.status] ?? [];
   const primary = PRIMARY_TRANSITION[execution.status];
   const secondary = allowed.filter((s) => s !== primary);
-  const canDispatchCli =
-    !isHuman && !!onDispatchCli && DISPATCHABLE_STATUSES.includes(execution.status);
-  const canRetryCli =
-    !isHuman && !!onRetryCli && RETRYABLE_STATUSES.includes(execution.status);
   const estimate = formatMinutes(execution.estimate);
   const actual = formatMinutes(execution.actualSpent);
 
@@ -163,7 +151,7 @@ function ExecutionItemRow({ execution, subjectName, disabled, onTransition, onDi
             <ScrollText className="size-3.5" />
           </button>
         )}
-        {(secondary.length > 0 || canDispatchCli || canRetryCli) && (
+        {secondary.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger
               className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
@@ -178,22 +166,6 @@ function ExecutionItemRow({ execution, subjectName, disabled, onTransition, onDi
                   {t(TRANSITION_LABEL_KEY[next])}
                 </DropdownMenuItem>
               ))}
-              {canDispatchCli && (
-                <DropdownMenuItem
-                  data-ai-action="task.task-detail.execution-dispatch.click"
-                  onClick={() => onDispatchCli?.(execution)}
-                >
-                  {t('taskDetail.execActionDispatchCli')}
-                </DropdownMenuItem>
-              )}
-              {canRetryCli && (
-                <DropdownMenuItem
-                  data-ai-action="task.task-detail.execution-retry.click"
-                  onClick={() => onRetryCli?.(execution)}
-                >
-                  {t('taskDetail.execActionRetryCli')}
-                </DropdownMenuItem>
-              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -272,44 +244,6 @@ export function ExecutionItemsPanel({ issueId, projectId }: ExecutionItemsPanelP
   const humanMembers = members.filter((m) => m.type === 'human');
   const memberNameById = new Map(members.map((m) => [m.id, m.displayName || m.handle]));
   const busy = createExecution.isPending || updateExecution.isPending;
-
-  // 4d-3：绑定既有执行项发起 CLI 派发（不新建执行项）
-  const dispatchCli = useMutation({
-    mutationFn: (execution: IssueExecution) =>
-      aiHubApi.dispatchTaskToCli(issueId, { executionId: execution.id }),
-    onSuccess: (data) => {
-      toast.success(t('taskDetail.execDispatchCliSuccess'));
-      qc.invalidateQueries({ queryKey: ['execution', 'issueExecutions', issueId] });
-      if (data.executionRunId) {
-        qc.invalidateQueries({ queryKey: ['executionRuns'] });
-      }
-    },
-    onError: (err) => {
-      toast.error(
-        t('taskDetail.execDispatchCliError') +
-          ': ' +
-          (err instanceof Error ? err.message : String(err)),
-      );
-    },
-  });
-
-  // 兜底批 5：失败/阻塞执行项「重新执行」——服务端克隆新建执行
-  //（retryOfId 血缘指回原执行）并走同一派发链，原执行终态留痕不丢
-  const retryCli = useMutation({
-    mutationFn: (execution: IssueExecution) => aiHubApi.retryExecution(execution.id),
-    onSuccess: () => {
-      toast.success(t('taskDetail.execRetryCliSuccess'));
-      qc.invalidateQueries({ queryKey: ['execution', 'issueExecutions', issueId] });
-      qc.invalidateQueries({ queryKey: ['executionRuns'] });
-    },
-    onError: (err) => {
-      toast.error(
-        t('taskDetail.execRetryCliError') +
-          ': ' +
-          (err instanceof Error ? err.message : String(err)),
-      );
-    },
-  });
 
   const handleCreate = async () => {
     if (!title.trim() || !subjectId) return;
@@ -453,10 +387,8 @@ export function ExecutionItemsPanel({ issueId, projectId }: ExecutionItemsPanelP
                   subjectName={
                     execution.subjectId ? memberNameById.get(execution.subjectId) : undefined
                   }
-                  disabled={busy || dispatchCli.isPending || retryCli.isPending}
+                  disabled={busy}
                   onTransition={handleTransition}
-                  onDispatchCli={(execution) => dispatchCli.mutate(execution)}
-                  onRetryCli={(execution) => retryCli.mutate(execution)}
                   onViewLog={(execution) => setLogRunId(execution.id)}
                   onViewRunById={(runId) => setLogRunId(runId)}
                 />

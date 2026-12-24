@@ -9,8 +9,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Users, Bot, DollarSign, Bug, CheckSquare, Activity, AlertTriangle,
-  Sparkles, GitBranch, Shield,
+  Users, Bug, CheckSquare, AlertTriangle,
+  GitBranch, Shield,
   LayoutDashboard,
 } from 'lucide-react';
 import { PageShell } from '@/components/semantic/page-shell';
@@ -26,20 +26,14 @@ import { StatusPill } from '@/components/semantic/status-pill';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatTile } from '@/components/semantic/stat-tile';
 import { StatsCard } from '@/components/semantic/stats-card';
-import { CORE_AI_PAGE_IDS } from '@/shared/ai/identifiers';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDashboardOverview } from '../hooks/use-dashboard-overview';
 import { GlobalOverviewPanels } from '../components/dashboard/global-overview-charts';
-import type { DashboardOverview, DashboardHealthStatus, DashboardRiskSeverity } from '../api/dashboard-api';
+import type { DashboardOverview, DashboardRiskSeverity } from '../api/dashboard-api';
+import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
-// 成本卡不再有本地弹窗：点击直接跳 analytics 成本 Tab（验收归因明细在那里，CAP-C-06）
-type DialogType = 'team' | 'ai' | 'bugs' | 'tasks' | 'health' | 'risks' | null;
-
-const HEALTH_TONE: Record<DashboardHealthStatus, 'success' | 'warning' | 'danger'> = {
-  on_track: 'success',
-  at_risk: 'warning',
-  off_track: 'danger',
-};
+// 内置 AI / 健康快照 KPI 已随定位重审下线（2026-12）；成本卡不再有本地弹窗
+type DialogType = 'team' | 'bugs' | 'tasks' | 'risks' | null;
 
 const RISK_SEVERITY_TONE: Record<DashboardRiskSeverity, 'danger' | 'warning' | 'default'> = {
   critical: 'danger',
@@ -92,37 +86,6 @@ function TeamDialog({ data, open, onClose }: { data: DashboardOverview['team']; 
   );
 }
 
-function AIDialog({ data, open, onClose }: { data: DashboardOverview['ai']; open: boolean; onClose: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-xl max-h-dialog-scroll overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Bot className="size-4" />
-            {t('dashboard.dialog.ai')}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 py-2">
-          <div className="grid grid-cols-2 gap-3">
-            <StatTile label={t('dashboard.ai.conversations')} value={<span className="text-accent-purple">{data.conversations}</span>} />
-            <StatTile label={t('dashboard.ai.tokens')} value={<span className="text-accent-purple">{`${Math.round(data.tokensUsed / 1000)}K`}</span>} />
-          </div>
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">{t('dashboard.ai.topActivities')}</p>
-            {data.topActivities.map((item) => (
-              <div key={item.activity} className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">{item.activity}</span>
-                <Badge variant="secondary">{item.count}</Badge>
-              </div>
-            ))}
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function BugsDialog({ data, open, onClose }: { data: DashboardOverview['delivery']; open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   return (
@@ -166,44 +129,6 @@ function TasksDialog({ data, open, onClose }: { data: DashboardOverview['deliver
               <div key={item.priority} className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground capitalize">{item.priority}</span>
                 <Badge variant="secondary">{item.count}</Badge>
-              </div>
-            ))}
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function HealthDialog({ data, open, onClose }: { data: DashboardOverview['health']; open: boolean; onClose: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-xl max-h-dialog-scroll overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Activity className="size-4" />
-            {t('dashboard.dialog.health')}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 py-2">
-          <div className="grid grid-cols-3 gap-3">
-            <StatTile label={t('dashboard.health.healthy')} value={<span className="text-accent-green">{data.projects.filter((p) => p.status === 'on_track').length}</span>} />
-            <StatTile label={t('dashboard.health.atRisk')} value={<span className="text-accent-yellow">{data.projects.filter((p) => p.status === 'at_risk').length}</span>} />
-            <StatTile label={t('dashboard.health.critical')} value={<span className="text-destructive">{data.projects.filter((p) => p.status === 'off_track').length}</span>} />
-          </div>
-          <div className="space-y-3">
-            <p className="text-xs font-medium text-muted-foreground">{t('dashboard.health.projects')}</p>
-            {data.projects.map((p) => (
-              <div key={p.id} className="space-y-1">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2 font-medium">
-                    {p.name}
-                    <StatusPill tone={HEALTH_TONE[p.status]}>{p.score}</StatusPill>
-                  </span>
-                  <span className="text-xs text-muted-foreground">{p.score}/100</span>
-                </div>
-                <Progress value={p.score} className="h-2" />
               </div>
             ))}
           </div>
@@ -305,7 +230,7 @@ export function DashboardPage() {
                 {/* KPI Cards - Row 1 */}
                 <StatsCard
                   layout="featured"
-                  columns={4}
+                  columns={2}
                   items={[
                     {
                       key: 'team',
@@ -315,28 +240,6 @@ export function DashboardPage() {
                       icon: Users,
                       tone: 'blue',
                       onClick: () => setOpenDialog('team'),
-                    },
-                    {
-                      key: 'ai',
-                      label: t('dashboard.kpis.ai'),
-                      value: data.ai.conversations,
-                      hint: t('dashboard.kpis.aiSub', { count: data.ai.weeklyGrowth }),
-                      icon: Bot,
-                      tone: 'purple',
-                      onClick: () => setOpenDialog('ai'),
-                    },
-                    {
-                      key: 'cost',
-                      label: t('dashboard.kpis.cost'),
-                      value: `$${data.cost.monthTotal.toLocaleString()}`,
-                      // 预算基线未配置（null）：诚实显示「预算基线未设置」，不再显示虚假的 0%
-                      hint: data.cost.budgetDeltaPct == null
-                        ? t('dashboard.kpis.costNotSet')
-                        : t('dashboard.kpis.costSub', { pct: Math.abs(data.cost.budgetDeltaPct) }),
-                      icon: DollarSign,
-                      tone: 'green',
-                      // 下钻直达 analytics 成本 Tab（既有 ?tab=cost 路由），成本弹窗已退役
-                      onClick: () => navigate('/app/analytics?tab=cost'),
                     },
                     {
                       key: 'bugs',
@@ -353,7 +256,7 @@ export function DashboardPage() {
                 {/* KPI Cards - Row 2 */}
                 <StatsCard
                   layout="featured"
-                  columns={3}
+                  columns={2}
                   items={[
                     {
                       key: 'tasks',
@@ -363,15 +266,6 @@ export function DashboardPage() {
                       icon: CheckSquare,
                       tone: 'blue',
                       onClick: () => setOpenDialog('tasks'),
-                    },
-                    {
-                      key: 'health',
-                      label: t('dashboard.kpis.health'),
-                      value: data.health.avgScore,
-                      hint: t('dashboard.kpis.healthSub'),
-                      icon: Activity,
-                      tone: 'green',
-                      onClick: () => setOpenDialog('health'),
                     },
                     {
                       key: 'risks',
@@ -395,7 +289,7 @@ export function DashboardPage() {
               <Card className="py-0">
                 <CardContent className="p-4">
                   <p className="text-sm font-medium mb-2.5">{t('dashboard.actions.title')}</p>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                     <Button variant="outline" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/issues')}>
                       <CheckSquare className="size-4.5" />
                       <span className="text-xs">{t('dashboard.actions.tasks')}</span>
@@ -403,10 +297,6 @@ export function DashboardPage() {
                     <Button variant="outline" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/bugs')}>
                       <Bug className="size-4.5" />
                       <span className="text-xs">{t('dashboard.actions.bugs')}</span>
-                    </Button>
-                    <Button variant="outline" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/settings/ai')}>
-                      <Sparkles className="size-4.5" />
-                      <span className="text-xs">{t('dashboard.actions.aiHub')}</span>
                     </Button>
                     <Button variant="outline" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/repositories')}>
                       <GitBranch className="size-4.5" />
@@ -424,10 +314,8 @@ export function DashboardPage() {
       {data && (
         <>
           <TeamDialog data={data.team} open={openDialog === 'team'} onClose={() => setOpenDialog(null)} />
-          <AIDialog data={data.ai} open={openDialog === 'ai'} onClose={() => setOpenDialog(null)} />
           <BugsDialog data={data.delivery} open={openDialog === 'bugs'} onClose={() => setOpenDialog(null)} />
           <TasksDialog data={data.delivery} open={openDialog === 'tasks'} onClose={() => setOpenDialog(null)} />
-          <HealthDialog data={data.health} open={openDialog === 'health'} onClose={() => setOpenDialog(null)} />
           <RisksDialog data={data.risks} open={openDialog === 'risks'} onClose={() => setOpenDialog(null)} />
         </>
       )}

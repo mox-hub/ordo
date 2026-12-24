@@ -14,8 +14,9 @@ import {
 import { ProjectRightSidebar } from './project-right-sidebar';
 
 interface ProjectDetailFrameProps {
-  aiPage: string;
   projectId: string;
+  /** AI 就绪页面标识（宪法 §12.2），透传给 PageShell 输出 data-ai-page */
+  aiPage: string;
   projectName?: string | null;
   title: string;
   description?: ReactNode;
@@ -33,8 +34,8 @@ interface ProjectDetailFrameProps {
 }
 
 export function ProjectDetailFrame({
-  aiPage,
   projectId,
+  aiPage,
   projectName,
   title,
   description,

@@ -1,26 +1,17 @@
 import { NavLink, Outlet, useNavigate, useLocation, useMatches } from 'react-router-dom';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import { useAppStore } from '@/infrastructure/store/app-store';
 import { eventClient } from '@/infrastructure/event-client';
 import { useEventSubscription } from '@/infrastructure/hooks/use-event-subscription';
 import { useUnreadNotificationsCount } from '@/modules/notification/hooks/use-notifications';
-import { toast } from '@/hooks/use-toast';
-import { useSyncTasks } from '@/modules/linear/hooks/use-linear-sync';
-import { useSyncProgress } from '@/modules/linear/hooks/use-sync-progress';
-import {
-  SyncProgressDialog,
-} from '@/modules/linear/components/sync-progress-dialog';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { CommandPaletteProvider, type CommandPaletteItem } from '@/shared/command-palette/command-palette-provider';
 import { commandEntries, COMMAND_GROUP_LABEL_KEYS, type CommandActionId } from '@/shared/command-palette/commands';
 import { OPEN_COMMAND_PALETTE_EVENT } from '@/shared/command-palette/command-palette-provider';
 import { BottomDock } from '@/shared/components/bottom-dock';
 import { GlobalCreateDialog } from '@/shared/components/global-create-dialog';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { AISlotLayer } from '@/shared/ai-slot/ai-slot-layer';
-import { OnboardingGate } from '@/modules/onboarding/components/onboarding-gate';
 import { cn } from '@/lib/utils';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -29,20 +20,12 @@ import {
   HelpCircle,
   LayoutDashboard,
   Bell,
-  DoorOpen,
   Settings,
   PanelLeftOpen,
   Menu,
-  BarChart3,
-  RefreshCw,
   UserCog,
   ChevronDown,
   Search,
-  Palette,
-  ListTree,
-  Sparkles,
-  Wand2,
-  type LucideIcon,
 } from 'lucide-react';
 import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
 import { useTheme } from '@/shared/theme/theme-context';
@@ -65,10 +48,7 @@ import {
 import { useProjectDetail } from '@/modules/project/hooks/use-project-detail';
 import { ErrorBoundary } from '@/components/semantic/error-boundary';
 import { PageErrorFallback } from '@/components/semantic/page-error-fallback';
-import { AssistantFab } from '@/modules/assistant';
-import { TestModeFab } from '@/modules/test-mode/components/test-mode-fab';
 import { ConnectionBanner } from '@/shared/components/connection-banner';
-import { AiReadinessBanner } from '@/modules/ai-hub/components/ai-readiness-banner';
 import { useGlobalHotkey } from '@/shared/hotkeys/use-global-hotkey';
 import { getEffectiveCombo } from '@/shared/hotkeys/hotkey-store';
 import { formatComboForDisplay } from '@/shared/hotkeys/hotkey-utils';
@@ -115,7 +95,6 @@ export function ShellLayout() {
     toggleSidebar,
     navGroupsCollapsed,
     toggleNavGroupCollapsed,
-    setAiPanelOpen,
   } = useAppStore();
   const favoritePages = useAppStore((s) => s.favoritePages);
   const { resolvedMode, toggleTheme } = useTheme();
@@ -189,14 +168,7 @@ export function ShellLayout() {
         id: 'collaboration',
         label: t('shell.collaboration', '协同与底座'),
         items: [
-          { to: '/app/office', icon: DoorOpen, label: t('nav.office') },
-          // 文档知识库：D 线契约知识承载，不在生命周期编号内（CAP-A-15 迁位）
-          {
-            to: '/app/documents',
-            icon: getEntityIcon('document').icon,
-            label: t('document.title'),
-          },
-          // 产物库：统一产物层（CAP-A-32），与文档并列的协同底座
+          // 产物库：统一产物层（CAP-A-32）；文档知识库入口已随文档模块退役（2026-12）
           {
             to: '/app/artifacts',
             icon: getEntityIcon('artifact').icon,
@@ -204,8 +176,6 @@ export function ShellLayout() {
           },
           { to: '/app/members', icon: getEntityIcon('member').icon, label: t('nav.members') },
           { to: '/app/teams', icon: getEntityIcon('team').icon, label: t('nav.teams') },
-          { to: '/app/workflows', icon: getEntityIcon('workflow').icon, label: t('nav.workflow') },
-          { to: '/app/analytics', icon: BarChart3, label: t('nav.analytics') },
         ],
       },
       // 收藏分区固定在主导航与系统之间（置于系统上方）；无收藏不占位
@@ -231,29 +201,6 @@ export function ShellLayout() {
               ]
             : []),
           { to: '/app/help', icon: HelpCircle, label: t('nav.help') },
-          {
-            // 引导：手动重开首启向导（action 型导航项，非路由）。getState 直调避免进 useMemo 依赖
-            // （与上方快捷键 getState 模式一致）；重开走非持久化 onboardingOpen，不污染完成标记
-            icon: Wand2,
-            label: t('nav.onboarding', '引导'),
-            onClick: () => useAppStore.getState().setOnboardingOpen(true),
-          },
-          ...(import.meta.env.DEV
-            ? [
-                { to: '/app/design-system', icon: Palette, label: 'Design System', capsule: 'dev' },
-                // 交付视图：mock 还原页（data-mock），不进正式导航（CAP-A-15），仅 DEV 可达
-                { to: '/app/delivery', icon: ListTree, label: t('nav.delivery', '交付视图'), capsule: 'dev' },
-                // AI 表面：形态未成熟撤出常规导航（2026-10-11 裁决「打入 exp 实验」，
-                // CAP-C-08 形态收缩），仅 DEV 组可达；生产直链由 errorElement 兜底
-                {
-                  to: '/app/ai-surface',
-                  icon: Sparkles,
-                  label: t('nav.aiSurface'),
-                  color: 'hsl(var(--accent-purple))',
-                  capsule: 'dev',
-                },
-              ]
-            : []),
         ],
       },
     ];
@@ -268,13 +215,6 @@ export function ShellLayout() {
       eventClient.connect(import.meta.env.VITE_WS_URL || undefined);
     }
   }, []);
-
-  // 全局快捷键走注册表（CAP-A-17）：Alt+A 开合主 AI 助手面板，用户可在设置 · 快捷键改键
-  // （历史备注：Ctrl/Cmd+J 与浏览器下载/DevTools 冲突，弃用）
-  useGlobalHotkey('ai-assistant', () => {
-    const { aiPanelOpen, setAiPanelOpen: setOpen } = useAppStore.getState();
-    setOpen(!aiPanelOpen);
-  });
 
   // 全局创建快捷键：N 唤起统一创建面板（默认任务类型；单键在输入态自动让位，见 use-global-hotkey）
   useGlobalHotkey('create-dialog', () => {
@@ -345,12 +285,11 @@ export function ShellLayout() {
   const commandActions = useMemo<Record<CommandActionId, () => void>>(
     () => ({
       toggleTheme: () => toggleTheme(),
-      openAiPanel: () => setAiPanelOpen(true),
       // 全局搜索（v0.7.4 悬浮化）：与面板热键同一路径，打开同一命令面板
       openGlobalSearch: () => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT)),
       logout,
     }),
-    [logout, setAiPanelOpen, toggleTheme],
+    [logout, toggleTheme],
   );
 
   const commandItems = useMemo<CommandPaletteItem[]>(
@@ -394,8 +333,6 @@ export function ShellLayout() {
         <div className="flex h-screen overflow-hidden bg-sidebar text-foreground" data-ai-component="layout.shell" data-ai-role="content">
           {/* 实时连接断线横幅（兜底改造批 1）：断线期间数据陈旧，需全局可见 */}
           <ConnectionBanner />
-          {/* AI 就绪度横幅（CAP-A-18 三件套 ③）：内置 AI 完全不可用时硬提醒；断线时让位 */}
-          <AiReadinessBanner />
           {/* Mobile sidebar backdrop */}
           {mobileSidebarOpen ? (
             <button
@@ -834,23 +771,11 @@ export function ShellLayout() {
             </div>
           </main>
 
-          {/* 主 AI 助手：右下角圆形按钮 + 浮窗对话（可放大） */}
-          <AssistantFab />
-
-          {/* 实机测试模式（CAP-A-31）：仅桌面壳显示，抓现场建 bug 单 */}
-          <TestModeFab />
-
-          {/* 局部侵入问答（CAP-C-07）：Ctrl/Cmd+左键卡片就地 AI 解释 */}
-          <AISlotLayer />
-
           {/* 底部统一操作中枢与 AI 协同面 (Dock 栏) */}
           <BottomDock />
 
           {/* 全局统一创建面板（Dock「新建」等与页面无关的创建入口） */}
           <GlobalCreateDialog />
-
-          {/* 首启初始化向导（未完成时弹出；Web 与桌面一致，桌面版多一步工作目录） */}
-          <OnboardingGate />
         </div>
       </TabsProvider>
       </ShellSidebarProvider>
@@ -874,7 +799,7 @@ function ShellSidebarProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** 项目子路由上下文栏：面包屑 + 居中子页签 + Linear 状态徽章/同步按钮 + 侧栏开关（SubPageToolbar） */
+/** 项目子路由上下文栏：面包屑 + 居中子页签 + 收藏 + 侧栏开关（SubPageToolbar）；Linear 同步按钮已随 Linear 集成退役（2026-12） */
 function ProjectContextBar({
   projectId,
   project,
@@ -885,8 +810,6 @@ function ProjectContextBar({
         name?: string;
         healthScore?: number;
         healthStatus?: string;
-        externalProvider?: string | null;
-        syncStatus?: 'synced' | 'pending' | 'error' | 'never_synced' | null;
       }
     | undefined;
 }) {
@@ -911,83 +834,6 @@ function ProjectContextBar({
     const sub = match?.[1];
     return sub && tabs.some((tab) => tab.value === sub) ? sub : 'overview';
   }, [location.pathname, tabs]);
-
-  // Linear 同步（自任务页 toolbar 上移）：所有项目 tab 均可触发，切 tab 不丢进度
-  const [syncDialogOpen, setSyncDialogOpen] = useState(false);
-  const [syncMinimized, setSyncMinimized] = useState(false);
-  const [syncCompleted, setSyncCompleted] = useState(false);
-  const [syncSummary, setSyncSummary] = useState<{
-    added: number;
-    updated: number;
-    conflicts: number;
-    errors: number;
-  } | null>(null);
-  const syncTasks = useSyncTasks();
-
-  const { progress, isActive } = useSyncProgress({
-    projectId,
-    onProgress: (p) => {
-      if (p.phase === 'completed') {
-        setSyncCompleted(true);
-        setSyncSummary(
-          p.current >= 100
-            ? { added: 0, updated: 0, conflicts: 0, errors: 0 }
-            : {
-                added: Math.floor(p.current * 0.1),
-                updated: Math.floor(p.current * 0.5),
-                conflicts: 0,
-                errors: 0,
-              },
-        );
-      }
-    },
-    onCompleted: (result) => {
-      if (result.summary) {
-        setSyncSummary(result.summary);
-      }
-      setSyncCompleted(true);
-      // Auto close dialog after 2 seconds
-      setTimeout(() => {
-        if (!syncMinimized) {
-          setSyncDialogOpen(false);
-        }
-        setSyncMinimized(false);
-        setSyncCompleted(false);
-      }, 2000);
-    },
-  });
-
-  const isLinearLinked = project?.externalProvider === 'linear';
-  const isSyncing = syncTasks.isPending || isActive;
-  const syncButtonLabel = progress?.current
-    ? `${progress.current}%`
-    : t('linearSync.syncing');
-
-  const handleSync = useCallback(() => {
-    setSyncCompleted(false);
-    setSyncSummary(null);
-    setSyncMinimized(false);
-    setSyncDialogOpen(true);
-
-    syncTasks.mutate(
-      { projectId, direction: 'two-way' },
-      {
-        onError: (err) => {
-          toast({
-            variant: 'destructive',
-            title: t('linearSync.failedTitle'),
-            description: err instanceof Error ? err.message : t('linearSync.unknownError'),
-          });
-          setSyncDialogOpen(false);
-        },
-      },
-    );
-  }, [projectId, syncTasks, t]);
-
-  const handleMinimizeDialog = useCallback(() => {
-    setSyncMinimized(true);
-    setSyncDialogOpen(false);
-  }, []);
 
   return (
     <>
@@ -1014,29 +860,9 @@ function ProjectContextBar({
               favoriteId={`/app/projects/${projectId}`}
               label={project?.name ?? ''}
             />
-            {isLinearLinked ? (
-              <HeaderActionButton
-                variant="outline"
-                icon={RefreshCw}
-                iconClassName={isSyncing ? 'animate-spin' : undefined}
-                label={isSyncing ? syncButtonLabel : t('linearSync.button')}
-                pinned={isSyncing}
-                disabled={isSyncing}
-                onClick={handleSync}
-                data-ai-action="shell.project-context.linear-sync.click"
-              />
-            ) : null}
           </>
         }
         sidebar={sidebar ? { open: !sidebar.hidden, onToggle: sidebar.toggle } : undefined}
-      />
-      <SyncProgressDialog
-        open={syncDialogOpen}
-        onOpenChange={setSyncDialogOpen}
-        progress={progress}
-        isCompleted={syncCompleted}
-        summary={syncSummary ?? undefined}
-        onMinimize={handleMinimizeDialog}
       />
     </>
   );

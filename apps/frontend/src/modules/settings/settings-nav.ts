@@ -6,7 +6,6 @@ import {
   KeyRound,
   Server,
   GitBranch,
-  Terminal,
   Tags,
   Layers,
   CircleUser,
@@ -14,13 +13,11 @@ import {
   ClipboardCheck,
   FolderOpen,
   Hash,
-  Brain,
   Plug,
   Github,
   Info,
   LayoutList,
   Keyboard,
-  ScrollText,
   DatabaseBackup,
   Building2,
 } from 'lucide-react';
@@ -31,7 +28,7 @@ export interface SettingsNavItem {
   labelKey: string;
   icon: LucideIcon;
   /** 菜单项右侧展示工具可用性状态点（仅挂有真实数据源的状态，见 settings-page 的 NavStatusDot） */
-  status?: 'git' | 'runtime';
+  status?: 'git';
 }
 
 export interface SettingsNavGroup {
@@ -76,18 +73,8 @@ export const SETTINGS_NAV_GROUPS: SettingsNavGroup[] = [
     labelKey: 'settings.groupTools',
     items: [
       { to: '/app/settings/git', labelKey: 'settings.git', icon: GitBranch, status: 'git' },
-      // 终端模块已废弃并入 Runtime，且无任何真实状态接口，故不挂状态点
-      { to: '/app/settings/terminal', labelKey: 'settings.terminal', icon: Terminal },
-    ],
-  },
-  {
-    labelKey: 'settings.groupAi',
-    items: [
-      // 「Agent 管理」已并入「AI 管理」页签（2026-09-19 合并），独立入口移除
-      { to: '/app/settings/ai', labelKey: 'settings.aiManagement', icon: Brain },
-      { to: '/app/settings/memory', labelKey: 'settings.memory', icon: Brain },
-      { to: '/app/settings/prompts', labelKey: 'settings.prompts', icon: ScrollText },
-      { to: '/app/settings/runtime', labelKey: 'settings.runtime', icon: Server, status: 'runtime' },
+      // ADR-023：内置 AI 族退役，MCP 接入配置保留为独立分区（原「AI 管理」页 mcp 页签）
+      { to: '/app/settings/mcp', labelKey: 'aiHub.mcpServers', icon: Server },
     ],
   },
   {

@@ -33,7 +33,6 @@ import { buildProjectRowMenu } from '@/shared/context-menu/row-context-menu';
 import { useMembers } from '@/modules/team-member/hooks';
 import type { Project } from '../api/project-api';
 import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
-import { CORE_AI_PAGE_IDS } from '@/shared/ai/identifiers';
 import { useCreateDialogDeepLink } from '@/shared/components/create-dialog';
 import { useActiveExecutionsMap } from '@/modules/execution/hooks/use-active-executions-map';
 import {
@@ -50,6 +49,7 @@ import { useTranslation } from 'react-i18next';
 import { ListActionButton } from '@/shared/components/data-list';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
+import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
 /** 页头/空态实体图标：统一从 entity-icons 注册表取（规范 v0） */
 const PROJECT_ENTITY = getEntityIcon('project');

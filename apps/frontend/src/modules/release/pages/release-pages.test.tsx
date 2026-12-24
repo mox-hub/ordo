@@ -112,10 +112,6 @@ vi.mock('@/modules/issue/hooks/use-project-tasks', () => ({
   useProjectIterations: () => ({ data: [], isLoading: false }),
 }));
 
-vi.mock('@/modules/assistant/api/assistant-api', () => ({
-  assistantApi: { silent: vi.fn() },
-}));
-
 const detailState: { release?: Record<string, unknown> } = {};
 /** 列表数据可变槽（各用例注入不同平台/通道/计划时间组合） */
 const listState: { releases?: Array<Record<string, unknown>> } = {};

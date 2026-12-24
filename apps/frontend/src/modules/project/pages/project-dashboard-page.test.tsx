@@ -21,15 +21,6 @@ vi.mock('@/modules/issue/hooks/use-project-tasks', () => ({
   }),
 }));
 
-const refreshMutate = vi.fn();
-
-vi.mock('../hooks/use-project-health', () => ({
-  useRefreshAIContext: () => ({
-    mutate: refreshMutate,
-    isPending: false,
-  }),
-}));
-
 const summary = {
   projectMeta: {
     id: 'p1',
@@ -135,20 +126,8 @@ vi.mock('@/modules/project/components/dashboard/project-sidebar-context', () => 
   ProjectSidebarProvider: ({ children }: { children?: ReactNode }) => children,
 }));
 
-vi.mock('@/modules/project/components/dashboard/ai-insight-card', () => ({
-  AiInsightCard: () => <div data-testid="ai-insight-card">AI Insights</div>,
-}));
-
 vi.mock('@/modules/project/components/dashboard/integration-status-strip', () => ({
   IntegrationStatusStrip: () => <div data-testid="integration-status-strip" />,
-}));
-
-vi.mock('@/modules/project/components/dashboard/project-health-score-dialog', () => ({
-  ProjectHealthScoreDialog: () => null,
-}));
-
-vi.mock('@/shared/ai/identifiers', () => ({
-  CORE_AI_PAGE_IDS: { projectDashboard: 'project-dashboard' },
 }));
 
 const createQueryClient = () =>
@@ -180,7 +159,6 @@ function renderPage() {
 describe('ProjectDashboardPage', () => {
   beforeEach(() => {
     localStorage.clear();
-    refreshMutate.mockClear();
   });
 
   it('renders overview with stat cards and charts', () => {
@@ -189,12 +167,10 @@ describe('ProjectDashboardPage', () => {
     expect(screen.getByText('Nebula Core')).toBeTruthy();
     expect(screen.getByText('Overview')).toBeTruthy();
     expect(screen.getByText('Tasks Completed')).toBeTruthy();
-    expect(screen.getByText('Project Health')).toBeTruthy();
     expect(screen.getByText('Team Velocity')).toBeTruthy();
     expect(screen.getByText('Overdue Tasks')).toBeTruthy();
     expect(screen.getByText('Sprint Burndown')).toBeTruthy();
     expect(screen.getByText('Task Distribution')).toBeTruthy();
-    expect(screen.getByTestId('ai-insight-card')).toBeTruthy();
     expect(screen.getByTestId('integration-status-strip')).toBeTruthy();
   });
 

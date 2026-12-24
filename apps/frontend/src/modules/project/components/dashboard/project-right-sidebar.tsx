@@ -17,12 +17,8 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { RightSidebar, SidebarButtonGroup } from '@/components/semantic/right-sidebar';
+import { RightSidebar } from '@/components/semantic/right-sidebar';
 import { SidebarPanel } from '@/components/semantic/sidebar-panel';
-import {
-  LinearSourceBadge,
-  LinearSyncStatusBadge,
-} from '@/modules/linear/components/linear-status-badge';
 import { ProjectPropertyPanel } from '../project-property-panel';
 import { useProjectDashboardSummary } from '../../hooks/use-project-dashboard-summary';
 import { useProjectDetail } from '../../hooks/use-project-detail';
@@ -208,18 +204,10 @@ interface ProjectRightSidebarProps {
 }
 
 export function ProjectRightSidebar({ projectId, hidden, width }: ProjectRightSidebarProps) {
-  const { data: project } = useProjectDetail(projectId);
-  const isLinearLinked = project?.externalProvider === 'linear';
+  // Linear 来源/同步状态徽章已随 Linear 集成退役（2026-12）；project 数据由内容区自取
 
   return (
     <RightSidebar hidden={hidden} width={width ?? PROJECT_SIDEBAR_DEFAULT_WIDTH}>
-      {/* 头部按钮操作区：Linear 来源/同步状态徽章（仅 Linear 同步项目） */}
-      {isLinearLinked ? (
-        <SidebarButtonGroup className="px-1" data-ai-component="project.right-sidebar.linear-status" data-ai-role="status">
-          <LinearSourceBadge source="linear" className="h-6 shrink-0 rounded-full px-2.5 text-3xs" />
-          <LinearSyncStatusBadge status={project?.syncStatus} pill />
-        </SidebarButtonGroup>
-      ) : null}
       <ProjectRightSidebarContent projectId={projectId} />
     </RightSidebar>
   );

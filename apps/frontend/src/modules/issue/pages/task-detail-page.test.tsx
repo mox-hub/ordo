@@ -42,14 +42,10 @@ vi.mock('@/modules/artifact/hooks/use-artifacts', () => ({
   useDeleteArtifact: () => ({ mutateAsync: vi.fn().mockResolvedValue({}) }),
 }));
 
-// ── 可断言的 mutation 桩（拆分流 / 子任务落库共用） ──
+// ── 可断言的 mutation 桩（子任务落库共用；AI 拆分流已退役） ──
 const hooks = vi.hoisted(() => ({
   updateMutateAsync: vi.fn(async (..._args: unknown[]) => undefined),
   createSubTaskMutateAsync: vi.fn(async (..._args: unknown[]) => undefined),
-  decomposeMutateAsync: vi.fn(
-    async (..._args: unknown[]) => ({}) as unknown,
-  ),
-  draftMutateAsync: vi.fn(async (..._args: unknown[]) => null),
 }));
 
 // ── issue 模块 hooks / 组件 ──
@@ -63,25 +59,6 @@ vi.mock('../hooks/use-project-tasks', () => ({
   useCreateSubTask: () => ({
     mutateAsync: hooks.createSubTaskMutateAsync,
     isPending: false,
-  }),
-}));
-
-// ── AI 静默拆分（场景调桩；解析用简化同构实现） ──
-vi.mock('@/modules/assistant/hooks/use-silent-ai', () => ({
-  useSilentIssueDecompose: () => ({
-    mutateAsync: hooks.decomposeMutateAsync,
-    isPending: false,
-  }),
-  useSilentPromptDraft: () => ({
-    mutateAsync: hooks.draftMutateAsync,
-    isPending: false,
-  }),
-  parseIssueDecompose: (data: Record<string, unknown> | undefined) => ({
-    subtasks: Array.isArray(data?.subtasks) ? data.subtasks : [],
-    revisedDescription:
-      typeof data?.revisedDescription === 'string'
-        ? data.revisedDescription
-        : undefined,
   }),
 }));
 
@@ -145,35 +122,12 @@ vi.mock('@/modules/integration/hooks/use-integrations', () => ({
   useIntegrations: () => ({ data: { data: [] } }),
 }));
 
-vi.mock('@/modules/linear/hooks/use-linear-events', () => ({
-  useLinearSyncEvents: () => undefined,
-}));
-
-vi.mock('@/modules/linear/components/task-linear-panel', () => ({
-  TaskLinearPanel: () => null,
-}));
-
-vi.mock('@/modules/linear/components/linear-conflict-resolver', () => ({
-  LinearConflictResolver: () => null,
-}));
-
 vi.mock('@/modules/github/components/github-panel', () => ({
   GithubPanelEmbedded: () => null,
 }));
 
 vi.mock('@/modules/activity', () => ({
   ActivityFeed: () => <div data-testid="activity-feed" />,
-}));
-
-vi.mock('@/modules/assistant/components/anchor-qa-thread', () => ({
-  AnchorQaGhostButton: () => null,
-  AnchorQaThread: () => null,
-}));
-
-vi.mock('@/modules/document/hooks/use-document-task-links', () => ({
-  useTaskDocumentLinks: () => ({ data: [], isLoading: false }),
-  LINK_TYPE_LABELS: {},
-  LINK_TYPE_COLORS: {},
 }));
 
 vi.mock('@/modules/team-member/components/mention-textarea', () => ({
@@ -304,7 +258,6 @@ beforeEach(() => {
     .mockReturnValue({ data: [acceptance], isLoading: false });
   hooks.updateMutateAsync.mockReset();
   hooks.createSubTaskMutateAsync.mockReset();
-  hooks.decomposeMutateAsync.mockReset().mockResolvedValue({});
 });
 
 describe('TaskDetailPage 验收标准正文回显（P1-9）', () => {
@@ -352,45 +305,7 @@ describe('TaskDetailPage 验收标准正文回显（P1-9）', () => {
   });
 });
 
-describe('TaskDetailPage AI 拆分子任务（CAP-A-04 增强切片）', () => {
-  it('拆分按钮 → 静默场景返回建议 → 写入 metadata.splitProposal 与描述改写', async () => {
-    hooks.decomposeMutateAsync.mockResolvedValue({
-      data: {
-        subtasks: [{ title: '子任务一', description: '做某事' }],
-        revisedDescription: '改写后的描述',
-      },
-    });
-    renderDetailPage();
-
-    fireEvent.click(await screen.findByTitle('taskDetail.splitWithAi'));
-
-    await waitFor(() => expect(hooks.updateMutateAsync).toHaveBeenCalled());
-    const call = hooks.updateMutateAsync.mock.calls[0][0] as {
-      issueId: string;
-      data: {
-        description?: string;
-        metadata?: { splitProposal?: { subtasks: unknown[] } };
-      };
-    };
-    expect(call.issueId).toBe('issue-1');
-    expect(call.data.description).toBe('改写后的描述');
-    expect(call.data.metadata?.splitProposal?.subtasks).toEqual([
-      { title: '子任务一', description: '做某事' },
-    ]);
-  });
-
-  it('AI 返回空建议且描述未变 → 不落库（noop）', async () => {
-    hooks.decomposeMutateAsync.mockResolvedValue({
-      data: { subtasks: [], revisedDescription: '接口描述' },
-    });
-    renderDetailPage();
-
-    fireEvent.click(await screen.findByTitle('taskDetail.splitWithAi'));
-
-    await waitFor(() => expect(hooks.decomposeMutateAsync).toHaveBeenCalled());
-    expect(hooks.updateMutateAsync).not.toHaveBeenCalled();
-  });
-
+describe('TaskDetailPage 子任务拆分建议批（历史 splitProposal 确认；AI 触发入口已退役）', () => {
   it('待确认建议块渲染；确认一条走 createSubTask 并出批', async () => {
     useTaskDetailMock.mockReturnValue({
       data: {

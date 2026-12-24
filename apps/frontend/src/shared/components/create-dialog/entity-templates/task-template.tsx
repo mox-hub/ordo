@@ -14,7 +14,7 @@ import {
 import { AcceptanceCriteriaField } from '../acceptance-criteria-field';
 import type { TaskPriority } from '@/modules/issue/api/issue-api';
 import { cn } from '@/lib/utils';
-import type { CriterionItem, DraftFields, EntityAdapter, TemplateCtx, VisualOption } from './types';
+import type { CriterionItem, EntityAdapter, TemplateCtx, VisualOption } from './types';
 
 export interface TaskFormValues {
   title: string;
@@ -70,15 +70,6 @@ const submitTask = async (formRef: TaskForm, ctx: TemplateCtx) => {
   }
 };
 
-const applyDraft = (formRef: TaskForm, fields: DraftFields, okPriority: boolean, okStatus: boolean) => {
-  formRef.setValue('title', fields.title ?? '');
-  if (fields.description) formRef.setValue('description', fields.description);
-  if (okPriority && fields.priority) formRef.setValue('priority', fields.priority as TaskPriority);
-  if (okStatus && fields.status) formRef.setValue('status', fields.status);
-  if (fields.dueDate) formRef.setValue('dueDate', fields.dueDate);
-  if (fields.labels?.length) formRef.setValue('labels', fields.labels);
-};
-
 export const taskTemplate: EntityAdapter = {
   type: 'task',
   titleField: 'title',
@@ -88,24 +79,6 @@ export const taskTemplate: EntityAdapter = {
     return Boolean(v.title.trim() || v.description.trim());
   },
   submit: (f, ctx) => submitTask(asForm(f), ctx),
-  applyDraft: (f, draft) => {
-    const fields = draft.fields as DraftFields;
-    const okPriority = Boolean(fields.priority);
-    const okStatus = Boolean(fields.status);
-    applyDraft(asForm(f), fields, okPriority, okStatus);
-  },
-  applySuggestion: (f, s) => {
-    const form = asForm(f);
-    const v = s.value.trim();
-    if (!v) return;
-    if (s.field === 'priority') form.setValue('priority', v as TaskPriority, { shouldValidate: true });
-    else if (s.field === 'labels') {
-      form.setValue('labels', v.split(/[,，、]/).map((x) => x.trim()).filter(Boolean));
-    } else if (s.field === 'dueDate') form.setValue('dueDate', v);
-    else if (s.field === 'title' || s.field === 'name') {
-      if (!form.getValues().title) form.setValue('title', v);
-    }
-  },
   ExtraMain: ({ form, ctx }) => {
     const criteria = ctx.criteria as CriterionItem[];
     return (
@@ -204,14 +177,5 @@ export const taskTemplate: EntityAdapter = {
       onOpenAcceptance: ctx.onOpenAcceptance,
       acceptanceCount: ctx.criteria.length,
     };
-  },
-  serializeContext: (f) => {
-    const v = asForm(f).getValues();
-    const parts: string[] = [];
-    if (v.title.trim()) parts.push(`标题=${v.title.trim()}`);
-    if (v.description.trim()) parts.push(`描述=${v.description.trim()}`);
-    if (v.priority) parts.push(`优先级=${v.priority}`);
-    if (v.dueDate) parts.push(`截止=${v.dueDate}`);
-    return parts.join('、');
   },
 };

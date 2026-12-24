@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Pencil, RefreshCw, Terminal, Trash2 } from 'lucide-react';
+import { Plus, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { SectionCard } from '@/components/semantic/section-card';
 import { Spinner } from '@/components/ui/spinner';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,6 @@ import {
 } from '@/components/ui/dialog';
 import { useConfirm } from '@/shared/confirm/confirm-provider';
 import { PromptEditor } from '@/shared/components/prompt-editor';
-import { useSilentPromptDraft } from '@/modules/assistant/hooks/use-silent-ai';
 import {
   useCreateProjectRole,
   useProjectRoles,
@@ -32,11 +31,7 @@ import {
   useSeedProjectRoles,
   useUpdateProjectRole,
 } from '../hooks/use-project-roles';
-import type {
-  CliProviderId,
-  ExecutionRole,
-  ProjectRole,
-} from '../api/project-roles-api';
+import type { ExecutionRole, ProjectRole } from '../api/project-roles-api';
 
 const EXECUTION_ROLES: { value: ExecutionRole; label: string }[] = [
   { value: 'coder', label: 'Coder (编码)' },
@@ -46,17 +41,7 @@ const EXECUTION_ROLES: { value: ExecutionRole; label: string }[] = [
   { value: 'general', label: 'General (通用)' },
 ];
 
-const CLI_PROVIDERS: { value: CliProviderId; label: string }[] = [
-  { value: 'claude-code', label: 'Claude Code' },
-  { value: 'codex', label: 'Codex' },
-  { value: 'zcode', label: 'ZCode' },
-];
-
-/** 「不指定」哨兵项 + 可选项；作为 Select 的 items 交给 base-ui 解析 label */
-const CLI_PROVIDER_SELECT_ITEMS = [
-  { value: 'none', label: '不指定' },
-  ...CLI_PROVIDERS,
-];
+// 「默认 CLI Provider」选择项已随派发链退役（ADR-023）：CLI 服务商实体已删，选项不再有意义。
 
 export function ProjectRolesSection({ projectId }: { projectId: string }) {
   const confirmDialog = useConfirm();
@@ -216,12 +201,6 @@ function RoleRow({
           <Badge variant="outline" className="text-xs">
             {role.executionRole}
           </Badge>
-          {role.defaultCliProviderId && (
-            <Badge variant="default" className="text-xs gap-1">
-              <Terminal className="h-3 w-3" />
-              {role.defaultCliProviderId}
-            </Badge>
-          )}
         </div>
         {role.description && (
           <div className="text-xs text-muted-foreground mt-1">
@@ -257,7 +236,6 @@ function RoleEditDialog({
     name: string;
     description?: string;
     executionRole: ExecutionRole;
-    defaultCliProviderId?: CliProviderId;
     promptHint?: string;
   }) => Promise<void>;
 }) {
@@ -267,12 +245,8 @@ function RoleEditDialog({
   const [executionRole, setExecutionRole] = useState<ExecutionRole>(
     role?.executionRole ?? 'general',
   );
-  const [cliProviderId, setCliProviderId] = useState<CliProviderId | ''>(
-    role?.defaultCliProviderId ?? '',
-  );
   const [promptHint, setPromptHint] = useState(role?.promptHint ?? '');
   const [submitting, setSubmitting] = useState(false);
-  const draft = useSilentPromptDraft();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -283,7 +257,6 @@ function RoleEditDialog({
         name,
         description: description || undefined,
         executionRole,
-        defaultCliProviderId: cliProviderId || undefined,
         promptHint: promptHint || undefined,
       });
     } finally {
@@ -329,47 +302,24 @@ function RoleEditDialog({
               placeholder="如: 负责按需求实现代码改动"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium">执行角色</label>
-              <Select
-                value={executionRole}
-                onValueChange={(v) => setExecutionRole(v as ExecutionRole)}
-                items={EXECUTION_ROLES}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {EXECUTION_ROLES.map((r) => (
-                    <SelectItem key={r.value} value={r.value}>
-                      {r.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium">默认 CLI Provider</label>
-              <Select
-                value={cliProviderId}
-                onValueChange={(v) =>
-                  setCliProviderId(String(v) === 'none' ? '' : (v as CliProviderId))
-                }
-                items={CLI_PROVIDER_SELECT_ITEMS}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="未指定" />
-                </SelectTrigger>
-                <SelectContent>
-                  {CLI_PROVIDER_SELECT_ITEMS.map((p) => (
-                    <SelectItem key={p.value} value={p.value}>
-                      {p.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium">执行角色</label>
+            <Select
+              value={executionRole}
+              onValueChange={(v) => setExecutionRole(v as ExecutionRole)}
+              items={EXECUTION_ROLES}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {EXECUTION_ROLES.map((r) => (
+                  <SelectItem key={r.value} value={r.value}>
+                    {r.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-medium">
@@ -380,18 +330,6 @@ function RoleEditDialog({
               onChange={setPromptHint}
               placeholder="如: 提交前跑 lint 与测试、按团队规范命名..."
               rows={4}
-              injectionKey="executor"
-              onDraft={async () => {
-                const result = await draft.mutateAsync({
-                  scenario: 'prompt-draft-role',
-                  context: {
-                    roleName: name || '未命名角色',
-                    roleDuty: description,
-                    executionRole,
-                  },
-                });
-                return result;
-              }}
             />
           </div>
           <DialogFooter>

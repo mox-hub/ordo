@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,13 +9,9 @@ const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const UI_DIR = join(PKG_ROOT, "src", "components", "ui");
 const DOC = join(PKG_ROOT, "COMPONENTS.md");
-const REGISTRY = join(
-  PKG_ROOT,
-  "src",
-  "modules",
-  "design-system",
-  "registry.ts"
-);
+// 组件注册表是治理账本（五态 + 元数据），2026-12-22 随 ADR-023 自已退役的设计系统画廊
+// 模块迁至 components/ 根——它描述的正是这下面的 ui / raw / semantic 三层。
+const REGISTRY = join(PKG_ROOT, "src", "components", "registry.ts");
 
 let doc;
 try {
@@ -65,7 +61,8 @@ if (stale.length > 0) {
 //
 // ⚠️ 有意**不实现**「review 逾期 → CI 失败」（§四 4.2 ③ 的后半段）：
 // 该口径会向删除施压，而删除已被人类叫停（「组件仍然不删除，但是要在
-// design-system 页面标记，我看过后再删」）⇒ 属待裁决项，见批 4 交付报告存疑清单。
+// 设计系统页标记，我看过后再删」；该页已于 2026-12-22 随 ADR-023 退役，标记现只在
+// COMPONENTS.md 待裁决清单可见）⇒ 属待裁决项，见批 4 交付报告存疑清单。
 // 本脚本只保证「标记本身是完整可裁决的」，不推动任何清退。
 //
 // 解析口径：registry.ts 的条目是**严格单行字面量**（见文件头「字段口径」与
@@ -185,7 +182,8 @@ for (const entry of registryEntries) {
 //      应登记为 `internal`，而不是占着 `canonical` 把自己算进 LU 分母。
 //   2. `src/main.tsx`（app 入口）不在 modules/shared 内，**不算**。故「只被入口引用」的
 //      组件会被判 0——报告里会显式标注这种情况，避免被误当成孤儿件删掉。
-//   3. 画廊自证被排除（design-system 模块整目录），§19.3 明写「防止画廊自证」。
+//   3. 画廊自证曾被排除（design-system 模块整目录，§19.3「防止画廊自证」）；该模块已于
+//      2026-12-22 随 ADR-023 退役，口径保留在案以防日后复建展示页时漏掉。
 //
 // 依赖解析：把 `@/x` 与 `./x` / `../x` 归一到 `src/...` 形式的无扩展名路径再比对，
 // 并支持 `index.tsx` barrel（`import … from '@/shared/components/create-dialog'` 要能命中
@@ -236,7 +234,6 @@ const srcFiles = walkFiles(SRC_DIR)
   .filter((f) => !/\/(__mocks__|__fixtures__|test-utils)\//.test(f))
   .map((f) => f.replace(SRC_PREFIX, "src/"));
 
-const isGallery = (f) => f.startsWith("src/modules/design-system/");
 const inModulesOrShared = (f) => f.startsWith("src/modules/") || f.startsWith("src/shared/");
 
 const specCache = new Map();
@@ -299,10 +296,10 @@ const LU_BASELINE = new Map([
 const canonicalEntries = registryEntries.filter((e) => e.status === "canonical");
 const zeroConsumer = [];
 for (const entry of canonicalEntries) {
-  const strict = consumersOf(entry, (f) => !isGallery(f) && inModulesOrShared(f));
+  const strict = consumersOf(entry, inModulesOrShared);
   if (strict.length > 0) continue;
   // 供报告用：放宽到全 src（含 app 入口 / 原子层内部），说明「为什么判 0」
-  const relaxed = consumersOf(entry, (f) => !isGallery(f));
+  const relaxed = consumersOf(entry, () => true);
   zeroConsumer.push({ entry, relaxed });
 }
 
@@ -315,208 +312,15 @@ const luStale = [...LU_BASELINE.keys()].filter(
 for (const { entry, relaxed } of luAdded) {
   errors.push(
     `registry.ts: canonical 组件 '${entry.name}'（${entry.file}）**消费方 = 0**（§19.3 轴二 LU）。\n` +
-      `  - 「真实消费方」= src/modules/** 或 src/shared/** 中非测试、非设计系统页的引用（§19.3）。\n` +
+      `  - 「真实消费方」= src/modules/** 或 src/shared/** 中非测试的引用（§19.3）。\n` +
       `  - 放宽到全 src 后命中：${relaxed.length > 0 ? relaxed.join(", ") : "无（确为孤儿件）"}\n` +
       `  - 处置（§19.3 五态表，**不是删除**）：接上真实消费方、或改判 standby/internal/review。`
   );
 }
 
-// ---------------------------------------------------------------------------
-// §四 4.2 ④ 门禁计算（H 类批 H3）：必须在 exit 之前 —— missing 计入 errors 阻断。
-// 2026-10-27 展示层路由化批起：demo 本体自 design-system-page.tsx 巨型单页机械拆至
-// sections/ 目录（gallery-sections.gen.tsx 一锚一块 + component-review-board 等），
-// 扫描范围同步改为该目录全部非测试源文件 + gallery-kit.tsx（demo helper 宿主：
-// 间接引用型 demo 的组件 import 落在 kit，如 date-picker 经 DatePickerDemo）。
-// 索引/单页壳不计入——防止壳层自用 ui 组件伪装成画廊覆盖。
-// ---------------------------------------------------------------------------
-const GALLERY_MODULE_DIR = join(PKG_ROOT, "src", "modules", "design-system");
-const GALLERY_SOURCES = [
-  ...walkFiles(join(GALLERY_MODULE_DIR, "sections")),
-  join(GALLERY_MODULE_DIR, "gallery-kit.tsx"),
-];
-let galleryCoverage = null;
-try {
-  const importedStems = new Set();
-  for (const f of GALLERY_SOURCES) {
-    if (!/\.(tsx|ts)$/.test(f) || /\.(test|spec)\./.test(f)) continue;
-    const source = readFileSync(f, "utf8");
-    for (const m of source.matchAll(
-      /from\s+['"]@\/components\/(?:ui|semantic)\/([a-z0-9-]+)['"]/g
-    )) {
-      importedStems.add(m[1]);
-    }
-  }
-  // 分母：ui/ + semantic/ 双层；internal（裁决 G6）与 galleryExempt（H1 显式豁免）排除
-  const mustShow = registryEntries.filter(
-    (e) => /^(ui|semantic)\//.test(e.file) && e.status !== "internal" && !e.galleryExempt
-  );
-  const covered = mustShow.filter((e) =>
-    importedStems.has(e.file.split("/")[1].replace(/\.tsx?$/, ""))
-  );
-  galleryCoverage = {
-    covered: covered.length,
-    total: mustShow.length,
-    missing: mustShow.filter((e) => !covered.includes(e)),
-  };
-  if (galleryCoverage.missing.length > 0) {
-    errors.push(
-      `画廊覆盖率门禁失败（§4.2 ④，H 类批 H3 起 error）：registry 登记 ${mustShow.length} 件中 ` +
-        `${galleryCoverage.missing.length} 件未在 design-system 页收录：\n` +
-        galleryCoverage.missing
-          .map((e) => `  - ${e.name}（${e.status}，${e.file}）`)
-          .join("\n") +
-        `\n  处置：补画廊 demo，或按 H 类方案 §2.1 登记 galleryExempt 豁免理由（fail-closed）。`
-    );
-  }
-} catch {
-  // 页面文件缺失不阻断（本项降级为报告）：显式说明而非静默跳过
-  galleryCoverage = null;
-}
-
 if (errors.length > 0) {
   console.error("Component registry check failed:\n" + errors.join("\n\n"));
   process.exit(1);
-}
-
-// ---------------------------------------------------------------------------
-// §五 画廊分区「已被调用次数」生成（2026-10-27 卡片放大批）：置于门禁 exit 之后，
-// 门禁通过才再生。口径 = 分区 demo 实际渲染的自研组件（ui|semantic）之 §19.3 strict
-// 消费方数求和（与上方 LU 判定同源：src/modules|shared 非测试非画廊引用，按文件去重）。
-// 静态启发解析：gallery-sections.gen.tsx 的 GallerySec_<id> 函数体内 <Symbol> JSX 标签
-// ∩ ui/semantic 导出符号表（lucide 图标与 demo helper 不在表内自然过滤；泛型参数命中
-// 符号名的误报罕见且影响 ≤ 1 次计数，容忍）。产物 consumers.gen.ts 入库供 DEV-only
-// 索引卡 import；仅内容变化时写盘，CI 只读环境零副作用。
-// ---------------------------------------------------------------------------
-const CONSUMERS_GEN_PATH = join(GALLERY_MODULE_DIR, "consumers.gen.ts");
-try {
-  const entryByStem = new Map();
-  for (const e of registryEntries) {
-    if (/^(ui|semantic)\//.test(e.file)) {
-      entryByStem.set(e.file.split("/")[1].replace(/\.tsx?$/, ""), e);
-    }
-  }
-
-  // stem → 导出 JSX 符号集（export function/const + export { A, B } 两形态；小写导出如
-  // buttonVariants 非 JSX 标签排除）。符号→stems 反查允许多候选（同名符号跨文件罕见，
-  // 命中任一候选即计入，宁多勿漏）。
-  const stemsOfSymbol = new Map();
-  for (const [stem, entry] of entryByStem) {
-    const abs = join(PKG_ROOT, "src", "components", entry.file);
-    if (!existsSync(abs)) continue;
-    const source = readFileSync(abs, "utf8");
-    const syms = new Set();
-    for (const m of source.matchAll(/export\s+(?:async\s+)?(?:function|const)\s+(\w+)/g)) {
-      syms.add(m[1]);
-    }
-    for (const m of source.matchAll(/export\s*\{([^}]+)\}/g)) {
-      for (const piece of m[1].split(",")) {
-        const name = piece.trim().split(/\s+as\s+/).pop();
-        if (/^[A-Z]/.test(name ?? "")) syms.add(name);
-      }
-    }
-    for (const s of syms) {
-      if (!stemsOfSymbol.has(s)) stemsOfSymbol.set(s, new Set());
-      stemsOfSymbol.get(s).add(stem);
-    }
-  }
-
-  // kit 内函数/常量定义体索引：GallerySec 之外的 demo helper（DatePickerDemo、RefCapsuleDemo
-  // 等）在 kit 定义、gen 分段内引用——不展开会漏计「间接引用型」分区（与 §4.2④ 门禁改扫
-  // kit 同因）。切片到下一声明头，提取标签为超集无害（中间模块级常量无 JSX 标签）。
-  const kitSource = readFileSync(join(GALLERY_MODULE_DIR, "gallery-kit.tsx"), "utf8");
-  const kitHeads = [
-    ...kitSource.matchAll(/^(?:export\s+)?(?:async\s+)?(?:function|const)\s+(\w+)/gm),
-  ];
-  const kitBodyOf = new Map();
-  for (let i = 0; i < kitHeads.length; i++) {
-    kitBodyOf.set(
-      kitHeads[i][1],
-      kitSource.slice(
-        kitHeads[i].index,
-        i + 1 < kitHeads.length ? kitHeads[i + 1].index : kitSource.length,
-      ),
-    );
-  }
-
-  // gen 分段（函数名 = 'GallerySec_' + 分区 id 的 kebab→snake，分区 id 全 kebab 可逆）
-  const genSource = readFileSync(
-    join(GALLERY_MODULE_DIR, "sections", "gallery-sections.gen.tsx"),
-    "utf8",
-  );
-  const heads = [...genSource.matchAll(/^function (GallerySec_[A-Za-z0-9_]+)\(/gm)];
-  // gen 的 GallerySec_* 函数体并入递归索引：嵌套子锚的分区是转发壳
-  // （如 ai-verdict-pill → <GallerySec_confidence_bar />），转发目标体内的组件
-  // 属于转发分区的实际展示内容，须计入（分区非互斥划分，同一组件可在多分区计入）。
-  for (let i = 0; i < heads.length; i++) {
-    kitBodyOf.set(
-      heads[i][1],
-      genSource.slice(
-        heads[i].index,
-        i + 1 < heads.length ? heads[i + 1].index : genSource.length,
-      ),
-    );
-  }
-  const strictCount = (entry) =>
-    consumersOf(entry, (f) => !isGallery(f) && inModulesOrShared(f)).length;
-  const sectionCalls = {};
-  for (let i = 0; i < heads.length; i++) {
-    const id = heads[i][1].slice("GallerySec_".length).replace(/_/g, "-");
-    const bodyEnd = i + 1 < heads.length ? heads[i + 1].index : genSource.length;
-    const body = genSource.slice(heads[i].index, bodyEnd);
-    const labels = new Set();
-    for (const m of body.matchAll(/<([A-Z][A-Za-z0-9_]*)/g)) labels.add(m[1]);
-    // 递归展开分区引用的 helper 与转发分区（kit/gen 内定义、非自研组件符号），至闭包
-    const queue = [...labels].filter((s) => !stemsOfSymbol.has(s) && kitBodyOf.has(s));
-    const seen = new Set(queue);
-    while (queue.length > 0) {
-      const helperBody = kitBodyOf.get(queue.pop()) ?? "";
-      for (const m of helperBody.matchAll(/<([A-Z][A-Za-z0-9_]*)/g)) {
-        labels.add(m[1]);
-        if (!seen.has(m[1]) && !stemsOfSymbol.has(m[1]) && kitBodyOf.has(m[1])) {
-          seen.add(m[1]);
-          queue.push(m[1]);
-        }
-      }
-    }
-    const stems = new Set();
-    for (const sym of labels) {
-      for (const stem of stemsOfSymbol.get(sym) ?? []) stems.add(stem);
-    }
-    let sum = 0;
-    for (const stem of stems) {
-      const entry = entryByStem.get(stem);
-      if (entry) sum += strictCount(entry);
-    }
-    sectionCalls[id] = sum;
-  }
-
-  const banner =
-    "/**\n" +
-    " * 分区「已被调用次数」生成产物 —— scripts/check-component-registry.mjs §五 自动再生，勿手改。\n" +
-    " * 口径：分区 demo 实际渲染的 ui|semantic 组件之 §19.3 strict 消费方数（src/modules|shared\n" +
-    " * 非测试非画廊引用，按文件去重）求和；0 = 纯 token/治理聚合区，或分区组件确无生产引用。\n" +
-    " */\n" +
-    `export const SECTION_CALLS: Record<string, number> = ${JSON.stringify(sectionCalls, null, 2)}\n`;
-  if (existsSync(CONSUMERS_GEN_PATH)) {
-    if (readFileSync(CONSUMERS_GEN_PATH, "utf8") === banner) {
-      console.log(
-        `\n[§五 分区调用数生成] consumers.gen.ts 无变化（${Object.keys(sectionCalls).length} 分区）。`,
-      );
-    } else {
-      writeFileSync(CONSUMERS_GEN_PATH, banner);
-      console.log(
-        `\n[§五 分区调用数生成] consumers.gen.ts 已再生（${Object.keys(sectionCalls).length} 分区，内容有变化）。`,
-      );
-    }
-  } else {
-    writeFileSync(CONSUMERS_GEN_PATH, banner);
-    console.log(
-      `\n[§五 分区调用数生成] consumers.gen.ts 已首生（${Object.keys(sectionCalls).length} 分区）。`,
-    );
-  }
-} catch (err) {
-  // 生成失败不阻断门禁（展示增强非治理红线）：显式报告而非静默
-  console.warn(`\n[§五 分区调用数生成] 失败（不阻断）：${err?.message ?? err}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -542,21 +346,6 @@ for (const entry of registryEntries) {
   const late = daysOverdue(due);
   if (late !== null && late > 0) overdue.push({ entry, due, late });
 }
-
-// ---------------------------------------------------------------------------
-// §四 4.2 ④：设计系统页覆盖率门禁（lint:gallery）—— H 类批 H3 起为 **error**
-//
-// 口径（H 类方案 §2.2，2026-09-29 裁决）：
-// - 分母 = registry 中 file 为 `ui/` 或 `semantic/` 前缀、status ≠ internal、且无
-//   `galleryExempt` 的条目（raw 原语按裁决 G6 internal 不出画廊；semantic 首次纳入机查；
-//   galleryExempt 槽位本身即缓冲，不再设 LU_BASELINE 式过渡账）。
-// - 分子 = 画廊 demo 宿主（design-system 模块 sections/ 目录，非测试）的 import 命中
-//   （`@/components/ui/<stem>` 或 `@/components/semantic/<stem>`）。
-// - 任何缺失条目 → 退出码 1。galleryExempt 为显式槽位（fail-closed）：豁免必须带理由
-//   登记，且对账区可见；「改判 keep 则豁免失效」（H 类方案 §四 裁决 2）。
-//
-// 计算位于上方 exit 之前（missing 会进 errors 阻断），此处仅承载口径注释。
-// ---------------------------------------------------------------------------
 
 console.log(
   `Component registry check passed (${actual.length} components). ` +
@@ -584,17 +373,4 @@ console.log(
 );
 for (const { entry, due, late } of overdue) {
   console.log(`  ○ ${entry.status} '${entry.name}' 期限 ${due} 已逾期 ${late} 天（${entry.file}）`);
-}
-
-// —— ④ 画廊覆盖率报告（门禁已生效，missing 计入 errors；此处打印明细）——
-if (galleryCoverage) {
-  const pct = ((galleryCoverage.covered / galleryCoverage.total) * 100).toFixed(1);
-  console.log(
-    `\n[§4.2 ④ 画廊覆盖率门禁 · H 类批 H3 起 error] 画廊 demo（sections/ 目录）覆盖 ` +
-      `${galleryCoverage.covered}/${galleryCoverage.total} = ${pct}%（已排除 internal 与 galleryExempt）；` +
-      `未收录 ${galleryCoverage.missing.length} 个。`
-  );
-  for (const e of galleryCoverage.missing) console.log(`  ○ ${e.name}（${e.status}，${e.file}）`);
-} else {
-  console.log("\n[§4.2 ④ 画廊覆盖率] 跳过：未找到画廊 demo 目录（sections/）。");
 }

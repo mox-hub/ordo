@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState } from 'react';
-import { FileText } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { Bot } from 'lucide-react';
@@ -49,7 +48,7 @@ export function MentionTextarea({
   rows = 3,
   className,
   disabled,
-  projectId,
+  // projectId/projectCode  props 保留兼容历史调用方；文档候选退役后不再参与候选过滤与插入形态（2026-12）
   projectCode,
   onMentionSelected,
   onEnterSubmit,
@@ -61,8 +60,6 @@ export function MentionTextarea({
   const { candidates } = useEntityRefSuggestions({
     query: query ?? '',
     enabled: query !== null,
-    projectId,
-    projectCode,
   });
 
   const list = useMemo(() => candidates, [candidates]);
@@ -177,36 +174,26 @@ export function MentionTextarea({
                   }}
                   onMouseEnter={() => setActiveIndex(i)}
                 >
-                  {candidate.kind === 'member' ? (
-                    <>
-                      <MemberAvatar
-                        member={{
-                          type: candidate.memberType as 'human' | 'ai_agent',
-                          displayName: candidate.displayName,
-                          handle: candidate.handle,
-                          avatarUrl: candidate.avatarUrl,
-                          isOnline: false,
-                        }}
-                        size="xs"
-                        showBadge={false}
-                      />
-                      <span className="truncate">{candidate.displayName}</span>
-                      <span className="text-2xs text-muted-foreground truncate">
-                        @{candidate.handle}
-                      </span>
-                      {candidate.memberType === 'ai_agent' && (
-                        <Bot className="ml-auto h-3 w-3 text-accent-purple shrink-0" />
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                      <span className="truncate">{candidate.title}</span>
-                      <span className="text-2xs text-muted-foreground ml-auto shrink-0">
-                        文档
-                      </span>
-                    </>
-                  )}
+                  <>
+                    <MemberAvatar
+                      member={{
+                        type: candidate.memberType as 'human' | 'ai_agent',
+                        displayName: candidate.displayName,
+                        handle: candidate.handle,
+                        avatarUrl: candidate.avatarUrl,
+                        isOnline: false,
+                      }}
+                      size="xs"
+                      showBadge={false}
+                    />
+                    <span className="truncate">{candidate.displayName}</span>
+                    <span className="text-2xs text-muted-foreground truncate">
+                      @{candidate.handle}
+                    </span>
+                    {candidate.memberType === 'ai_agent' && (
+                      <Bot className="ml-auto h-3 w-3 text-accent-purple shrink-0" />
+                    )}
+                  </>
                 </button>
               </li>
             ))}

@@ -28,7 +28,6 @@ import {
   Bug,
   FileText,
   Users,
-  BarChart3,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -38,14 +37,13 @@ import { SettingsHeader } from '@/components/semantic/settings-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SegmentedControl, type SegmentedOption } from '@/components/ui/segmented-control';
 import { Spinner } from '@/components/ui/spinner';
-import { CORE_AI_PAGE_IDS } from '@/shared/ai/identifiers';
 import { useIntegrations, useDeleteIntegration } from '@/modules/integration/hooks/use-integrations';
 import type { IntegrationConfig } from '@/modules/integration/api/integration-api';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from '@/components/ui/toast';
 import { EmptyState } from '@/components/semantic/empty-state';
-import { LinearConfigForm } from '@/modules/linear/components/linear-config-form';
 import { GithubConfigForm } from '@/modules/github/components/github-config-form';
+import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 type ConnectionStatus = 'connected' | 'disconnected' | 'error' | 'pending';
@@ -110,24 +108,7 @@ const INTEGRATION_CATALOG: Array<{
   features: IntegrationFeature[];
   docsUrl: string;
 }> = [
-  {
-    id: 'linear',
-    name: 'Linear',
-    logo: 'L',
-    logoColor: 'var(--color-brand-linear)',
-    descKey: 'settings.integration.catalog.linear.desc',
-    longDescKey: 'settings.integration.catalog.linear.longDesc',
-    category: 'task',
-    features: [
-      { icon: FolderKanban, labelKey: 'settings.integration.catalog.linear.f1.label', descKey: 'settings.integration.catalog.linear.f1.desc', enabled: true },
-      { icon: ArrowRight, labelKey: 'settings.integration.catalog.linear.f2.label', descKey: 'settings.integration.catalog.linear.f2.desc', enabled: true },
-      { icon: Zap, labelKey: 'settings.integration.catalog.linear.f3.label', descKey: 'settings.integration.catalog.linear.f3.desc', enabled: true },
-      { icon: FileText, labelKey: 'settings.integration.catalog.linear.f4.label', descKey: 'settings.integration.catalog.linear.f4.desc', enabled: false },
-      { icon: Users, labelKey: 'settings.integration.catalog.linear.f5.label', descKey: 'settings.integration.catalog.linear.f5.desc', enabled: true },
-      { icon: BarChart3, labelKey: 'settings.integration.catalog.linear.f6.label', descKey: 'settings.integration.catalog.linear.f6.desc', enabled: false },
-    ],
-    docsUrl: 'https://docs.agentpm.io/integrations/linear',
-  },
+  // Linear 已随定位重审退役（2026-12），不再入目录
   {
     id: 'jira',
     name: 'Jira',
@@ -288,7 +269,7 @@ interface IntegrationCardProps {
   status: ConnectionStatus;
   connectedAs?: string;
   lastSync?: string;
-  /** 提供即渲染 Connect 按钮（linear = 打开真实连接弹窗；无真实流程的供应商不提供） */
+  /** 提供即渲染 Connect 按钮（github = 打开真实连接弹窗；无真实流程的供应商不提供） */
   onConnect?: () => void;
   /** 提供即渲染 Disconnect（存在真实配置时） */
   onDisconnect?: () => void;
@@ -539,20 +520,17 @@ export function IntegrationsSettingsSection() {
   const deleteIntegration = useDeleteIntegration();
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
-  const [linearFormOpen, setLinearFormOpen] = useState(false);
   const [githubFormOpen, setGithubFormOpen] = useState(false);
 
   // Provider 动作注册表（集成接入规范 v0 §3.1 / §七#15）：有真实 Connect 流（凭据采集 →
   // 校验 → 保存 IntegrationConfig）的 provider 在此登记；卡片渲染只消费映射，不再写
   // `i.id === 'xxx'` 的 if-else 硬编码链。未登记的 provider 不渲染 Connect 入口。
   const connectFlows: Record<string, () => void> = {
-    linear: () => setLinearFormOpen(true),
     github: () => setGithubFormOpen(true),
   };
 
   // Provider 配置页路由：Configure 按钮跳转目标；withId = 路由需要配置实例 ID
   const providerSettingsRoutes: Record<string, { path: string; withId: boolean }> = {
-    linear: { path: '/app/settings/integrations/linear', withId: true },
     github: { path: '/app/settings/integrations/github', withId: false },
   };
 
@@ -621,8 +599,8 @@ export function IntegrationsSettingsSection() {
     <PageShell
       className="bg-background text-foreground"
       variant="standard"
-      contentClassName="gap-4"
       aiPage={CORE_AI_PAGE_IDS.integrationList}
+      contentClassName="gap-4"
     >
       {/* Header（语义组件批二·验收调整）：转 A 类外滚，header sticky 吸顶 */}
       <SettingsHeader
@@ -734,7 +712,7 @@ export function IntegrationsSettingsSection() {
                         if (config && route.withId) {
                           navigate(`${route.path}/${config.id}`);
                         } else if (connectFlows[i.id]) {
-                          // 尚无实例但有 Connect 流：先走创建（原 linear 行为）
+                          // 尚无实例但有 Connect 流：先走创建（原 GitHub 行为）
                           connectFlows[i.id]();
                         } else {
                           navigate(route.path);
@@ -801,14 +779,6 @@ export function IntegrationsSettingsSection() {
               </div>
             </section>
         </div>
-
-      <LinearConfigForm
-        open={linearFormOpen}
-        onClose={() => setLinearFormOpen(false)}
-        onSuccess={(id) => {
-          navigate(`/app/settings/integrations/linear/${id}`);
-        }}
-      />
 
       <GithubConfigForm
         open={githubFormOpen}

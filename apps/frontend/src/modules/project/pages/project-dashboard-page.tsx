@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Activity,
   AlertTriangleIcon,
   CheckSquare,
   ChevronRight,
@@ -22,21 +21,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatsCard } from '@/components/semantic/stats-card';
 import { Progress } from '@/components/ui/progress';
 import { useCreateTask } from '@/modules/issue/hooks/use-project-tasks';
-import { useRefreshAIContext } from '../hooks/use-project-health';
-import {
-  selectProjectHealthDetails,
-  useProjectDashboardSummary,
-} from '../hooks/use-project-dashboard-summary';
+import { useProjectDashboardSummary } from '../hooks/use-project-dashboard-summary';
 import { IntegrationStatusStrip } from '../components/dashboard/integration-status-strip';
-import { ProjectHealthScoreDialog } from '../components/dashboard/project-health-score-dialog';
 import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame';
 import { ProjectOverviewCharts } from '../components/dashboard/project-overview-charts';
-import { AiInsightCard } from '../components/dashboard/ai-insight-card';
 import { toast } from '@/hooks/use-toast';
 import { useTranslation } from '@/hooks/useTranslation';
-import { CORE_AI_PAGE_IDS } from '@/shared/ai/identifiers';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
 function workloadTrackClass(load: number) {
   if (load >= 60) return '[&>div]:bg-accent-red';
@@ -50,21 +43,11 @@ export function ProjectDashboardPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const { data: summary, isLoading, isError } = useProjectDashboardSummary(projectId);
   const createTask = useCreateTask();
-  const refreshAI = useRefreshAIContext(projectId || '');
   const [showCreateInline, setShowCreateInline] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
-  const [showHealthDialog, setShowHealthDialog] = useState(false);
 
   const project = summary?.projectMeta;
   const taskStats = summary?.taskStats;
-  const healthDetails = selectProjectHealthDetails(summary);
-
-  const healthLabel = (score: number) =>
-    score >= 80
-      ? t('project.health.onTrack')
-      : score >= 60
-        ? t('project.health.atRisk')
-        : t('project.health.offTrack');
 
   const dateRange =
     !project?.startDate && !project?.targetDate
@@ -83,11 +66,6 @@ export function ProjectDashboardPage() {
     if (!projectId) return;
     await navigator.clipboard.writeText(`${window.location.origin}/app/projects/${projectId}`);
     toast({ title: 'Link copied', description: '项目链接已复制到剪贴板。' });
-  };
-
-  const handleShareHealth = async () => {
-    await handleCopyLink();
-    toast({ title: 'Score link copied', description: '评分详情链接已复制。' });
   };
 
   if (isLoading) {
@@ -129,8 +107,6 @@ export function ProjectDashboardPage() {
         description={project.description || t('project.detail.noDescription')}
         hideBreadcrumb
         topActions={null}
-        trackingScore={summary.health.currentScore}
-        trackingLabel={healthLabel(summary.health.currentScore)}
         actions={(
           <>
             <Badge variant="secondary">{t(`project.type.${project.type}`, project.type)}</Badge>
@@ -207,11 +183,11 @@ export function ProjectDashboardPage() {
           </section>
         ) : null}
 
-        {/* ── Stats Row (4 cards) ───────────────────────────────────── */}
+        {/* ── Stats Row (3 cards；健康快照卡已随定位重审下线) ────────── */}
         <section className="mb-4" data-ai-component="stat-cards">
           <StatsCard
             layout="featured"
-            columns={4}
+            columns={3}
             items={[
               {
                 key: 'tasks-done',
@@ -220,17 +196,6 @@ export function ProjectDashboardPage() {
                 hint: `${taskStats.total} ${t('project.detail.tasksCount')}`,
                 icon: CheckSquare,
                 tone: 'green',
-              },
-              {
-                key: 'health',
-                label: t('project.detail.projectHealth'),
-                value: summary.health.currentScore,
-                hint: `${healthLabel(summary.health.currentScore)} · 30d ${
-                  summary.health.trend30d >= 0 ? '+' : ''
-                }${Math.abs(summary.health.trend30d)} ${t('project.detail.pointsShort')}`,
-                icon: Activity,
-                tone: 'blue',
-                onClick: () => setShowHealthDialog(true),
               },
               {
                 key: 'velocity',
@@ -258,8 +223,8 @@ export function ProjectDashboardPage() {
           <ProjectOverviewCharts summary={summary} />
         </div>
 
-        {/* ── Bottom Row (Recent Activity + AI Insights) ────────────── */}
-        <section className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* ── Recent Activity（AI 洞察卡已随定位重审下线）────────────── */}
+        <section className="mb-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between p-4">
               <CardTitle className="text-sm font-medium">
@@ -289,27 +254,6 @@ export function ProjectDashboardPage() {
               )}
             </CardContent>
           </Card>
-
-          <AiInsightCard
-            score={summary.ai.score}
-            complexity={summary.ai.complexity}
-            lifecycle={summary.ai.lifecycle}
-            teamSize={summary.ai.teamSize}
-            summary={summary.ai.summary}
-            details={summary.ai.details}
-            aiContext={{
-              techStack: null,
-              frameworks: null,
-              lifecyclePhase: summary.ai.lifecycle,
-              complexityLevel: summary.ai.complexity,
-              teamSizeCategory: summary.ai.teamSize,
-              healthScore: summary.ai.score,
-              riskIndicators: null,
-            }}
-            lastComputedAt={summary.ai.lastComputedAt}
-            isRefreshing={refreshAI.isPending}
-            onRefresh={() => refreshAI.mutate()}
-          />
         </section>
 
         {/* ── Team Workload (compact) ────────────────────────────────── */}
@@ -374,16 +318,6 @@ export function ProjectDashboardPage() {
           />
         </section>
       </ProjectDetailFrame>
-      <ProjectHealthScoreDialog
-        open={showHealthDialog}
-        onOpenChange={setShowHealthDialog}
-        score={summary.health.currentScore}
-        trend30d={summary.health.trend30d}
-        details={healthDetails}
-        lastEvaluatedAt={summary.health.lastEvaluatedAt}
-        onRefresh={() => refreshAI.mutate()}
-        onShare={handleShareHealth}
-      />
     </>
   );
 }

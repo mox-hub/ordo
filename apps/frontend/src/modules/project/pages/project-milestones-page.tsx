@@ -20,7 +20,6 @@ import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { useTranslation } from 'react-i18next';
 import { SectionCard } from '@/components/semantic/section-card';
 import { AsyncState } from '@/components/semantic/async-state';
-import { CORE_AI_PAGE_IDS } from '@/shared/ai/identifiers';
 import { cn } from '@/lib/utils';
 import { useProjectDashboardSummary } from '../hooks/use-project-dashboard-summary';
 import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame';
@@ -41,6 +40,7 @@ import type {
   MilestoneRef,
 } from '@/modules/issue/api/issue-api';
 import { formatDate } from '@/shared/lib/date-format';
+import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
 /**
  * 里程碑五态（对齐后端 Milestone.status 字面量）：

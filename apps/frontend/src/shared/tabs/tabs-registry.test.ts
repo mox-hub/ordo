@@ -4,6 +4,7 @@
  * 契约：ShellLayout 内承载的每个页面路由（router.tsx /app children，剔除重定向）
  * 都必须能被 matchTabRoute 解析出配置——新增页面若漏注册，本测试红。
  * 独立全屏路由（/app/settings、/app/workspaces/new）不经 TabBar，不在覆盖范围。
+ * 2026-12-22 起（ADR-023）：已退役模块路由与冻结的工作流入口不再登记，旧路径由 router 重定向兜底。
  */
 import { describe, expect, it } from 'vitest';
 import { matchTabRoute } from './tabs-registry';
@@ -20,31 +21,24 @@ const SHELL_PAGE_ROUTES: Array<{
   { path: '/app/projects/proj-1' },
   { path: '/app/projects/proj-1/issues' },
   { path: '/app/projects/proj-1/milestones' },
-  { path: '/app/projects/proj-1/profile' },
-  { path: '/app/projects/proj-1/playbook' },
   { path: '/app/projects/proj-1/team' },
   { path: '/app/projects/proj-1/settings' },
   { path: '/app/projects/proj-1/init', skip: '一次性引导页，注册表 hidden 不建标签页' },
   { path: '/app/executions' },
-  { path: '/app/workflows' },
-  { path: '/app/workflows/wf-1' },
   { path: '/app/releases' },
   { path: '/app/releases/rel-1' },
   { path: '/app/issues' },
   { path: '/app/issues/issue-1' },
   { path: '/app/bugs' },
   { path: '/app/bugs/bug-1' },
-  { path: '/app/office' },
-  { path: '/app/ai-surface' },
-  { path: '/app/ai-surface/replay' },
-  { path: '/app/intake' },
   { path: '/app/members' },
   { path: '/app/members/member-1' },
   { path: '/app/teams' },
   { path: '/app/teams/team-1' },
   { path: '/app/acceptance' },
   { path: '/app/acceptance/acc-1' },
-  { path: '/app/delivery' },
+  { path: '/app/artifacts' },
+  { path: '/app/artifacts/art-1' },
   { path: '/app/help' },
   { path: '/app/decisions', skip: 'v0.7.4 合流：决策收件箱并入通知中心，页面退役不注册' },
   { path: '/app/notifications' },
@@ -52,13 +46,7 @@ const SHELL_PAGE_ROUTES: Array<{
   { path: '/app/repositories' },
   { path: '/app/repositories/repo-1' },
   { path: '/app/repositories/repo-1/settings' },
-  { path: '/app/analytics' },
   { path: '/app/admin' },
-  { path: '/app/documents' },
-  { path: '/app/documents/new' },
-  { path: '/app/documents/doc-1' },
-  { path: '/app/documents/doc-1/edit' },
-  { path: '/app/design-system' },
 ];
 
 describe('matchTabRoute 标签页注册覆盖率', () => {
@@ -99,18 +87,19 @@ describe('matchTabRoute 标签页注册覆盖率', () => {
     expect(matchTabRoute('/app/projects/proj-1/team')?.titleKey).toBe('project.team.title');
   });
 
-  it('文档编辑态有独立标题；new 路由已随 J15 退役（并入统一创建弹窗，回落列表页标题）', () => {
-    expect(matchTabRoute('/app/documents/new')?.titleKey).toBe('document.title');
-    expect(matchTabRoute('/app/documents/doc-1/edit')?.titleKey).toBe('document.tab.edit');
+  it('产物列表与详情共用产物标题（前缀规则命中）', () => {
+    expect(matchTabRoute('/app/artifacts')?.titleKey).toBe('artifact.title');
+    expect(matchTabRoute('/app/artifacts/art-1')?.titleKey).toBe('artifact.title');
   });
 
-  it('回放演示页与盯盘面标题可区分', () => {
-    expect(matchTabRoute('/app/ai-surface/replay')?.titleKey).toBe('nav.aiSurfaceReplay');
-    expect(matchTabRoute('/app/ai-surface')?.titleKey).toBe('nav.aiSurface');
-  });
-
-  it('工作流/发版详情路由命中前缀规则', () => {
-    expect(matchTabRoute('/app/workflows/wf-1')?.titleKey).toBe('nav.workflow');
+  it('发版详情路由命中前缀规则', () => {
     expect(matchTabRoute('/app/releases/rel-1')?.titleKey).toBe('nav.releases');
+  });
+
+  it('已退役模块与冻结的工作流入口不再登记标签页（ADR-023）', () => {
+    expect(matchTabRoute('/app/workflows')).toBeNull();
+    expect(matchTabRoute('/app/documents')).toBeNull();
+    expect(matchTabRoute('/app/office')).toBeNull();
+    expect(matchTabRoute('/app/ai-surface')).toBeNull();
   });
 });

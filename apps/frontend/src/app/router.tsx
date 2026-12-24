@@ -55,14 +55,6 @@ const ProjectMilestonesPage = lazyNamed(
   () => import('@/modules/project/pages/project-milestones-page'),
   'ProjectMilestonesPage',
 );
-const ProjectProfilePage = lazyNamed(
-  () => import('@/modules/project/pages/project-profile-page'),
-  'ProjectProfilePage',
-);
-const ProjectPlaybookPage = lazyNamed(
-  () => import('@/modules/project/pages/project-playbook-page'),
-  'ProjectPlaybookPage',
-);
 const ProjectTeamPage = lazyNamed(
   () => import('@/modules/project/pages/project-team-page'),
   'ProjectTeamPage',
@@ -101,14 +93,6 @@ const ExecutionsPage = lazyNamed(
   () => import('@/modules/executions/pages/executions-page'),
   'ExecutionsPage',
 );
-const WorkflowListPage = lazyNamed(
-  () => import('@/modules/workflow/pages/workflow-list-page'),
-  'WorkflowListPage',
-);
-const WorkflowDetailPage = lazyNamed(
-  () => import('@/modules/workflow/pages/workflow-detail-page'),
-  'WorkflowDetailPage',
-);
 const ReleaseListPage = lazyNamed(
   () => import('@/modules/release/pages/release-list-page'),
   'ReleaseListPage',
@@ -118,19 +102,7 @@ const ReleaseDetailPage = lazyNamed(
   'ReleaseDetailPage',
 );
 
-// ---------- 文档/仓库/分析/通知/帮助 ----------
-const DocumentsPage = lazyNamed(
-  () => import('@/modules/document/pages/documents-page'),
-  'DocumentsPage',
-);
-const DocumentViewPage = lazyNamed(
-  () => import('@/modules/document/pages/document-view-page'),
-  'DocumentViewPage',
-);
-const DocumentEditPage = lazyNamed(
-  () => import('@/modules/document/pages/document-edit-page'),
-  'DocumentEditPage',
-);
+// ---------- 仓库/分析/通知/帮助 ----------
 const ArtifactsPage = lazyNamed(
   () => import('@/modules/artifact/pages/artifacts-page'),
   'ArtifactsPage',
@@ -150,10 +122,6 @@ const RepositoryDetailPage = lazyNamed(
 const RepositorySettingsPage = lazyNamed(
   () => import('@/modules/git/pages/repository-settings-page'),
   'RepositorySettingsPage',
-);
-const AnalyticsPage = lazyNamed(
-  () => import('@/modules/analytics/pages/analytics-page'),
-  'AnalyticsPage',
 );
 const NotificationCenterPage = lazyNamed(
   () => import('@/modules/notification/pages/notification-center-page'),
@@ -185,10 +153,6 @@ const ProfileSettingsSection = lazyNamed(
 const GitSettingsSection = lazyNamed(
   () => import('@/modules/settings/pages/sections/git-section'),
   'GitSettingsSection',
-);
-const TerminalSettingsSection = lazyNamed(
-  () => import('@/modules/settings/pages/sections/terminal-section'),
-  'TerminalSettingsSection',
 );
 const LabelsSettingsSection = lazyNamed(
   () => import('@/modules/settings/pages/sections/manager-sections'),
@@ -234,29 +198,9 @@ const ChecklistsSettingsSection = lazyNamed(
   () => import('@/modules/settings/pages/sections/checklists-section'),
   'ChecklistsSettingsSection',
 );
-const AiManagementSection = lazyNamed(
-  () => import('@/modules/settings/pages/sections/ai-management-section'),
-  'AiManagementSection',
-);
-const MemorySection = lazyNamed(
-  () => import('@/modules/settings/pages/sections/memory-section'),
-  'MemorySection',
-);
-const PromptsSettingsSection = lazyNamed(
-  () => import('@/modules/settings/pages/sections/prompts-section'),
-  'PromptsSettingsSection',
-);
-const RuntimeSettingsSection = lazyNamed(
-  () => import('@/modules/settings/pages/sections/runtime-section'),
-  'RuntimeSettingsSection',
-);
 const AboutSection = lazyNamed(
   () => import('@/modules/settings/pages/sections/about-section'),
   'AboutSection',
-);
-const RuntimeMachineDetailSection = lazyNamed(
-  () => import('@/modules/settings/pages/sections/runtime-machine-detail-section'),
-  'RuntimeMachineDetailSection',
 );
 const AccessTokensSettingsSection = lazyNamed(
   () => import('@/modules/settings/pages/sections/access-tokens-section'),
@@ -270,42 +214,15 @@ const GithubIntegrationSection = lazyNamed(
   () => import('@/modules/settings/pages/sections/github-integration-section'),
   'GithubIntegrationSection',
 );
-const LinearIntegrationSection = lazyNamed(
-  () => import('@/modules/settings/pages/sections/linear-integration-section'),
-  'LinearIntegrationSection',
+// ADR-023：内置 AI 族退役后，MCP 接入配置自原「AI 管理」页签升格为独立设置分区
+const McpSettingsSection = lazyNamed(
+  () => import('@/modules/settings/pages/sections/mcp-section'),
+  'McpSettingsSection',
 );
 
 // ---------- 既有 lazy 页面（维持原样） ----------
-const DesignSystemPage = lazy(() =>
-  import('@/modules/design-system/pages/design-system-page').then((m) => ({
-    default: m.DesignSystemPage,
-  })),
-);
-
-const DesignSystemSectionPage = lazy(() =>
-  import('@/modules/design-system/pages/design-system-section-page').then((m) => ({
-    default: m.DesignSystemSectionPage,
-  })),
-);
-
-const DeliveryPage = lazy(() =>
-  import('@/modules/delivery/pages/delivery-page').then((m) => ({
-    default: m.DeliveryPage,
-  })),
-);
-
 const MembersPage = lazy(() =>
   import('@/modules/team-member/pages/members-page'),
-);
-const AiMemberCreatePage = lazy(() =>
-  import('@/modules/team-member/pages/ai-member-create-page').then((m) => ({
-    default: m.AiMemberCreatePage,
-  })),
-);
-const OfficePage = lazy(() =>
-  import('@/modules/office/pages/office-page').then((m) => ({
-    default: m.OfficePage,
-  })),
 );
 const TeamsPage = lazy(() =>
   import('@/modules/team-member/pages/teams-page'),
@@ -324,26 +241,6 @@ const AdminPage = lazy(() =>
   })),
 );
 
-const AiSurfacePage = lazy(() =>
-  import('@/modules/ai-surface/pages/ai-surface-page').then((m) => ({
-    default: m.AiSurfacePage,
-  })),
-);
-
-// 回放态（S5）：与盯盘面同一个模块，但**不是**同一个页面——它必须永远能开
-// （无 runtime、无 API key），故与盯盘页各自的 chunk 分开按需加载
-const AiSurfaceReplayPage = lazy(() =>
-  import('@/modules/ai-surface/pages/ai-surface-replay-page').then((m) => ({
-    default: m.AiSurfaceReplayPage,
-  })),
-);
-
-const RequirementIntakePage = lazy(() =>
-  import('@/modules/intake/pages/requirement-intake-page').then((m) => ({
-    default: m.RequirementIntakePage,
-  })),
-);
-
 /**
  * 旧 AI / 集成页面路由已迁入设置页（2026-08-19）。
  * 旧路径保留重定向以兼容书签与历史跳转，保留 query 参数（如 ?tab= 深链）
@@ -352,21 +249,6 @@ const RequirementIntakePage = lazy(() =>
 function RedirectToSettings({ to }: { to: string }) {
   const { search, state } = useLocation();
   return <Navigate to={{ pathname: to, search }} state={state} replace />;
-}
-
-/** 旧「AI 执行中心」退场重定向（2026-10-02 UI 收口）：执行域落执行记录页，?tab=trust 落办公室页 */
-function RedirectExecutions() {
-  const { search } = useLocation();
-  const tab = new URLSearchParams(search).get('tab');
-  return <Navigate to={tab === 'trust' ? '/app/office' : '/app/executions'} replace />;
-}
-
-/** 旧 Linear 集成详情路径重定向（携带动态 integrationId） */
-function LinearIntegrationRedirect() {
-  const { integrationId } = useParams<{ integrationId: string }>();
-  return (
-    <Navigate to={`/app/settings/integrations/linear/${integrationId ?? ''}`} replace />
-  );
 }
 
 /**
@@ -540,13 +422,15 @@ export const router = createBrowserRouter([
             errorElement: <ErrorPage />,
           },
           {
+            // 项目档案页已随定位重审下线（2026-12：项目档案/剧本依赖的内置 AI 已删除），
+            // 旧路径落项目概览兜底
             path: ':projectId/profile',
-            element: <ProjectProfilePage />,
+            element: <ProjectTabRedirect to="" />,
             errorElement: <ErrorPage />,
           },
           {
             path: ':projectId/playbook',
-            element: <ProjectPlaybookPage />,
+            element: <ProjectTabRedirect to="" />,
             errorElement: <ErrorPage />,
           },
           {
@@ -578,21 +462,10 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      // AI 页面已迁入设置页，旧路径重定向（原组件见 modules/ai-hub/pages，标记为暂时抛弃）
+      // 内置 AI 能力已随定位重审退役（2026-12）：AI 管理设置页已删，旧路径落项目列表兜底
       {
-        path: 'ai',
-        element: <RedirectToSettings to="/app/settings/ai" />,
-        errorElement: <ErrorPage />,
-      },
-      {
-        path: 'ai/executions',
-        element: <RedirectExecutions />,
-        errorElement: <ErrorPage />,
-      },
-      {
-        // Agent 管理已并入 AI 管理页签（2026-09-19 合并），旧路径落概览页签
-        path: 'ai/agents',
-        element: <RedirectToSettings to="/app/settings/ai" />,
+        path: 'ai/*',
+        element: <Navigate to="/app/projects" replace />,
         errorElement: <ErrorPage />,
       },
       {
@@ -602,14 +475,10 @@ export const router = createBrowserRouter([
         errorElement: <ErrorPage />,
       },
       {
-        path: 'workflows',
-        element: <WorkflowListPage />,
-        errorElement: <ErrorPage />,
-      },
-      {
-        path: 'workflows/:id',
-        element: <WorkflowDetailPage />,
-        handle: { selfScroll: true },
+        // 工作流模块冻结保留（2026-12 定位重审）：目录与页面保留但不暴露入口，
+        // 路由摘除——旧路径落项目列表兜底
+        path: 'workflows/*',
+        element: <Navigate to="/app/projects" replace />,
         errorElement: <ErrorPage />,
       },
       {
@@ -626,7 +495,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'ai/management',
-        element: <RedirectToSettings to="/app/settings/ai" />,
+        element: <RedirectToSettings to="/app/settings/mcp" />,
         errorElement: <ErrorPage />,
       },
       {
@@ -664,51 +533,17 @@ export const router = createBrowserRouter([
         handle: { selfScroll: true },
         errorElement: <ErrorPage />,
       },
+      // 办公室页已随定位重审下线（2026-12：依赖的内置 AI/记忆/剧本已删除），旧路径落工作台兜底
       {
         path: 'office',
-        element: (
-          <Suspense fallback={null}>
-            <OfficePage />
-          </Suspense>
-        ),
+        element: <Navigate to="/app" replace />,
         errorElement: <ErrorPage />,
       },
-      // AI 表面（实况盯盘 + 回放）：形态未成熟（watch-deck 仍带 mock 数据），仅 DEV
-      // 注册不暴露给生产用户（2026-10-11 用户裁决「打入 exp 实验」，CAP-C-08 形态收缩；
-      // 批三 P2「接真实数据完成前不扩大形态」的兑现）。生产直链由 errorElement 兜底；
-      // 引导完成步的回放 CTA 同步 DEV 条件渲染（onboarding-wizard CompleteStep）
-      ...(import.meta.env.DEV
-        ? [
-            {
-              path: 'ai-surface',
-              element: (
-                <Suspense fallback={null}>
-                  <AiSurfacePage />
-                </Suspense>
-              ),
-              errorElement: <ErrorPage />,
-            },
-            {
-              // 回放演示（S5）。独立路由而非盯盘面的一个"模式开关"：回放页不连 WS、
-              // 不取任何数、也不会因为断线而变样——把它塞进盯盘面的状态机里，
-              // 反而会让"回放为什么不需要连接"这件事说不清楚
-              path: 'ai-surface/replay',
-              element: (
-                <Suspense fallback={null}>
-                  <AiSurfaceReplayPage />
-                </Suspense>
-              ),
-              errorElement: <ErrorPage />,
-            },
-          ]
-        : []),
+      // 需求入口页已随定位重审暂时下线（2026-12）：依赖的内置助手与文档模块已删除，
+      // 等「需求即工单」新载体重做；旧路径与生命周期第一站落项目列表兜底
       {
         path: 'intake',
-        element: (
-          <Suspense fallback={null}>
-            <RequirementIntakePage />
-          </Suspense>
-        ),
+        element: <Navigate to="/app/projects" replace />,
         errorElement: <ErrorPage />,
       },
       {
@@ -722,15 +557,9 @@ export const router = createBrowserRouter([
         errorElement: <ErrorPage />,
       },
       {
-        // 「AI 创建 AI 同事」专属页（CAP-A-18，GAP-T-74）：静态段优先级天然高于
-        // members/:memberId；须声明在其前可读性更好
+        // 「AI 创建 AI 同事」页已随内置 AI 退役下线（2026-12），旧路径落成员列表兜底
         path: 'members/create/ai',
-        handle: { selfScroll: true },
-        element: (
-          <Suspense fallback={null}>
-            <AiMemberCreatePage />
-          </Suspense>
-        ),
+        element: <Navigate to="/app/members" replace />,
         errorElement: <ErrorPage />,
       },
       {
@@ -775,21 +604,6 @@ export const router = createBrowserRouter([
         handle: { selfScroll: true },
         errorElement: <ErrorPage />,
       },
-      // 交付视图：mock 还原页（data-mock），仅 DEV 注册（dev-only 页面规范 §6.7；需求重审 R5）
-      ...(import.meta.env.DEV
-        ? [
-            {
-              path: 'delivery',
-              element: (
-                <Suspense fallback={null}>
-                  <DeliveryPage />
-                </Suspense>
-              ),
-              handle: { selfScroll: true },
-              errorElement: <ErrorPage />,
-            },
-          ]
-        : []),
       {
         path: 'help',
         handle: { selfScroll: true },
@@ -820,16 +634,16 @@ export const router = createBrowserRouter([
         element: <Navigate to="/app/notifications" replace />,
         errorElement: <ErrorPage />,
       },
-      // 集成页面已迁入设置页，旧路径重定向（原组件见 modules/integration、modules/github、modules/linear，标记为暂时抛弃）
+      // 集成页面已迁入设置页，旧路径重定向（原组件见 modules/integration、modules/github；modules/linear 已退役）
       {
         path: 'integrations',
         element: <RedirectToSettings to="/app/settings/integrations" />,
         errorElement: <ErrorPage />,
       },
+      // Linear 集成已退役（2026-12）：旧路径落集成列表兜底
       {
         path: 'integrations/linear/:integrationId',
-        element: <LinearIntegrationRedirect />,
-        handle: { selfScroll: true },
+        element: <Navigate to="/app/settings/integrations" replace />,
         errorElement: <ErrorPage />,
       },
       {
@@ -868,10 +682,10 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      // Terminal路由已废弃 - Terminal功能已并入Runtime模块的terminal capability
+      // 分析页已随定位重审下线（2026-12：依赖的内置 AI 简报/健康分析已删除），旧路径落工作台兜底
       {
         path: 'analytics',
-        element: <AnalyticsPage />,
+        element: <Navigate to="/app" replace />,
         errorElement: <ErrorPage />,
       },
       // 管理员成员管理页（AdminGuard 校验全局 admin 角色，非 admin 重定向回 /app）
@@ -885,10 +699,10 @@ export const router = createBrowserRouter([
         ),
         errorElement: <ErrorPage />,
       },
+      // 文档管理已退役（2026-12 定位重审：文档真相在 git 仓库）：旧路径落项目列表兜底
       {
         path: 'documents',
-        handle: { selfScroll: true },
-        element: <DocumentsPage />,
+        element: <Navigate to="/app/projects" replace />,
         errorElement: <ErrorPage />,
       },
       {
@@ -903,43 +717,6 @@ export const router = createBrowserRouter([
         handle: { selfScroll: true },
         errorElement: <ErrorPage />,
       },
-      {
-        path: 'documents/:documentId',
-        element: <DocumentViewPage />,
-        handle: { selfScroll: true },
-        errorElement: <ErrorPage />,
-      },
-      {
-        path: 'documents/:documentId/edit',
-        element: <DocumentEditPage />,
-        handle: { selfScroll: true },
-        errorElement: <ErrorPage />,
-      },
-      ...(import.meta.env.DEV
-        ? [
-            {
-              path: 'design-system',
-              element: (
-                <Suspense fallback={null}>
-                  <DesignSystemPage />
-                </Suspense>
-              ),
-              handle: { selfScroll: true },
-              errorElement: <ErrorPage />,
-            },
-            {
-              // 组件单页（2026-10-27 展示层路由化批）：每分区一页，索引卡片点入
-              path: 'design-system/section/:sectionId',
-              element: (
-                <Suspense fallback={null}>
-                  <DesignSystemSectionPage />
-                </Suspense>
-              ),
-              handle: { selfScroll: true },
-              errorElement: <ErrorPage />,
-            },
-          ]
-        : []),
     ],
   },
   // 设置页为独立全屏路由（不嵌入 ShellLayout，无侧边栏与标签页）。
@@ -961,7 +738,6 @@ export const router = createBrowserRouter([
       { path: 'dock', element: <DockSettingsSection />, errorElement: <ErrorPage /> },
       { path: 'shortcuts', element: <ShortcutsSettingsSection />, errorElement: <ErrorPage /> },
       { path: 'git', element: <GitSettingsSection />, errorElement: <ErrorPage /> },
-      { path: 'terminal', element: <TerminalSettingsSection />, errorElement: <ErrorPage /> },
       { path: 'labels', element: <LabelsSettingsSection />, errorElement: <ErrorPage /> },
       { path: 'statuses', element: <StatusesSettingsSection />, errorElement: <ErrorPage /> },
       { path: 'issue-types', element: <IssueTypesSettingsSection />, errorElement: <ErrorPage /> },
@@ -979,31 +755,17 @@ export const router = createBrowserRouter([
       // CAP-A-26 工作区可见性（公开名单开关；2026-10-02 新增）
       { path: 'workspace', element: <WorkspaceSection />, errorElement: <ErrorPage /> },
       { path: 'storage', element: <StorageSettingsSection />, errorElement: <ErrorPage /> },
-      { path: 'ai', element: <AiManagementSection />, errorElement: <ErrorPage /> },
-      // 「Agent 管理」已并入本页页签（2026-09-19 合并）：旧路径重定向保书签，?tab=overview 贴近原页落地
-      { path: 'ai/agents', element: <Navigate to="/app/settings/ai?tab=overview" replace /> },
-      // 「AI 执行中心」已废弃（2026-10-02 UI 收口）：执行队列/回放归执行记录页、信任归办公室页，旧路径重定向保书签
-      { path: 'ai/executions', element: <RedirectExecutions />, errorElement: <ErrorPage /> },
-      // 设置「AI 用量」页已迁入 /app/analytics 成本 Tab（CAP-C-06，2026-09-19）；旧路径重定向保书签
-      { path: 'ai/usage', element: <Navigate to="/app/analytics?tab=cost" replace /> },
-      { path: 'memory', element: <MemorySection />, errorElement: <ErrorPage /> },
-      { path: 'prompts', element: <PromptsSettingsSection />, errorElement: <ErrorPage /> },
-      { path: 'runtime', element: <RuntimeSettingsSection />, errorElement: <ErrorPage /> },
+      { path: 'mcp', element: <McpSettingsSection />, errorElement: <ErrorPage /> },
+      // 内置 AI 能力已随定位重审退役（2026-12）：AI 管理/提示词/记忆/运行时设置分区与
+      // 旧 ai/* 子路径一并摘除，旧路径落设置页外观分区兜底
+      { path: 'ai/*', element: <Navigate to="/app/settings/appearance" replace /> },
+      { path: 'memory', element: <Navigate to="/app/settings/appearance" replace /> },
+      { path: 'prompts', element: <Navigate to="/app/settings/appearance" replace /> },
       // 关于页（ADR-015 补记 4：更新入口自 runtime 页桌面偏好卡升格为独立页）
       { path: 'about', element: <AboutSection />, errorElement: <ErrorPage /> },
-      {
-        path: 'runtime/:runtimeId',
-        element: <RuntimeMachineDetailSection />,
-        errorElement: <ErrorPage />,
-      },
       { path: 'tokens', element: <AccessTokensSettingsSection />, errorElement: <ErrorPage /> },
       { path: 'integrations', element: <IntegrationsSettingsSection />, errorElement: <ErrorPage /> },
       { path: 'integrations/github', element: <GithubIntegrationSection />, errorElement: <ErrorPage /> },
-      {
-        path: 'integrations/linear/:integrationId',
-        element: <LinearIntegrationSection />,
-        errorElement: <ErrorPage />,
-      },
     ],
   },
   // 新建工作区为独立全屏路由（同设置页：不嵌入 ShellLayout），页面内部自带 AuthGuard

@@ -758,7 +758,7 @@ function ClarifyBody({
 
 function GateBody({ decision }: { decision: Decision }) {
   const { t } = useTranslation();
-  const { level, feedback } = useExpertise();
+  const { level, feedback, learnable = true } = useExpertise();
   const p = (decision.payload ?? {}) as unknown as GateProposalPayload;
   const [knowledgeOpen, setKnowledgeOpen] = useState(false);
 
@@ -851,15 +851,18 @@ function GateBody({ decision }: { decision: Decision }) {
                     <p className="text-2xs leading-relaxed text-content-text-secondary">{k.note}</p>
                   </div>
                 ))}
-                <button
-                  type="button"
-                  onClick={suppressDomain}
-                  className="flex items-center gap-1 text-3xs text-content-text-muted hover:text-content-text"
-                  data-ai="gate-knowledge-suppress"
-                >
-                  <EyeOff className="size-3" />
-                  {t('decision.gate.suppress')}
-                </button>
+                {/* 档位无后端可供时（ADR-023 断供适配）隐藏抑制入口，不留空操作控件 */}
+                {learnable ? (
+                  <button
+                    type="button"
+                    onClick={suppressDomain}
+                    className="flex items-center gap-1 text-3xs text-content-text-muted hover:text-content-text"
+                    data-ai="gate-knowledge-suppress"
+                  >
+                    <EyeOff className="size-3" />
+                    {t('decision.gate.suppress')}
+                  </button>
+                ) : null}
               </div>
             ) : null}
           </div>

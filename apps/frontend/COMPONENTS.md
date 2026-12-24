@@ -1,41 +1,39 @@
 # COMPONENTS.md — 前端组件清单（agent 与人的共用索引）
 
-> **⚠️ 本文件由 `src/modules/design-system/registry.ts` 再生，请勿手工编辑。**
+> **⚠️ 本文件由 `src/components/registry.ts` 再生，请勿手工编辑。**
 > 再生命令：`node scripts/gen-components-md.mjs`（在 `apps/frontend/` 下执行）。
 > 要增删改组件条目 → 改 `registry.ts` → 重跑上面这条命令；`lint:registry` 会校验双向对账。
 
 > **用途**：开发页面前的第一入口。任何页面开发/改造前先查此表，优先复用；**新增 `components/ui/` 组件必须先登记**（登记表 = registry.ts）。
 > **设计宪法**：样式规则最高依据是 `docs/design/PRINCIPLES.md`——分区策略、语义字阶、间距 4px 网格、语义色、阴影档、lucide 唯一 UI 图标、动效白名单、三态 token。本表管「有哪些组件」，宪法管「怎么用」。
 > **导入方式**：按文件路径直接导入（如 `@/components/ui/button`），不使用 barrel。
-> **展示预览**：`/app/design-system`（dev-only）可查看组件实际效果，并正在改造为「对账面 + 裁决面」（registry 驱动渲染）。
+> **展示预览**：设计系统画廊页已随 ADR-023 退役（2026-12-22）；注册表 `src/components/registry.ts` 作为治理账本保留， COMPONENTS.md 是它唯一的人读出口。
 > **消费方列**：本表不写推测值——`consumers` 由 `lint:registry` 扫描真实引用后回填 registry，再经本脚本再生。空 `—` = 待回填。
 
 ## 治理计数（registry 派生）
 
-| 状态 | 数量 | 计入 LU 分母 | 必须在画廊展示 | 是否需消费方 |
-|---|---|---|---|---|
-| ✅ canonical | 212 | ✅ 计入 | ✅ 必须 | ✅ 必须 ≥1 |
-| 📦 standby | 3 | ❌ 不计 | ✅ 必须 | ❌ 不要求 |
-| **合计** | **215** | | | |
+| 状态 | 数量 | 计入 LU 分母 | 是否需消费方 |
+|---|---|---|---|
+| ✅ canonical | 149 | ✅ 计入 | ✅ 必须 ≥1 |
+| 📦 standby | 2 | ❌ 不计 | ❌ 不要求 |
+| **合计** | **151** | | |
 
-> **画廊豁免（H 类，2026-09-29 裁决）**：任何状态条目可登记 `galleryExempt`（一句话理由）豁免画廊 demo——豁免后不入覆盖率分母（`check-component-registry.mjs` §4.2 ④ 机器强制），但在设计系统页 Registry 对账区可见；**demo 豁免 ≠ 清退豁免**，五态裁决面不受影响。
+> **展示豁免（H 类，2026-09-29 裁决；画廊已于 2026-12-22 随 ADR-023 退役）**：条目可登记 `galleryExempt`（一句话理由）豁免展示 demo。展示页退役后该槽位无门禁效力，仅作历史裁决痕迹保留在说明列；**展示豁免 ≠ 清退豁免**，五态裁决面不受影响。
 
 > 当前 0 条的状态：`internal` / `deprecated`。注：`ui/menu-surface.ts` 实测有模块层消费方（document 模块页面直接 import 其中的常量），故按实测登记为 `canonical` 而非方案 §三 E6 建议的 `internal`（差异见批 1 报告）。
 
-分区分布（画廊组件类型 11 组分区口径，2026-09-29 重组；modules / shared 组件不在画廊分区体系、保留 'App Components'）：
+分区分布（组件类型 11 组分区口径，2026-09-29 重组；modules / shared 组件不在该分区体系、保留 'App Components'）：
 
 | 分区 | 数量 |
 |---|---|
 | Data Display | 3 |
 | Navigation | 1 |
-| Layout & Shells | 1 |
-| AI Execution | 1 |
 | Semantic | 2 |
-| App Components | 207 |
+| App Components | 145 |
 
-## 待裁决清单（设计系统页「只看待裁决」视图同源）
+## 待裁决清单
 
-共 **0** 项：`status: review`（0）或 `status: standby` 但带 review 数据（0）。按方案 §七 D 项裁决：**先标记、不删除**，人工在 `/app/design-system` 审阅后由批 9 执行清退（决策写入 `component-review-decisions.json`）。
+共 **0** 项：`status: review`（0）或 `status: standby` 但带 review 数据（0）。按方案 §七 D 项裁决：**先标记、不删除**，人工审阅后由后续批次执行清退（决策写入 `component-review-decisions.json`）。
 
 | 组件 | 路径 | 状态 | 建议 | 理由 | 裁决期限 |
 |---|---|---|---|---|---|
@@ -49,7 +47,7 @@
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
 | avatar-picker-field | `src/components/ui/avatar-picker-field.tsx` | ✅ canonical | — | — |
-| mock-badge | `src/components/ui/mock-badge.tsx` | ✅ canonical | — | —（**画廊豁免**：运行时挂载件（入口/错误边界挂载），非画廊可 demo 形态） |
+| mock-badge | `src/components/ui/mock-badge.tsx` | ✅ canonical | — | —（**原画廊豁免**：运行时挂载件（入口/错误边界挂载），非画廊可 demo 形态） |
 
 #### 语义组件层 `src/components/semantic/`（G 类：新增组件默认落点）（1）
 
@@ -65,22 +63,6 @@
 |---|---|---|---|---|
 | tab-bar | `src/components/semantic/tab-bar.tsx` | ✅ canonical | — | — |
 
-### Layout & Shells（1）
-
-#### 模块专用组件 `src/modules/*/components/`（1）
-
-| 组件 | 路径 | 状态 | 消费方 | 治理说明 |
-|---|---|---|---|---|
-| chapter-scrubber | `src/modules/document/components/chapter-scrubber.tsx` | ✅ canonical | — | — |
-
-### AI Execution（1）
-
-#### 模块专用组件 `src/modules/*/components/`（1）
-
-| 组件 | 路径 | 状态 | 消费方 | 治理说明 |
-|---|---|---|---|---|
-| assistant-panel | `src/modules/assistant/components/assistant-panel.tsx` | ✅ canonical | — | — |
-
 ### Semantic（2）
 
 #### 语义组件层 `src/components/semantic/`（G 类：新增组件默认落点）（2）
@@ -88,11 +70,11 @@
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
 | status-definition-list | `src/components/semantic/status-definition-list.tsx` | ✅ canonical | — | — |
-| status-definition-dialog | `src/components/semantic/status-definition-dialog.tsx` | ✅ canonical | — | —（**画廊豁免**：受控表单弹窗（候选/回调由消费方注入），画廊以 status-definition-list demo 间接覆盖） |
+| status-definition-dialog | `src/components/semantic/status-definition-dialog.tsx` | ✅ canonical | — | —（**原画廊豁免**：受控表单弹窗（候选/回调由消费方注入），画廊以 status-definition-list demo 间接覆盖） |
 
-### App Components（207）
+### App Components（145）
 
-#### 跨模块业务组件 `src/shared/components/`（34）
+#### 跨模块业务组件 `src/shared/components/`（28）
 
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
@@ -105,18 +87,12 @@
 | file-previewer | `src/shared/components/artifact/file-previewer.tsx` | ✅ canonical | — | — |
 | board-view | `src/shared/components/board-view/board-view.tsx` | ✅ canonical | — | — |
 | bottom-dock | `src/shared/components/bottom-dock/bottom-dock.tsx` | ✅ canonical | — | — |
-| dock-metric-badge | `src/shared/components/bottom-dock/dock-metric-badge.tsx` | ✅ canonical | — | — |
-| dock-prompt-bar | `src/shared/components/bottom-dock/dock-prompt-bar.tsx` | ✅ canonical | — | — |
 | dock-user-popover | `src/shared/components/bottom-dock/dock-user-popover.tsx` | ✅ canonical | — | — |
 | cell-select | `src/shared/components/cell-select.tsx` | ✅ canonical | — | — |
 | connection-banner | `src/shared/components/connection-banner.tsx` | ✅ canonical | — | — |
 | acceptance-criteria-field | `src/shared/components/create-dialog/acceptance-criteria-field.tsx` | ✅ canonical | — | — |
-| project-source-tabs | `src/shared/components/create-dialog/entity-templates/project-source-tabs.tsx` | ✅ canonical | — | — |
-| ai-readiness-card | `src/shared/components/create-dialog/ai-readiness-card.tsx` | ✅ canonical | — | — |
 | create-dialog/index | `src/shared/components/create-dialog/index.tsx` | ✅ canonical | — | — |
-| mode-shuttle-button | `src/shared/components/create-dialog/mode-shuttle-button.tsx` | ✅ canonical | — | — |
 | property-pills-bar | `src/shared/components/create-dialog/property-pills-bar.tsx` | ✅ canonical | — | — |
-| suggestions-card | `src/shared/components/create-dialog/suggestions-card.tsx` | ✅ canonical | — | — |
 | unified-create-dialog | `src/shared/components/create-dialog/unified-create-dialog.tsx` | ✅ canonical | — | — |
 | emoji-picker | `src/shared/components/emoji-picker/emoji-picker.tsx` | ✅ canonical | — | — |
 | favorite-toggle | `src/shared/components/favorite-toggle.tsx` | ✅ canonical | — | — |
@@ -131,12 +107,10 @@
 | prompt-editor | `src/shared/components/prompt-editor.tsx` | ✅ canonical | — | — |
 | decision-review-modal | `src/shared/decision-card/decision-review-modal.tsx` | ✅ canonical | — | — |
 
-#### 模块专用组件 `src/modules/*/components/`（173）
+#### 模块专用组件 `src/modules/*/components/`（117）
 
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
-| document-preview-dialog | `src/modules/document/components/document-preview-dialog.tsx` | ✅ canonical | — | — |
-| acceptance-draft-dialog | `src/modules/acceptance/components/acceptance-draft-dialog.tsx` | ✅ canonical | — | — |
 | acceptance-form-dialog | `src/modules/acceptance/components/acceptance-form-dialog.tsx` | ✅ canonical | — | — |
 | audit-report-panel | `src/modules/acceptance/components/audit-report-panel.tsx` | ✅ canonical | — | — |
 | activity-comment | `src/modules/activity/components/activity-comment.tsx` | ✅ canonical | — | — |
@@ -168,26 +142,12 @@
 | status-manager | `src/modules/core-config/components/status-manager.tsx` | ✅ canonical | — | — |
 | tag-manager | `src/modules/core-config/components/tag-manager.tsx` | ✅ canonical | — | — |
 | template-manager | `src/modules/core-config/components/template-manager.tsx` | ✅ canonical | — | — |
-| decomposition-review-panel | `src/modules/decision/components/decomposition-review-panel.tsx` | ✅ canonical | — | — |
 | BackendStatusBadge | `src/modules/desktop/components/BackendStatusBadge.tsx` | ✅ canonical | — | — |
 | desktop-gate | `src/modules/desktop/components/desktop-gate.tsx` | ✅ canonical | — | — |
 | desktop-log-card | `src/modules/desktop/components/desktop-log-card.tsx` | ✅ canonical | — | — |
 | desktop-preferences-card | `src/modules/desktop/components/desktop-preferences-card.tsx` | ✅ canonical | — | — |
 | process-monitor-card | `src/modules/desktop/components/process-monitor-card.tsx` | ✅ canonical | — | — |
-| approval-dialog | `src/modules/document/components/approval-dialog.tsx` | ✅ canonical | — | — |
-| document-properties-panel | `src/modules/document/components/document-properties-panel.tsx` | ✅ canonical | — | — |
-| document-task-links | `src/modules/document/components/document-task-links.tsx` | ✅ canonical | — | — |
-| mdx-editor | `src/modules/document/components/mdx-editor.tsx` | ✅ canonical | — | — |
-| mdx-renderer | `src/modules/document/components/mdx-renderer.tsx` | ✅ canonical | — | — |
-| mdx-toolbar | `src/modules/document/components/mdx-toolbar.tsx` | ✅ canonical | — | — |
-| revision-impact-banner | `src/modules/document/components/revision-impact-banner.tsx` | ✅ canonical | — | — |
-| section-navigation | `src/modules/document/components/section-navigation.tsx` | ✅ canonical | — | — |
-| section-task-links-list | `src/modules/document/components/section-task-links-list.tsx` | ✅ canonical | — | — |
-| task-picker-dialog | `src/modules/document/components/task-picker-dialog.tsx` | ✅ canonical | — | — |
-| version-diff-view | `src/modules/document/components/version-diff-view.tsx` | ✅ canonical | — | — |
-| version-history-panel | `src/modules/document/components/version-history-panel.tsx` | ✅ canonical | — | — |
 | run-details-dialog | `src/modules/executions/components/run-details-dialog.tsx` | ✅ canonical | — | — |
-| run-diagnosis-section | `src/modules/executions/components/run-diagnosis-section.tsx` | ✅ canonical | — | — |
 | run-event-list | `src/modules/executions/components/run-event-list.tsx` | ✅ canonical | — | — |
 | run-info-panel | `src/modules/executions/components/run-info-panel.tsx` | ✅ canonical | — | — |
 | run-overview-card | `src/modules/executions/components/run-overview-card.tsx` | ✅ canonical | — | — |
@@ -207,11 +167,7 @@
 | github-config-form | `src/modules/github/components/github-config-form.tsx` | ✅ canonical | — | — |
 | github-panel | `src/modules/github/components/github-panel.tsx` | ✅ canonical | — | — |
 | github-setup-card | `src/modules/github/components/github-setup-card.tsx` | ✅ canonical | — | — |
-| analysis-draft-dialog | `src/modules/intake/components/analysis-draft-dialog.tsx` | ✅ canonical | — | — |
-| pipeline-overview-cards | `src/modules/intake/components/pipeline-overview-cards.tsx` | ✅ canonical | — | — |
-| readiness-dialog | `src/modules/intake/components/readiness-dialog.tsx` | ✅ canonical | — | — |
 | acceptance-criteria-preview | `src/modules/issue/components/acceptance-criteria-preview.tsx` | ✅ canonical | — | — |
-| ai-assign-dialog | `src/modules/issue/components/ai-assign-dialog.tsx` | ✅ canonical | — | — |
 | batch-update-issues-dialog | `src/modules/issue/components/batch-update-issues-dialog.tsx` | ✅ canonical | — | — |
 | board-presets | `src/modules/issue/components/board-presets.tsx` | ✅ canonical | — | — |
 | bug-simple-list | `src/modules/issue/components/bug-simple-list.tsx` | ✅ canonical | — | — |
@@ -226,64 +182,30 @@
 | iteration-form-dialog | `src/modules/issue/components/iteration-form-dialog.tsx` | ✅ canonical | — | — |
 | task-gantt | `src/modules/issue/components/task-gantt.tsx` | ✅ canonical | — | — |
 | task-import-export | `src/modules/issue/components/task-import-export.tsx` | ✅ canonical | — | — |
-| task-prompt-panel | `src/modules/issue/components/task-prompt-panel.tsx` | ✅ canonical | — | — |
 | task-simple-list | `src/modules/issue/components/task-simple-list.tsx` | ✅ canonical | — | — |
 | task-table-view | `src/modules/issue/components/task-table-view.tsx` | ✅ canonical | — | — |
-| linear-config-form | `src/modules/linear/components/linear-config-form.tsx` | ✅ canonical | — | — |
-| linear-conflict-resolver | `src/modules/linear/components/linear-conflict-resolver.tsx` | ✅ canonical | — | — |
-| linear-projects-table | `src/modules/linear/components/linear-projects-table.tsx` | ✅ canonical | — | — |
-| linear-provider-card | `src/modules/linear/components/linear-provider-card.tsx` | ✅ canonical | — | — |
-| linear-status-badge | `src/modules/linear/components/linear-status-badge.tsx` | ✅ canonical | — | — |
-| linear-sync-log-drawer | `src/modules/linear/components/linear-sync-log-drawer.tsx` | ✅ canonical | — | — |
-| linear-sync-log | `src/modules/linear/components/linear-sync-log.tsx` | ✅ canonical | — | — |
-| sync-progress-dialog | `src/modules/linear/components/sync-progress-dialog.tsx` | ✅ canonical | — | — |
-| task-linear-panel | `src/modules/linear/components/task-linear-panel.tsx` | ✅ canonical | — | — |
 | inbox-item-row | `src/modules/notification/components/inbox-item-row.tsx` | ✅ canonical | — | — |
 | notification-settings-dialog | `src/modules/notification/components/notification-settings-dialog.tsx` | ✅ canonical | — | — |
-| agent-handoff-card | `src/modules/office/components/agent-handoff-card.tsx` | 📦 standby | — | — |
-| collaboration-section | `src/modules/office/components/collaboration-section.tsx` | ✅ canonical | — | — |
-| colleague-card | `src/modules/office/components/colleague-card.tsx` | ✅ canonical | — | — |
-| onboarding-gate | `src/modules/onboarding/components/onboarding-gate.tsx` | ✅ canonical | — | — |
 | api-doc-links-manager | `src/modules/project/components/api-doc-links-manager.tsx` | ✅ canonical | — | — |
-| ai-insight-card | `src/modules/project/components/dashboard/ai-insight-card.tsx` | ✅ canonical | — | — |
 | integration-status-strip | `src/modules/project/components/dashboard/integration-status-strip.tsx` | ✅ canonical | — | — |
 | project-detail-frame | `src/modules/project/components/dashboard/project-detail-frame.tsx` | ✅ canonical | — | — |
 | project-detail-header-card | `src/modules/project/components/dashboard/project-detail-header-card.tsx` | ✅ canonical | — | — |
 | project-detail-nav | `src/modules/project/components/dashboard/project-detail-nav.tsx` | ✅ canonical | — | — |
-| project-health-score-dialog | `src/modules/project/components/dashboard/project-health-score-dialog.tsx` | ✅ canonical | — | — |
 | project-overview-charts | `src/modules/project/components/dashboard/project-overview-charts.tsx` | ✅ canonical | — | — |
 | project-right-sidebar | `src/modules/project/components/dashboard/project-right-sidebar.tsx` | ✅ canonical | — | — |
 | project-sidebar-context | `src/modules/project/components/dashboard/project-sidebar-context.tsx` | ✅ canonical | — | — |
 | doc-links-manager | `src/modules/project/components/doc-links-manager.tsx` | ✅ canonical | — | — |
 | external-links-manager | `src/modules/project/components/external-links-manager.tsx` | ✅ canonical | — | — |
-| grill-interview | `src/modules/project/components/grill/grill-interview.tsx` | ✅ canonical | — | — |
-| project-entry-wizard | `src/modules/project/components/import/project-entry-wizard.tsx` | ✅ canonical | — | — |
-| interview-chat | `src/modules/project/components/playbook/interview-chat.tsx` | ✅ canonical | — | — |
-| interview-dialog | `src/modules/project/components/playbook/interview-dialog.tsx` | ✅ canonical | — | — |
-| profile-atom-card | `src/modules/project/components/profile/profile-atom-card.tsx` | ✅ canonical | — | — |
-| profile-completeness-ring | `src/modules/project/components/profile/profile-completeness-ring.tsx` | ✅ canonical | — | — |
-| profile-health-chips | `src/modules/project/components/profile/profile-health-chips.tsx` | ✅ canonical | — | — |
-| profile-slot-section | `src/modules/project/components/profile/profile-slot-section.tsx` | ✅ canonical | — | — |
 | project-board | `src/modules/project/components/project-board.tsx` | ✅ canonical | — | — |
 | project-cell-editors | `src/modules/project/components/project-cell-editors.tsx` | ✅ canonical | — | — |
 | project-gantt | `src/modules/project/components/project-gantt.tsx` | ✅ canonical | — | — |
-| project-linear-sync-status | `src/modules/project/components/project-linear-sync-status.tsx` | ✅ canonical | — | — |
 | project-property-panel | `src/modules/project/components/project-property-panel.tsx` | ✅ canonical | — | — |
 | project-simple-list | `src/modules/project/components/project-simple-list.tsx` | ✅ canonical | — | — |
 | project-team-bindings | `src/modules/project/components/project-team-bindings.tsx` | ✅ canonical | — | — |
-| project-playbook-settings-panel | `src/modules/project/components/settings/project-playbook-settings-panel.tsx` | ✅ canonical | — | — |
-| project-prompt-settings-panel | `src/modules/project/components/settings/project-prompt-settings-panel.tsx` | ✅ canonical | — | — |
 | project-team-settings-panel | `src/modules/project/components/settings/project-team-settings-panel.tsx` | ✅ canonical | — | — |
 | project-roles-section | `src/modules/project-role/components/project-roles-section.tsx` | ✅ canonical | — | — |
-| template-picker-dialog | `src/modules/prompt/components/template-picker-dialog.tsx` | ✅ canonical | — | — |
 | release-deliverables-card | `src/modules/release/components/release-deliverables-card.tsx` | ✅ canonical | — | — |
 | release-trace-section | `src/modules/release/components/release-trace-section.tsx` | ✅ canonical | — | — |
-| mcp-tab | `src/modules/settings/components/ai/mcp-tab.tsx` | ✅ canonical | — | — |
-| models-tab | `src/modules/settings/components/ai/models-tab.tsx` | ✅ canonical | — | — |
-| overview-tab | `src/modules/settings/components/ai/overview-tab.tsx` | ✅ canonical | — | — |
-| provider-visuals | `src/modules/settings/components/ai/provider-visuals.tsx` | ✅ canonical | — | — |
-| skills-tab | `src/modules/settings/components/ai/skills-tab.tsx` | ✅ canonical | — | — |
-| tools-tab | `src/modules/settings/components/ai/tools-tab.tsx` | ✅ canonical | — | — |
 | storage-settings | `src/modules/settings/components/storage-settings.tsx` | ✅ canonical | — | — |
 | member-avatar | `src/modules/team-member/components/member-avatar.tsx` | ✅ canonical | — | — |
 | member-card-popover | `src/modules/team-member/components/member-card-popover.tsx` | ✅ canonical | — | — |
@@ -292,14 +214,12 @@
 | member-create-dialog | `src/modules/team-member/components/member-create-dialog.tsx` | ✅ canonical | — | — |
 | member-list | `src/modules/team-member/components/member-list.tsx` | ✅ canonical | — | — |
 | member-picker | `src/modules/team-member/components/member-picker.tsx` | ✅ canonical | — | — |
-| member-tool-grants | `src/modules/team-member/components/member-tool-grants.tsx` | ✅ canonical | — | — |
 | mention-renderer | `src/modules/team-member/components/mention-renderer.tsx` | 📦 standby | — | — |
 | mention-textarea | `src/modules/team-member/components/mention-textarea.tsx` | 📦 standby | — | — |
 | team-card | `src/modules/team-member/components/team-card.tsx` | ✅ canonical | — | — |
 | team-create-dialog | `src/modules/team-member/components/team-create-dialog.tsx` | ✅ canonical | — | — |
 | team-hierarchy-section | `src/modules/team-member/components/team-hierarchy-section.tsx` | ✅ canonical | — | — |
 | team-list | `src/modules/team-member/components/team-list.tsx` | ✅ canonical | — | — |
-| team-prompt-section | `src/modules/team-member/components/team-prompt-section.tsx` | ✅ canonical | — | — |
 | team-stats-section | `src/modules/team-member/components/team-stats-section.tsx` | ✅ canonical | — | — |
 | trust-level-badge | `src/modules/team-member/components/trust-level-badge.tsx` | ✅ canonical | — | — |
 | workflow-canvas | `src/modules/workflow/components/workflow-canvas.tsx` | ✅ canonical | — | — |
@@ -333,14 +253,12 @@
 | 全局实体引用 | `SlashRefTextarea`（shared/entity-ref/）：`/` 触发补全；渲染侧 `OrdoRefLink` |
 | 提示词编辑/查看 | `PromptEditor`（shared/components/） |
 | 决策卡/收件箱 | `DecisionCard`/`DecisionCardShell`（shared/decision-card/） |
-| 主 AI 助手 | `AssistantPanel` 等（modules/assistant/components/） |
-| 局部侵入问答 | `AISlotLayer`（shared/ai-slot/）+ `useCardExplain` |
-| 工作流运行面板 | `WorkflowRunPanel`/`WorkflowRunTimeline`/`buildRunView`（modules/workflow/） |
+| 工作流运行面板 | `WorkflowRunPanel`/`WorkflowRunTimeline`/`buildRunView`（modules/workflow/；冻结保留，入口已隐藏） |
 
 ## 附录 B · 契约备忘（人工维护常量）
 
 - **Select label 契约（2026-09-11）**：base-ui `Select.Value` 只在 Root 收到 `items` 时才能把 value 映射成 label，否则回退 `String(value)`。用 `Select` 裸件且 value ≠ 展示文本时**必须传 `items`**（`{value,label}[]` 或 Record），或改用 `SelectValue` 函数式 children；哨兵项也要写进 `items`。
-- **组件准入（§19.6）**：新增 `components/ui/` 组件必须 ① 过 `lint:duplicate`（无同名/近义件）② registry.ts 已登记 ③ 画廊已收录 ④ 有真实消费方或登记为 `standby` ⑤ 外部注册表来源需注明。
+- **组件准入（§19.6）**：新增 `components/ui/` 组件必须 ① 过 `lint:duplicate`（无同名/近义件）② registry.ts 已登记 ③ 有真实消费方或登记为 `standby` ④ 外部注册表来源需注明。
 - **禁止裸组件（§19.2）**：`components/ui/` 之外禁止 `<button>` `<input>` `<select>` `<textarea>` `<label>` `<table>` `<img>`（站内跳转禁用裸 `<a>`）；豁免走 `design-governance.allowlist.json`（必填 `expiresAt`，最长 90 天）。
 - **变体优先（§19.4）**：同一 UI 能力出现第二处实现 → 统一组件 + 新增变体；禁止复制源码（D1）、`className` 视觉覆盖（D2）、包裹改写（D3）。`size` 全库统一 `xs/sm/md/lg` 四档。
 - **门禁命令**：`pnpm --filter frontend lint:registry`（本表双向对账）/ `lint:ui-governance` / `check-palette` / `check-icons`。

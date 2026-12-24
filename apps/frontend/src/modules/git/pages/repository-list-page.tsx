@@ -43,7 +43,6 @@ import { Button } from '@/components/ui/button';
 import type { MenuItem } from '@/components/ui/context-menu';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
-import { CORE_AI_PAGE_IDS } from '@/shared/ai/identifiers';
 import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
 import { BindRepositoryDialog } from '../components/bind-repository-dialog';
@@ -56,6 +55,7 @@ import { useGitToolStatus } from '../hooks/use-git-tool';
 import type { GitToolStatusData } from '../api/git-api';
 import type { Repository } from '../api/git-api';
 import { useProjectList } from '@/modules/project/hooks/use-project-list';
+import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
 const PROVIDER_OPTIONS = ['github', 'gitlab', 'bitbucket'] as const;
 

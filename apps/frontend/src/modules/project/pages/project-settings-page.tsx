@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Settings2, GitBranch, Cloud, BookOpen, Archive, ScrollText, Route, Users, Sparkles, Pencil } from 'lucide-react';
+import { Settings2, GitBranch, Cloud, BookOpen, Archive, ScrollText, Users, Pencil } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useProjectDetail } from '../hooks/use-project-detail';
 import { useUpdateProject, useArchiveProject } from '../hooks/use-project-mutations';
@@ -15,7 +15,6 @@ import { GitToolStatusPanel } from '@/modules/git/components/git-tool-status';
 import { ExternalLinksManager } from '../components/external-links-manager';
 import { DocLinksManager } from '../components/doc-links-manager';
 import { ApiDocLinksManager } from '../components/api-doc-links-manager';
-import { ProjectLinearSyncStatus } from '../components/project-linear-sync-status';
 import { ContractBindingsPanel } from '@/modules/contract/components/contract-bindings-panel';
 import { Card, CardAction, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -29,13 +28,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { ProjectType, ProjectVisibility } from '../api/project-api';
-import { CORE_AI_PAGE_IDS } from '@/shared/ai/identifiers';
 import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame';
 import { ProjectTeamSettingsPanel } from '../components/settings/project-team-settings-panel';
-import { ProjectPlaybookSettingsPanel } from '../components/settings/project-playbook-settings-panel';
-import { ProjectPromptSettingsPanel } from '../components/settings/project-prompt-settings-panel';
+import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
-type SettingsTab = 'general' | 'ai' | 'team' | 'playbook' | 'git' | 'contract' | 'cloud' | 'docs';
+// 提示词（ai）与剧本（playbook）分页已随内置 AI 退役下线（2026-12）
+type SettingsTab = 'general' | 'team' | 'git' | 'contract' | 'cloud' | 'docs';
 
 const SETTINGS_TABS: Array<{
   id: SettingsTab;
@@ -43,11 +41,8 @@ const SETTINGS_TABS: Array<{
   icon: typeof Settings2;
 }> = [
   { id: 'general', label: 'projectSettings.tabs.general', icon: Settings2 },
-  // CAP-A-24：项目级提示词（注入该项目全部派发 prompt）
-  { id: 'ai', label: 'projectSettings.tabs.ai', icon: Sparkles },
-  // CAP-P-01 五期 IA 降级（2026-09-22）：team/playbook 自项目详情导航移入设置分页
+  // CAP-P-01 五期 IA 降级（2026-09-22）：team 自项目详情导航移入设置分页
   { id: 'team', label: 'projectSettings.tabs.team', icon: Users },
-  { id: 'playbook', label: 'projectSettings.tabs.playbook', icon: Route },
   { id: 'git', label: 'projectSettings.tabs.gitTerminal', icon: GitBranch },
   { id: 'contract', label: 'projectSettings.tabs.contract', icon: ScrollText },
   { id: 'cloud', label: 'projectSettings.tabs.cloudSync', icon: Cloud },
@@ -216,22 +211,6 @@ export function ProjectSettingsPage() {
       hideBreadcrumb
       description={t('project.detail.settingsDesc')}
     >
-      {project && (project.source === 'linear' || project.externalProvider === 'linear') ? (
-        <div className="mb-4">
-          <ProjectLinearSyncStatus
-            projectId={projectId}
-            project={{
-              source: project.source,
-              externalProvider: project.externalProvider,
-              externalProjectId: project.externalProjectId,
-              syncStatus: project.syncStatus,
-              lastSyncAt: project.lastSyncAt,
-              syncErrorMessage: project.syncErrorMessage,
-              fieldsLockedExternally: project.fieldsLockedExternally,
-            }}
-          />
-        </div>
-      ) : null}
       <div className="flex overflow-hidden rounded-xl border border-border bg-background">
         {/* Settings Sidebar */}
         <div className="w-56 shrink-0 border-r border-border bg-muted/20 p-3 space-y-0.5">
@@ -463,27 +442,8 @@ export function ProjectSettingsPage() {
               </div>
             )}
 
-            {activeTab === 'ai' && projectId ? (
-              <div
-                className="space-y-4"
-                data-ai-component="project.project-settings.ai"
-                data-ai-role="content"
-              >
-                <div>
-                  <h2 className="text-base font-semibold">{t('projectSettings.ai.title')}</h2>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {t('projectSettings.ai.desc')}
-                  </p>
-                </div>
-                <ProjectPromptSettingsPanel projectId={projectId} />
-              </div>
-            ) : null}
-
             {activeTab === 'team' && projectId ? (
               <ProjectTeamSettingsPanel projectId={projectId} />
-            ) : null}
-            {activeTab === 'playbook' && projectId ? (
-              <ProjectPlaybookSettingsPanel projectId={projectId} />
             ) : null}
             {activeTab === 'git' && (
               <div

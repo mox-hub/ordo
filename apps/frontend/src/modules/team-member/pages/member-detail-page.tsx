@@ -4,7 +4,7 @@
  * 骨架：PageShell > SubPageToolbar(返回/面包屑/居中页签/翻页/侧栏开关)
  *      > Body(主区纵向滚动 + RightSidebar)
  * 主区：标题热编辑 > 描述热编辑 > 页签内容
- *   （概览[负载+PromptEditor 个人提示词] / 任务 / 团队与项目 / 活动[成本+CLI 记录] / AI 工具授权）
+ *   （概览[负载] / 任务 / 团队与项目 / 活动[成本+CLI 记录]；ADR-023：AI 个人提示词、AI 工具授权与模型配置区已随内置 AI 族退役删除）
  * 右栏：SidebarButtonGroup(复制短ID/停用) + PropsCard(属性胶囊) + 团队与项目速览
  */
 import { useMemo, useState } from 'react';
@@ -43,7 +43,6 @@ import {
   PropertyRow,
   PropsCard,
 } from '@/shared/components/property-panel';
-import { PromptEditor } from '@/shared/components/prompt-editor';
 import { AvatarPickerField } from '@/components/ui/avatar-picker-field';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useDebouncedCallback } from '@/shared/hooks/use-debounced-callback';
@@ -62,7 +61,6 @@ import {
   type Member,
 } from '@/shared/member/types';
 import { MemberAvatar } from '../components/member-avatar';
-import { MemberToolGrants } from '../components/member-tool-grants';
 import { MemberTasksSection } from '../components/member-tasks-section';
 import { MemberTeamProjectSection } from '../components/member-team-project-section';
 import { MemberActivitySection } from '../components/member-activity-section';
@@ -111,15 +109,6 @@ export default function MemberDetailPage() {
   const [propsCollapsed, setPropsCollapsed] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
 
-  // 个人提示词草稿（PromptEditor 受控值）：服务端值变化时重置，防回写竞态
-  const [promptDraft, setPromptDraft] = useState<string | null>(null);
-  const [prevServerPrompt, setPrevServerPrompt] = useState(member?.personalPrompt ?? null);
-  if (member && prevServerPrompt !== (member.personalPrompt ?? null)) {
-    setPrevServerPrompt(member.personalPrompt ?? null);
-    setPromptDraft(null);
-  }
-  const promptValue = promptDraft ?? member?.personalPrompt ?? '';
-
   const updateField = async (patch: Partial<Member>) => {
     if (!memberId || !patch) return;
     setMutationError(null);
@@ -138,11 +127,6 @@ export default function MemberDetailPage() {
   const persistDescription = useDebouncedCallback((value: string) => {
     if (!memberId || value === (member?.description ?? '')) return;
     updateField({ description: value });
-  }, 1500);
-
-  const persistPrompt = useDebouncedCallback((value: string) => {
-    if (!memberId || value === (member?.personalPrompt ?? '')) return;
-    updateField({ personalPrompt: value });
   }, 1500);
 
   const handleDeactivate = async () => {
@@ -188,9 +172,6 @@ export default function MemberDetailPage() {
       label: t('memberDetail.tabs.teamProjects', '团队与项目'),
     },
     { value: 'activities', label: t('memberDetail.tabs.activities', '活动') },
-    ...(isAI
-      ? [{ value: 'grants' as DetailTab, label: t('memberDetail.tabs.grants', '工具授权') }]
-      : []),
   ];
 
   // CAP-B-07：人工调整入口=选三级等级（观察者/协助者/受托者）
@@ -314,31 +295,6 @@ export default function MemberDetailPage() {
                     },
                   ]}
                 />
-                {isAI && (
-                  <SectionCard
-                    title={t('memberDetail.personalPrompt', '个人提示词（执行者个人补充）')}
-                    description={t('memberDetail.personalPromptDesc', '与所属角色的共享约定合并为一个「执行者段」注入派发 prompt')}
-                  >
-                    <PromptEditor
-                      value={promptValue}
-                      onChange={(v) => {
-                        setPromptDraft(v);
-                        persistPrompt(v);
-                      }}
-                      placeholder={t('memberDetail.personalPromptEmpty', '（未配置）')}
-                      height={280}
-                      injectionKey="executor"
-                      actions={
-                        updateMember.isPending ? (
-                          <span className="text-xs text-muted-foreground">
-                            {t('memberDetail.saving', '保存中…')}
-                          </span>
-                        ) : null
-                      }
-                    />
-                  </SectionCard>
-                )}
-
                 {!isAI && member.costRatePerDay !== null && member.costRatePerDay !== undefined && (
                   <SectionCard title={t('memberDetail.costRate', '日费率')}>
                     <p className="text-sm">
@@ -362,7 +318,6 @@ export default function MemberDetailPage() {
               <MemberActivitySection memberId={member.id} />
             )}
 
-            {activeTab === 'grants' && isAI && <MemberToolGrants memberId={member.id} />}
           </div>
           </>
         }
@@ -425,23 +380,6 @@ export default function MemberDetailPage() {
             {member.timezone && (
               <PropertyRow icon={<MapPin className="size-3.5" />} label={t('memberDetail.fields.timezone', '时区')}>
                 <span className="truncate text-xs text-muted-foreground">{member.timezone}</span>
-              </PropertyRow>
-            )}
-            {isAI && member.aiModelConfig && (
-              <PropertyRow icon={<Bot className="size-3.5" />} label={t('memberDetail.fields.model', '模型配置')}>
-                <span className="truncate text-xs text-muted-foreground">
-                  {member.aiModelConfig.name} · {member.aiModelConfig.provider}
-                </span>
-              </PropertyRow>
-            )}
-            {isAI && (
-              <PropertyRow icon={<Sparkles className="size-3.5" />} label={t('memberDetail.fields.thinkingLevel', '思考强度')}>
-                <CapsuleSelect
-                  value={member.thinkingLevel ?? ''}
-                  options={MEMBER_THINKING_LEVELS.map((l) => ({ value: l.value, label: l.label }))}
-                  placeholder={t('memberDetail.fields.default', '默认')}
-                  onChange={(v) => updateField({ thinkingLevel: (v || null) as Member['thinkingLevel'] })}
-                />
               </PropertyRow>
             )}
             {!isAI && member.costRatePerDay !== null && member.costRatePerDay !== undefined && (
