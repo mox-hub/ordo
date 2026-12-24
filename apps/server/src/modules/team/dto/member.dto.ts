@@ -11,8 +11,23 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CLI_PROVIDER_IDS } from '@/modules/cli-provider/dto/configure-cli-provider.dto';
 import { EXECUTION_ROLES } from '@/modules/role/project-role.dto';
+
+/**
+ * AI 成员级默认 CLI Provider 候选（历史口径，ADR-023 后仅作存量数据校验）。
+ * 原从 cli-provider/dto import，随该模块退役本地化。
+ */
+export const CLI_PROVIDER_IDS = [
+  'claude-code',
+  'codex',
+  'zcode',
+  'opencode',
+  'cursor-agent',
+  'gemini-cli',
+  'qwen-code',
+  'codebuddy',
+  'grok',
+] as const;
 
 /** AI 成员思考强度档位 */
 export const THINKING_LEVELS = [

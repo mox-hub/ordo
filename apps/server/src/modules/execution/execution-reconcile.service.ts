@@ -1,18 +1,17 @@
 /**
  * 执行悬挂对账（兜底改造批 2，2026-09-15 裁决）。
  *
- * 此前全 server 无任何定时对账：daemon 崩溃/断网后 in_progress 执行永久
- * 悬挂、pending 派发无 TTL（daemon 恢复后会捡起陈旧任务包执行）、AI 助手
- * 占位消息无限转圈。本服务周期性收敛：
+ * 本服务周期性收敛悬挂执行：
  *
- * 1. expireStalePendingDispatches：pending 派发超 TTL（默认 24h）→ 记录置
- *    expired + 对应 run 收敛为 failed；
- * 2. failStalledRuns：AI 来源 in_progress 执行超阈值（默认 5min，裁决
- *    「缩短默认超时时间」）且归属守护进程心跳离线 → 收敛为 failed；
+ * 1. expireStalePendingDispatches：存量 pending 派发超 TTL（默认 24h）→
+ *    记录置 expired + 对应 run 收敛为 failed（ADR-023 后仅处理历史遗留记录，
+ *    派发链退役后不再产生新记录）；
+ * 2. failStalledRuns：AI 来源 in_progress 执行超阈值（默认 5min）→ 收敛为
+ *    failed（ADR-023：守护进程退役，原心跳在线豁免判定一并移除）；
+ * 3. sweepExecutionWorktrees：失败执行的 worktree 7 天 TTL 清理。
  *
- * 收敛动作 = 更新派发记录 + messageBus publish runtime.execution.result
- * （failed）——复用既有结果处理链路（dispatch.service 补状态 + failExecution
- * + cliSession、assistant 桥占位原位替换、批 1 失败通知），不另起炉灶。
+ * 收敛动作 = messageBus publish runtime.execution.result（failed）——事件名
+ * 保持不变，订阅方（contract-execution.subscriber 等）不受影响。
  *
  * 阈值均可经环境变量覆盖：EXEC_STALL_THRESHOLD_MS / EXEC_PENDING_TTL_MS。
  */
@@ -171,37 +170,6 @@ export class ExecutionReconcileService {
     }
   }
 
-  /**
-   * 在线守护进程 id 集合：直读 runtime.registration 配置并按心跳判活
-   * （口径与 RuntimeService.computeLiveness 一致：2×心跳间隔、下限 30s）。
-   * 不注入 RuntimeService——execution→runtime→ai-hub→cli-dispatch→execution
-   * 会构成模块环，对账服务必须保持依赖最小面。
-   */
-  private async listOnlineRuntimeIds(): Promise<Set<string>> {
-    const records = await this.prisma.appConfig.findMany({
-      where: { scope: 'runtime.registration' },
-    });
-    const online = new Set<string>();
-    for (const record of records) {
-      const v = record.value as {
-        runtimeId?: string;
-        status?: string;
-        lastHeartbeatAt?: string;
-        heartbeatIntervalSeconds?: number;
-      };
-      if (!v.runtimeId || v.status !== 'online') continue;
-      const intervalMs = Math.max(
-        (v.heartbeatIntervalSeconds ?? 30) * 1000,
-        30_000,
-      );
-      const last = Date.parse(v.lastHeartbeatAt ?? '');
-      if (!Number.isNaN(last) && Date.now() - last <= intervalMs * 2) {
-        online.add(v.runtimeId);
-      }
-    }
-    return online;
-  }
-
   /** 扫描派发记录（key = runtime:dispatch:<runtimeId>:<executionRunId>） */
   private async listDispatchMetas(): Promise<DispatchMetaRow[]> {
     const records = await this.prisma.appConfig.findMany({
@@ -242,8 +210,10 @@ export class ExecutionReconcileService {
   }
 
   /**
-   * AI 来源 in_progress 执行超阈值且归属守护进程离线 → failed。
+   * AI 来源 in_progress 执行超阈值 → failed。
    * 人工执行项（subjectType=human）不参与对账——人工节奏不归系统裁决。
+   * ADR-023：守护进程（runtime）退役，原「归属守护进程心跳在线则不误杀」
+   * 判定一并移除——执行通道只剩 MCP/API 路径，超时即视为悬挂。
    */
   private async failStalledRuns(): Promise<void> {
     const threshold =
@@ -259,30 +229,17 @@ export class ExecutionReconcileService {
     });
     if (stalled.length === 0) return;
 
-    const onlineRuntimeIds = await this.listOnlineRuntimeIds();
     const metas = await this.listDispatchMetas();
-    const runtimeIdByRun = new Map<
-      string,
-      { meta: DispatchMetaRow; runtimeId: string }
-    >();
+    const metaByRun = new Map<string, DispatchMetaRow>();
     for (const meta of metas) {
       const runId = meta.value.executionRunId;
-      const runtimeId =
-        meta.value.runtimeId ?? this.extractRuntimeIdFromKey(meta.key);
-      if (runId && runtimeId) runtimeIdByRun.set(runId, { meta, runtimeId });
+      if (runId) metaByRun.set(runId, meta);
     }
 
     for (const run of stalled) {
-      const bound = runtimeIdByRun.get(run.id);
-      // 守护进程仍在线 → 可能仍在执行，不误杀
-      if (bound && onlineRuntimeIds.has(bound.runtimeId)) continue;
-
+      const bound = metaByRun.get(run.id);
       if (bound) {
-        await this.markDispatchRecord(
-          bound.meta.id,
-          bound.meta.value,
-          'failed',
-        );
+        await this.markDispatchRecord(bound.id, bound.value, 'failed');
       }
       this.logger.warn(
         `Execution stalled: run=${run.id} goal=${run.goal.slice(0, 50)}`,
@@ -290,7 +247,7 @@ export class ExecutionReconcileService {
       await this.publishStalledResult(
         run.id,
         'EXECUTION_STALLED',
-        `执行通道失联超过 ${Math.round(threshold / 60_000)} 分钟，系统已自动标记失败；可在执行中心重新派发`,
+        `执行通道失联超过 ${Math.round(threshold / 60_000)} 分钟，系统已自动标记失败；可在执行中心重新执行`,
       );
     }
   }
@@ -316,8 +273,8 @@ export class ExecutionReconcileService {
 
   /**
    * 悬挂收敛的统一出口：publish runtime.execution.result（failed）。
-   * 既有结果链路自动联动——dispatch.service 补 in_progress + failExecution +
-   * cliSession 收口、assistant 桥占位消息原位替换为失败态、失败通知触达。
+   * 领域事件名保持不变（ADR-023）：contract-execution.subscriber 等订阅方
+   * 依赖此事件驱动契约对齐。
    */
   private async publishStalledResult(
     executionRunId: string | undefined,
@@ -332,11 +289,5 @@ export class ExecutionReconcileService {
       error: { message: summary, code },
       timestamp: new Date().toISOString(),
     });
-  }
-
-  /** runtime:dispatch:<runtimeId>:<executionRunId> → runtimeId */
-  private extractRuntimeIdFromKey(key: string): string | undefined {
-    const parts = key.split(':');
-    return parts.length >= 4 ? parts[2] : undefined;
   }
 }

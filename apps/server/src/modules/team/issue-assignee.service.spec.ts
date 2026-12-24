@@ -4,8 +4,6 @@ import { NotFoundException } from '@nestjs/common';
 import { IssueAssigneeService } from './issue-assignee.service';
 import { PrismaService } from '../../core/database/prisma.service';
 import { MessageBusService } from '../../core/message-bus/message-bus.service';
-import { CliResolutionService } from '../cli-dispatch/cli-resolution.service';
-import { CliDispatchService } from '../cli-dispatch/dispatch.service';
 
 describe('IssueAssigneeService', () => {
   let service: IssueAssigneeService;
@@ -48,14 +46,6 @@ describe('IssueAssigneeService', () => {
         IssueAssigneeService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: MessageBusService, useValue: { publish: vi.fn() } },
-        {
-          provide: CliResolutionService,
-          useValue: { resolveForMember: vi.fn() },
-        },
-        {
-          provide: CliDispatchService,
-          useValue: { dispatchTaskToCli: vi.fn() },
-        },
       ],
     }).compile();
     service = module.get<IssueAssigneeService>(IssueAssigneeService);

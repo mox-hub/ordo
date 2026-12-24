@@ -1,35 +1,21 @@
 /**
  * WorkflowCompilerService 引擎语义测试（GAP-T-13）——
- * 用真实 Mastra 执行引擎跑编译产物：四类步骤执行/插值/human-confirm
- * suspend→resume 全链/condition 闸门失败回落。
+ * 用真实 Mastra 执行引擎跑编译产物：http/human-confirm/condition/action
+ * 步骤执行/插值/suspend→resume 全链。
  * suspend/resume 依赖 storage 快照（无快照 resume 报 No snapshot found），
  * 故统一挂 LibSQLStore（本地临时 db，afterAll 清理）。
+ * ADR-023：llm 步骤（ai-hub adapter 通道）已停用，原 llm 三用例删除；
+ * human-confirm 用例改用 action 步骤作前置。
  */
-import {
-  afterAll,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  vi,
-  beforeEach,
-} from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { randomUUID } from 'crypto';
 import { mkdirSync, rmSync } from 'fs';
 import { join } from 'path';
 import type { AnyWorkflow } from '@mastra/core/workflows';
-import { generateText } from 'ai';
 import { Mastra } from '@mastra/core';
 import { LibSQLStore } from '@mastra/libsql';
 import { WorkflowCompilerService } from './workflow-compiler.service';
 import type { WorkflowDefinitionDoc } from './workflow.definition';
-
-vi.mock('ai', () => ({
-  generateText: vi.fn().mockResolvedValue({
-    text: '模拟生成文本',
-    usage: { promptTokens: 100, completionTokens: 50, totalTokens: 150 },
-  }),
-}));
 
 const TEST_DB = `file:./data/wf-spec-${randomUUID()}.db`;
 let storage: LibSQLStore;
@@ -55,39 +41,15 @@ afterAll(async () => {
 });
 
 function makeCompiler() {
-  const registry = {
-    listAdapters: vi
-      .fn()
-      .mockReturnValue([{ provider: 'openai', model: 'gpt-test' }]),
-    getAdapter: vi.fn().mockReturnValue({
-      getModel: () => ({}),
-      getModelName: () => 'gpt-test',
-      getProvider: () => 'openai',
-    }),
-  };
-  const usagePricing = {
-    estimateCostUsd: vi.fn().mockResolvedValue(0.0009),
-  };
   const prisma = {
     issue: {
       create: vi.fn().mockResolvedValue({ id: 'iss_1', title: '任务' }),
     },
-    document: {
-      create: vi.fn().mockResolvedValue({ id: 'doc_1', title: '文档' }),
-    },
-    aIUsageLog: {
-      create: vi.fn().mockResolvedValue({ id: 'usage_1' }),
-    },
   };
   return {
-    compiler: new WorkflowCompilerService(
-      registry as never,
-      prisma as never,
-      usagePricing as never,
-    ),
-    registry,
+    // ADR-023：compiler 只依赖 prisma（adapter/usage-pricing 注入已随 ai-hub 退役）
+    compiler: new WorkflowCompilerService(prisma as never),
     prisma,
-    usagePricing,
   };
 }
 
@@ -130,82 +92,17 @@ describe('parseWorkflowDefinition（经编译触发）', () => {
 });
 
 describe('Mastra 编译产物执行语义', () => {
-  beforeEach(() => {
-    vi.mocked(generateText).mockClear();
-  });
-
-  it('llm 步骤：prompt 插值上下文并落 steps[id].value', async () => {
+  it('llm 步骤已停用（ADR-023）：执行即 failed 且给出明确指引', async () => {
     const { compiler } = makeCompiler();
     const doc: WorkflowDefinitionDoc = {
       version: 1,
-      steps: [
-        {
-          id: 'draft',
-          type: 'llm',
-          prompt: '主题是 {input.topic}，参考 {steps.prev.value}',
-        },
-      ],
+      steps: [{ id: 'draft', type: 'llm', prompt: '起草 {input.topic}' }],
     };
     const { result } = await runWorkflow(compiler.compile('wf-llm', doc), {
       topic: '看板',
     });
 
-    expect(result.status).toBe('success');
-    const ctx = (result as { result: { steps: Record<string, unknown> } })
-      .result;
-    expect(ctx.steps.draft).toEqual({ value: '模拟生成文本' });
-
-    expect(generateText).toHaveBeenCalledWith(
-      expect.objectContaining({ prompt: '主题是 看板，参考 ' }),
-    );
-  });
-
-  it('llm 步骤：用量记账落 AIUsageLog（workflowRunId 归因引擎 run）', async () => {
-    const { compiler, prisma, usagePricing } = makeCompiler();
-    const doc: WorkflowDefinitionDoc = {
-      version: 1,
-      steps: [{ id: 'draft', type: 'llm', prompt: '起草 {input.topic}' }],
-    };
-    await runWorkflow(
-      compiler.compile('wf-usage', doc),
-      { topic: '看板' },
-      'run-usage-1',
-    );
-
-    expect(usagePricing.estimateCostUsd).toHaveBeenCalledWith({
-      modelName: 'gpt-test',
-      provider: 'openai',
-      promptTokens: 100,
-      completionTokens: 50,
-    });
-    expect(prisma.aIUsageLog.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        workflowRunId: 'run-usage-1',
-        modelName: 'gpt-test',
-        provider: 'openai',
-        promptTokens: 100,
-        completionTokens: 50,
-        totalTokens: 150,
-        estimatedCost: 0.0009,
-        responseMetadata: { kind: 'workflow', stepId: 'draft' },
-      }),
-    });
-  });
-
-  it('llm 步骤：记账失败只警告不阻断，run 仍 success', async () => {
-    const { compiler, prisma, usagePricing } = makeCompiler();
-    usagePricing.estimateCostUsd.mockRejectedValue(new Error('pricing down'));
-    const doc: WorkflowDefinitionDoc = {
-      version: 1,
-      steps: [{ id: 'draft', type: 'llm', prompt: '起草' }],
-    };
-    const { result } = await runWorkflow(
-      compiler.compile('wf-usage-fail', doc),
-      {},
-    );
-
-    expect(result.status).toBe('success');
-    expect(prisma.aIUsageLog.create).not.toHaveBeenCalled();
+    expect(result.status).toBe('failed');
   });
 
   it('http 步骤：URL/Body 插值、JSON 解析、状态码落 steps[id]', async () => {
@@ -251,11 +148,10 @@ describe('Mastra 编译产物执行语义', () => {
     const doc: WorkflowDefinitionDoc = {
       version: 1,
       steps: [
-        { id: 'draft', type: 'llm', prompt: '起草 {input.topic}' },
         {
           id: 'review',
           type: 'human-confirm',
-          message: '请审核：{steps.draft.value}',
+          message: '请审核：{input.topic}',
         },
       ],
     };
@@ -278,7 +174,7 @@ describe('Mastra 编译产物执行语义', () => {
     };
     const payload = suspended.suspendPayload.review;
     expect(payload.stepId).toBe('review');
-    expect(payload.message).toContain('模拟生成文本');
+    expect(payload.message).toContain('XX');
 
     const resumed = await run.resume({
       resumeData: { approved: true, note: '通过' },

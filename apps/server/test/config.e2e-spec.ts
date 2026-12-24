@@ -84,4 +84,63 @@ describe('Config (e2e)', () => {
         });
     });
   });
+
+  // 本地存储配置端点自 document 模块迁入 config 模块（ADR-023），
+  // URL/方法/形状保持不变——前端设置页「存储」分区零改动（CAP 锚点）
+  describe('GET /_api/documents/storage/config（迁移后宿主 config 模块）', () => {
+    it('返回存储配置默认值（含六个字段）', () => {
+      return wsHttp
+        .get('/_api/documents/storage/config')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .expect(200)
+        .expect((res: Response) => {
+          expect(res.body.data).toMatchObject({
+            basePath: expect.any(String),
+            autoSync: expect.any(Boolean),
+            syncOnUpdate: expect.any(Boolean),
+            fileExtension: 'md',
+            defaultSubfolder: '',
+            forceFileSync: expect.any(Boolean),
+          });
+        });
+    });
+
+    it('PUT 更新并读回；GET default-path / files 路由可达', async () => {
+      const updated = await wsHttp
+        .put('/_api/documents/storage/config')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ autoSync: true, defaultSubfolder: 'e2e-storage' })
+        .expect(200)
+        .expect((res: Response) => {
+          expect(res.body.data).toMatchObject({
+            autoSync: true,
+            defaultSubfolder: 'e2e-storage',
+          });
+        });
+      expect(updated.body.data.basePath.length).toBeGreaterThan(0);
+
+      await wsHttp
+        .get('/_api/documents/storage/default-path')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .expect(200)
+        .expect((res: Response) => {
+          expect(typeof res.body.data.path).toBe('string');
+        });
+
+      await wsHttp
+        .get('/_api/documents/storage/files')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .expect(200)
+        .expect((res: Response) => {
+          expect(Array.isArray(res.body.data)).toBe(true);
+        });
+
+      // 还原默认，避免影响其他用例
+      await wsHttp
+        .put('/_api/documents/storage/config')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ autoSync: false, defaultSubfolder: '' })
+        .expect(200);
+    });
+  });
 });

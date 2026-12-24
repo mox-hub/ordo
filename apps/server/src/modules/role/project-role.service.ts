@@ -84,7 +84,6 @@ export class ProjectRoleDefinitionService {
       name: dto.name,
       description: dto.description ?? null,
       executionRole: (dto.executionRole ?? 'general') as string,
-      defaultCliProviderId: dto.defaultCliProviderId ?? null,
       promptHint: dto.promptHint ?? null,
     };
     return this.prisma.projectRoleDefinition.create({ data });
@@ -97,8 +96,6 @@ export class ProjectRoleDefinitionService {
     if (dto.description !== undefined) data.description = dto.description;
     if (dto.executionRole !== undefined)
       data.executionRole = dto.executionRole as string;
-    if (dto.defaultCliProviderId !== undefined)
-      data.defaultCliProviderId = dto.defaultCliProviderId ?? null;
     if (dto.promptHint !== undefined) data.promptHint = dto.promptHint ?? null;
     return this.prisma.projectRoleDefinition.update({ where: { id }, data });
   }

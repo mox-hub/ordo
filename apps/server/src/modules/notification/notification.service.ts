@@ -339,14 +339,6 @@ export class NotificationService {
         title: `任务已删除：${p.taskTitle || '未命名任务'}`,
         body: p.projectName ? `项目：${p.projectName}` : null,
       }),
-      'document.created': (p) => ({
-        title: `新文档已创建：${p.title || '未命名文档'}`,
-        body: p.projectName ? `项目：${p.projectName}` : null,
-      }),
-      'document.deleted': (p) => ({
-        title: `文档已删除：${p.title || '未命名文档'}`,
-        body: p.projectName ? `项目：${p.projectName}` : null,
-      }),
       'project.created': (p) => ({
         title: `新项目已创建：${p.projectName || p.project?.name || '未命名项目'}`,
         body: null,

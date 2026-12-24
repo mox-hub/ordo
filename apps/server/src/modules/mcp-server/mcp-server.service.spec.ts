@@ -20,17 +20,8 @@ function buildService(prisma: Record<string, unknown>) {
   const service = new McpServerService(
     { completeExecution: vi.fn().mockResolvedValue(undefined) },
     { createApprovalRequest: vi.fn().mockResolvedValue({ id: 'apr-1' }) },
-    { dispatchTaskToCli: vi.fn().mockResolvedValue({ ok: true }) },
     {},
     prisma as never,
-    {
-      listProviders: vi.fn().mockResolvedValue([]),
-      detectAll: vi.fn().mockResolvedValue([]),
-      configureProvider: vi
-        .fn()
-        .mockResolvedValue({ providerId: 'claude-code' }),
-      healthCheck: vi.fn().mockResolvedValue({ ok: true }),
-    },
     auditService,
     searchService as never,
   );
@@ -163,41 +154,6 @@ describe('McpServerService - 会话与 claim 校验（P0-6）', () => {
       where: { id: 'issue-1' },
       data: { aiAgentId: 'mcp-agent', assigneeType: 'ai_agent' },
     });
-  });
-
-  it('dispatch_task_to_cli：归因 Member 并写审计', async () => {
-    const prisma = {
-      member: { findFirst: vi.fn().mockResolvedValue({ id: 'member-7' }) },
-    };
-    const dispatchTaskToCli = vi.fn().mockResolvedValue({ ok: true });
-    const auditService = { log: vi.fn().mockResolvedValue(undefined) };
-    const service = new McpServerService(
-      { completeExecution: vi.fn() },
-      { createApprovalRequest: vi.fn() },
-      { dispatchTaskToCli },
-      {},
-      prisma as never,
-      {} as never,
-      auditService,
-      { search: vi.fn().mockResolvedValue({ items: [], total: 0 }) } as never,
-    );
-
-    await (
-      service as never as Record<string, (...a: unknown[]) => Promise<unknown>>
-    )['dispatchToCli'](CTX, { issueId: 'issue-2', providerId: 'codex' });
-
-    expect(dispatchTaskToCli).toHaveBeenCalledWith(
-      'issue-2',
-      'member-7',
-      expect.objectContaining({ providerId: 'codex' }),
-    );
-    expect(auditService.log).toHaveBeenCalledWith(
-      expect.objectContaining({
-        action: 'execute',
-        resourceType: 'task',
-        resourceId: 'issue-2',
-      }),
-    );
   });
 
   it('search_entities：空 q 报错；无 PAT 用户拒绝；合法请求透传 ordoRef 结果（CAP-A-23）', async () => {

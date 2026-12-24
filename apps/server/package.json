@@ -29,10 +29,6 @@
     "contract:export": "cross-env OPENAPI_EXPORT=1 vitest run --config vitest.config.e2e.ts contract-export"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.49",
-    "@ai-sdk/google": "^4.0.63",
-    "@ai-sdk/openai": "^4.0.57",
-    "@linear/sdk": "^89.0.0",
     "@mastra/core": "^1.65.0",
     "@mastra/libsql": "^1.22.4",
     "@modelcontextprotocol/sdk": "^1.0.0",
@@ -51,7 +47,6 @@
     "@nestjs/throttler": "^6.5.0",
     "@nestjs/websockets": "^12.0.1",
     "@prisma/client": "^6.19.2",
-    "ai": "^7.0.91",
     "axios": "^1.13.5",
     "bcrypt": "^6.0.0",
     "body-parser": "^2.3.0",

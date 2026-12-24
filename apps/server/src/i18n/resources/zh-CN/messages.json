@@ -75,31 +75,6 @@
     "CREATE_BRANCH_FAILED": "创建分支失败",
     "DELETE_BRANCH_FAILED": "删除分支失败"
   },
-  "terminal": {
-    "SESSION_NOT_FOUND": "终端会话未找到",
-    "SESSION_CREATE_FAILED": "创建终端会话失败",
-    "SESSION_DELETE_FAILED": "删除终端会话失败",
-    "COMMAND_FAILED": "命令执行失败",
-    "TIMEOUT": "命令执行超时"
-  },
-  "ai": {
-    "PROVIDER_NOT_FOUND": "AI 提供商未找到",
-    "PROVIDER_CONFIG_ERROR": "AI 提供商配置错误",
-    "REQUEST_FAILED": "AI 请求失败",
-    "RESPONSE_ERROR": "AI 响应错误",
-    "MODEL_NOT_FOUND": "AI 模型未找到",
-    "WORKFLOW_NOT_FOUND": "AI 工作流未找到",
-    "WORKFLOW_FAILED": "AI 工作流执行失败"
-  },
-  "plugin": {
-    "NOT_FOUND": "插件未找到",
-    "ALREADY_INSTALLED": "插件已安装",
-    "INSTALL_FAILED": "安装插件失败",
-    "UNINSTALL_FAILED": "卸载插件失败",
-    "ENABLE_FAILED": "启用插件失败",
-    "DISABLE_FAILED": "禁用插件失败",
-    "CONFLICT": "检测到插件冲突"
-  },
   "validation": {
     "REQUIRED": "{field} 是必填项",
     "MIN_LENGTH": "{field} 至少需要 {min} 个字符",

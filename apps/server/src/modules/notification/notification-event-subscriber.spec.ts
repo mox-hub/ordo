@@ -15,7 +15,6 @@ describe('NotificationEventSubscriber', () => {
     issue: {
       findUnique: vi.fn(),
     },
-    document: { findUnique: vi.fn() },
     acceptance: { findUnique: vi.fn() },
     project: { findUnique: vi.fn() },
     member: { findMany: vi.fn().mockResolvedValue([]) },
@@ -57,14 +56,12 @@ describe('NotificationEventSubscriber', () => {
     subscriber.onModuleInit();
   });
 
-  it('订阅全部领域事件（含新增 task.deleted/document.*/member.*/acceptance.* 等）', () => {
+  it('订阅全部领域事件（含新增 task.deleted/member.*/acceptance.* 等）', () => {
     for (const event of [
       'task.created',
       'task.updated',
       'task.assigned',
       'task.deleted',
-      'document.created',
-      'document.deleted',
       'project.created',
       'project.archived',
       'member.created',

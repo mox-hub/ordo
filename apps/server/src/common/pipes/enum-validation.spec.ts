@@ -1,7 +1,7 @@
 import { ValidationPipe, BadRequestException } from '@nestjs/common';
 import { CreateIssueDto } from '@/modules/issue/dto/create-issue.dto';
 import { CreateProjectDto } from '@/modules/project/dto/create-project.dto';
-import { ResolveApprovalDto } from '@/modules/document/dto/approval.dto';
+import { CreateCriteriaDto } from '@/modules/acceptance/dto/acceptance.dto';
 
 /**
  * 枚举/取值集校验的报错可读性锚点：DTO 的取值集约束一律用
@@ -61,19 +61,29 @@ describe('DTO 取值集校验报错（枚举报错列出合法值清单）', () 
     expect(message).toContain('private, internal, public');
   });
 
-  it('ResolveApprovalDto.status 非法值报错列出 approved/rejected', async () => {
-    const message = await rejectMessage(ResolveApprovalDto, {
-      status: 'maybe',
+  it('CreateCriteriaDto.source 非法值报错列出全部合法来源', async () => {
+    const message = await rejectMessage(CreateCriteriaDto, {
+      source: 'somewhere',
     });
-    expect(message).toContain('status');
-    expect(message).toContain('approved, rejected');
+    expect(message).toContain('source');
+    expect(message).toContain(
+      'manual, linear, document, template, ci, model_evaluation',
+    );
   });
 
   it('合法值照常放行（IsIn 语义与原 IsEnum 数组一致）', async () => {
     const resolved = await pipe().transform(
-      { status: 'approved', comment: '通过' },
-      { type: 'body', metatype: ResolveApprovalDto },
+      {
+        criteriaType: 'functional',
+        content: '接口返回 200',
+        source: 'manual',
+      },
+      { type: 'body', metatype: CreateCriteriaDto },
     );
-    expect(resolved).toMatchObject({ status: 'approved', comment: '通过' });
+    expect(resolved).toMatchObject({
+      criteriaType: 'functional',
+      content: '接口返回 200',
+      source: 'manual',
+    });
   });
 });

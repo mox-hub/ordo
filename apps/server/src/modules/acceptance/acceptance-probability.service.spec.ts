@@ -1,7 +1,12 @@
+import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AcceptanceProbabilityService } from './acceptance-probability.service';
 
-/** CAP-A-27 扩展批二：验收标准预估达成概率（advisory 展示位 + 内容指纹缓存） */
+/**
+ * CAP-A-27 扩展批二 → ADR-023：验收标准预估达成概率。
+ * quick-judge 通道已随 ai-hub 退役——不再发起新判定，仅保留存量缓存
+ * 读取语义（指纹命中的概率继续返回，未命中的项回 null）。
+ */
 
 function buildCriteria(overrides: Record<string, unknown> = {}) {
   return {
@@ -20,13 +25,7 @@ function buildCriteria(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function buildDeps({
-  criteria = [buildCriteria()],
-  judgeResult,
-}: {
-  criteria?: Array<Record<string, unknown>>;
-  judgeResult?: Record<string, unknown> | null;
-}) {
+function buildDeps({ criteria = [buildCriteria()] } = {}) {
   const updates: Array<Record<string, any>> = [];
   const prisma = {
     acceptanceCriteria: {
@@ -37,154 +36,84 @@ function buildDeps({
       }),
     },
   };
-  const quickJudge = {
-    judge: vi.fn(async () => judgeResult ?? null),
-  };
   const logger = { setContext: vi.fn(), warn: vi.fn(), log: vi.fn() };
   const service = new AcceptanceProbabilityService(
     prisma as any,
-    quickJudge as any,
     logger as any,
   );
-  return { service, prisma, quickJudge, updates };
+  return { service, prisma, updates };
 }
-
-const JUDGE_RESULT = {
-  scenario: 'acceptance_probability',
-  model: 'jev-1.13-free',
-  answers: {
-    cr1: { type: 'score', score: 7.2, confidence: 0.88 },
-  },
-  usage: { inputTokens: 100, outputTokens: 0 },
-};
 
 beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('AcceptanceProbabilityService', () => {
-  it('第二轮同内容判定 → 指纹命中缓存不调 judge（面板可反复打开）', async () => {
-    const { service, quickJudge, updates } = buildDeps({
-      judgeResult: JUDGE_RESULT,
+describe('AcceptanceProbabilityService（ADR-023 判定通道退役）', () => {
+  it('无缓存 → 逐项回 probability null（不再发起判定，advisory 纪律）', async () => {
+    const { service } = buildDeps();
+
+    const res = await service.judgeAcceptance({ acceptanceId: 'acc1' });
+
+    expect(res.items).toHaveLength(1);
+    expect(res.items[0]).toMatchObject({
+      criteriaId: 'cr1',
+      probability: null,
+      confidence: null,
+      cached: false,
     });
+    expect(res.model).toBeUndefined();
+  });
 
-    // 第一轮：真判 + 回写指纹
-    await service.judgeAcceptance({ acceptanceId: 'acc1' });
-    expect(quickJudge.judge).toHaveBeenCalledTimes(1);
-    const fingerprint = updates[0].metadata.acceptanceProbability
-      .fingerprint as string;
-
-    // 第二轮：同一 criteria 带上回写的缓存 → 零调用
-    const cached = buildCriteria({
-      metadata: {
-        acceptanceProbability: {
-          fingerprint,
-          probability: 80,
-          confidence: 0.88,
-          model: 'jev-1.13-free',
+  it('指纹命中的存量缓存继续可读（cached=true，概率原样返回）', async () => {
+    // 指纹算法 = sha1(criteriaId:revision:status:content:证据签名)
+    const fingerprint = createHash('sha1')
+      .update('cr1:1:pending:用户可以登录:ci_result')
+      .digest('hex');
+    const criteria = [
+      buildCriteria({
+        metadata: {
+          acceptanceProbability: {
+            fingerprint,
+            probability: 80,
+            confidence: 0.88,
+            model: 'jev-1.13-free',
+            judgedAt: '2026-01-01T00:00:00.000Z',
+          },
         },
-      },
-    });
-    const round2 = buildDeps({ criteria: [cached] });
-    const res2 = await round2.service.judgeAcceptance({ acceptanceId: 'acc1' });
+      }),
+    ];
+    const { service, updates } = buildDeps({ criteria });
 
-    expect(round2.quickJudge.judge).not.toHaveBeenCalled();
-    expect(res2.items[0]).toEqual({
+    const res = await service.judgeAcceptance({ acceptanceId: 'acc1' });
+
+    expect(res.items[0]).toMatchObject({
       criteriaId: 'cr1',
       probability: 80,
       confidence: 0.88,
       cached: true,
       model: 'jev-1.13-free',
     });
-  });
-
-  it('judge 成功 → score 0-9 折算 0-100 + 回写 metadata（合并不覆盖）', async () => {
-    const { service, quickJudge, updates } = buildDeps({
-      criteria: [buildCriteria({ metadata: { otherKey: 'keep' } })],
-      judgeResult: JUDGE_RESULT,
-    });
-
-    const res = await service.judgeAcceptance({ acceptanceId: 'acc1' });
-
-    expect(quickJudge.judge).toHaveBeenCalledTimes(1);
-    const [scenario, state, questions] = (quickJudge.judge as any).mock
-      .calls[0];
-    expect(scenario).toBe('acceptance_probability');
-    expect(state).toContain('用户可以登录');
-    expect(state).toContain('ci_result×1');
-    expect(questions[0].id).toBe('cr1');
-    expect(questions[0].type).toBe('score');
-
-    expect(res.items[0]).toMatchObject({
-      criteriaId: 'cr1',
-      probability: 80, // 7.2×100/9 = 80
-      confidence: 0.88,
-      cached: false,
-      model: 'jev-1.13-free',
-    });
-
-    expect(updates).toHaveLength(1);
-    expect(updates[0].metadata.otherKey).toBe('keep');
-    expect(updates[0].metadata.acceptanceProbability.probability).toBe(80);
-    expect(updates[0].metadata.acceptanceProbability.fingerprint).toBeTruthy();
-  });
-
-  it('judge null（通道不可用/场景禁用）→ probability null 且零回写（advisory 纪律）', async () => {
-    const { service, updates } = buildDeps({ judgeResult: null });
-
-    const res = await service.judgeAcceptance({ acceptanceId: 'acc1' });
-
-    expect(res.items[0]).toEqual({
-      criteriaId: 'cr1',
-      probability: null,
-      confidence: null,
-      cached: false,
-    });
+    // 只读缓存：不再回写 metadata
     expect(updates).toHaveLength(0);
   });
 
-  it('指纹随证据变化失效：metadata 缓存的旧指纹与新证据态不一致 → 重新判', async () => {
-    const cached = buildCriteria({
-      metadata: {
-        acceptanceProbability: {
-          fingerprint: 'stale-fingerprint',
-          probability: 90,
-          confidence: 0.9,
-        },
-      },
-    });
-    const { service, quickJudge } = buildDeps({
-      criteria: [cached],
-      judgeResult: JUDGE_RESULT,
+  it('criteriaIds 过滤仍生效（只读取请求的子集）', async () => {
+    const criteria = [
+      buildCriteria({ id: 'cr1' }),
+      buildCriteria({ id: 'cr2' }),
+    ];
+    const { service, prisma } = buildDeps({ criteria });
+
+    await service.judgeAcceptance({
+      acceptanceId: 'acc1',
+      criteriaIds: ['cr2'],
     });
 
-    const res = await service.judgeAcceptance({ acceptanceId: 'acc1' });
-
-    expect(quickJudge.judge).toHaveBeenCalledTimes(1);
-    expect(res.items[0].cached).toBe(false);
-    expect(res.items[0].probability).toBe(80);
-  });
-
-  it('批量护栏：超过 40 条截断判前 40 条，其余回 null', async () => {
-    const many = Array.from({ length: 45 }, (_, i) =>
-      buildCriteria({ id: `cr${i}`, content: `标准${i}` }),
+    expect(prisma.acceptanceCriteria.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { acceptanceId: 'acc1', id: { in: ['cr2'] } },
+      }),
     );
-    const answers = Object.fromEntries(
-      Array.from({ length: 40 }, (_, i) => [
-        `cr${i}`,
-        { type: 'score', score: 5, confidence: 0.7 },
-      ]),
-    );
-    const { service, quickJudge } = buildDeps({
-      criteria: many,
-      judgeResult: { ...JUDGE_RESULT, answers },
-    });
-
-    const res = await service.judgeAcceptance({ acceptanceId: 'acc1' });
-
-    expect(res.items).toHaveLength(45);
-    const questions = (quickJudge.judge as any).mock.calls[0][2];
-    expect(questions).toHaveLength(40);
-    expect(res.items[44].probability).toBeNull();
+    expect(prisma.acceptanceCriteria.findMany).toHaveBeenCalledTimes(1);
   });
 });

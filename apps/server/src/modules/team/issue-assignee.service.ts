@@ -5,8 +5,6 @@ import {
   BulkSetIssueAssigneesDto,
   AddIssueWatcherDto,
 } from './dto/issue-assignee.dto';
-import { CliResolutionService } from '@/modules/cli-dispatch/cli-resolution.service';
-import { CliDispatchService } from '@/modules/cli-dispatch/dispatch.service';
 import { MessageBusService } from '@/core/message-bus/message-bus.service';
 
 @Injectable()
@@ -15,8 +13,6 @@ export class IssueAssigneeService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly cliResolution: CliResolutionService,
-    private readonly cliDispatch: CliDispatchService,
     private readonly messageBus: MessageBusService,
   ) {}
 
@@ -85,31 +81,9 @@ export class IssueAssigneeService {
       }
     }
 
-    // 垂直切片 hook: AI 员工自动派发 CLI
-    if (member.type === 'ai_agent' && task.projectId) {
-      try {
-        const resolved = await this.cliResolution.resolveForMember(
-          member.id,
-          task.projectId,
-        );
-        const dispatchResult = await this.cliDispatch.dispatchTaskToCli(
-          task.id,
-          userId,
-          { memberId: member.id, executionId: dto.executionId },
-        );
-        this.logger.log(
-          `Auto-dispatched task ${dto.issueId} to ${member.displayName} via ${resolved.providerId} (run=${dispatchResult.executionRunId})`,
-        );
-        // 把 executionRunId 附带返回
-        return { ...result, executionRunId: dispatchResult.executionRunId };
-      } catch (e) {
-        this.logger.warn(
-          `Auto-dispatch failed for task ${dto.issueId} (member=${member.id}): ${(e as Error).message}`,
-        );
-        // 派发失败不阻塞指派本身，把 error 带回给前端
-        return { ...result, dispatchError: (e as Error).message };
-      }
-    }
+    // ADR-023：派发链退役，「指派给 AI 成员即自动派发」不再发生；
+    // 指派仅落协作关系（issueAssignee + 主负责人字段），执行由人工在
+    // 执行中心或后续 MCP 路径发起。
 
     return result;
   }

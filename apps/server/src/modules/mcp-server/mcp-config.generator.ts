@@ -12,8 +12,8 @@
  *     拿到 endpoint 事件后再 POST JSON-RPC 消息
  *   - 简化方案：让客户端持续复用单个 session（共享 sessionId）
  *
- * 下一里程碑：将 stdio 启动器 (apps/server/bin/ordo-mcp-stdio.js) 重新加回，
- * 兼容 Claude Desktop 等只支持 stdio 的客户端。
+ * ADR-023：原 runtime 内部用配置（generateRuntimeConfig / generateSseConfig）
+ * 随守护进程退役删除；仅保留项目级配置生成。token 即 MCP SSE 鉴权用 PAT。
  */
 
 import { Injectable } from '@nestjs/common';
@@ -45,12 +45,12 @@ export class McpConfigGenerator {
 
   /**
    * 为项目生成 MCP 配置
-   * runtimeSessionToken 来自 RuntimeService.validateSession 的 token
+   * accessToken 为 MCP SSE 鉴权用的 PAT（query token 通道）
    */
   async generateConfig(
     projectId: string,
     baseUrl: string,
-    runtimeSessionToken: string,
+    accessToken: string,
     options: GenerateConfigOptions = {},
   ): Promise<McpConfig> {
     const project = await this.prisma.project.findUnique({
@@ -62,7 +62,7 @@ export class McpConfigGenerator {
     }
 
     const sessionId = options.sessionId ?? `mcp_project_${projectId}`;
-    const url = this.buildSseUrl(baseUrl, sessionId, runtimeSessionToken);
+    const url = this.buildSseUrl(baseUrl, sessionId, accessToken);
 
     return {
       mcpServers: {
@@ -72,50 +72,6 @@ export class McpConfigGenerator {
           headers: {
             'x-project-id': projectId,
           },
-        },
-      },
-    };
-  }
-
-  /**
-   * 生成 Runtime 内部用的 MCP 配置（无 project 上下文）
-   */
-  generateRuntimeConfig(
-    runtimeSessionToken: string,
-    baseUrl: string,
-    options: GenerateConfigOptions = {},
-  ): McpConfig {
-    const sessionId = options.sessionId ?? 'mcp_runtime_default';
-    const url = this.buildSseUrl(baseUrl, sessionId, runtimeSessionToken);
-
-    return {
-      mcpServers: {
-        ordo: {
-          type: 'http',
-          url: url.toString(),
-        },
-      },
-    };
-  }
-
-  /**
-   * 生成 SSE-only 风格的配置（兼容只支持 sse 字段的客户端）
-   */
-  generateSseConfig(
-    runtimeSessionToken: string,
-    baseUrl: string,
-    options: GenerateConfigOptions = {},
-  ): McpConfig {
-    const result = this.generateRuntimeConfig(
-      runtimeSessionToken,
-      baseUrl,
-      options,
-    );
-    return {
-      mcpServers: {
-        ordo: {
-          ...result.mcpServers['ordo'],
-          type: 'sse',
         },
       },
     };

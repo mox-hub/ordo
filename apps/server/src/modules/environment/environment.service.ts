@@ -1,17 +1,13 @@
 /**
  * 本地基础环境检测服务。
  *
- * 聚合六项探测：node/git（用户态 PATH spawn `--version`，模式与 cli adapter detect
- * 一致：shell:true + 5s 超时）+ 四个 AI CLI（复用 CliProviderService.detectAll——
- * DB commandPath 覆盖参与判定，用户配过自定义路径不会被误报未安装）。
- * 探测纯只读系统事实，不落库、不代装；AI CLI 探测链故障时诚实降级（error 注记），
- * 不阻塞 node/git 结果。
+ * ADR-023：AI CLI 探测（原复用 cli-provider 的 detectAll）随派发链退役，
+ * 仅保留 node/git 系统命令探测（shell:true + 5s 超时，spawn `--version`）。
+ * 探测纯只读系统事实，不落库。
  */
 
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { spawn } from 'child_process';
-import { CliProviderService } from '@/modules/cli-provider/cli-provider.service';
-import { EnvironmentInstallService } from './environment-install.service';
 import {
   ENVIRONMENT_TOOL_KEYS,
   EnvironmentToolDto,
@@ -19,37 +15,25 @@ import {
   EnvironmentReportDto,
 } from './dto/environment.dto';
 
-/** 探测超时（与 cli-dispatch adapters 的 detect 同尺） */
+/** 探测超时 */
 const DETECT_TIMEOUT_MS = 5000;
 
 @Injectable()
 export class EnvironmentService {
-  private readonly logger = new Logger(EnvironmentService.name);
-
-  constructor(
-    private readonly cliProviderService: CliProviderService,
-    private readonly installService: EnvironmentInstallService,
-  ) {}
-
   async check(): Promise<EnvironmentReportDto> {
-    const [systemTools, aiTools] = await Promise.all([
-      Promise.all([
-        this.detectSystemCommand('node'),
-        this.detectSystemCommand('git'),
-      ]),
-      this.detectAiProviders(),
-    ]);
+    const systemTools = await Promise.all(
+      ENVIRONMENT_TOOL_KEYS.map((key) => this.detectSystemCommand(key)),
+    );
 
     return {
-      tools: [...systemTools, ...aiTools],
-      installableTools: this.installService.listInstallable(),
+      tools: systemTools,
       checkedAt: new Date().toISOString(),
     };
   }
 
   /** 系统命令探测：spawn `<cmd> --version`，退出码 0 且有 stdout 即已安装 */
   private detectSystemCommand(
-    key: 'node' | 'git',
+    key: EnvironmentToolKey,
   ): Promise<EnvironmentToolDto> {
     return new Promise((resolve) => {
       let settled = false;
@@ -102,33 +86,5 @@ export class EnvironmentService {
         settle({ key, installed: false, version: null, error: err.message });
       });
     });
-  }
-
-  /**
-   * AI CLI 探测：走 cli-provider 全量探测（含 DB 覆盖刷新与快照留痕）。
-   * 每项独立 try/catch 不够——detectAll 内部是整批 Promise.all，故整批降级。
-   */
-  private async detectAiProviders(): Promise<EnvironmentToolDto[]> {
-    try {
-      const providers = await this.cliProviderService.detectAll();
-      return providers.map((p) => ({
-        key: p.providerId as EnvironmentToolKey,
-        installed: p.available,
-        version: p.version ?? null,
-        error: p.error ?? null,
-      }));
-    } catch (err) {
-      this.logger.warn(
-        `CLI provider detect failed, degrade to unknown: ${String(err)}`,
-      );
-      return ENVIRONMENT_TOOL_KEYS.filter(
-        (k) => k !== 'node' && k !== 'git',
-      ).map((key) => ({
-        key,
-        installed: false,
-        version: null,
-        error: 'Detection unavailable',
-      }));
-    }
   }
 }

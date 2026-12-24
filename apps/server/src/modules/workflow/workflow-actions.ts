@@ -79,33 +79,7 @@ export const WORKFLOW_ACTIONS: Record<string, WorkflowActionDef> = {
       return { issueId: issue.id, title: issue.title };
     },
   },
-  'document.create': {
-    id: 'document.create',
-    title: '创建文档',
-    description: '在指定项目下落一篇文档（内容可来自上游 AI 步骤输出）',
-    requiredParams: ['projectId', 'title', 'content'],
-    inputHint: {
-      projectId: '目标项目 ID',
-      title: '文档标题',
-      content: '文档正文（支持 {steps.x.value} 引用上游 AI 输出）',
-      category: '文档分类（可选，默认 custom）',
-    },
-    execute: async (prisma, params) => {
-      const def = WORKFLOW_ACTIONS['document.create'];
-      requireParams(def, params);
-      const document = await prisma.document.create({
-        data: {
-          projectId: String(params.projectId),
-          title: String(params.title),
-          content: String(params.content),
-          category:
-            params.category !== undefined ? String(params.category) : 'custom',
-          authorId: 'workflow-action',
-        },
-      });
-      return { documentId: document.id, title: document.title };
-    },
-  },
+  // ADR-023：document.create 动作随 document 模块退役移除。
 
   'release.create': {
     id: 'release.create',

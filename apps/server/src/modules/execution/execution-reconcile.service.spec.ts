@@ -103,37 +103,22 @@ describe('ExecutionReconcileService', () => {
     ).toBeUndefined();
   });
 
-  it('in_progress 超阈值且守护进程离线 → publish EXECUTION_STALLED', async () => {
+  it('in_progress 超阈值 → publish EXECUTION_STALLED（ADR-023：守护进程退役，不再有心跳豁免）', async () => {
     const stale = new Date(Date.now() - 30 * 60_000);
     prismaMock.execution.findMany.mockResolvedValue([
       { id: 'run-9', goal: '修 bug' },
     ]);
-    prismaMock.appConfig.findMany.mockImplementation(async (args: any) => {
-      if (args?.where?.scope === 'runtime.registration') {
-        // 心跳 10 分钟前 → 按 2×30s 口径判离线
-        return [
-          {
-            value: {
-              runtimeId: 'rt-off',
-              status: 'online',
-              lastHeartbeatAt: new Date(Date.now() - 10 * 60_000).toISOString(),
-              heartbeatIntervalSeconds: 30,
-            },
-          },
-        ];
-      }
-      return [
-        {
-          id: 'cfg-9',
-          key: 'runtime:dispatch:rt-off:run-9',
-          value: {
-            executionRunId: 'run-9',
-            status: 'pending',
-            createdAt: stale.toISOString(),
-          },
+    prismaMock.appConfig.findMany.mockResolvedValue([
+      {
+        id: 'cfg-9',
+        key: 'runtime:dispatch:rt-off:run-9',
+        value: {
+          executionRunId: 'run-9',
+          status: 'pending',
+          createdAt: stale.toISOString(),
         },
-      ];
-    });
+      },
+    ]);
 
     await service.reconcile();
 
@@ -142,36 +127,28 @@ describe('ExecutionReconcileService', () => {
     expect(String(result?.payload.summary)).toContain('EXECUTION_STALLED');
   });
 
-  it('守护进程在线时不误杀 in_progress', async () => {
+  it('ADR-023：守护进程心跳在线不再豁免——超阈值执行一律收敛 failed', async () => {
+    // 原「守护进程在线时不误杀」语义随 runtime 心跳退役删除：即便存量
+    // runtime.registration 记录显示 online，也不再查询、不再豁免。
     prismaMock.execution.findMany.mockResolvedValue([
       { id: 'run-10', goal: '长任务' },
     ]);
-    prismaMock.appConfig.findMany.mockImplementation(async (args: any) => {
-      if (args?.where?.scope === 'runtime.registration') {
-        return [
-          {
-            value: {
-              runtimeId: 'rt-on',
-              status: 'online',
-              lastHeartbeatAt: new Date().toISOString(),
-              heartbeatIntervalSeconds: 30,
-            },
-          },
-        ];
-      }
-      return [
-        {
-          id: 'cfg-10',
-          key: 'runtime:dispatch:rt-on:run-10',
-          value: { executionRunId: 'run-10', status: 'pending' },
-        },
-      ];
-    });
+    prismaMock.appConfig.findMany.mockResolvedValue([
+      {
+        id: 'cfg-10',
+        key: 'runtime:dispatch:rt-on:run-10',
+        value: { executionRunId: 'run-10', status: 'pending' },
+      },
+    ]);
 
     await service.reconcile();
 
-    expect(published).toHaveLength(0);
-    expect(prismaMock.appConfig.update).not.toHaveBeenCalled();
+    const result = published.find((p) => p.payload.executionRunId === 'run-10');
+    expect(result?.payload.status).toBe('failed');
+    // 派发记录留痕仍会收敛
+    expect(prismaMock.appConfig.update).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'cfg-10' } }),
+    );
   });
 
   it('人工执行项不参与悬挂对账', async () => {

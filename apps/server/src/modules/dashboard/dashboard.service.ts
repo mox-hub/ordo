@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@/core/database/prisma.service';
-import { PLAYBOOK_EVENT_TYPES } from '@/modules/playbook/dto/playbook.dto';
 import type {
   PlaybookHealthResponseDto,
   PlaybookStageHealthDto,
@@ -9,6 +8,17 @@ import type {
 } from './dto/dashboard-response.dto';
 
 const DAY_MS = 86_400_000;
+
+/**
+ * 剧本活动事件类型（原由 playbook.dto 导出；playbook 模块随 ADR-023 退役，
+ * 口径留存于此供剧本健康卡只读聚合遗留数据，2026-12-24）。
+ */
+const PLAYBOOK_EVENT_TYPES = [
+  'playbook_mounted',
+  'playbook_stage_completed',
+  'playbook_stage_skipped',
+  'playbook_gate_rejected',
+] as const;
 
 /**
  * 自然日差：两端先归一到本地日历日的零点，再取相差的天数。

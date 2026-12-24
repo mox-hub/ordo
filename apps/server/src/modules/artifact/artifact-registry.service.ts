@@ -7,9 +7,8 @@ import {
 } from './artifact-storage.service';
 
 /**
- * 三源登记核（CAP-A-32）：
+ * 双源登记核（CAP-A-32；document 文档挂接源已随文档模块退役，ADR-023）：
  * - upload：人工上传，每次落一个新版本快照（受管存储）
- * - document：文档挂接（引用行 + 名称同步，版本代理 DocumentVersion，不落 ArtifactVersion 行）
  * - execution：执行产物（批二接线：completeExecution collectChanges 钩子），
  *   以 (projectId, logicalPath, 'execution') 为合并键，同文件跨执行追加版本不裂行
  */
@@ -97,48 +96,6 @@ export class ArtifactRegistryService {
       }),
     ]);
     return version;
-  }
-
-  /** 文档挂接：幂等 upsert 引用行（名称/软删态随文档同步） */
-  async syncDocument(params: {
-    documentId: string;
-    title: string;
-    projectId?: string | null;
-    isDeleted?: boolean;
-  }) {
-    const existing = await this.prisma.artifact.findFirst({
-      where: { documentId: params.documentId, kind: 'document' },
-    });
-
-    if (existing) {
-      return this.prisma.artifact.update({
-        where: { id: existing.id },
-        data: {
-          name: params.title,
-          isDeleted: params.isDeleted ?? false,
-          deletedAt: params.isDeleted ? new Date() : null,
-        },
-      });
-    }
-
-    if (params.isDeleted) {
-      return null;
-    }
-    if (!params.projectId) {
-      // 未挂项目的文档不进产物视图（产物以项目为归属主键）
-      return null;
-    }
-
-    return this.prisma.artifact.create({
-      data: {
-        projectId: params.projectId,
-        kind: 'document',
-        name: params.title,
-        mimeType: 'text/markdown',
-        documentId: params.documentId,
-        createdBy: 'system',
-      },
-    });
   }
 
   /**

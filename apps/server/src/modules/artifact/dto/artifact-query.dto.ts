@@ -2,7 +2,7 @@ import { IsString, IsOptional, IsInt, Min, IsIn } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-const KIND_ENUM = ['upload', 'execution', 'document'] as const;
+const KIND_ENUM = ['upload', 'execution'] as const;
 
 export class ArtifactQueryDto {
   @ApiPropertyOptional({ description: '按项目过滤' })
@@ -27,11 +27,6 @@ export class ArtifactQueryDto {
   @IsIn([...KIND_ENUM, 'all'])
   @IsOptional()
   kind?: string;
-
-  @ApiPropertyOptional({ description: '按文档 ID 过滤（document 产物）' })
-  @IsString()
-  @IsOptional()
-  documentId?: string;
 
   @ApiPropertyOptional({ description: '按 MIME 前缀过滤（如 image/、text/）' })
   @IsString()

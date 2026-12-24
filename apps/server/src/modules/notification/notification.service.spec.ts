@@ -90,8 +90,8 @@ describe('NotificationService.createNotificationFromEvent', () => {
     expect(create).not.toHaveBeenCalled();
 
     await service.createNotificationFromEvent(
-      'document.created',
-      { documentId: 'd1', title: 'x', projectId: 'p1' },
+      'project.created',
+      { projectId: 'p1', projectName: 'x' },
       ['u1'],
     );
     expect(create).toHaveBeenCalledTimes(1);

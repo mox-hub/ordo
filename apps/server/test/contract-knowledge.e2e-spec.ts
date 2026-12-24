@@ -1,5 +1,5 @@
 /**
- * 契约与文档知识层 —— 实机验收 spec（v2 纪要 §16 分期 1a/1b/2 主链）。
+ * 契约与发版知识层 —— 实机验收 spec（v2 纪要 §16 分期 1a/1b 主链）。
  *
  * 走真实 AppModule + 隔离工作区 SQLite + 真实临时工作区文件系统，
  * 验收链路：
@@ -7,22 +7,18 @@
  *   2. 手改 AGENTS.md 托管区 → 对齐检查检出冲突 → 升级 DecisionProposal（不静默覆盖）
  *   3. 冲突裁决 accept_db → 平台真相写回 → 恢复对齐
  *   4. 发版 → release.created 订阅器再生 CHANGELOG；手改派生文件检出派生型冲突 → 重导恢复
- *   5. ordo:// 链路：建文档 → rebuild 分配短号 → resolveRef / findOne 短号兼容 →
- *      T1 惰性 digest（structural → cached）→ T0 发布触发重算
+ *   （5/6 文档 ordo:// 短号与 digest 链路已随文档模块退役，ADR-023）
  */
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { Response } from 'supertest';
 import { AppModule } from '../src/app.module';
 import { MessageBusService } from '../src/core/message-bus/message-bus.service';
 import { ContractSeedService } from '../src/modules/contract/contract-seed.service';
 import { ContractBindingService } from '../src/modules/contract/contract-binding.service';
 import { ReleaseService } from '../src/modules/release/release.service';
-import { DocRegistryService } from '../src/modules/document/services/doc-registry.service';
-import { DocumentService } from '../src/modules/document/document.service';
 import {
   createIsolatedWorkspace,
   initTestApp,
@@ -57,8 +53,6 @@ describe('契约与文档知识层 · 实机验收 (e2e)', () => {
   let seedService: ContractSeedService;
   let bindingService: ContractBindingService;
   let releaseService: ReleaseService;
-  let docRegistry: DocRegistryService;
-  let documentService: DocumentService;
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -78,8 +72,6 @@ describe('契约与文档知识层 · 实机验收 (e2e)', () => {
     seedService = app.get(ContractSeedService);
     bindingService = app.get(ContractBindingService);
     releaseService = app.get(ReleaseService);
-    docRegistry = app.get(DocRegistryService);
-    documentService = app.get(DocumentService);
   }, 60000);
 
   afterAll(async () => {
@@ -249,82 +241,5 @@ describe('契约与文档知识层 · 实机验收 (e2e)', () => {
       bindingService.checkAlignment(projectId, 'changelog'),
     );
     expect(realigned.state).toBe('aligned');
-  });
-
-  it('验收 5：ordo:// 链路——短号分配/解析/ findOne 兼容', async () => {
-    const createRes = await wsHttp
-      .post('/_api/documents')
-      .set('Authorization', `Bearer ${accessToken}`)
-      .send({
-        title: '验收门禁设计',
-        content: '# 背景\n\n验收闭环说明。\n\n## 方案\n\n正文。',
-        projectId,
-        category: 'design',
-      })
-      .expect(201)
-      .expect((res: Response) => {
-        expect(res.body.data).toHaveProperty('id');
-      });
-    const docId = createRes.body.data.id as string;
-
-    const rebuild = await withWs(ws.id, () =>
-      docRegistry.rebuildIndex(projectId),
-    );
-    expect(rebuild.documents).toBeGreaterThanOrEqual(1);
-
-    const resolved = await withWs(ws.id, () =>
-      docRegistry.resolveRef(projectId, 'D1'),
-    );
-    expect(resolved?.id).toBe(docId);
-
-    // findOne 短号兼容（ordo:// 链接直达的路由基础）
-    const viaShortId = await withWs(ws.id, () => documentService.findOne('D1'));
-    expect(viaShortId.id).toBe(docId);
-  });
-
-  it('验收 6：T1 惰性 digest（structural → cached）与 T0 发布重算', async () => {
-    await withWs(ws.id, () => docRegistry.rebuildIndex(projectId));
-    const docId = (await withWs(ws.id, () =>
-      docRegistry.resolveRef(projectId, 'D1'),
-    ))!.id;
-
-    // 首取：结构子集（零 AI 成本）+ 后台物化
-    const first = await withWs(ws.id, () => docRegistry.getSubset(docId));
-    expect(first!.freshness).toBe('structural');
-    await flush();
-
-    const cached = await withWs(ws.id, () => docRegistry.getSubset(docId));
-    expect(cached!.freshness).toBe('cached');
-    expect(cached!.digest!.summary).toContain('验收闭环说明');
-
-    // T0：发布 → 重算排队（checksum 失配 → stale → 热替换）
-    await wsHttp
-      .put(`/_api/documents/${docId}`)
-      .set('Authorization', `Bearer ${accessToken}`)
-      .send({ status: 'published' })
-      .expect(200);
-    await withWs(ws.id, () => docRegistry.rebuildIndex(projectId));
-    await flush();
-
-    const staleOrFresh = await withWs(ws.id, () =>
-      docRegistry.getSubset(docId),
-    );
-    expect(['cached', 'stale', 'structural']).toContain(
-      staleOrFresh!.freshness,
-    );
-    await flush();
-
-    // T0 订阅器为异步事件链，轮询等待 digest 重算就位
-    await waitFor(async () => {
-      const row = await withWs(ws.id, () =>
-        ws.db.documentDigest.findUnique({ where: { documentId: docId } }),
-      );
-      return row?.status === 'ready';
-    });
-
-    const digestRow = await withWs(ws.id, () =>
-      ws.db.documentDigest.findUnique({ where: { documentId: docId } }),
-    );
-    expect(digestRow?.status).toBe('ready');
   });
 });

@@ -157,28 +157,6 @@ describe('Error paths: 六模块异常流抽样 (e2e)', () => {
     });
   });
 
-  // ─── document 模块 ─────────────────────────────────────────────
-
-  describe('POST /_api/documents（400 校验拒绝）', () => {
-    it('should 400 when title missing', () => {
-      return wsHttp
-        .post('/_api/documents')
-        .set('Authorization', `Bearer ${accessToken}`)
-        .send({ content: '缺标题的文档' })
-        .expect(400);
-    });
-  });
-
-  describe('PATCH /_api/documents/:id（404 不存在）', () => {
-    it('should 404 on updating non-existent document', () => {
-      return wsHttp
-        .patch('/_api/documents/doc-missing')
-        .set('Authorization', `Bearer ${accessToken}`)
-        .send({ title: '改名' })
-        .expect(404);
-    });
-  });
-
   // ─── workspace 模块 ────────────────────────────────────────────
 
   describe('POST /_api/workspaces（400 校验拒绝）', () => {

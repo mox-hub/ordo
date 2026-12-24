@@ -24,39 +24,30 @@ import { TeamModule } from './modules/team/team.module';
 import { MailModule } from './modules/mail/mail.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { WorkspaceModule } from './modules/workspace/workspace.module';
-import { AiHubModule } from './modules/ai-hub/ai-hub.module';
-import { WorkflowModule } from './modules/workflow/workflow.module';
+// ADR-023：WorkflowModule（冻结待删）已从注册摘除——引擎停用详见 workflow.module.ts
 import { IntegrationModule } from './modules/integration/integration.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { SubscriptionModule } from './modules/subscription/subscription.module';
 import { GitModule } from './modules/git/git.module';
-// Terminal模块已废弃，功能并入Runtime模块
 import { ConfigModule as AppConfigModule } from './modules/config/config.module';
-import { DocumentEnhanceModule } from './modules/document/document-enhance.module';
-import { DocumentModule } from './modules/document/document.module';
 import { ArtifactModule } from './modules/artifact/artifact.module';
+// 保留：全局仪表盘（默认钉住标签页 /app/projects/dashboard 的唯一供血端点）。
+// 曾随 CAP-C-06 转 gap 一并列入删除范围，执行中发现保留页断链，2026-12-24 恢复；
+// 其档案健康 / 剧本健康两卡只读聚合遗留数据，属 C-06 gap 范围，是否收窄待裁决。
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { EventsGateway } from './gateways/events.gateway';
-import { PluginModule } from './modules/plugins/plugin.module';
-import { RuntimeModule } from './modules/runtime/runtime.module';
+// ADR-023：RuntimeModule / CliDispatchModule / CliProviderModule（守护进程 +
+// 派发链 + CLI Provider 管理）已物理退役，从注册摘除
 import { ExecutionModule } from './modules/execution/execution.module';
 import { TrustModule } from './modules/trust/trust.module';
 import { AcceptanceModule } from './modules/acceptance/acceptance.module';
-import { CliDispatchModule } from './modules/cli-dispatch/cli-dispatch.module';
 import { McpServerModule } from './modules/mcp-server/mcp-server.module';
-import { CliProviderModule } from './modules/cli-provider/cli-provider.module';
-import { SkillsModule } from './modules/skills/skills.module';
 import { ProjectRoleModule } from './modules/role/project-role.module';
 import { DecisionModule } from './modules/decision/decision.module';
-import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { SearchModule } from './modules/search/search.module';
-import { MemoryModule } from './modules/memory/memory.module';
 import { CollaborationModule } from './modules/collaboration/collaboration.module';
-import { ProfileModule } from './modules/profile/profile.module';
-import { PlaybookModule } from './modules/playbook/playbook.module';
-import { OfficeModule } from './modules/office/office.module';
 import { ContractModule } from './modules/contract/contract.module';
 import { ReleaseModule } from './modules/release/release.module';
-import { PromptModule } from './modules/prompt/prompt.module';
 import { EnvironmentModule } from './modules/environment/environment.module';
 
 // Common infrastructure
@@ -97,40 +88,25 @@ import { ScheduleModule } from '@nestjs/schedule';
     MailModule,
     AdminModule,
     WorkspaceModule,
-    AiHubModule,
-    WorkflowModule,
     IntegrationModule,
     NotificationModule,
     SubscriptionModule,
     GitModule,
-    // TerminalModule 已废弃，功能并入Runtime模块
     AppConfigModule,
     throttlerConfig,
-    PluginModule,
-    RuntimeModule,
     ExecutionModule,
     TrustModule,
     AcceptanceModule,
-    DocumentEnhanceModule,
-    DocumentModule,
     ArtifactModule,
-    CliDispatchModule,
+    DashboardModule,
     McpServerModule,
-    CliProviderModule,
     EnvironmentModule,
-    SkillsModule,
-    PromptModule,
     ProjectRoleModule,
     DecisionModule,
-    DashboardModule,
     SearchModule,
-    OfficeModule,
     ContractModule,
     ReleaseModule,
-    MemoryModule,
     CollaborationModule,
-    ProfileModule,
-    PlaybookModule,
   ],
   controllers: [AppController],
   providers: [

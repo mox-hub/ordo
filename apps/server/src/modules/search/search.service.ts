@@ -10,15 +10,11 @@ import {
 /** 每类返回上限（前端 hook 传 limit=50，此处按能力清单口径封顶 10/类） */
 const PER_CATEGORY_LIMIT = 10;
 
-const KNOWN_CATEGORIES: SearchCategory[] = [
-  'task',
-  'bug',
-  'document',
-  'project',
-];
+const KNOWN_CATEGORIES: SearchCategory[] = ['task', 'bug', 'project'];
 
 /**
- * 全局搜索（P0-4 死链收口）：工单（task/bug）/ 文档 / 项目三类，
+ * 全局搜索（P0-4 死链收口）：工单（task/bug）/ 项目两类（document 文档
+ * 类别已随文档模块退役，ADR-023——types 传 document 归一为空命中），
  * 统一「项目成员可见性」口径（与 issue.service.findAccessibleTasks 一致：
  * project.members.some(userId)，SQLite contains→LIKE 对 ASCII 天然大小写不敏感）。
  * 响应形状对齐前端契约 apps/frontend/src/modules/search/api/search-api.ts
@@ -42,7 +38,7 @@ export class SearchService {
 
     const wants = (c: SearchCategory) => !categories || categories.has(c);
 
-    const [issues, documents, projects] = await Promise.all([
+    const [issues, projects] = await Promise.all([
       wants('task') || wants('bug')
         ? this.prisma.issue.findMany({
             where: {
@@ -59,27 +55,6 @@ export class SearchService {
               type: true,
               title: true,
               shortId: true,
-              status: true,
-              projectId: true,
-              updatedAt: true,
-              project: { select: { name: true, projectCode: true } },
-            },
-            orderBy: { updatedAt: 'desc' },
-            take,
-          })
-        : Promise.resolve([]),
-      wants('document')
-        ? this.prisma.document.findMany({
-            where: {
-              isDeleted: false,
-              project: projectVisibility,
-              title: { contains: q },
-            },
-            select: {
-              id: true,
-              title: true,
-              shortId: true,
-              category: true,
               status: true,
               projectId: true,
               updatedAt: true,
@@ -109,7 +84,6 @@ export class SearchService {
 
     const items = [
       ...issues.map((i) => this.issueHit(i)),
-      ...documents.map((d) => this.documentHit(d)),
       ...projects.map((p) => this.projectHit(p)),
     ];
 
@@ -177,34 +151,6 @@ export class SearchService {
     };
   }
 
-  private documentHit(doc: {
-    id: string;
-    title: string;
-    shortId: string | null;
-    category: string;
-    status: string;
-    projectId: string | null;
-    updatedAt: Date;
-    project: { name: string; projectCode: string | null } | null;
-  }): SearchHitDto {
-    return {
-      id: doc.id,
-      type: 'document',
-      title: doc.title,
-      subtitle: [doc.project?.name ?? doc.category, doc.status]
-        .filter(Boolean)
-        .join(' · '),
-      path: `/app/documents/${doc.id}`,
-      updatedAt: doc.updatedAt.toISOString(),
-      projectId: doc.projectId,
-      ordoRef: this.buildOrdoRef(
-        doc.project?.projectCode ?? null,
-        'doc',
-        doc.shortId,
-      ),
-    };
-  }
-
   private projectHit(project: {
     id: string;
     name: string;
@@ -227,7 +173,7 @@ export class SearchService {
   /** 短号或项目代码缺失即 null——引用串必须完整可用，调用方不自行拼装 */
   private buildOrdoRef(
     projectCode: string | null,
-    kind: 'issue' | 'bug' | 'doc',
+    kind: 'issue' | 'bug',
     shortId: string | null,
   ): string | null {
     if (!projectCode || !shortId) return null;

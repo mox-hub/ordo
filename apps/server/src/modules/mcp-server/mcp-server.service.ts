@@ -13,12 +13,7 @@
  * - 但 API 完全可用，且当前部署以 SSE 为主，先用 SSE。
  */
 
-import {
-  Injectable,
-  Logger,
-  OnModuleInit,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { createHash, randomUUID } from 'crypto';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import {
@@ -27,10 +22,8 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { ExecutionService } from '@/modules/execution/execution.service';
 import { ApprovalService } from '@/modules/execution/approval.service';
-import { CliDispatchService } from '@/modules/cli-dispatch/dispatch.service';
 import { MessageBusService } from '@/core/message-bus/message-bus.service';
 import { PrismaService } from '@/core/database/prisma.service';
-import { CliProviderService } from '@/modules/cli-provider/cli-provider.service';
 import { AuditService } from '@/core/audit';
 import { SearchService } from '@/modules/search/search.service';
 import type { SearchQueryDto } from '@/modules/search/dto/search.dto';
@@ -63,10 +56,8 @@ export class McpServerService implements OnModuleInit {
   constructor(
     private readonly executionService: ExecutionService,
     private readonly approvalService: ApprovalService,
-    private readonly cliDispatch: CliDispatchService,
     private readonly messageBus: MessageBusService,
     private readonly prisma: PrismaService,
-    private readonly cliProviderService: CliProviderService,
     private readonly auditService: AuditService,
     private readonly searchService: SearchService,
   ) {}
@@ -303,28 +294,6 @@ export class McpServerService implements OnModuleInit {
             },
           },
           {
-            name: 'dispatch_task_to_cli',
-            description: 'Dispatch a task to CLI for AI execution',
-            inputSchema: {
-              type: 'object',
-              properties: {
-                issueId: { type: 'string', description: 'Task ID' },
-                providerId: {
-                  type: 'string',
-                  enum: ['claude-code', 'codex', 'zcode', 'opencode'],
-                  description: 'CLI provider',
-                },
-                model: { type: 'string', description: 'Model to use' },
-                executionId: {
-                  type: 'string',
-                  description:
-                    'Optional existing Execution id to bind (no new execution created)',
-                },
-              },
-              required: ['issueId'],
-            },
-          },
-          {
             name: 'get_context',
             description: 'Get project or task context data',
             inputSchema: {
@@ -365,69 +334,6 @@ export class McpServerService implements OnModuleInit {
               required: ['q'],
             },
           },
-          // ─── New runtime tools (V3 Addon) ──────────────────────
-          {
-            name: 'get_cli_providers',
-            description:
-              'List locally available CLI providers (Claude Code / Codex / ZCode / OpenCode) with status and DB overrides',
-            inputSchema: {
-              type: 'object',
-              properties: {
-                forceRefresh: {
-                  type: 'boolean',
-                  description: 'Force re-detection on the server',
-                  default: false,
-                },
-              },
-            },
-          },
-          {
-            name: 'configure_cli_provider',
-            description:
-              'Configure a CLI provider (commandPath / model / env / allowedTools / enabled)',
-            inputSchema: {
-              type: 'object',
-              properties: {
-                providerId: {
-                  type: 'string',
-                  enum: ['claude-code', 'codex', 'zcode', 'opencode'],
-                  description: 'CLI provider',
-                },
-                displayName: { type: 'string' },
-                commandPath: {
-                  type: 'string',
-                  description: 'Custom binary path (empty = PATH lookup)',
-                },
-                model: { type: 'string' },
-                env: {
-                  type: 'object',
-                  additionalProperties: { type: 'string' },
-                  description: 'Environment variables to inject',
-                },
-                allowedTools: {
-                  type: 'array',
-                  items: { type: 'string' },
-                },
-                enabled: { type: 'boolean' },
-              },
-              required: ['providerId'],
-            },
-          },
-          {
-            name: 'health_check_cli_provider',
-            description:
-              'Run a real-time health check on a CLI provider (binary detect + version)',
-            inputSchema: {
-              type: 'object',
-              properties: {
-                providerId: {
-                  type: 'string',
-                  enum: ['claude-code', 'codex', 'zcode', 'opencode'],
-                },
-              },
-              required: ['providerId'],
-            },
-          },
         ],
       };
     });
@@ -458,24 +364,11 @@ export class McpServerService implements OnModuleInit {
           case 'request_approval':
             return await this.requestApproval(ctx, args);
 
-          case 'dispatch_task_to_cli':
-            return await this.dispatchToCli(ctx, args);
-
           case 'get_context':
             return await this.getContext(args);
 
           case 'search_entities':
             return await this.searchEntities(ctx, args);
-
-          // ─── New runtime tools ──────────────────────────────────
-          case 'get_cli_providers':
-            return await this.getCliProvidersTool(args);
-
-          case 'configure_cli_provider':
-            return await this.configureCliProviderTool(ctx, args);
-
-          case 'health_check_cli_provider':
-            return await this.healthCheckCliProviderTool(args);
 
           default:
             return {
@@ -536,78 +429,6 @@ export class McpServerService implements OnModuleInit {
         }`,
       );
     }
-  }
-
-  private async getCliProvidersTool(args: { forceRefresh?: boolean }) {
-    if (args.forceRefresh) {
-      await this.cliProviderService.detectAll();
-    }
-    const result = await this.cliProviderService.listProviders();
-    return {
-      content: [
-        {
-          type: 'text',
-          text: JSON.stringify(result, null, 2),
-        },
-      ],
-    };
-  }
-
-  private async configureCliProviderTool(
-    ctx: McpToolContext,
-    args: {
-      providerId: 'claude-code' | 'codex' | 'zcode' | 'opencode';
-      displayName?: string;
-      commandPath?: string;
-      model?: string;
-      env?: Record<string, string>;
-      allowedTools?: string[];
-      enabled?: boolean;
-    },
-  ) {
-    if (!args.providerId) {
-      throw new BadRequestException('providerId is required');
-    }
-    const updated = await this.cliProviderService.configureProvider(
-      args.providerId,
-      args,
-    );
-    await this.auditToolCall(ctx, {
-      action: 'update',
-      resourceType: 'system',
-      resourceId: args.providerId,
-      tool: 'configure_cli_provider',
-      metadata: {
-        providerId: args.providerId,
-        enabled: args.enabled,
-        envKeys: args.env ? Object.keys(args.env) : [],
-      },
-    });
-    return {
-      content: [
-        {
-          type: 'text',
-          text: JSON.stringify(updated, null, 2),
-        },
-      ],
-    };
-  }
-
-  private async healthCheckCliProviderTool(args: {
-    providerId: 'claude-code' | 'codex' | 'zcode' | 'opencode';
-  }) {
-    if (!args.providerId) {
-      throw new BadRequestException('providerId is required');
-    }
-    const result = await this.cliProviderService.healthCheck(args.providerId);
-    return {
-      content: [
-        {
-          type: 'text',
-          text: JSON.stringify(result, null, 2),
-        },
-      ],
-    };
   }
 
   // Tool implementations
@@ -824,44 +645,6 @@ export class McpServerService implements OnModuleInit {
         {
           type: 'text',
           text: `Approval request ${approval.id} created`,
-        },
-      ],
-    };
-  }
-
-  private async dispatchToCli(
-    ctx: McpToolContext,
-    args: {
-      issueId: string;
-      providerId?: string;
-      model?: string;
-      executionId?: string;
-    },
-  ) {
-    const agentId = await this.resolveAgentMemberId(ctx);
-    const result = await this.cliDispatch.dispatchTaskToCli(
-      args.issueId,
-      agentId,
-      {
-        providerId: args.providerId as
-          'claude-code' | 'codex' | 'zcode' | 'opencode' | undefined,
-        model: args.model,
-        executionId: args.executionId,
-      },
-    );
-    await this.auditToolCall(ctx, {
-      action: 'execute',
-      resourceType: 'task',
-      resourceId: args.issueId,
-      tool: 'dispatch_task_to_cli',
-      metadata: { providerId: args.providerId, model: args.model },
-    });
-
-    return {
-      content: [
-        {
-          type: 'text',
-          text: JSON.stringify(result, null, 2),
         },
       ],
     };

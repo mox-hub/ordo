@@ -19,11 +19,6 @@ import {
   ConflictAction,
 } from '@/modules/contract/contract-binding.service';
 import {
-  GATE_PLAYBOOK_TYPE,
-  PlaybookGatePayload,
-} from '@/modules/playbook/dto/playbook.dto';
-import { getStage, nextStageKey } from '@/modules/playbook/playbook.registry';
-import {
   parseWorkflowDefinition,
   WorkflowDefinitionError,
 } from '@/modules/workflow/workflow.definition';
@@ -273,10 +268,6 @@ export class ProposalService {
           : {}),
       },
     });
-    // gate 驳回留痕（退回率口径；旁路失败不影响决议主流程）
-    if (proposal.kind === 'gate' && dto.action === 'reject') {
-      await this.recordGateRejected(proposal, dto.reason, userId);
-    }
     this.logger.log(
       `Proposal resolved: ${proposal.kind} ${id} -> ${dto.action}`,
     );
@@ -306,8 +297,11 @@ export class ProposalService {
         await this.applySpend(proposal);
         return;
       case 'gate':
-        await this.applyGate(proposal, dto, userId);
-        return;
+        // 剧本（playbook）模块已退役（ADR-023）：阶段闸门提案不再有执行面，
+        // 历史存量 gate 卡不可再裁决，明确报错而非静默吞掉。
+        throw new BadRequestException(
+          '剧本阶段闸门已随 playbook 模块退役，该提案不再可裁决',
+        );
       case 'workflow_def':
         await this.applyWorkflowDef(proposal, userId);
         return;
@@ -717,85 +711,6 @@ export class ProposalService {
       },
     });
     this.messageBus.publish('release.approved', { releaseId: release.id });
-  }
-
-  /**
-   * gate：剧本阶段闸门通过 → 游标拨到下一阶段 + 完成事件留痕。
-   * 注册表为纯常量跨模块引用（无 DI 依赖）；阶段可跳过的语义在 playbook 模块。
-   */
-  private async applyGate(
-    proposal: Proposal,
-    _dto: ResolveProposalDto,
-    userId: string,
-  ): Promise<void> {
-    const payload = (proposal.payload ?? {}) as unknown as PlaybookGatePayload;
-    if (payload?.type !== GATE_PLAYBOOK_TYPE || !proposal.projectId) {
-      throw new BadRequestException('gate proposal requires playbook payload');
-    }
-    const stage = getStage(payload.templateKey, payload.stage);
-    const next = nextStageKey(payload.templateKey, payload.stage);
-    await this.prisma.project.update({
-      where: { id: proposal.projectId },
-      data: { lifecycleStage: next },
-    });
-    try {
-      await this.prisma.activity.create({
-        data: {
-          entityType: 'project',
-          entityId: proposal.projectId,
-          projectId: proposal.projectId,
-          actorId: userId,
-          type: 'playbook_stage_completed',
-          summary: `阶段「${stage?.name ?? payload.stage}」通过闸门`,
-          source: 'system',
-          metadata: {
-            templateKey: payload.templateKey,
-            stage: payload.stage,
-            documentId: payload.documentId,
-            proposalId: proposal.id,
-          } as unknown as Prisma.InputJsonValue,
-        },
-      });
-    } catch (err) {
-      this.logger.warn(
-        `gate activity record failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
-    }
-  }
-
-  /** gate 驳回：留 playbook_gate_rejected 事件（剧本健康卡的退回率口径） */
-  private async recordGateRejected(
-    proposal: Proposal,
-    reason: string | undefined,
-    userId: string,
-  ): Promise<void> {
-    try {
-      const payload = (proposal.payload ??
-        {}) as unknown as PlaybookGatePayload;
-      if (payload?.type !== GATE_PLAYBOOK_TYPE || !proposal.projectId) return;
-      const stage = getStage(payload.templateKey, payload.stage);
-      await this.prisma.activity.create({
-        data: {
-          entityType: 'project',
-          entityId: proposal.projectId,
-          projectId: proposal.projectId,
-          actorId: userId,
-          type: 'playbook_gate_rejected',
-          summary: `阶段「${stage?.name ?? payload.stage}」闸门被驳回${reason ? `：${reason}` : ''}`,
-          source: 'user',
-          metadata: {
-            templateKey: payload.templateKey,
-            stage: payload.stage,
-            proposalId: proposal.id,
-            reason,
-          } as unknown as Prisma.InputJsonValue,
-        },
-      });
-    } catch (err) {
-      this.logger.warn(
-        `gate reject record failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
-    }
   }
 
   /**

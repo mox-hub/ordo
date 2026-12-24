@@ -125,12 +125,6 @@ export class ProjectRoleDto {
   @ApiPropertyOptional({
     type: String,
     nullable: true,
-    description: '项目级角色绑定的 CLI Provider ID',
-  })
-  defaultCliProviderId?: string | null;
-  @ApiPropertyOptional({
-    type: String,
-    nullable: true,
     description: '注入 CLI prompt 的角色行为提示',
   })
   promptHint?: string | null;

@@ -10,8 +10,8 @@ export const EXECUTION_ROLES = [
 ] as const;
 export type ExecutionRole = (typeof EXECUTION_ROLES)[number];
 
-export const CLI_PROVIDER_IDS = ['claude-code', 'codex', 'zcode'] as const;
-export type CliProviderIdLiteral = (typeof CLI_PROVIDER_IDS)[number];
+// ADR-023：角色级「默认 CLI Provider」随派发链退役——CLI 服务商实体已删，字段不再接受输入与
+// 契约声明；ProjectRoleDefinition.defaultCliProviderId 列留作只读遗留数据（本轮不改 schema）。
 
 export class CreateProjectRoleDto {
   @ApiProperty({ description: 'Key（项目内唯一）', example: 'coder' })
@@ -33,14 +33,6 @@ export class CreateProjectRoleDto {
   @IsIn(EXECUTION_ROLES as unknown as string[])
   @IsOptional()
   executionRole?: ExecutionRole = 'general';
-
-  @ApiPropertyOptional({
-    enum: CLI_PROVIDER_IDS,
-    description: '默认 CLI Provider（垂直切片派发用）',
-  })
-  @IsOptional()
-  @IsIn(CLI_PROVIDER_IDS as unknown as string[])
-  defaultCliProviderId?: CliProviderIdLiteral;
 
   @ApiPropertyOptional({
     description: '注入到 CLI prompt 的角色提示',
@@ -74,13 +66,6 @@ export class ProjectRoleResponseDto {
 
   @ApiProperty({ description: '执行角色', enum: EXECUTION_ROLES })
   executionRole: string;
-
-  @ApiProperty({
-    description: '绑定的默认 CLI Provider ID',
-    nullable: true,
-    type: String,
-  })
-  defaultCliProviderId: string | null;
 
   @ApiProperty({
     description: '注入到 CLI prompt 的角色行为提示',
@@ -146,11 +131,6 @@ export class UpdateProjectRoleDto {
   @IsOptional()
   @IsIn(EXECUTION_ROLES as unknown as string[])
   executionRole?: ExecutionRole;
-
-  @ApiPropertyOptional({ enum: CLI_PROVIDER_IDS })
-  @IsOptional()
-  @IsIn(CLI_PROVIDER_IDS as unknown as string[])
-  defaultCliProviderId?: CliProviderIdLiteral;
 
   @ApiPropertyOptional()
   @IsOptional()

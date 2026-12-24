@@ -19,12 +19,11 @@ function buildService(registryCalls: unknown[]) {
   const service = new ExecutionService(
     {} as any, // prisma（钩子直测不经 DB）
     { setContext: vi.fn(), warn: vi.fn(), log: vi.fn() } as any,
-    {} as any,
-    {} as any,
-    {} as any,
-    {} as any,
-    {} as any,
-    artifactRegistry as any,
+    {} as any, // messageBus
+    {} as any, // proposalService
+    {} as any, // approvalService
+    {} as any, // worktree
+    artifactRegistry as any, // ADR-023 后构造器收窄为 7 参
   );
   return { service, artifactRegistry };
 }

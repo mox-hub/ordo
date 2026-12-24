@@ -6,18 +6,19 @@ import {
   IsObject,
   IsIn,
 } from 'class-validator';
-import { ApiExtraModels, ApiProperty, getSchemaPath } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
 export enum IntegrationScope {
   GLOBAL = 'global',
   PROJECT = 'project',
 }
 
+// ADR-023：Linear 随 Linear provider 退役从 provider 枚举移除（存量 linear
+// 配置行保留为只读遗留数据）。
 export const INTEGRATION_PROVIDERS = [
   'github',
   'gitlab',
   'jira',
-  'linear',
   'slack',
   'discord',
   'notion',
@@ -26,35 +27,7 @@ export const INTEGRATION_PROVIDERS = [
 ] as const;
 
 /**
- * Linear configuration
- * (文档参考 — 实际字段校验由 Linear 服务在解密后执行,
- * 这里仅使用 IsObject() 避免 whitelist: true + forbidNonWhitelisted 把未知字段拒掉)
- */
-export class LinearConfigPayload {
-  @ApiProperty({ description: 'Personal API Key (Linear Settings -> API)' })
-  @IsString()
-  apiKey: string;
-
-  @ApiProperty({
-    description: 'API key type',
-    default: 'personal',
-    required: false,
-  })
-  @IsOptional()
-  @IsIn(['personal'])
-  apiKeyType?: 'personal';
-
-  @ApiProperty({
-    description: 'Default workspace/team binding',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  defaultTeamId?: string;
-}
-
-/**
- * Generic config payload for non-Linear integrations.
+ * Generic config payload for integrations.
  */
 export class GenericConfigPayload {
   @ApiProperty({ description: 'Provider-specific tokens (will be encrypted)' })
@@ -62,13 +35,11 @@ export class GenericConfigPayload {
   config: Record<string, any>;
 }
 
-// 手动 $ref 引用的类必须显式注册，否则 Swagger 文档出现无法解析的 $ref
-@ApiExtraModels(LinearConfigPayload)
 export class CreateIntegrationConfigDto {
   @ApiProperty({
     description: 'Integration provider',
     enum: INTEGRATION_PROVIDERS as unknown as string[],
-    example: 'linear',
+    example: 'github',
   })
   @IsIn(INTEGRATION_PROVIDERS as unknown as string[])
   provider: (typeof INTEGRATION_PROVIDERS)[number];
@@ -92,7 +63,7 @@ export class CreateIntegrationConfigDto {
 
   @ApiProperty({
     description: 'Integration name',
-    example: 'Linear Workspace',
+    example: 'GitHub Workspace',
   })
   @IsString()
   name: string;
@@ -109,10 +80,6 @@ export class CreateIntegrationConfigDto {
   @ApiProperty({
     description:
       'Provider-specific configuration (validated server-side per provider)',
-    oneOf: [
-      { $ref: getSchemaPath(LinearConfigPayload) },
-      { type: 'object', additionalProperties: true },
-    ],
   })
   @IsObject()
   config: any;

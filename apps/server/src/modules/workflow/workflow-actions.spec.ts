@@ -1,39 +1,39 @@
 /**
- * Workflow 产品动作注册表测试（GAP-T-14 清偿）——
- * WORKFLOW_ACTIONS（issue.create / document.create）的 requireParams 校验与
- * prisma 落库载荷，以及 listWorkflowActions 目录（GET /workflows/actions 契约：
- * 不含 execute，前端节点库与 AI 代写共用）。
+ * Workflow 产品动作注册表测试——WORKFLOW_ACTIONS（issue.create / release.*）
+ * 的 requireParams 校验与 prisma 落库载荷，以及 listWorkflowActions 目录
+ * （GET /workflows/actions 契约：不含 execute，前端节点库与 AI 代写共用）。
  * prisma 用手写假对象注入（动作执行直接走 prisma，不反向依赖模块 service）。
+ * ADR-023：document.create 动作随 document 模块退役移除，相关用例删除。
  */
 import { BadRequestException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import { listWorkflowActions, WORKFLOW_ACTIONS } from './workflow-actions';
 
-/** 手写假 prisma：仅动作执行涉及的 issue/document create */
+/** 手写假 prisma：仅动作执行涉及的 issue/release create */
 function makePrisma() {
   return {
     issue: {
       create: vi.fn().mockResolvedValue({ id: 'iss_1', title: '标题' }),
     },
-    document: {
-      create: vi.fn().mockResolvedValue({ id: 'doc_1', title: '文档' }),
+    release: {
+      create: vi.fn().mockResolvedValue({ id: 'rel_1', version: '1.2.0' }),
+      findFirst: vi.fn().mockResolvedValue(null),
     },
   };
 }
 
 describe('注册表与目录（GET /workflows/actions 单一真相）', () => {
-  it('注册表含 issue.create 与 document.create，必填参数口径正确', () => {
+  it('注册表含 issue.create 与 release.create，必填参数口径正确', () => {
     expect(Object.keys(WORKFLOW_ACTIONS)).toEqual(
-      expect.arrayContaining(['issue.create', 'document.create']),
+      expect.arrayContaining(['issue.create', 'release.create']),
     );
     expect(WORKFLOW_ACTIONS['issue.create'].requiredParams).toEqual([
       'projectId',
       'title',
     ]);
-    expect(WORKFLOW_ACTIONS['document.create'].requiredParams).toEqual([
+    expect(WORKFLOW_ACTIONS['release.create'].requiredParams).toEqual([
       'projectId',
-      'title',
-      'content',
+      'version',
     ]);
   });
 
@@ -50,6 +50,13 @@ describe('注册表与目录（GET /workflows/actions 单一真相）', () => {
     const issueCreate = actions.find((a) => a.id === 'issue.create');
     expect(issueCreate?.title).toBe('创建工单');
     expect(issueCreate?.inputHint).toHaveProperty('projectId');
+  });
+
+  it('ADR-023：document.create 已随文档模块退役移除', () => {
+    expect(WORKFLOW_ACTIONS['document.create']).toBeUndefined();
+    expect(listWorkflowActions().some((a) => a.id === 'document.create')).toBe(
+      false,
+    );
   });
 });
 
@@ -123,59 +130,38 @@ describe('issue.create execute', () => {
   });
 });
 
-describe('document.create execute', () => {
-  it('全参数：落库载荷正确（category 显式传入、authorId=workflow-action），返回 documentId', async () => {
+describe('release.create execute', () => {
+  it('全参数：落库载荷正确（status=draft 草案语义），返回 releaseId/version', async () => {
     const prisma = makePrisma();
-    const output = await WORKFLOW_ACTIONS['document.create'].execute(
+    const output = await WORKFLOW_ACTIONS['release.create'].execute(
       prisma as never,
       {
         projectId: 'proj_1',
-        title: '周报',
-        content: '正文内容',
-        category: 'report',
+        version: '1.2.0',
+        name: '迭代 12',
+        notes: '说明',
       },
     );
 
-    expect(prisma.document.create).toHaveBeenCalledWith({
+    expect(prisma.release.create).toHaveBeenCalledWith({
       data: {
         projectId: 'proj_1',
-        title: '周报',
-        content: '正文内容',
-        category: 'report',
-        authorId: 'workflow-action',
+        version: '1.2.0',
+        name: '迭代 12',
+        notes: '说明',
+        createdBy: 'workflow-action',
       },
     });
-    expect(output).toEqual({ documentId: 'doc_1', title: '文档' });
+    expect(output).toEqual({ releaseId: 'rel_1', version: '1.2.0' });
   });
 
-  it('category 缺省默认 custom', async () => {
-    const prisma = makePrisma();
-    await WORKFLOW_ACTIONS['document.create'].execute(prisma as never, {
-      projectId: 'proj_1',
-      title: '周报',
-      content: '正文',
-    });
-
-    expect(prisma.document.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ category: 'custom' }),
-    });
-  });
-
-  it('缺 content / content 为 null → BadRequestException 且不落库', async () => {
+  it('缺 version → BadRequestException 且不落库', async () => {
     const prisma = makePrisma();
     await expect(
-      WORKFLOW_ACTIONS['document.create'].execute(prisma as never, {
+      WORKFLOW_ACTIONS['release.create'].execute(prisma as never, {
         projectId: 'proj_1',
-        title: '缺正文',
       }),
-    ).rejects.toThrow(/动作 document\.create 缺少必填参数：content/);
-    await expect(
-      WORKFLOW_ACTIONS['document.create'].execute(prisma as never, {
-        projectId: 'proj_1',
-        title: '正文为 null',
-        content: null,
-      }),
-    ).rejects.toThrow(BadRequestException);
-    expect(prisma.document.create).not.toHaveBeenCalled();
+    ).rejects.toThrow(/动作 release\.create 缺少必填参数：version/);
+    expect(prisma.release.create).not.toHaveBeenCalled();
   });
 });

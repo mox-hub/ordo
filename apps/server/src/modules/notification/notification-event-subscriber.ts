@@ -41,16 +41,6 @@ export class NotificationEventSubscriber implements OnModuleInit {
       this.handleTaskDeleted.bind(this),
     );
 
-    // Document 事件（document.service 发布）
-    this.messageBus.subscribe(
-      DomainEventTypes.DocumentCreated,
-      this.handleDocumentCreated.bind(this),
-    );
-    this.messageBus.subscribe(
-      DomainEventTypes.DocumentDeleted,
-      this.handleDocumentDeleted.bind(this),
-    );
-
     // Project 事件
     this.messageBus.subscribe(
       DomainEventTypes.ProjectCreated,
@@ -307,70 +297,6 @@ export class NotificationEventSubscriber implements OnModuleInit {
     } catch (error) {
       this.logger.error(
         'Error handling task.deleted event',
-        error instanceof Error ? error.stack : String(error),
-      );
-    }
-  }
-
-  // ─── Document ───────────────────────────────────────────
-
-  private async handleDocumentCreated(payload: any) {
-    try {
-      const document = await this.prisma.document.findUnique({
-        where: { id: payload.documentId },
-        include: { project: { include: { members: true } } },
-      });
-      if (!document) return;
-
-      const userIds = (document.project?.members ?? [])
-        .filter((m) => m.userId && m.userId !== payload.authorId)
-        .map((m) => m.userId as string);
-      if (userIds.length === 0) return;
-
-      await this.notificationService.createNotificationFromEvent(
-        DomainEventTypes.DocumentCreated,
-        {
-          documentId: document.id,
-          title: document.title,
-          projectId: document.projectId,
-          projectName: document.project?.name,
-          createdBy: payload.authorId,
-        },
-        userIds,
-      );
-    } catch (error) {
-      this.logger.error(
-        'Error handling document.created event',
-        error instanceof Error ? error.stack : String(error),
-      );
-    }
-  }
-
-  private async handleDocumentDeleted(payload: any) {
-    try {
-      const document = await this.prisma.document.findUnique({
-        where: { id: payload.documentId },
-        include: { project: { include: { members: true } } },
-      });
-      if (!document) return;
-
-      const userIds = (document.project?.members ?? [])
-        .filter((m) => m.userId && m.userId !== payload.userId)
-        .map((m) => m.userId as string);
-      if (userIds.length === 0) return;
-
-      await this.notificationService.createNotificationFromEvent(
-        DomainEventTypes.DocumentDeleted,
-        {
-          documentId: document.id,
-          title: document.title,
-          projectId: document.projectId,
-        },
-        userIds,
-      );
-    } catch (error) {
-      this.logger.error(
-        'Error handling document.deleted event',
         error instanceof Error ? error.stack : String(error),
       );
     }

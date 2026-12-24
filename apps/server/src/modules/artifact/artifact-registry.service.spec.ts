@@ -1,7 +1,7 @@
 import { ArtifactRegistryService } from './artifact-registry.service';
 
 /**
- * 三源登记核单测（CAP-A-32）：upload 版本账、document 挂接幂等、execution 合并键幂等。
+ * 登记核单测（CAP-A-32）：upload 版本账、execution 合并键幂等。
  */
 function buildPrisma() {
   return {
@@ -99,81 +99,6 @@ describe('ArtifactRegistryService', () => {
         where: { id: 'art1' },
         data: expect.objectContaining({ checksum: 'sha256:11' }),
       });
-    });
-  });
-
-  describe('syncDocument', () => {
-    it('新文档且挂项目 → 创建引用行', async () => {
-      const { prisma, registry } = make();
-      prisma.artifact.findFirst.mockResolvedValue(null);
-      prisma.artifact.create.mockResolvedValue({ id: 'art-doc' });
-
-      await registry.syncDocument({
-        documentId: 'doc1',
-        title: '需求分析报告',
-        projectId: 'p1',
-      });
-
-      expect(prisma.artifact.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          projectId: 'p1',
-          kind: 'document',
-          documentId: 'doc1',
-          name: '需求分析报告',
-        }),
-      });
-    });
-
-    it('已存在 → 名称同步不裂行', async () => {
-      const { prisma, registry } = make();
-      prisma.artifact.findFirst.mockResolvedValue({
-        id: 'art-doc',
-        name: '旧标题',
-      });
-      prisma.artifact.update.mockResolvedValue({ id: 'art-doc' });
-
-      await registry.syncDocument({
-        documentId: 'doc1',
-        title: '新标题',
-        projectId: 'p1',
-      });
-
-      expect(prisma.artifact.create).not.toHaveBeenCalled();
-      expect(prisma.artifact.update).toHaveBeenCalledWith({
-        where: { id: 'art-doc' },
-        data: expect.objectContaining({ name: '新标题', isDeleted: false }),
-      });
-    });
-
-    it('未挂项目的新文档不登记（产物以项目为归属主键）', async () => {
-      const { prisma, registry } = make();
-      prisma.artifact.findFirst.mockResolvedValue(null);
-
-      const result = await registry.syncDocument({
-        documentId: 'doc1',
-        title: '未挂项目',
-        projectId: null,
-      });
-
-      expect(result).toBeNull();
-      expect(prisma.artifact.create).not.toHaveBeenCalled();
-    });
-
-    it('文档软删 → 引用行标记 isDeleted', async () => {
-      const { prisma, registry } = make();
-      prisma.artifact.findFirst.mockResolvedValue({ id: 'art-doc' });
-      prisma.artifact.update.mockResolvedValue({ id: 'art-doc' });
-
-      await registry.syncDocument({
-        documentId: 'doc1',
-        title: 't',
-        projectId: 'p1',
-        isDeleted: true,
-      });
-
-      const arg = prisma.artifact.update.mock.calls[0][0];
-      expect(arg.data.isDeleted).toBe(true);
-      expect(arg.data.deletedAt).toBeInstanceOf(Date);
     });
   });
 

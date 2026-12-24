@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/core/database/prisma.service';
-import { CliAssetScannerService } from '@/modules/cli-provider/cli-asset-scanner.service';
 
 /** cli_tool 行的授权配置：模型/思考强度覆盖，空 = 回落该 CLI 默认配置 */
 export interface MemberToolGrantConfig {
@@ -25,12 +24,13 @@ export function buildCliAssetRefKey(providerId: string, key: string): string {
 
 @Injectable()
 export class MemberToolGrantService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly assetScanner: CliAssetScannerService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  /** 列出成员的全部授权 + 可授权目录（CLI provider / 外部 MCP / 技能） */
+  /**
+   * 列出成员的全部授权 + 可授权目录（CLI provider / 外部 MCP / 技能）。
+   * ADR-023：CLI 本地资产发现（cli-provider 模块）退役，目录只含
+   * platform 来源条目；cli_tool 条目仍读存量 CliProviderConfig 表（只读）。
+   */
   async listForMember(memberId: string) {
     const member = await this.prisma.member.findUnique({
       where: { id: memberId },
@@ -53,33 +53,6 @@ export class MemberToolGrantService {
       }),
     ]);
 
-    // CLI 本地资产发现（best-effort）：作为 skill / mcp_server 目录的「CLI 来源」条目
-    const cliAssets = cliProviders.map((c) => ({
-      providerId: c.providerId,
-      enabled: c.enabled,
-      assets: this.assetScanner.listAssets(c.providerId),
-    }));
-
-    const cliSkillCatalog = cliAssets.flatMap(
-      ({ providerId, enabled, assets }) =>
-        assets.skills.map((s) => ({
-          refKey: buildCliAssetRefKey(providerId, s.key),
-          label: `${s.name} · ${providerId}`,
-          enabled,
-          source: 'cli' as const,
-          cliProviderId: providerId,
-        })),
-    );
-    const cliMcpCatalog = cliAssets.flatMap(({ providerId, enabled, assets }) =>
-      assets.mcpServers.map((m) => ({
-        refKey: buildCliAssetRefKey(providerId, m.key),
-        label: `${m.name} · ${providerId}`,
-        enabled,
-        source: 'cli' as const,
-        cliProviderId: providerId,
-      })),
-    );
-
     return {
       grants,
       catalog: {
@@ -95,7 +68,6 @@ export class MemberToolGrantService {
             enabled: true,
             source: 'platform' as const,
           })),
-          ...cliMcpCatalog,
         ],
         skill: [
           ...skills.map((s) => ({
@@ -104,7 +76,6 @@ export class MemberToolGrantService {
             enabled: true,
             source: 'platform' as const,
           })),
-          ...cliSkillCatalog,
         ],
       },
     };

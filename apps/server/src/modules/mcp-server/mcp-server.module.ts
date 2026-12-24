@@ -15,19 +15,10 @@ import { McpClientRegistry } from './mcp-client.registry';
 import { AuditModule } from '@/core/audit/audit.module';
 import { IssueModule } from '@/modules/issue/issue.module';
 import { ExecutionModule } from '@/modules/execution/execution.module';
-import { CliDispatchModule } from '@/modules/cli-dispatch/cli-dispatch.module';
-import { CliProviderModule } from '@/modules/cli-provider/cli-provider.module';
 import { SearchModule } from '@/modules/search/search.module';
 
 @Module({
-  imports: [
-    AuditModule,
-    IssueModule,
-    ExecutionModule,
-    CliDispatchModule,
-    CliProviderModule,
-    SearchModule,
-  ],
+  imports: [AuditModule, IssueModule, ExecutionModule, SearchModule],
   controllers: [McpServerController, McpServersController],
   providers: [
     McpServerService,

@@ -2,13 +2,12 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Allow, IsNumber, IsOptional, IsString } from 'class-validator';
 
 /** 后端最小实现的搜索类别（前端契约另含 milestone/acceptance，命中为空即自然分组为空） */
-export type SearchCategory = 'task' | 'bug' | 'document' | 'project';
+export type SearchCategory = 'task' | 'bug' | 'project';
 
 /** 前端契约（search-api.ts SearchResultType）全量：未实现类别命中为空而非 400 */
 const FRONTEND_CONTRACT_TYPES = [
   'task',
   'bug',
-  'document',
   'project',
   'milestone',
   'acceptance',
@@ -61,7 +60,7 @@ export class SearchHitDto {
 
   @ApiProperty({
     description: '命中类别',
-    enum: ['task', 'bug', 'document', 'project'],
+    enum: ['task', 'bug', 'project'],
   })
   type: SearchCategory;
 

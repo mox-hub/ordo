@@ -11,8 +11,8 @@ import { LoggerService } from '../../core/logger/logger.service';
 const MAX_ARRAY_SAMPLE = 5;
 /** sample 场景的字符串截断上限（比通用 500 更紧，防长 prompt/文本撑爆日志行） */
 const MAX_SAMPLE_STRING = 120;
-/** 内置静默路径前缀（轮询类高频端点） */
-const DEFAULT_QUIET_PATHS = ['/_api/runtime/dispatches'];
+/** 内置静默路径前缀（轮询类高频端点）；原唯一条目 /_api/runtime/dispatches 随 ADR-023 退役 */
+const DEFAULT_QUIET_PATHS: string[] = [];
 
 /**
  * 静默路径（前缀匹配）：轮询类高频端点的请求/响应日志降为 debug 级——

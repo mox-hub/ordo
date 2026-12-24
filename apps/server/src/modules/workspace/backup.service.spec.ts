@@ -26,6 +26,10 @@ import {
   escapeSqliteTextLiteral,
 } from './backup.service';
 
+// 真实 SQLite/文件系统用例（单例约 0.4~1.1s）：全仓并行跑测试时（turbo 多包同时跑）
+// 会超过默认 5s，呈负载型误报；与 vitest.config.ts 的 hookTimeout 同口径放宽（2026-12-24）
+vi.setConfig({ testTimeout: 30_000 });
+
 describe('WorkspaceBackupService', () => {
   let tmpRoot: string;
   let backupDir: string;

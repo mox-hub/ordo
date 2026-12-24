@@ -18,7 +18,6 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { IntegrationService } from './integration.service';
-import { LinearSyncService } from './providers/linear/linear-sync.service';
 import { CreateIntegrationConfigDto } from './dto/create-integration-config.dto';
 import { UpdateIntegrationConfigDto } from './dto/update-integration-config.dto';
 import { IntegrationQueryDto } from './dto/integration-query.dto';
@@ -35,10 +34,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 @Controller('integrations')
 @ApiBearerAuth('JWT-auth')
 export class IntegrationController {
-  constructor(
-    private readonly integrationService: IntegrationService,
-    private readonly linearSyncService: LinearSyncService,
-  ) {}
+  constructor(private readonly integrationService: IntegrationService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get integration configurations' })
@@ -145,7 +141,7 @@ export class IntegrationController {
   ) {
     // Reuse access check
     await this.integrationService.getIntegrationConfigById(id, user.id);
-    return this.linearSyncService.getSyncLogs(
+    return this.integrationService.getSyncLogs(
       id,
       limit ? parseInt(limit, 10) || 50 : 50,
       projectId,

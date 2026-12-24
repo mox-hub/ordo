@@ -17,7 +17,7 @@ export class ArtifactVersionResponseDto {
 
   @ApiProperty({
     type: String,
-    enum: ['upload', 'execution', 'document'],
+    enum: ['upload', 'execution'],
     description: '版本来源',
   })
   origin: string;
@@ -63,13 +63,6 @@ export class ArtifactVersionResponseDto {
   })
   checksum?: string | null;
 
-  @ApiPropertyOptional({
-    type: String,
-    description: '代理的 DocumentVersion ID（document）',
-    nullable: true,
-  })
-  documentVersionId?: string | null;
-
   @ApiPropertyOptional({ type: String, description: '创建人', nullable: true })
   createdBy?: string | null;
 
@@ -93,7 +86,7 @@ export class ArtifactResponseDto {
 
   @ApiProperty({
     type: String,
-    enum: ['upload', 'execution', 'document'],
+    enum: ['upload', 'execution'],
     description: '产物来源类型',
   })
   kind: string;
@@ -110,14 +103,7 @@ export class ArtifactResponseDto {
 
   @ApiPropertyOptional({
     type: String,
-    description: '引用的文档 ID（kind=document）',
-    nullable: true,
-  })
-  documentId?: string | null;
-
-  @ApiPropertyOptional({
-    type: String,
-    description: 'MIME 类型（upload；document 固定 text/markdown）',
+    description: 'MIME 类型（upload）',
     nullable: true,
   })
   mimeType?: string | null;
@@ -153,13 +139,6 @@ export class ArtifactResponseDto {
     description: '版本数（列表返回）',
   })
   versionsCount?: number;
-
-  @ApiPropertyOptional({
-    type: Object,
-    description: 'document 产物的文档摘要（仅 findOne 的 kind=document 返回）',
-    nullable: true,
-  })
-  document?: { id: string; title: string; status: string } | null;
 }
 
 export class ArtifactPageMetaDto {

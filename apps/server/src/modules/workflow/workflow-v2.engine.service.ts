@@ -26,9 +26,7 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
-import { QuickJudgeService } from '../ai-hub/quick-judge/quick-judge.service';
 import { Interval } from '@nestjs/schedule';
-import { generateText } from 'ai';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../core/database/prisma.service';
 import {
@@ -40,21 +38,27 @@ import {
   MessageBusService,
   type UnsubscribeFn,
 } from '../../core/message-bus/message-bus.service';
-import { AdapterRegistryService } from '../ai-hub/services/adapter-registry.service';
-import { UsagePricingService } from '../ai-hub/services/usage-pricing.service';
-import { CliDispatchService } from '../cli-dispatch/dispatch.service';
 import { WORKFLOW_ACTIONS } from './workflow-actions';
 import {
   evaluateV2Condition,
   interpolateV2Deep,
   interpolateV2Template,
   parseWorkflowDefinitionV2,
-  parseScalarV2,
   WorkflowV2DefinitionError,
   type V2InterpolateContext,
   type V2Node,
   type V2WorkflowDoc,
 } from './workflow.definition.v2';
+
+/**
+ * ADR-023 停用说明：llm / agent / judge 三类节点依赖的 ai-hub（adapter-registry、
+ * usage-pricing、quick-judge）与 cli-dispatch 派发链已退役。三类节点在
+ * 定义校验层（parseWorkflowDefinitionV2）直接拒绝，执行层同样抛出明确错误
+ * （防御存量运行重走）。引擎其余节点（human/condition/action/fan-out/loop/wait）
+ * 语义与 journal 账本保持不变。
+ */
+const NODE_DISABLED_MESSAGE =
+  '该节点类型已停用（ADR-023）：llm/agent/judge 节点依赖的 AI 执行通道已随派发链退役';
 
 export type V2RunStatus =
   'running' | 'suspended' | 'succeeded' | 'failed' | 'cancelled';
@@ -93,10 +97,6 @@ export class WorkflowV2EngineService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly prisma: PrismaService,
     private readonly messageBus: MessageBusService,
-    private readonly adapterRegistry: AdapterRegistryService,
-    private readonly usagePricing: UsagePricingService,
-    private readonly cliDispatch: CliDispatchService,
-    private readonly quickJudge: QuickJudgeService,
   ) {}
 
   onModuleInit() {
@@ -454,10 +454,10 @@ export class WorkflowV2EngineService implements OnModuleInit, OnModuleDestroy {
     try {
       switch (node.type) {
         case 'llm': {
-          const output = await this.runLlmNode(node, frame.ctx, runId);
-          await this.settleNode(row.id, 'succeeded', output);
-          frame.ctx.steps[node.id] = output;
-          return { kind: 'ok' };
+          // ADR-023：llm 节点已停用（定义校验层会先拒绝，此处为存量运行重走兜底）
+          throw Object.assign(new Error(NODE_DISABLED_MESSAGE), {
+            classification: 'provider_deterministic',
+          });
         }
         case 'action': {
           const action = WORKFLOW_ACTIONS[node.action];
@@ -545,7 +545,12 @@ export class WorkflowV2EngineService implements OnModuleInit, OnModuleDestroy {
           return { kind: 'suspend' };
         }
         case 'agent': {
-          return await this.execAgentNode(node, runId, row.id, frame);
+          // ADR-023：agent 节点（派发链通道）已停用（定义校验层会先拒绝，
+          // 此处为存量运行重走兜底）；既有 waiting agent 节点仍可经
+          // settleAgentNode 按执行项终态幂等结算。
+          throw Object.assign(new Error(NODE_DISABLED_MESSAGE), {
+            classification: 'provider_deterministic',
+          });
         }
         case 'fan-out': {
           return await this.execFanOutNode(node, runId, row.id, frame);
@@ -554,38 +559,11 @@ export class WorkflowV2EngineService implements OnModuleInit, OnModuleDestroy {
           return await this.execLoopNode(node, runId, row.id, frame);
         }
         case 'judge': {
-          // CAP-A-27 P2-F：System One 判断节点——毫秒级枚举判断写 steps.<id>
-          // 供后续 condition/interpolate 消费。流程控制点 fail-visible：通道
-          // 不可用/失败即节点失败（作者可用 condition+llm 自行兜底）。
-          const state = interpolateV2Template(node.state, frame.ctx);
-          const questions = node.questions.map((q) => ({
-            id: q.id,
-            type: q.type,
-            instructions: interpolateV2Template(q.instructions, frame.ctx),
-            ...(q.criteria !== undefined
-              ? {
-                  criteria: interpolateV2Deep(q.criteria, frame.ctx) as
-                    Record<string, string> | string[],
-                }
-              : {}),
-          }));
-          const result = await this.quickJudge.judge(
-            'workflow_judge',
-            state,
-            questions,
-          );
-          if (!result) {
-            throw Object.assign(
-              new Error(
-                `judge 节点 ${node.id}：判断通道不可用（未启用/失败/超时）`,
-              ),
-              { classification: 'provider_deterministic' },
-            );
-          }
-          const output = { answers: result.answers, model: result.model };
-          await this.settleNode(row.id, 'succeeded', output);
-          frame.ctx.steps[node.id] = output;
-          return { kind: 'ok' };
+          // ADR-023：judge 节点（quick-judge 通道）已停用（定义校验层会先拒绝，
+          // 此处为存量运行重走兜底）。
+          throw Object.assign(new Error(NODE_DISABLED_MESSAGE), {
+            classification: 'provider_deterministic',
+          });
         }
       }
     } catch (err) {
@@ -602,159 +580,6 @@ export class WorkflowV2EngineService implements OnModuleInit, OnModuleDestroy {
   }
 
   // ── 节点实现 ──
-
-  private async runLlmNode(
-    node: Extract<V2Node, { type: 'llm' }>,
-    ctx: V2InterpolateContext,
-    runId: string,
-  ): Promise<{ value: string }> {
-    const adapters = this.adapterRegistry.listAdapters();
-    if (adapters.length === 0) {
-      throw Object.assign(
-        new Error('没有可用的 LLM provider，请先在设置中配置并启用后重试'),
-        { classification: 'provider_deterministic' },
-      );
-    }
-    const adapter = this.adapterRegistry.getAdapter(adapters[0].provider);
-    if (!adapter) {
-      throw Object.assign(new Error('LLM 适配器不可用，请重新加载 provider'), {
-        classification: 'provider_deterministic',
-      });
-    }
-    const model = adapter.getModel() as Parameters<
-      typeof generateText
-    >[0]['model'];
-    const prompt = interpolateV2Template(node.prompt, ctx);
-    const { text, usage } = await generateText({
-      model,
-      ...(node.system
-        ? { system: interpolateV2Template(node.system, ctx) }
-        : {}),
-      ...(typeof node.temperature === 'number'
-        ? { temperature: node.temperature }
-        : {}),
-      prompt,
-    });
-    try {
-      const usageRecord = (usage ?? {}) as unknown as Record<
-        string,
-        number | undefined
-      >;
-      const promptTokens =
-        usageRecord.promptTokens ?? usageRecord.inputTokens ?? 0;
-      const completionTokens =
-        usageRecord.completionTokens ?? usageRecord.outputTokens ?? 0;
-      const estimatedCost = await this.usagePricing.estimateCostUsd({
-        modelName: adapter.getModelName(),
-        provider: adapter.getProvider(),
-        promptTokens,
-        completionTokens,
-      });
-      await this.prisma.aIUsageLog.create({
-        data: {
-          workflowRunId: runId,
-          modelName: adapter.getModelName(),
-          provider: adapter.getProvider(),
-          promptTokens,
-          completionTokens,
-          totalTokens: usage?.totalTokens ?? promptTokens + completionTokens,
-          estimatedCost,
-          responseMetadata: { kind: 'workflow-v2', nodeId: node.id },
-        },
-      });
-    } catch (err) {
-      this.logger.warn(
-        `Failed to write workflow v2 AI usage log: ${err instanceof Error ? err.message : String(err)}`,
-      );
-    }
-    return { value: text };
-  }
-
-  private async execAgentNode(
-    node: Extract<V2Node, { type: 'agent' }>,
-    runId: string,
-    rowId: string,
-    frame: CtxFrame,
-  ): Promise<ExecResult> {
-    const run = await this.prisma.aIWorkflowRun.findUnique({
-      where: { id: runId },
-      select: { issueId: true, createdBy: true },
-    });
-    const prompt = interpolateV2Template(node.prompt, frame.ctx);
-    const issueIdRaw = node.issueId
-      ? interpolateV2Template(node.issueId, frame.ctx).trim()
-      : '';
-    const issueId = issueIdRaw || run?.issueId;
-    if (!issueId) {
-      const message = `agent 节点 ${node.id} 缺关联工单（节点 issueId 与运行 issueId 均为空）`;
-      await this.settleNode(rowId, 'failed', undefined, {
-        code: 'agent_issue_missing',
-        message,
-        classification: 'provider_deterministic',
-      });
-      return {
-        kind: 'failed',
-        message,
-        classification: 'provider_deterministic',
-      };
-    }
-
-    const targetMode = node.targetMode ?? 'prompt';
-    // goal 模式（S2 通道 A 亮点）：Ordo 验收标准喂外部工具目标循环
-    const promptOverride = targetMode === 'goal' ? `/goal ${prompt}` : prompt;
-
-    try {
-      const result = await this.cliDispatch.dispatchTaskToCli(
-        issueId,
-        run?.createdBy ?? 'system',
-        {
-          providerId: node.provider,
-          promptOverride,
-        },
-      );
-      if (result.status === 'error') {
-        const message = result.error ?? 'agent 派发失败';
-        await this.settleNode(rowId, 'failed', undefined, {
-          code: 'agent_dispatch_failed',
-          message,
-          classification: 'agent_dispatch',
-        });
-        return { kind: 'failed', message, classification: 'agent_dispatch' };
-      }
-      // pending_approval 也落 waiting：审批流放行后执行完成事件会推进结算
-      await this.prisma.workflowNodeRun.update({
-        where: { id: rowId },
-        data: {
-          status: 'waiting',
-          executionRunId: result.executionRunId,
-          input: {
-            provider: node.provider,
-            targetMode,
-            promptChars: prompt.length,
-            dispatchStatus: result.status,
-          } as Prisma.InputJsonObject,
-        },
-      });
-      await this.emitEvent(runId, 'run.suspended', {
-        nodeId: node.id,
-        reason: 'agent',
-        executionRunId: result.executionRunId,
-        dispatchStatus: result.status,
-      });
-      this.logger.log(
-        `Workflow v2 run ${runId} waiting on agent execution ${result.executionRunId} (${node.provider}/${targetMode})`,
-      );
-      return { kind: 'suspend' };
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      await this.settleNode(rowId, 'failed', undefined, {
-        code: 'agent_dispatch_failed',
-        message,
-        classification: 'agent_dispatch',
-      });
-      return { kind: 'failed', message, classification: 'agent_dispatch' };
-    }
-  }
 
   private async execFanOutNode(
     node: Extract<V2Node, { type: 'fan-out' }>,

@@ -84,7 +84,7 @@ export class ArtifactController {
   @ApiStandardErrors()
   @ApiOkResponse({
     type: ArtifactResponseDto,
-    description: '产物详情（document 产物含文档摘要）',
+    description: '产物详情',
   })
   findOne(@Param('id') id: string) {
     return this.artifactService.findOne(id);
@@ -110,7 +110,7 @@ export class ArtifactController {
 
   @Get(':id/versions')
   @ApiOperation({
-    summary: 'List artifact versions (document kind proxies DocumentVersion)',
+    summary: 'List artifact versions',
   })
   @ApiParam({ name: 'id', description: 'Artifact ID' })
   @ApiStandardErrors()

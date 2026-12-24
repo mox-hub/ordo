@@ -53,17 +53,27 @@ describe('LoggingInterceptor', () => {
   });
 
   describe('静默路径降噪', () => {
-    it('轮询端点（/_api/runtime/dispatches）请求/响应日志降为 debug，不打 info', () => {
+    // 内置静默路径已随 ADR-023 清空（原唯一条目 /_api/runtime/dispatches 随派发链退役）；
+    // 降噪机制改经 LOG_QUIET_PATHS 注入样本前缀验证：运行时读取，改动即时生效。
+    const QUIET_PREFIX = '/_api/polls/summary';
+    beforeEach(() => {
+      process.env.LOG_QUIET_PATHS = QUIET_PREFIX;
+    });
+    afterEach(() => {
+      delete process.env.LOG_QUIET_PATHS;
+    });
+
+    it('轮询端点请求/响应日志降为 debug，不打 info', () => {
       const logger = buildLogger();
-      runInterceptor(logger, '/_api/runtime/dispatches?limit=50', { data: [] });
+      runInterceptor(logger, `${QUIET_PREFIX}?limit=50`, { data: [] });
 
       expect(logger.debug).toHaveBeenCalledTimes(2);
       expect(logger.log).not.toHaveBeenCalled();
     });
 
-    it('前缀匹配覆盖子路径（dispatches/summary 轻端点同样降噪）', () => {
+    it('前缀匹配覆盖子路径（子路径轻端点同样降噪）', () => {
       const logger = buildLogger();
-      runInterceptor(logger, '/_api/runtime/dispatches/summary', {
+      runInterceptor(logger, `${QUIET_PREFIX}/light`, {
         data: { active: false, pending: 0, running: 0 },
       });
 
@@ -71,19 +81,15 @@ describe('LoggingInterceptor', () => {
       expect(logger.log).not.toHaveBeenCalled();
     });
 
-    it('LOG_QUIET_PATHS 可追加静默前缀（运行时读取，改动即时生效）', () => {
-      process.env.LOG_QUIET_PATHS = '/_api/decisions/summary';
-      try {
-        const logger = buildLogger();
-        runInterceptor(logger, '/_api/decisions/summary?projectId=p1', {
-          data: {},
-        });
+    it('LOG_QUIET_PATHS 逗号分隔可追加多个静默前缀', () => {
+      process.env.LOG_QUIET_PATHS = `${QUIET_PREFIX},/_api/decisions/summary`;
+      const logger = buildLogger();
+      runInterceptor(logger, '/_api/decisions/summary?projectId=p1', {
+        data: {},
+      });
 
-        expect(logger.debug).toHaveBeenCalledTimes(2);
-        expect(logger.log).not.toHaveBeenCalled();
-      } finally {
-        delete process.env.LOG_QUIET_PATHS;
-      }
+      expect(logger.debug).toHaveBeenCalledTimes(2);
+      expect(logger.log).not.toHaveBeenCalled();
     });
 
     it('非静默路径保持 info 级别', () => {
@@ -142,33 +148,38 @@ describe('LoggingInterceptor', () => {
 
   describe('错误路径', () => {
     it('静默路径出错仍用 error 级别（不降级吞掉故障）', () => {
-      const logger = buildLogger();
-      const interceptor = new LoggingInterceptor(logger as never);
-      const request = {
-        method: 'GET',
-        url: '/_api/runtime/dispatches?limit=50',
-        ip: '127.0.0.1',
-        query: { limit: '50' },
-        get: () => 'jest-agent',
-      };
-      const context = {
-        getType: () => 'http',
-        switchToHttp: () => ({
-          getRequest: () => request,
-          getResponse: () => ({ statusCode: 200 }),
-        }),
-      } as unknown as ExecutionContext;
+      process.env.LOG_QUIET_PATHS = '/_api/polls/summary';
+      try {
+        const logger = buildLogger();
+        const interceptor = new LoggingInterceptor(logger as never);
+        const request = {
+          method: 'GET',
+          url: '/_api/polls/summary?limit=50',
+          ip: '127.0.0.1',
+          query: { limit: '50' },
+          get: () => 'jest-agent',
+        };
+        const context = {
+          getType: () => 'http',
+          switchToHttp: () => ({
+            getRequest: () => request,
+            getResponse: () => ({ statusCode: 200 }),
+          }),
+        } as unknown as ExecutionContext;
 
-      interceptor
-        .intercept(context, {
-          handle: () => throwError(() => new Error('boom')),
-        } as never)
-        .subscribe({
-          error: () => undefined,
-        });
+        interceptor
+          .intercept(context, {
+            handle: () => throwError(() => new Error('boom')),
+          } as never)
+          .subscribe({
+            error: () => undefined,
+          });
 
-      expect(logger.error).toHaveBeenCalledTimes(1);
-      expect(logger.log).not.toHaveBeenCalled();
+        expect(logger.error).toHaveBeenCalledTimes(1);
+        expect(logger.log).not.toHaveBeenCalled();
+      } finally {
+        delete process.env.LOG_QUIET_PATHS;
+      }
     });
   });
 

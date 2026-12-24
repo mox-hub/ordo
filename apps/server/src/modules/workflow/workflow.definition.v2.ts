@@ -191,6 +191,17 @@ export function isV2Definition(raw: unknown): boolean {
   );
 }
 
+/**
+ * ADR-023 停用节点：llm / agent / judge 依赖的 AI 执行通道（ai-hub adapter、
+ * quick-judge、cli-dispatch 派发链）已退役。类型仍在 NODE_TYPES 词表中
+ * （旧定义可解析识别），但定义校验阶段直接拒绝并给出明确指引。
+ */
+const DISABLED_NODE_TYPES: ReadonlySet<string> = new Set([
+  'llm',
+  'agent',
+  'judge',
+]);
+
 /** 编译期校验 v2 文法（结构性错误一律抛 WorkflowV2DefinitionError） */
 export function parseWorkflowDefinitionV2(raw: unknown): V2WorkflowDoc {
   const doc = raw as V2WorkflowDoc;
@@ -249,6 +260,11 @@ function validateNode(
   if (SUSPENDING_TYPES.has(node.type) && !allowSuspend) {
     throw new WorkflowV2DefinitionError(
       `节点 ${node.id}（${node.type}）不允许嵌套在 fan-out/loop 子树内（v2.1 挂起仅在顺序链发生）`,
+    );
+  }
+  if (DISABLED_NODE_TYPES.has(node.type)) {
+    throw new WorkflowV2DefinitionError(
+      `节点 ${node.id}（${node.type}）已停用（ADR-023）：${node.type} 节点依赖的 AI 执行通道已随派发链退役，请改用 human/condition/action 等保留节点重排流程`,
     );
   }
   const childSuspend = allowSuspend;

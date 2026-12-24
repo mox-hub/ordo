@@ -14,13 +14,13 @@ import { CreateExternalIssueLinkDto } from './dto/create-external-issue-link.dto
 import { ExternalIssueQueryDto } from './dto/external-issue-query.dto';
 
 /**
- * 服务端 Provider 限定列表（与前端枚举保持一致）
+ * 服务端 Provider 限定列表（与前端枚举保持一致）。
+ * ADR-023：linear 随 Linear provider 退役移除（存量配置行保留为只读遗留数据）。
  */
 const ALLOWED_PROVIDERS = new Set([
   'github',
   'gitlab',
   'jira',
-  'linear',
   'slack',
   'discord',
   'notion',
@@ -160,7 +160,7 @@ export class IntegrationService {
    * - 配置不存在 → NotFoundException
    * - project scope 且项目不存在/无成员资格 → NotFoundException / ForbiddenException
    * - global scope → 对所有已认证用户可见（既定语义：global 配置为 workspace 级共享）
-   * github/linear controller 均应调用本方法，禁止各自实现访问校验。
+   * github controller 与本控制器均应调用本方法，禁止各自实现访问校验。
    * @returns 校验通过的 IntegrationConfig（供调用方复用，避免二次查询）
    */
   async assertIntegrationAccess(
@@ -367,6 +367,18 @@ export class IntegrationService {
     return this.prisma.externalIssueLink.findMany({
       where,
       orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  /**
+   * 同步日志查询（原经 LinearSyncService.getSyncLogs 代理，ADR-023 后收口为
+   * 通用实现）：直读通用 IntegrationSyncLog 表，GitHub 等保留 provider 共用。
+   */
+  async getSyncLogs(integrationId: string, limit = 50, projectId?: string) {
+    return this.prisma.integrationSyncLog.findMany({
+      where: { integrationId, ...(projectId ? { projectId } : {}) },
+      orderBy: { createdAt: 'desc' },
+      take: Math.min(limit, 200),
     });
   }
 }

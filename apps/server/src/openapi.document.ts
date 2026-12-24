@@ -61,27 +61,15 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
       },
       'JWT-auth',
     )
-    .addApiKey(
-      {
-        type: 'apiKey',
-        in: 'header',
-        name: 'x-runtime-session-token',
-        description:
-          'Runtime session token, and include x-runtime-session-id header together',
-      },
-      'RuntimeSession',
-    )
     .addTag('Auth', 'Authentication endpoints')
     .addTag('Users', 'User management endpoints')
     .addTag('Projects', 'Project management endpoints')
     .addTag('Tasks', 'Task management endpoints')
     .addTag('Iterations', 'Iteration management endpoints')
     .addTag('Metadata', 'Metadata management endpoints')
-    .addTag('AI Hub', 'AI Hub endpoints')
     .addTag('Integration', 'Integration management endpoints')
     .addTag('Notification', 'Notification endpoints')
     .addTag('OAuth2', 'OAuth2 authentication endpoints')
-    .addTag('Runtime', 'Local runtime integration endpoints')
     .build();
 
   return SwaggerModule.createDocument(app, config);

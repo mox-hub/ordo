@@ -82,31 +82,6 @@ export type I18nTranslations = {
             "CREATE_BRANCH_FAILED": string;
             "DELETE_BRANCH_FAILED": string;
         };
-        "terminal": {
-            "SESSION_NOT_FOUND": string;
-            "SESSION_CREATE_FAILED": string;
-            "SESSION_DELETE_FAILED": string;
-            "COMMAND_FAILED": string;
-            "TIMEOUT": string;
-        };
-        "ai": {
-            "PROVIDER_NOT_FOUND": string;
-            "PROVIDER_CONFIG_ERROR": string;
-            "REQUEST_FAILED": string;
-            "RESPONSE_ERROR": string;
-            "MODEL_NOT_FOUND": string;
-            "WORKFLOW_NOT_FOUND": string;
-            "WORKFLOW_FAILED": string;
-        };
-        "plugin": {
-            "NOT_FOUND": string;
-            "ALREADY_INSTALLED": string;
-            "INSTALL_FAILED": string;
-            "UNINSTALL_FAILED": string;
-            "ENABLE_FAILED": string;
-            "DISABLE_FAILED": string;
-            "CONFLICT": string;
-        };
         "validation": {
             "REQUIRED": string;
             "MIN_LENGTH": string;

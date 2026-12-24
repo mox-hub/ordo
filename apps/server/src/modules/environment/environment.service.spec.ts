@@ -1,9 +1,10 @@
 /**
- * EnvironmentService 单测（2026-10-03 引导改版切片，GAP-T-65）。
+ * EnvironmentService 单测（ADR-023 退役 AI CLI 探测后代役重写）。
  *
- * 覆盖：node/git spawn `--version` 探测（成功/非零退出/超时）、AI CLI 复用
- * cli-provider detectAll 的结果映射、探测链故障整批诚实降级（不阻塞 node/git）。
+ * 覆盖：node/git spawn `--version` 探测（成功/非零退出/spawn 抛错/超时）。
  * child_process 全 mock 防真拉进程（daemon-ops.service.spec 同解）。
+ * 原 AI CLI detectAll 映射/整批降级/一键代装用例随 cli-provider 与
+ * CAP-A-30 退役删除。
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventEmitter } from 'events';
@@ -17,11 +18,9 @@ type SpawnBehavior = {
 };
 
 const spawnMock = vi.fn();
-const spawnSyncMock = vi.fn(() => ({ status: 0 }));
 
 vi.mock('child_process', () => ({
   spawn: (...args: unknown[]) => spawnMock(...(args as [])),
-  spawnSync: (...args: unknown[]) => spawnSyncMock(...(args as [])),
 }));
 
 import { EnvironmentService } from './environment.service';
@@ -52,55 +51,21 @@ function mockSpawnWith(behavior: Record<string, SpawnBehavior>) {
   });
 }
 
-/** CliProviderService 只用到 detectAll——直给 duck-type 桩，不走 DI 容器 */
-function makeService(detectAll: ReturnType<typeof vi.fn>): EnvironmentService {
-  const installService = {
-    listInstallable: () => ['claude-code', 'codex', 'opencode'],
-  } as never;
-  return new EnvironmentService({ detectAll } as never, installService);
-}
-
 beforeEach(() => {
   spawnMock.mockReset();
 });
 
 describe('EnvironmentService（本地基础环境检测）', () => {
-  it('node/git 探测可用并透出版本；AI CLI 映射 detectAll 结果', async () => {
+  it('node/git 探测可用并透出版本', async () => {
     mockSpawnWith({
       node: { code: 0, stdout: 'v22.14.0\n' },
       git: { code: 0, stdout: 'git version 2.47.0' },
     });
-    const detectAll = vi.fn().mockResolvedValue([
-      {
-        providerId: 'claude-code',
-        available: true,
-        version: '1.0.9',
-        error: undefined,
-      },
-      {
-        providerId: 'codex',
-        available: false,
-        version: undefined,
-        error: 'Command not found',
-      },
-      {
-        providerId: 'zcode',
-        available: true,
-        version: '0.7.14',
-        error: undefined,
-      },
-      {
-        providerId: 'opencode',
-        available: false,
-        version: undefined,
-        error: null,
-      },
-    ]);
-    const service = makeService(detectAll);
+    const service = new EnvironmentService();
 
     const report = await service.check();
 
-    expect(report.tools).toHaveLength(6);
+    expect(report.tools).toHaveLength(2);
     expect(report.tools[0]).toEqual({
       key: 'node',
       installed: true,
@@ -113,19 +78,7 @@ describe('EnvironmentService（本地基础环境检测）', () => {
       version: 'git version 2.47.0',
       error: null,
     });
-    expect(report.tools[2]).toEqual({
-      key: 'claude-code',
-      installed: true,
-      version: '1.0.9',
-      error: null,
-    });
-    expect(report.tools[3]).toMatchObject({ key: 'codex', installed: false });
     expect(report.checkedAt).toBeTruthy();
-    expect(report.installableTools).toEqual([
-      'claude-code',
-      'codex',
-      'opencode',
-    ]);
   });
 
   it('命令非零退出（未安装/不可执行）→ installed=false 带 error', async () => {
@@ -133,8 +86,7 @@ describe('EnvironmentService（本地基础环境检测）', () => {
       node: { code: 0, stdout: 'v22.14.0' },
       git: { code: 1, stderr: 'git: command not found' },
     });
-    const detectAll = vi.fn().mockResolvedValue([]);
-    const service = makeService(detectAll);
+    const service = new EnvironmentService();
 
     const report = await service.check();
 
@@ -152,8 +104,7 @@ describe('EnvironmentService（本地基础环境检测）', () => {
       node: { error: new Error('spawn node ENOENT') },
       git: { code: 0, stdout: 'git version 2.47.0' },
     });
-    const detectAll = vi.fn().mockResolvedValue([]);
-    const service = makeService(detectAll);
+    const service = new EnvironmentService();
 
     const report = await service.check();
 
@@ -170,8 +121,7 @@ describe('EnvironmentService（本地基础环境检测）', () => {
         node: { hang: true },
         git: { code: 0, stdout: 'git version 2.47.0' },
       });
-      const detectAll = vi.fn().mockResolvedValue([]);
-      const service = makeService(detectAll);
+      const service = new EnvironmentService();
 
       const pending = service.check();
       const assertion = expect(pending).resolves.toMatchObject({
@@ -190,30 +140,5 @@ describe('EnvironmentService（本地基础环境检测）', () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it('AI CLI 探测链故障：四个 CLI 整批诚实降级，node/git 结果不受阻塞', async () => {
-    mockSpawnWith({
-      node: { code: 0, stdout: 'v22.14.0' },
-      git: { code: 0, stdout: 'git version 2.47.0' },
-    });
-    const detectAll = vi.fn().mockRejectedValue(new Error('db down'));
-    const service = makeService(detectAll);
-
-    const report = await service.check();
-
-    const aiTools = report.tools.filter(
-      (tool) => !['node', 'git'].includes(tool.key),
-    );
-    expect(aiTools).toHaveLength(4);
-    for (const tool of aiTools) {
-      expect(tool).toMatchObject({
-        installed: false,
-        error: 'Detection unavailable',
-      });
-    }
-    expect(report.tools.find((tool) => tool.key === 'node')?.installed).toBe(
-      true,
-    );
   });
 });

@@ -4,7 +4,7 @@
  * fixture 红线：临时目录建**真 git 仓库**（git init + 初始 commit），
  * 不 spawn 任何 CLI/LLM——git 命令本身即被测对象。
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -14,6 +14,10 @@ import {
   compareGitVersion,
   parseDiffStatSummary,
 } from './execution-worktree.service';
+
+// 真实 git 仓库用例（单例约 0.5~1.3s）：全仓并行跑测试时（turbo 多包同时跑）会超过
+// 默认 5s，呈负载型误报；与 vitest.config.ts 的 hookTimeout 同口径放宽（2026-12-24）
+vi.setConfig({ testTimeout: 30_000 });
 
 let repoRoot: string;
 let service: ExecutionWorktreeService;

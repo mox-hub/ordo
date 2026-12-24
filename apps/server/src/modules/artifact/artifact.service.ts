@@ -21,7 +21,6 @@ export class ArtifactService {
       issueId,
       executionId,
       kind,
-      documentId,
       mime,
       q,
       page = 1,
@@ -31,7 +30,6 @@ export class ArtifactService {
     const where: any = { isDeleted: false };
     if (projectId) where.projectId = projectId;
     if (issueId) where.issueId = issueId;
-    if (documentId) where.documentId = documentId;
     if (kind && kind !== 'all') where.kind = kind;
     if (mime) where.mimeType = { startsWith: mime };
     if (q) where.name = { contains: q };
@@ -48,12 +46,10 @@ export class ArtifactService {
       this.prisma.artifact.count({ where }),
     ]);
 
-    const data = await this.enrichDocumentRows(
-      rows.map(({ _count, ...row }) => ({
-        ...row,
-        versionsCount: _count.versions,
-      })),
-    );
+    const data = rows.map(({ _count, ...row }) => ({
+      ...row,
+      versionsCount: _count.versions,
+    }));
 
     return {
       data,
@@ -74,21 +70,15 @@ export class ArtifactService {
     if (!artifact || artifact.isDeleted) {
       throw new NotFoundException(`Artifact not found: ${id}`);
     }
-    const [enriched] = await this.enrichDocumentRows([
-      {
-        ...artifact,
-        versionsCount: artifact._count.versions,
-      } as any,
-    ]);
-    delete enriched.versionsCount;
-    return enriched;
+    const { _count: _versionsCount, ...row } = artifact;
+    return row;
   }
 
   async update(id: string, dto: UpdateArtifactDto) {
     const artifact = await this.getExisting(id);
     if (dto.issueId !== undefined && artifact.kind !== 'upload') {
       throw new BadRequestException(
-        '仅 upload 产物可改挂工单（execution/document 归属随来源）',
+        '仅 upload 产物可改挂工单（execution 归属随来源）',
       );
     }
     return this.prisma.artifact.update({
@@ -114,32 +104,9 @@ export class ArtifactService {
     return { id, deleted: true };
   }
 
-  /** 版本账：upload/execution 读 ArtifactVersion；document 代理 DocumentVersion 不复制数据 */
+  /** 版本账：upload/execution 均读 ArtifactVersion */
   async listVersions(id: string) {
-    const artifact = await this.getExisting(id);
-
-    if (artifact.kind === 'document' && artifact.documentId) {
-      const docVersions = await this.prisma.documentVersion.findMany({
-        where: { documentId: artifact.documentId },
-        orderBy: { createdAt: 'asc' },
-      });
-      return docVersions.map((dv, index) => ({
-        id: `docver:${dv.id}`,
-        artifactId: id,
-        version: index + 1,
-        origin: 'document' as const,
-        storagePath: null,
-        executionId: null,
-        commitSha: null,
-        diffStat: null,
-        sizeBytes: null,
-        checksum: null,
-        documentVersionId: dv.id,
-        createdBy: dv.createdBy,
-        createdAt: dv.createdAt,
-      }));
-    }
-
+    await this.getExisting(id);
     const versions = await this.prisma.artifactVersion.findMany({
       where: { artifactId: id },
       orderBy: { version: 'asc' },
@@ -152,7 +119,7 @@ export class ArtifactService {
     const artifact = await this.getExisting(id);
     if (artifact.kind !== 'upload') {
       throw new BadRequestException(
-        `kind=${artifact.kind} 的产物无受管文件本体（document 走文档链路，execution 批二提供源文件读取）`,
+        `kind=${artifact.kind} 的产物无受管文件本体（execution 产物经 source 接口读执行现场）`,
       );
     }
     const target = version
@@ -178,27 +145,5 @@ export class ArtifactService {
       throw new NotFoundException(`Artifact not found: ${id}`);
     }
     return artifact;
-  }
-
-  /** document 产物行用文档现值（标题）充实，改名即反映 */
-  private async enrichDocumentRows<
-    T extends { kind: string; documentId?: string | null },
-  >(rows: T[]): Promise<T[]> {
-    const docIds = rows
-      .filter((r) => r.kind === 'document' && r.documentId)
-      .map((r) => r.documentId as string);
-    if (docIds.length === 0) {
-      return rows.map((r) => ({ ...r, document: null }));
-    }
-    const docs = await this.prisma.document.findMany({
-      where: { id: { in: docIds } },
-      select: { id: true, title: true, status: true },
-    });
-    const docMap = new Map(docs.map((d) => [d.id, d]));
-    return rows.map((r) =>
-      r.kind === 'document' && r.documentId
-        ? { ...r, document: docMap.get(r.documentId) ?? null }
-        : { ...r, document: null },
-    );
   }
 }
