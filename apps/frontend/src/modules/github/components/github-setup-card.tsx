@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { TextField } from '@/components/aui/text-field';
 import { Badge } from '@/components/aui/badge';
 import { Github, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Spinner } from '@/components/aui/spinner';
@@ -56,17 +55,17 @@ export function GithubSetupCard({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="pat-token" className="text-xs">
+          <label htmlFor="pat-token" className="text-xs">
             GitHub PAT（仅测试，不保存）
-          </Label>
+          </label>
           <div className="flex gap-2">
-            <Input
+            <TextField
               id="pat-token"
               type="password"
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-              className="h-9 text-sm font-mono"
+              size="lg" inputClassName="font-mono"
             />
             <Button
               onClick={testInline}
@@ -104,7 +103,7 @@ export function GithubSetupCard({
 
         <div className="space-y-2 border-t pt-4">
           <div className="flex items-center justify-between">
-            <Label className="text-xs">已存配置</Label>
+            <label className="text-xs">已存配置</label>
             <Badge tone="neutral" className="font-mono text-3xs">
               ID: {integrationId.slice(-6)}
             </Badge>

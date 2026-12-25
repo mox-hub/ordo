@@ -6,9 +6,9 @@
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
-import { SelectField } from '@/components/ui/select-field';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { Select } from '@/components/aui/select';
+import { TextField } from '@/components/aui/text-field';
+import { TextArea } from '@/components/aui/text-area';
 import { FormDialog } from '@/components/semantic/form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useAllTasks } from '@/modules/issue/hooks/use-project-tasks';
@@ -86,14 +86,13 @@ export function AcceptanceFormDialog({
               <FormItem>
                 <FormLabel>{t('acceptance.form.task')}</FormLabel>
                 <FormControl>
-                  <SelectField value={field.value} onChange={field.onChange} className="w-full">
-                    <option value="">{t('acceptance.form.taskPlaceholder')}</option>
-                    {availableTasks.map((task) => (
-                      <option key={task.id} value={task.id}>
-                        {task.title}
-                      </option>
-                    ))}
-                  </SelectField>
+                  <Select
+                    value={field.value || null}
+                    onChange={field.onChange}
+                    className="w-full"
+                    placeholder={t('acceptance.form.taskPlaceholder')}
+                    options={availableTasks.map((task) => ({ value: task.id, label: task.title }))}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -106,15 +105,17 @@ export function AcceptanceFormDialog({
               <FormItem>
                 <FormLabel>{t('acceptance.form.completionType')}</FormLabel>
                 <FormControl>
-                  <SelectField value={field.value} onChange={field.onChange} className="w-full">
-                    {COMPLETION_TYPES.map((ty) => (
-                      <option key={ty} value={ty}>
-                        {ty === 'auto'
-                          ? t('acceptance.form.completionTypeHint')
-                          : t(`acceptance.completionType.${ty}`)}
-                      </option>
-                    ))}
-                  </SelectField>
+                  <Select
+                    value={field.value}
+                    onChange={field.onChange}
+                    className="w-full"
+                    options={COMPLETION_TYPES.map((ty) => ({
+                      value: ty,
+                      label: ty === 'auto'
+                        ? t('acceptance.form.completionTypeHint')
+                        : t(`acceptance.completionType.${ty}`),
+                    }))}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -127,7 +128,7 @@ export function AcceptanceFormDialog({
               <FormItem>
                 <FormLabel>{t('acceptance.form.name')}</FormLabel>
                 <FormControl>
-                  <Input {...field} value={field.value ?? ''} />
+                  <TextField {...field} value={field.value ?? ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -140,10 +141,10 @@ export function AcceptanceFormDialog({
               <FormItem>
                 <FormLabel>{t('acceptance.form.description')}</FormLabel>
                 <FormControl>
-                  <Textarea
+                  <TextArea
                     {...field}
                     value={field.value ?? ''}
-                    className="min-h-20"
+                    inputClassName="min-h-20"
                   />
                 </FormControl>
                 <FormMessage />

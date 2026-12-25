@@ -16,8 +16,9 @@ vi.mock('@/shared/components/favorite-toggle', () => ({
   FavoriteToggle: () => <span data-testid="favorite-toggle" />,
 }));
 
-// Switch 底为 base-ui，jsdom 交互不便；替成语义等价的受控 checkbox
-vi.mock('@/components/ui/switch', () => ({
+// Switch 替身（批 3 迁 aui 后路径同步）：aui Switch 底为原生 input[type=checkbox][role=switch]，
+// jsdom 可直接交互，保留语义等价替身防断言漂移
+vi.mock('@/components/aui/switch', () => ({
   Switch: ({
     checked,
     disabled,

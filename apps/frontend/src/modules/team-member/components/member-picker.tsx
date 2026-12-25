@@ -1,5 +1,5 @@
 import { useRef, useState, useMemo } from 'react';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { MemberAvatar } from './member-avatar';

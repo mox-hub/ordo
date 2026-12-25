@@ -5,10 +5,7 @@ import { FolderOpen, FileSearch, GitCompareArrows, Sparkles } from 'lucide-react
 import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Badge } from '@/components/aui/badge';
 import { Button, buttonCss } from '@/components/aui/button';
-import {
-  SelectField,
-  SelectFieldOption,
-} from '@/components/ui/select-field';
+import { Select } from '@/components/aui/select';
 import { EmptyState } from '@/shared/components/empty-state';
 import { cn } from '@/lib/utils';
 import type {
@@ -225,24 +222,27 @@ export function ContractBindingsPanel({
                       {t('contract.action.seed')}
                     </Button>
                   )}
-                  <SelectField
-                    value={binding.syncMode}
-                    onChange={(event) =>
-                      setSyncMode.mutate({
-                        fileType: binding.fileType,
-                        syncMode: event.target.value,
-                      })
-                    }
-                    className="h-7 w-24 text-xs"
+                  {/* AI 协议标记挂容器（aui Select 封闭 props 不透传 data-ai-*） */}
+                  <div
                     data-ai-action={`contract.bindings-panel.sync-mode.${binding.fileType}.change`}
                     data-ai-role="select"
                   >
-                    {SYNC_MODES.map((mode) => (
-                      <SelectFieldOption key={mode} value={mode}>
-                        {t(`contract.syncMode.${mode}`)}
-                      </SelectFieldOption>
-                    ))}
-                  </SelectField>
+                    <Select
+                      value={binding.syncMode}
+                      onChange={(syncMode) =>
+                        setSyncMode.mutate({
+                          fileType: binding.fileType,
+                          syncMode,
+                        })
+                      }
+                      size="sm"
+                      className="w-24"
+                      options={SYNC_MODES.map((mode) => ({
+                        value: mode,
+                        label: t(`contract.syncMode.${mode}`),
+                      }))}
+                    />
+                  </div>
                 </div>
               </div>
             );

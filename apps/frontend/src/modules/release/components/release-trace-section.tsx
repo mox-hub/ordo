@@ -22,7 +22,7 @@ import { api } from '@/infrastructure/api-client';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Checkbox } from '@/components/aui/checkbox';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ScrollArea } from '@/components/aui/scroll-area';
 import { Skeleton } from '@/components/aui/skeleton';
@@ -448,19 +448,19 @@ function ScopeEditor({
           </p>
         ) : (
           tasks.map((task) => (
-            <label
+            <div
               key={task.id}
               className="flex cursor-pointer items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-accent/10"
             >
               <Checkbox
                 checked={selected.has(task.id)}
-                onCheckedChange={() => toggle(task.id)}
+                onChange={() => toggle(task.id)}
+                label={<span className="min-w-0 flex-1 truncate text-sm">{task.title}</span>}
               />
-              <span className="min-w-0 flex-1 truncate text-sm">{task.title}</span>
               <span className="shrink-0 text-xs text-muted-foreground">
                 {statusNameOf(task.status)}
               </span>
-            </label>
+            </div>
           ))
         )}
       </ScrollArea>

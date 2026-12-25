@@ -20,8 +20,8 @@ import { Spinner } from '@/components/aui/spinner';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { FormField } from '@/components/aui/form-field';
+import { TextField as Input } from '@/components/aui/text-field';
 import { PathInput } from '@/components/semantic/path-input';
 import { Progress } from '@/components/aui/o-progress';
 import { ScrollArea } from '@/components/aui/scroll-area';
@@ -312,24 +312,16 @@ function NewWorkspaceContent() {
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <Field>
-                        <FieldLabel htmlFor="workspace-name">
-                          {t('workspace.nameLabel', '工作区名称')}
-                        </FieldLabel>
-                        <FieldContent>
-                          <Input
-                            id="workspace-name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder={t('workspace.namePlaceholder', '如：公司A / 个人项目')}
-                            maxLength={40}
-                            autoFocus
-                          />
-                          <FieldDescription>
-                            {t('workspace.nameHint', '1-40 个字符')}
-                          </FieldDescription>
-                        </FieldContent>
-                      </Field>
+                      <FormField label={t('workspace.nameLabel', '工作区名称')} hint={t('workspace.nameHint', '1-40 个字符')}>
+                        <Input
+                          id="workspace-name"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder={t('workspace.namePlaceholder', '如：公司A / 个人项目')}
+                          maxLength={40}
+                          autoFocus
+                        />
+                      </FormField>
                     </CardContent>
                   </Card>
                 ) : step === 1 ? (
@@ -344,36 +336,26 @@ function NewWorkspaceContent() {
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <Field>
-                        <FieldLabel htmlFor="workspace-path">
-                          {t('workspace.pathLabel', '数据目录（绝对路径）')}
-                        </FieldLabel>
-                        <FieldContent>
-                          {/* 无项目域 validate/create 端点（admin 建工作区在提交时自建子目录）——仅选择器+手输+页面自身绝对路径校验 */}
-                          <PathInput
-                            id="workspace-path"
-                            value={pathInput}
-                            onChange={setPathInput}
-                            placeholder={t('workspace.pathPlaceholder', '如：D:\\ordo-workspaces\\company-a')}
-                            inputClassName="font-mono text-xs"
-                          />
-                          {pathInput && !pathValid ? (
-                            <p className="text-2xs text-accent-red">
-                              {t(
-                                'workspace.pathInvalid',
-                                '请输入绝对路径（如 C:\\dir 或 /home/user/dir）',
-                              )}
-                            </p>
-                          ) : (
-                            <FieldDescription>
-                              {t(
-                                'workspace.pathHint',
-                                '目录须为空或不存在；系统将创建 data/uploads/logs 子目录并复制模板数据库。',
-                              )}
-                            </FieldDescription>
-                          )}
-                        </FieldContent>
-                      </Field>
+                      <FormField
+                        label={t('workspace.pathLabel', '数据目录（绝对路径）')}
+                        hint={t(
+                          'workspace.pathHint',
+                          '目录须为空或不存在；系统将创建 data/uploads/logs 子目录并复制模板数据库。',
+                        )}
+                        error={pathInput && !pathValid ? t(
+                          'workspace.pathInvalid',
+                          '请输入绝对路径（如 C:\\dir 或 /home/user/dir）',
+                        ) : undefined}
+                      >
+                        {/* 无项目域 validate/create 端点（admin 建工作区在提交时自建子目录）——仅选择器+手输+页面自身绝对路径校验 */}
+                        <PathInput
+                          id="workspace-path"
+                          value={pathInput}
+                          onChange={setPathInput}
+                          placeholder={t('workspace.pathPlaceholder', '如：D:\\ordo-workspaces\\company-a')}
+                          inputClassName="font-mono text-xs"
+                        />
+                      </FormField>
                     </CardContent>
                   </Card>
                 ) : (

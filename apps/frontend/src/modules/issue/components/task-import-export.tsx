@@ -8,8 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { TextField } from '@/components/aui/text-field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useImportTasks, useExportTasks } from '../hooks/use-project-tasks';
 import { useTranslation } from 'react-i18next';
@@ -206,13 +205,13 @@ export function ImportModal({
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="task-import-file">CSV File</Label>
-            <Input
+            <label htmlFor="task-import-file">CSV File</label>
+            <TextField
               id="task-import-file"
               type="file"
               accept=".csv"
               onChange={handleFileChange}
-              className="w-full rounded-md border border-dashed border-border bg-background px-3 py-2 text-sm text-foreground"
+              inputClassName="w-full rounded-md border border-dashed border-border bg-background px-3 py-2 text-sm text-foreground"
             />
           </div>
 

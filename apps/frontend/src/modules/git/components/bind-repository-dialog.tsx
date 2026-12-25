@@ -10,15 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select, type SelectOption } from '@/components/aui/select';
 import { gitApi } from '../api/git-api';
 import { PathInput } from '@/components/semantic/path-input';
 import { GitBranch, Link2 } from 'lucide-react';
@@ -39,26 +33,19 @@ interface BindRepositoryForm {
   role: 'primary' | 'secondary' | 'mirror';
 }
 
-/**
- * Select 的 label 映射（`SelectItem` 展示内容与 Root 的 `items` 共用同一份）：
- * base-ui 必须经 Root 的 `items` 才能把 value 显示成名称，否则 trigger 显示原始 value。
- */
-const PROVIDER_ITEMS = [
+/** aui Select 的 options（value ↔ 名称映射直接由 options 承担） */
+const PROVIDER_OPTIONS: SelectOption[] = [
   { value: 'github', label: 'GitHub' },
   { value: 'gitlab', label: 'GitLab' },
   { value: 'bitbucket', label: 'Bitbucket' },
   { value: 'local', label: 'Local Repository' },
 ];
 
-const REPOSITORY_ROLE_ITEMS = [
+const REPOSITORY_ROLE_OPTIONS: SelectOption[] = [
   {
     value: 'primary',
-    label: (
-      <div className="flex items-center gap-2">
-        <GitBranch className="h-4 w-4" />
-        Primary - Main development repository
-      </div>
-    ),
+    label: 'Primary - Main development repository',
+    icon: <GitBranch className="h-4 w-4" />,
   },
   { value: 'secondary', label: 'Secondary - Feature/backup repository' },
   { value: 'mirror', label: 'Mirror - Read-only sync' },
@@ -134,7 +121,7 @@ export function BindRepositoryDialog({
                 <FormItem>
                   <FormLabel>Repository Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="my-project" {...field} />
+                    <TextField placeholder="my-project" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -149,7 +136,7 @@ export function BindRepositoryDialog({
                 <FormItem>
                   <FormLabel>Remote URL</FormLabel>
                   <FormControl>
-                    <Input
+                    <TextField
                       placeholder="https://github.com/user/repo.git"
                       {...field}
                     />
@@ -165,24 +152,14 @@ export function BindRepositoryDialog({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Provider</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                    items={PROVIDER_ITEMS}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select provider" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {PROVIDER_ITEMS.map((item) => (
-                        <SelectItem key={item.value} value={item.value}>
-                          {item.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <Select
+                      value={field.value}
+                      onChange={field.onChange}
+                      options={PROVIDER_OPTIONS}
+                      placeholder="Select provider"
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -219,24 +196,14 @@ export function BindRepositoryDialog({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Role</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                    items={REPOSITORY_ROLE_ITEMS}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select role" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {REPOSITORY_ROLE_ITEMS.map((item) => (
-                        <SelectItem key={item.value} value={item.value}>
-                          {item.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <Select
+                      value={field.value}
+                      onChange={field.onChange}
+                      options={REPOSITORY_ROLE_OPTIONS}
+                      placeholder="Select role"
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/aui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { toast } from '@/components/aui/toaster';
 import { updateTeam } from '../api/team-member-api';
 import type { Team } from '../types';

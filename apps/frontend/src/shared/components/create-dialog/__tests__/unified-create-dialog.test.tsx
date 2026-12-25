@@ -8,7 +8,23 @@
  * i18n t() 直通返回 key，断言走 unifiedCreate.* 键名。
  */
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeAll, describe, it, expect, vi, beforeEach } from 'vitest';
+
+// aui text-area（pointer: coarse 探测）在 jsdom 下需要 matchMedia stub
+beforeAll(() => {
+  if (!window.matchMedia) {
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+  }
+});
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { UnifiedCreateDialog } from '../unified-create-dialog';
 

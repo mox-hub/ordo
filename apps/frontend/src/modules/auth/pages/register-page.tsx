@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/aui/button';
 import { Spinner } from '@/components/aui/spinner';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { toast } from '@/components/aui/toaster';
 import { authApi, type RegisterInvitePreview } from '../api/auth-api';
 import { AuthVisualCard } from '../components/auth-visual-card';
@@ -98,23 +98,23 @@ export function RegisterPage() {
         )}
 
         <div className="space-y-2.5">
-          <Input
+          <TextField
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
             required
             autoComplete="email"
-            className="h-9.5 text-sm"
+            size="lg"
           />
-          <Input
+          <TextField
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             placeholder="姓名（可选）"
             autoComplete="name"
-            className="h-9.5 text-sm"
+            size="lg"
           />
-          <Input
+          <TextField
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -122,16 +122,16 @@ export function RegisterPage() {
             required
             minLength={8}
             autoComplete="new-password"
-            className="h-9.5 text-sm"
+            size="lg"
           />
-          <Input
+          <TextField
             type="password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             placeholder="确认密码"
             required
             autoComplete="new-password"
-            className="h-9.5 text-sm"
+            size="lg"
           />
         </div>
 

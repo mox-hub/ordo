@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { Alert, AlertTitle, AlertDescription } from '@/components/aui/o-alert';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 
@@ -48,10 +48,10 @@ export function GeneratedPasswordDialog({
             </p>
           ) : null}
           <div className="flex gap-2">
-            <Input
+            <TextField
               readOnly
               value={password}
-              className="font-mono"
+              inputClassName="font-mono"
               onFocus={(e) => e.target.select()}
             />
             <Button

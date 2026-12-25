@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { TextField as Input } from '@/components/aui/text-field';
+import { Checkbox } from '@/components/aui/checkbox';
 import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form';
-import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
+import { Select } from '@/components/aui/select';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SettingsHeader } from '@/components/semantic/settings-header';
 import { StickySaveBar } from '@/components/semantic/sticky-save-bar';
@@ -281,39 +280,37 @@ export function GitSettingsSection() {
                     control={gitForm.control}
                     name="defaultProvider"
                     render={({ field }) => (
-                      <Field>
-                        <FieldLabel htmlFor="defaultProvider">{t('settings.gitProvider')}</FieldLabel>
-                        <FieldContent>
-                          <SelectField
-                            id="defaultProvider"
-                            value={field.value}
-                            onChange={(event) => field.onChange(event.target.value)}
-                          >
-                            <SelectFieldOption value="github">GitHub</SelectFieldOption>
-                            <SelectFieldOption value="gitlab">GitLab</SelectFieldOption>
-                            <SelectFieldOption value="gitea">Gitea</SelectFieldOption>
-                            <SelectFieldOption value="local">{t('settings.gitProviderLocal')}</SelectFieldOption>
-                          </SelectField>
-                          <FieldDescription>{t('settings.gitProviderDesc')}</FieldDescription>
-                        </FieldContent>
-                      </Field>
+                      <FormItem>
+                        <FormLabel htmlFor="defaultProvider">{t('settings.gitProvider')}</FormLabel>
+                        <Select
+                          value={field.value}
+                          onChange={(v) => field.onChange(v)}
+                          options={[
+                            { value: 'github', label: 'GitHub' },
+                            { value: 'gitlab', label: 'GitLab' },
+                            { value: 'gitea', label: 'Gitea' },
+                            { value: 'local', label: t('settings.gitProviderLocal') },
+                          ]}
+                          className="mt-1"
+                        />
+                        <p className="text-xs text-muted-foreground">{t('settings.gitProviderDesc')}</p>
+                      </FormItem>
                     )}
                   />
                   <FormField
                     control={gitForm.control}
                     name="defaultBranch"
                     render={({ field }) => (
-                      <Field>
-                        <FieldLabel htmlFor="defaultBranch">{t('settings.gitDefaultBranch')}</FieldLabel>
-                        <FieldContent>
-                          <Input
-                            id="defaultBranch"
-                            value={field.value}
-                            onChange={(event) => field.onChange(event.target.value)}
-                          />
-                          <FieldDescription>{t('settings.gitDefaultBranchDesc')}</FieldDescription>
-                        </FieldContent>
-                      </Field>
+                      <FormItem>
+                        <FormLabel htmlFor="defaultBranch">{t('settings.gitDefaultBranch')}</FormLabel>
+                        <Input
+                          id="defaultBranch"
+                          value={field.value}
+                          onChange={(event) => field.onChange(event.target.value)}
+                          className="mt-1"
+                        />
+                        <p className="text-xs text-muted-foreground">{t('settings.gitDefaultBranchDesc')}</p>
+                      </FormItem>
                     )}
                   />
                   <FormField
@@ -366,26 +363,24 @@ export function GitSettingsSection() {
                     control={gitForm.control}
                     name="autoSync"
                     render={({ field }) => (
-                      <label className={checkboxLabelClassName}>
-                        <Checkbox
-                          checked={field.value}
-                          onChange={(event) => field.onChange(event.target.checked)}
-                        />
-                        {t('settings.gitAutoSync')}
-                      </label>
+                      <Checkbox
+                        checked={field.value}
+                        onChange={(event) => field.onChange(event.target.checked)}
+                        label={t('settings.gitAutoSync')}
+                        className={checkboxLabelClassName}
+                      />
                     )}
                   />
                   <FormField
                     control={gitForm.control}
                     name="diffShowWhitespace"
                     render={({ field }) => (
-                      <label className={checkboxLabelClassName}>
-                        <Checkbox
-                          checked={field.value}
-                          onChange={(event) => field.onChange(event.target.checked)}
-                        />
-                        {t('settings.gitShowWhitespace')}
-                      </label>
+                      <Checkbox
+                        checked={field.value}
+                        onChange={(event) => field.onChange(event.target.checked)}
+                        label={t('settings.gitShowWhitespace')}
+                        className={checkboxLabelClassName}
+                      />
                     )}
                   />
                 </div>

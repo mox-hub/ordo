@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/use-auth';
 import { Button } from '@/components/aui/button';
 import { Spinner } from '@/components/aui/spinner';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { toast } from '@/components/aui/toaster';
 import { useTranslation } from 'react-i18next';
 import { AuthVisualCard } from '../components/auth-visual-card';
@@ -77,7 +77,7 @@ export function LoginPage() {
             >
               {t('auth.username')}
             </label>
-            <Input
+            <TextField
               id="username"
               type="text"
               value={username}
@@ -85,7 +85,7 @@ export function LoginPage() {
               required
               placeholder={t('auth.usernamePlaceholder') || '请输入账号或邮箱'}
               autoComplete="username"
-              className="h-10 text-sm"
+              size="lg"
             />
           </div>
 
@@ -98,7 +98,7 @@ export function LoginPage() {
                 {t('auth.password')}
               </label>
             </div>
-            <Input
+            <TextField
               id="password"
               type="password"
               value={password}
@@ -106,7 +106,7 @@ export function LoginPage() {
               required
               placeholder={t('auth.passwordPlaceholder') || '请输入密码'}
               autoComplete="current-password"
-              className="h-10 text-sm"
+              size="lg"
             />
           </div>
         </div>

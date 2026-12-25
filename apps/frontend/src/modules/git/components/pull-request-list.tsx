@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { GitPullRequest } from 'lucide-react';
 import { usePullRequests } from '../hooks/use-pull-requests';
 import { PullRequestCard } from './pull-request-card';
-import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
+import { Select } from '@/components/aui/select';
 import { EmptyState } from '@/shared/components/empty-state';
 import { Skeleton } from '@/components/aui/skeleton';
 /** 旧复合骨架（@mox-hub/ui SkeletonList）等价物：count 张卡片的列表灰架 */
@@ -63,17 +63,13 @@ export function PullRequestList({ repoId }: PullRequestListProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <SelectField
+        <Select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-8 w-45"
-        >
-          {PR_STATUS_OPTIONS.map((opt) => (
-            <SelectFieldOption key={opt.value} value={opt.value}>
-              {opt.label}
-            </SelectFieldOption>
-          ))}
-        </SelectField>
+          onChange={(v) => setStatusFilter(v)}
+          size="sm"
+          className="w-45"
+          options={PR_STATUS_OPTIONS}
+        />
         <span className="text-sm text-muted-foreground">
           {pullRequests?.length ?? 0} pull request(s)
         </span>

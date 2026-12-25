@@ -11,8 +11,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { TextField } from '@/components/aui/text-field';
 import { Spinner } from '@/components/aui/spinner';
 import { Github, CheckCircle2, AlertCircle } from 'lucide-react';
 import { githubApi } from '../api/github-api';
@@ -138,10 +137,10 @@ export function GithubConfigForm({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="github-name">
+            <label htmlFor="github-name">
               {t('github.connectDialog.nameLabel')}
-            </Label>
-            <Input
+            </label>
+            <TextField
               id="github-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -150,11 +149,11 @@ export function GithubConfigForm({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="github-token">
+            <label htmlFor="github-token">
               {t('github.connectDialog.tokenLabel')}
-            </Label>
+            </label>
             <div className="flex gap-2">
-              <Input
+              <TextField
                 id="github-token"
                 type="password"
                 autoComplete="off"
@@ -162,7 +161,8 @@ export function GithubConfigForm({
                 onChange={(e) => setToken(e.target.value)}
                 placeholder={t('github.connectDialog.tokenPlaceholder')}
                 required
-                className="flex-1 font-mono"
+                className="flex-1"
+                inputClassName="font-mono"
               />
               <Button
                 type="button"
@@ -184,17 +184,17 @@ export function GithubConfigForm({
             </p>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="github-webhook-secret">
+            <label htmlFor="github-webhook-secret">
               {t('github.connectDialog.webhookLabel')}
-            </Label>
-            <Input
+            </label>
+            <TextField
               id="github-webhook-secret"
               type="password"
               autoComplete="off"
               value={webhookSecret}
               onChange={(e) => setWebhookSecret(e.target.value)}
               placeholder={t('github.connectDialog.webhookPlaceholder')}
-              className="font-mono"
+              inputClassName="font-mono"
             />
             <p className="text-xs text-muted-foreground">
               {t('github.connectDialog.webhookHint')}

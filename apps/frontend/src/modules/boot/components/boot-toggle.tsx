@@ -1,5 +1,4 @@
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/aui/switch';
 
 export interface BootToggleProps {
   checked: boolean;
@@ -8,20 +7,15 @@ export interface BootToggleProps {
 }
 
 export function BootToggle({ checked, onChange, className }: BootToggleProps) {
+  // aui Switch 自带 label 槽（点击文本即切换）；事件改为原生 change（e.target.checked）
   return (
-    <label
-      htmlFor="boot-skip-toggle"
-      className={`flex cursor-pointer items-center gap-2 text-xs text-muted-foreground ${className ?? ''}`}
-    >
-      <Switch
-        id="boot-skip-toggle"
-        checked={checked}
-        onCheckedChange={onChange}
-      />
-      <Label htmlFor="boot-skip-toggle" className="cursor-pointer text-xs font-normal">
-        下次启动时跳过此页
-      </Label>
-    </label>
+    <Switch
+      id="boot-skip-toggle"
+      checked={checked}
+      onChange={(e) => onChange(e.target.checked)}
+      label="下次启动时跳过此页"
+      className={`text-xs text-muted-foreground cursor-pointer ${className ?? ''}`}
+    />
   );
 }
 

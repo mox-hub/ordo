@@ -1,5 +1,5 @@
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { PageShell } from '@/components/semantic/page-shell';
 import { nodeToText } from '@/components/semantic/page-header';
 import { SettingsHeader } from '@/components/semantic/settings-header';
@@ -19,7 +19,7 @@ import {
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select } from '@/components/aui/select';
 
 const SANS_FONT_PRESETS = ['Inter', 'Source Han Sans SC', 'Microsoft YaHei', 'PingFang SC'];
 const MONO_FONT_PRESETS = ['JetBrains Mono', 'Cascadia Code', 'Consolas', 'Courier New'];
@@ -98,7 +98,7 @@ function FontPickerField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={t('settings.fontCustomPlaceholder')}
-          className="h-8 text-xs"
+          inputClassName="text-xs"
         />
         {supportsLocalFonts && (
           <Button variant="secondary" size="sm" className="h-8 shrink-0" onClick={pickFromSystem}>
@@ -108,18 +108,13 @@ function FontPickerField({
       </div>
       {systemFonts && (
         <div className="mt-2">
-          <Select value="" onValueChange={(font) => onChange(font)}>
-            <SelectTrigger size="sm" className="text-xs">
-              <SelectValue placeholder={t('settings.fontsCount', { count: systemFonts.length })} />
-            </SelectTrigger>
-            <SelectContent className="max-h-60">
-              {systemFonts.map((font) => (
-                <SelectItem key={font} value={font}>
-                  {font}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Select
+            value=""
+            onChange={(font) => onChange(font)}
+            options={systemFonts.map((font) => ({ value: font, label: font }))}
+            placeholder={t('settings.fontsCount', { count: systemFonts.length })}
+            size="sm"
+          />
         </div>
       )}
       {systemUnavailable && (

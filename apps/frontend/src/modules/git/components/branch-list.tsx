@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBranches, useCreateBranch, useDeleteBranch, useCheckoutBranch } from '../hooks/use-branches';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
+import { TextField } from '@/components/aui/text-field';
+import { Checkbox } from '@/components/aui/checkbox';
 import { Spinner } from '@/components/aui/spinner';
 import {
   Dialog,
@@ -130,21 +129,20 @@ export function BranchList({ repoId }: BranchListProps) {
       </div>
 
       {/* 搜索框 */}
-      <Input
+      <TextField
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
         placeholder={t('git.branches.filter')}
-        className="h-8 text-xs"
+        size="sm"
       />
 
       {/* 远程分支开关 */}
-      <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground hover:text-foreground">
-        <Checkbox
-          checked={includeRemote}
-          onCheckedChange={(v) => setIncludeRemote(v === true)}
-        />
-        {t('git.branches.includeRemote')}
-      </label>
+      <Checkbox
+        checked={includeRemote}
+        onChange={(e) => setIncludeRemote(e.target.checked)}
+        label={t('git.branches.includeRemote')}
+        className="text-xs text-muted-foreground"
+      />
 
       {/* 分支列表 */}
       <div className="space-y-1">
@@ -218,8 +216,8 @@ export function BranchList({ repoId }: BranchListProps) {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="new-branch-name">{t('git.branches.branchName')}</Label>
-              <Input
+              <label htmlFor="new-branch-name">{t('git.branches.branchName')}</label>
+              <TextField
                 id="new-branch-name"
                 value={newBranchName}
                 onChange={(e) => setNewBranchName(e.target.value)}
@@ -228,21 +226,19 @@ export function BranchList({ repoId }: BranchListProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="new-branch-from">{t('git.branches.createFrom')}</Label>
-              <Input
+              <label htmlFor="new-branch-from">{t('git.branches.createFrom')}</label>
+              <TextField
                 id="new-branch-from"
                 value={createFrom}
                 onChange={(e) => setCreateFrom(e.target.value)}
                 placeholder="main, develop, or commit hash"
               />
             </div>
-            <label className="flex cursor-pointer items-center gap-2 text-sm">
-              <Checkbox
-                checked={createCheckout}
-                onCheckedChange={(v) => setCreateCheckout(v === true)}
-              />
-              {t('git.branches.checkoutAfterCreate')}
-            </label>
+            <Checkbox
+              checked={createCheckout}
+              onChange={(e) => setCreateCheckout(e.target.checked)}
+              label={t('git.branches.checkoutAfterCreate')}
+            />
           </div>
           <DialogFooter>
             <Button variant="secondary" size="sm" onClick={() => setShowCreateDialog(false)}>

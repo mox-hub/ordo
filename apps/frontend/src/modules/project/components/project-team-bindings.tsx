@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus, Search, X } from 'lucide-react';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SectionCard } from '@/components/semantic/section-card';
 import { EmptyState } from '@/shared/components/empty-state';
@@ -89,16 +89,15 @@ export function ProjectTeamBindings({ projectId }: { projectId: string }) {
             }
           />
           <PopoverContent align="end" className="w-64 p-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" size={13} />
-              <Input
-                autoFocus
-                value={keyword}
-                onChange={(event) => setKeyword(event.target.value)}
-                placeholder={t('project.team.bindings.search')}
-                className="h-7 pl-8 text-xs"
-              />
-            </div>
+            {/* 搜索图标走 aui TextField 的 prefix 槽（旧实现是 absolute 覆盖裸 input） */}
+            <TextField
+              autoFocus
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+              placeholder={t('project.team.bindings.search')}
+              prefix={<Search className="size-3.5 text-muted-foreground" />}
+              size="sm"
+            />
             <div className="mt-1.5 max-h-64 overflow-y-auto">
               {candidates.length === 0 ? (
                 <p className="px-2 py-4 text-center text-xs text-muted-foreground">

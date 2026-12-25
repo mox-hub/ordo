@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { toast } from '@/components/aui/toaster';
 import { useUpdateAdminUser } from '../hooks/use-admin';
 import type { AdminUser } from '../api/admin-api';
@@ -75,7 +75,7 @@ export function UserEditDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs font-medium">{t('admin.displayName', '姓名')} *</label>
-            <Input
+            <TextField
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               required
@@ -83,7 +83,7 @@ export function UserEditDialog({
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-medium">{t('admin.email', '邮箱')}</label>
-            <Input
+            <TextField
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

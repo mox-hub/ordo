@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
+import { TextField } from '@/components/aui/text-field';
+import { Select } from '@/components/aui/select';
 import { FormDialog } from '@/components/semantic/form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useCreateAdminUser } from '../hooks/use-admin';
@@ -75,7 +75,7 @@ export function UserCreateDialog({
               <FormItem>
                 <FormLabel>{t('admin.displayName', '姓名')} *</FormLabel>
                 <FormControl>
-                  <Input placeholder={t('admin.displayNamePlaceholder', '如: 张三')} {...field} />
+                  <TextField placeholder={t('admin.displayNamePlaceholder', '如: 张三')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -88,7 +88,7 @@ export function UserCreateDialog({
               <FormItem>
                 <FormLabel>{t('admin.email', '邮箱')} *</FormLabel>
                 <FormControl>
-                  <Input type="email" placeholder="name@example.com" {...field} />
+                  <TextField type="email" placeholder="name@example.com" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -102,7 +102,7 @@ export function UserCreateDialog({
                 <FormItem>
                   <FormLabel>{t('admin.usernameOptional', '登录名（可选）')}</FormLabel>
                   <FormControl>
-                    <Input placeholder={t('admin.usernamePlaceholder', '缺省由邮箱派生')} {...field} value={field.value ?? ''} />
+                    <TextField placeholder={t('admin.usernamePlaceholder', '缺省由邮箱派生')} {...field} value={field.value ?? ''} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -115,14 +115,14 @@ export function UserCreateDialog({
                 <FormItem>
                   <FormLabel>{t('admin.role', '角色')}</FormLabel>
                   <FormControl>
-                    <SelectField value={field.value} onChange={field.onChange}>
-                      <SelectFieldOption value="user">
-                        {t('admin.roleUser', '普通成员')}
-                      </SelectFieldOption>
-                      <SelectFieldOption value="admin">
-                        {t('admin.roleAdmin', '管理员')}
-                      </SelectFieldOption>
-                    </SelectField>
+                    <Select
+                      value={field.value}
+                      onChange={field.onChange}
+                      options={[
+                        { value: 'user', label: t('admin.roleUser', '普通成员') },
+                        { value: 'admin', label: t('admin.roleAdmin', '管理员') },
+                      ]}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

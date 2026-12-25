@@ -35,7 +35,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { DatePicker } from '@/components/ui/date-picker';
+import { DatePicker } from '@/components/aui/date-picker';
 import { MemberAvatar as StandardMemberAvatar } from '@/modules/team-member/components/member-avatar';
 
 // ============================================================================
@@ -143,48 +143,33 @@ export function DateCapsuleField({
   /** footer 清除按钮文案（调用方传 i18n） */
   clearLabel?: string;
 }) {
-  const dateValue = value ? new Date(value + 'T00:00:00') : undefined;
+  const dateValue = value ? new Date(value + 'T00:00:00') : null;
   return (
-    <DatePicker
-      value={dateValue}
-      onValueChange={(d) => {
-        if (!d) {
-          onChange('');
-          return;
-        }
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        onChange(`${yyyy}-${mm}-${dd}`);
-      }}
-      popoverAlign="end"
-      formatDate={(d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-      trigger={
-        <button type="button" className={cn(
-          'inline-flex items-center gap-1.5 max-w-32.5 h-6 px-2 rounded-md border border-border/80 bg-background/60 text-xs font-medium text-muted-foreground whitespace-nowrap transition-colors hover:bg-accent hover:text-foreground hover:border-border',
-          value && 'bg-accent border-border text-foreground',
-        )}>
-          <CalendarIcon className="size-3 shrink-0 opacity-70" />
-          <span className="overflow-hidden text-ellipsis max-w-22.5 truncate">
-            {value
-              ? dateValue!.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-              : placeholder}
-          </span>
-          <ChevronDown className="size-3 opacity-50 shrink-0" />
+    <span className="inline-flex items-center gap-1">
+      <DatePicker
+        value={dateValue}
+        onChange={(d) => {
+          const yyyy = d.getFullYear();
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const dd = String(d.getDate()).padStart(2, '0');
+          onChange(`${yyyy}-${mm}-${dd}`);
+        }}
+        placeholder={placeholder}
+        aria-label={value ? undefined : placeholder}
+        size="sm"
+      />
+      {value ? (
+        <button
+          type="button"
+          onClick={() => onChange('')}
+          aria-label={clearLabel}
+          title={clearLabel}
+          className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+        >
+          <X className="size-3" />
         </button>
-      }
-      footer={
-        value ? (
-          <button
-            type="button"
-            onClick={() => onChange('')}
-            className="w-full text-xs text-muted-foreground hover:text-foreground py-1 px-2 rounded-md hover:bg-accent transition-colors"
-          >
-            {clearLabel}
-          </button>
-        ) : null
-      }
-    />
+      ) : null}
+    </span>
   );
 }
 

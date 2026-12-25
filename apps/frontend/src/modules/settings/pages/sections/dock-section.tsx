@@ -13,7 +13,7 @@
  */
 import { useMemo } from 'react';
 import { Button } from '@/components/aui/button';
-import { Switch } from '@/components/ui/switch';
+import { Switch } from '@/components/aui/switch';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SettingsHeader } from '@/components/semantic/settings-header';
 import { SectionScrubber } from '@/components/semantic/section-scrubber';
@@ -115,7 +115,7 @@ function DockDisplayCard() {
         control={
           <Switch
             checked={dockAlwaysVisible}
-            onCheckedChange={setDockAlwaysVisible}
+            onChange={(e) => setDockAlwaysVisible(e.target.checked)}
             aria-label={t('settings.dockAlwaysVisible')}
             data-testid="dock-always-visible"
           />
@@ -215,7 +215,7 @@ function DockActionsCard() {
                 </Button>
                 <Switch
                   checked={visible}
-                  onCheckedChange={(checked) => setDockItemVisible(id, checked)}
+                  onChange={(e) => setDockItemVisible(id, e.target.checked)}
                   aria-label={`${t(DOCK_ITEM_LABEL_KEYS[id])} ${t('settings.dockVisible')}`}
                   data-testid={`dock-visible-${id}`}
                 />

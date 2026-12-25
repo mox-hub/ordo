@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { FolderOpen, Save, RefreshCw, FileText, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Checkbox } from '@/components/ui/checkbox';
+import { TextField as Input } from '@/components/aui/text-field';
+import { Checkbox } from '@/components/aui/checkbox';
 import { Spinner } from '@/components/aui/spinner';
 import { toast } from '@/components/aui/toaster';
 import {

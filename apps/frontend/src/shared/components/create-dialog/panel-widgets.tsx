@@ -16,7 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Textarea } from '@/components/ui/textarea';
+import { TextArea as Textarea } from '@/components/aui/text-area';
 import { AutoSizeTextarea } from '@/shared/components/property-panel';
 import { MarkdownView } from '@/shared/components/markdown-view';
 import { EntityIcon } from '@/shared/entity-icons/entity-icons';

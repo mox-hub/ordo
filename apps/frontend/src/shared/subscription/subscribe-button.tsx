@@ -10,13 +10,13 @@ import { Search, UserRoundPlus } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import { Avatar } from '@/components/aui/avatar';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Checkbox } from '@/components/aui/checkbox';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { listMembers } from '@/modules/team-member/api/team-member-api';
 import type { Member } from '@/shared/member/types';
 import {

@@ -36,7 +36,6 @@ import {
   CommandShortcut,
 } from "@/components/ui/command"
 import { Kbd } from '@/components/aui/kbd'
-import { useAutocompleteFilter } from "@/components/ui/autocomplete"
 import { useTranslation } from "@/hooks/useTranslation"
 import { useGlobalHotkey } from "@/shared/hotkeys/use-global-hotkey"
 import { getEffectiveCombo } from "@/shared/hotkeys/hotkey-store"
@@ -214,8 +213,12 @@ export function CommandPaletteProvider({
     [closePalette, navigate]
   )
 
-  // —— base-ui 过滤引擎：accent/大小写不敏感的 contains（coss p-command 同款配置）——
-  const { contains } = useAutocompleteFilter({ sensitivity: "base" })
+  // —— accent/大小写不敏感的 contains 过滤（原 base-ui useAutocompleteFilter sensitivity:"base" 同款；
+  // aui combobox 未导出过滤 hook，按其内部 fold 逻辑在消费侧等价实现）——
+  const contains = useCallback((haystack: string, needle: string): boolean => {
+    const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+    return fold(haystack).includes(fold(needle))
+  }, [])
   const filterItem = useCallback(
     (itemValue: unknown, itemQuery: string): boolean => {
       const item = itemValue as PaletteEntry

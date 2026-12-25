@@ -15,8 +15,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { SelectField } from '@/components/ui/select-field';
+import { TextField as Input } from '@/components/aui/text-field';
+import { Select } from '@/components/aui/select';
 import { toast } from '@/components/aui/toaster';
 import { useUpdateDeliverables } from '../hooks/use-releases';
 import {
@@ -164,20 +164,18 @@ export function ReleaseDeliverablesCard({ release }: { release: ReleaseRecord })
                       }
                     />
                   </div>
-                  <SelectField
+                  <Select
                     value={item.platform ?? ''}
-                    onChange={(e) =>
-                      patchItem(index, { platform: e.target.value || undefined })
+                    onChange={(v) =>
+                      patchItem(index, { platform: v || undefined })
                     }
-                    className="h-7 w-full text-xs sm:w-45"
-                  >
-                    <option value="">{t('release.deliverables.field.platformNone')}</option>
-                    {RELEASE_PLATFORMS.map((p) => (
-                      <option key={p} value={p}>
-                        {RELEASE_PLATFORM_LABELS[p]}
-                      </option>
-                    ))}
-                  </SelectField>
+                    options={[
+                      { value: '', label: t('release.deliverables.field.platformNone') },
+                      ...RELEASE_PLATFORMS.map((p) => ({ value: p, label: RELEASE_PLATFORM_LABELS[p] })),
+                    ]}
+                    className="w-full sm:w-45"
+                    size="sm"
+                  />
                 </div>
               ))}
             </div>

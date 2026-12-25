@@ -13,7 +13,7 @@ import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { Skeleton } from '@/components/aui/skeleton';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { SegmentedControl } from '@/components/aui/segmented-control';
 import { PageShell } from '@/components/semantic/page-shell';

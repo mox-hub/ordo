@@ -9,13 +9,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/aui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select } from '@/components/aui/select';
 import { FileTypeIcon } from '@/components/semantic/file-type-icon';
 import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';
 import { FilePreviewer } from './file-previewer';
@@ -84,21 +78,16 @@ export function ArtifactPreviewDialog({
                 </DialogDescription>
                 <div className="ml-auto flex shrink-0 items-center gap-1.5">
                   {artifact.kind === 'upload' && (versions?.length ?? 0) > 1 && (
-                    <Select value={effectiveVersion} onValueChange={setVersion}>
-                      <SelectTrigger size="sm" className="w-28">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="latest">
-                          {t('artifact.preview.latestVersion', '最新版')}
-                        </SelectItem>
-                        {versions?.map((v) => (
-                          <SelectItem key={v.id} value={String(v.version)}>
-                            v{v.version}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Select
+                      value={effectiveVersion}
+                      onChange={(v) => setVersion(v)}
+                      options={[
+                        { value: 'latest', label: t('artifact.preview.latestVersion', '最新版') },
+                        ...(versions ?? []).map((v) => ({ value: String(v.version), label: `v${v.version}` })),
+                      ]}
+                      className="w-28"
+                      size="sm"
+                    />
                   )}
                   {artifact.kind === 'upload' && (
                     <Button

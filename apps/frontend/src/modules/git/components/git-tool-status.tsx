@@ -4,7 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Button } from '@/components/aui/button';
 import { Card } from '@/components/ui/card';
 import { Spinner } from '@/components/aui/spinner';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 
 export interface GitToolStatusProps {
   onStatusChange?: (available: boolean) => void;
@@ -112,7 +112,7 @@ export function GitToolStatusPanel(_props: GitToolStatusProps) {
 
         {showPathDialog && (
           <div className="flex gap-2">
-            <Input
+            <TextField
               value={pathInput}
               onChange={(e) => setPathInput(e.target.value)}
               placeholder="C:\\Program Files\\Git\\bin\\git.exe"

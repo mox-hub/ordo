@@ -122,14 +122,15 @@ export function TextArea({
       fit();
     });
     // A new text size (a touch screen, a zoom) changes the line height too
-    const mq = window.matchMedia("(pointer: coarse)");
-    mq.addEventListener("change", fit);
+    // 分叉改动（2026-12-26 批 3）：matchMedia 加 ? 防护——jsdom 无 matchMedia，测试环境挂载 TextArea 直接崩
+    const mq = window.matchMedia?.("(pointer: coarse)");
+    mq?.addEventListener("change", fit);
     ro.observe(el);
     return () => {
       ro.disconnect();
-      mq.removeEventListener("change", fit);
+      mq?.removeEventListener("change", fit);
     };
-  });  
+  });
 
   // An uncontrolled field follows form.reset(), so the count and the height don't keep the old text
   useEffect(() => {

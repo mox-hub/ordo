@@ -7,37 +7,34 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-// SelectField 底为 base-ui，jsdom 交互不便；替成语义等价的受控原生 select
-vi.mock('@/components/ui/select-field', () => ({
-  SelectField: ({
+// aui Select 底为自研 button+listbox（popover 定位），jsdom 交互不便；替成语义等价的受控原生 select
+vi.mock('@/components/aui/select', () => ({
+  Select: ({
     value,
     onChange,
     disabled,
     id,
-    children,
+    options,
   }: {
     value?: string;
-    onChange?: (e: { target: { value: string } }) => void;
+    onChange?: (value: string) => void;
     disabled?: boolean;
     id?: string;
-    children?: React.ReactNode;
+    options: { value: string; label: string; disabled?: boolean }[];
   }) => (
     <select
       id={id}
       value={value}
       disabled={disabled}
-      onChange={(e) => onChange?.({ target: { value: e.target.value } })}
+      onChange={(e) => onChange?.(e.target.value)}
     >
-      {children}
+      {options.map((o) => (
+        <option key={o.value} value={o.value} disabled={o.disabled}>
+          {o.label}
+        </option>
+      ))}
     </select>
   ),
-  SelectFieldOption: ({
-    value,
-    children,
-  }: {
-    value: string;
-    children?: React.ReactNode;
-  }) => <option value={value}>{children}</option>,
 }));
 
 const recentState: { data: { id: string; name: string }[] } = { data: [] };

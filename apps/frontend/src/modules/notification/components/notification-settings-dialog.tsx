@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
+import { Switch } from '@/components/aui/switch';
 import { Skeleton } from '@/components/aui/skeleton';
 
 import { notificationApi } from '../api/notification-api';
@@ -157,7 +157,7 @@ export function NotificationSettingsDialog({
                         <Switch
                           checked={enabled}
                           disabled={saving === item.eventType}
-                          onCheckedChange={(v) => handleToggle(item, v)}
+                          onChange={(e) => handleToggle(item, e.target.checked)}
                           aria-label={item.title}
                         />
                       </div>

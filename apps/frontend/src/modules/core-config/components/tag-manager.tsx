@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Tags } from 'lucide-react';
 import { ArchiveIcon, ArchiveRestoreIcon, Delete02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
+import { PRESET_SWATCHES } from '@/components/aui/o-color-presets';
 import { PageShell } from '@/components/semantic/page-shell';
 import { nodeToText } from '@/components/semantic/page-header';
 import { SettingsHeader } from '@/components/semantic/settings-header';
@@ -11,9 +12,9 @@ import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { AsyncState } from '@/components/semantic/async-state';
 import { DefinitionRow } from '@/components/semantic/definition-row';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
+import { TextField } from '@/components/aui/text-field';
+import { TextArea } from '@/components/aui/text-area';
+import { Select } from '@/components/aui/select';
 import { Skeleton } from '@/components/aui/skeleton';
 
 import { DataTableShell } from '@/components/semantic/data-table-shell';
@@ -27,7 +28,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Sortable } from '@/components/ui/sortable';
-import { ColorPicker, DEFAULT_SWATCHES } from '@/components/ui/color-picker';
+import { ColorPicker } from '@/components/aui/color-picker';
 import { toast } from '@/components/aui/toaster';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { cn } from '@/lib/utils';
@@ -63,8 +64,8 @@ function SkeletonTable({ rows, columns }: { rows: number; columns: number }) {
 type ResourceType = 'project' | 'task' | 'document';
 type TagFilter = ResourceType;
 
-// 标签色板 = ColorPicker 全局缺省 DEFAULT_SWATCHES（用户自选数据色，宪法 §5 豁免登记随组件迁移）
-const TAG_DEFAULT_COLOR = DEFAULT_SWATCHES[0];
+// 色板收编共享常量（aui/o-color-presets，批 3）
+const TAG_DEFAULT_COLOR = PRESET_SWATCHES[0];
 
 const TAG_FILTERS: ResourceType[] = ['project', 'task', 'document'];
 
@@ -376,23 +377,21 @@ function TagDialog({
             <div className="text-xs text-content-text-secondary">
               {t('settings.labelTypes')}
             </div>
-            <SelectField
+            <Select
               value={draft.resourceType}
-              onChange={(e) => setDraft({ ...draft, resourceType: e.target.value })}
+              onChange={(resourceType) => setDraft({ ...draft, resourceType })}
               disabled={Boolean(editing)}
-            >
-              {TAG_FILTERS.map((type) => (
-                <SelectFieldOption key={type} value={type}>
-                  {t(FILTER_I18N_KEY[type])}
-                </SelectFieldOption>
-              ))}
-            </SelectField>
+              options={TAG_FILTERS.map((type) => ({
+                value: type,
+                label: t(FILTER_I18N_KEY[type]),
+              }))}
+            />
           </div>
           <div className="space-y-1.5">
             <div className="text-xs text-content-text-secondary">
               {t('settings.labelName')} *
             </div>
-            <Input
+            <TextField
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               placeholder={t('settings.labelNamePlaceholder')}
@@ -406,19 +405,19 @@ function TagDialog({
             <ColorPicker
               value={draft.color}
               onValueChange={(color) => setDraft({ ...draft, color })}
-              allowCustom={false}
-              placeholder={t('settings.labelColor')}
+              presets={PRESET_SWATCHES}
+              label={t('settings.labelColor')}
             />
           </div>
           <div className="space-y-1.5">
             <div className="text-xs text-content-text-secondary">
               {t('settings.labelDesc')}
             </div>
-            <Textarea
+            <TextArea
               value={draft.description}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
               placeholder={t('settings.labelDescPlaceholder')}
-              rows={2}
+              minRows={2}
             />
           </div>
         </div>

@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
-import { Input, PasswordInput } from '@/components/ui/input';
-import { Field, FieldContent, FieldLabel } from '@/components/ui/field';
-import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
+import { TextField, TextField as Input } from '@/components/aui/text-field';
+import { FormField } from '@/components/aui/form-field';
+import { Select } from '@/components/aui/select';
 import { AvatarPickerField } from '@/components/ui/avatar-picker-field';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { PageShell } from '@/components/semantic/page-shell';
@@ -167,63 +167,42 @@ export function ProfileSettingsSection() {
             <DialogTitle>{t('settings.profileBasic')}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <Field>
-              <FieldLabel>{t('settings.profileAvatar')}</FieldLabel>
-              <FieldContent>
-                <AvatarPickerField
-                  value={avatarUrl}
-                  onValueChange={setAvatarUrl}
-                  memberType="human"
-                  disabled={isLoading}
-                />
-              </FieldContent>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="profileDisplayName">
-                {t('settings.profileDisplayName')}
-              </FieldLabel>
-              <FieldContent>
-                <Input
-                  id="profileDisplayName"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  disabled={isLoading}
-                />
-              </FieldContent>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="profileEmail">
-                {t('settings.profileEmail')}
-              </FieldLabel>
-              <FieldContent>
-                <Input
-                  id="profileEmail"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={isLoading}
-                />
-              </FieldContent>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="profileTimezone">
-                {t('settings.profileTimezone')}
-              </FieldLabel>
-              <FieldContent>
-                <SelectField
-                  id="profileTimezone"
-                  value={timezone}
-                  onChange={(e) => setTimezone(e.target.value)}
-                  disabled={isLoading}
-                >
-                  {TIMEZONES.map((tz) => (
-                    <SelectFieldOption key={tz.value} value={tz.value}>
-                      {tz.labelKey ? t(tz.labelKey) : tz.label}
-                    </SelectFieldOption>
-                  ))}
-                </SelectField>
-              </FieldContent>
-            </Field>
+            <FormField label={t('settings.profileAvatar')}>
+              <AvatarPickerField
+                value={avatarUrl}
+                onValueChange={setAvatarUrl}
+                memberType="human"
+                disabled={isLoading}
+              />
+            </FormField>
+            <FormField label={t('settings.profileDisplayName')}>
+              <Input
+                id="profileDisplayName"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                disabled={isLoading}
+              />
+            </FormField>
+            <FormField label={t('settings.profileEmail')}>
+              <Input
+                id="profileEmail"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
+              />
+            </FormField>
+            <FormField label={t('settings.profileTimezone')}>
+              <Select
+                value={timezone}
+                onChange={(v) => setTimezone(v)}
+                options={TIMEZONES.map((tz) => ({
+                  value: tz.value,
+                  label: tz.labelKey ? t(tz.labelKey) : (tz.label ?? tz.value),
+                }))}
+                disabled={isLoading}
+              />
+            </FormField>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setEditOpen(false)}>
@@ -315,50 +294,38 @@ function PasswordCard() {
             <DialogTitle>{t('settings.profilePassword')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <Field>
-              <FieldLabel htmlFor="currentPassword">
-                {t('settings.profileCurrentPassword')}
-              </FieldLabel>
-              <FieldContent>
-                <PasswordInput
-                  id="currentPassword"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  required
-                  autoComplete="current-password"
-                />
-              </FieldContent>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="newPassword">
-                {t('settings.profileNewPassword')}
-              </FieldLabel>
-              <FieldContent>
-                <PasswordInput
-                  id="newPassword"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                />
-              </FieldContent>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="confirmPassword">
-                {t('settings.profileConfirmPassword')}
-              </FieldLabel>
-              <FieldContent>
-                <PasswordInput
-                  id="confirmPassword"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                />
-              </FieldContent>
-            </Field>
+            <FormField label={t('settings.profileCurrentPassword')}>
+              <TextField
+                type="password"
+                id="currentPassword"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+              />
+            </FormField>
+            <FormField label={t('settings.profileNewPassword')}>
+              <TextField
+                type="password"
+                id="newPassword"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+                minLength={8}
+                autoComplete="new-password"
+              />
+            </FormField>
+            <FormField label={t('settings.profileConfirmPassword')}>
+              <TextField
+                type="password"
+                id="confirmPassword"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                required
+                minLength={8}
+                autoComplete="new-password"
+              />
+            </FormField>
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={closeDialog}>
                 {t('common.cancel')}

@@ -8,9 +8,9 @@ import { Plus } from 'lucide-react';
 import { ArrowDownIcon, ArrowUpIcon, Delete02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
+import { TextField as Input } from '@/components/aui/text-field';
+import { TextArea as Textarea } from '@/components/aui/text-area';
+import { Select } from '@/components/aui/select';
 import { Label } from '@/components/ui/label';
 import type { WorkflowActionInfo } from '../api/workflow-api';
 
@@ -114,7 +114,8 @@ export function WorkflowStepEditor({
         <Input
           value={String(step.id ?? '')}
           onChange={(e) => onChange(setField(step, 'id', e.target.value))}
-          className="h-8 font-mono text-xs"
+          size="sm"
+          inputClassName="font-mono text-xs"
         />
       </div>
       <div className="space-y-1.5">
@@ -124,7 +125,8 @@ export function WorkflowStepEditor({
         <Input
           value={String(step.title ?? '')}
           onChange={(e) => onChange(setField(step, 'title', e.target.value))}
-          className="h-8 text-xs"
+          size="sm"
+          inputClassName="text-xs"
         />
       </div>
 
@@ -137,8 +139,8 @@ export function WorkflowStepEditor({
             <Textarea
               value={String(step.system ?? '')}
               onChange={(e) => onChange(setField(step, 'system', e.target.value))}
-              rows={2}
-              className="text-xs"
+              minRows={2}
+              inputClassName="text-xs"
             />
           </div>
           <div className="space-y-1.5">
@@ -148,8 +150,8 @@ export function WorkflowStepEditor({
             <Textarea
               value={String(step.prompt ?? '')}
               onChange={(e) => onChange(setField(step, 'prompt', e.target.value))}
-              rows={4}
-              className="text-xs"
+              minRows={4}
+              inputClassName="text-xs"
             />
           </div>
         </>
@@ -164,24 +166,20 @@ export function WorkflowStepEditor({
             <Input
               value={String(step.url ?? '')}
               onChange={(e) => onChange(setField(step, 'url', e.target.value))}
-              className="h-8 font-mono text-xs"
+              size="sm"
+              inputClassName="font-mono text-xs"
             />
           </div>
           <div className="space-y-1.5">
             <Label className="text-2xs text-content-text-muted">
               {t('workflow.editor.method')}
             </Label>
-            <SelectField
+            <Select
               value={String(step.method ?? 'GET')}
-              onChange={(e) => onChange(setField(step, 'method', e.target.value))}
-              className="h-8 text-xs"
-            >
-              {HTTP_METHODS.map((m) => (
-                <SelectFieldOption key={m} value={m}>
-                  {m}
-                </SelectFieldOption>
-              ))}
-            </SelectField>
+              onChange={(v) => onChange(setField(step, 'method', v))}
+              options={HTTP_METHODS.map((m) => ({ value: m, label: m }))}
+              size="sm"
+            />
           </div>
           <div className="space-y-1.5">
             <Label className="text-2xs text-content-text-muted">
@@ -190,8 +188,8 @@ export function WorkflowStepEditor({
             <Textarea
               value={jsonOf(step.body)}
               onChange={(e) => editJson('body', e.target.value)}
-              rows={3}
-              className="font-mono text-xs"
+              minRows={3}
+              inputClassName="font-mono text-xs"
             />
           </div>
         </>
@@ -205,8 +203,8 @@ export function WorkflowStepEditor({
           <Textarea
             value={String(step.message ?? '')}
             onChange={(e) => onChange(setField(step, 'message', e.target.value))}
-            rows={3}
-            className="text-xs"
+            minRows={3}
+            inputClassName="text-xs"
           />
         </div>
       ) : null}
@@ -220,7 +218,8 @@ export function WorkflowStepEditor({
             <Input
               value={String(step.left ?? '')}
               onChange={(e) => onChange(setField(step, 'left', e.target.value))}
-              className="h-8 font-mono text-xs"
+              size="sm"
+              inputClassName="font-mono text-xs"
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -228,17 +227,12 @@ export function WorkflowStepEditor({
               <Label className="text-2xs text-content-text-muted">
                 {t('workflow.editor.op')}
               </Label>
-              <SelectField
+              <Select
                 value={String(step.op ?? 'eq')}
-                onChange={(e) => onChange(setField(step, 'op', e.target.value))}
-                className="h-8 text-xs"
-              >
-                {CONDITION_OPS.map((op) => (
-                  <SelectFieldOption key={op} value={op}>
-                    {op}
-                  </SelectFieldOption>
-                ))}
-              </SelectField>
+                onChange={(v) => onChange(setField(step, 'op', v))}
+                options={CONDITION_OPS.map((op) => ({ value: op, label: op }))}
+                size="sm"
+              />
             </div>
             <div className="space-y-1.5">
               <Label className="text-2xs text-content-text-muted">
@@ -247,7 +241,8 @@ export function WorkflowStepEditor({
               <Input
                 value={String(step.right ?? '')}
                 onChange={(e) => onChange(setField(step, 'right', e.target.value))}
-                className="h-8 text-xs"
+                size="sm"
+                inputClassName="text-xs"
               />
             </div>
           </div>
@@ -260,17 +255,12 @@ export function WorkflowStepEditor({
             <Label className="text-2xs text-content-text-muted">
               {t('workflow.editor.action')}
             </Label>
-            <SelectField
+            <Select
               value={String(step.action ?? '')}
-              onChange={(e) => onChange(setField(step, 'action', e.target.value))}
-              className="h-8 text-xs"
-            >
-              {actions.map((a) => (
-                <SelectFieldOption key={a.id} value={a.id}>
-                  {a.title}（{a.id}）
-                </SelectFieldOption>
-              ))}
-            </SelectField>
+              onChange={(v) => onChange(setField(step, 'action', v))}
+              options={actions.map((a) => ({ value: a.id, label: `${a.title}（${a.id}）` }))}
+              size="sm"
+            />
             {actions.find((a) => a.id === step.action)?.description ? (
               <p className="text-2xs leading-relaxed text-content-text-muted">
                 {actions.find((a) => a.id === step.action)?.description}
@@ -284,8 +274,8 @@ export function WorkflowStepEditor({
             <Textarea
               value={jsonOf(step.params)}
               onChange={(e) => editJson('params', e.target.value)}
-              rows={4}
-              className="font-mono text-xs"
+              minRows={4}
+              inputClassName="font-mono text-xs"
             />
           </div>
         </>

@@ -25,6 +25,13 @@ const ALIAS = new Map([
   ['toast', 'toaster'],
   ['alert', 'o-alert'],
   ['progress', 'o-progress'],
+  ['input', 'text-field'],
+  ['textarea', 'text-area'],
+  ['number-field', 'number-input'],
+  ['input-otp', 'otp-input'],
+  ['autocomplete', 'combobox'],
+  ['select-field', 'select'],
+  ['field', 'form-field'],
 ]);
 
 // 用法：node scripts/aui-codemod.mjs [--only button,badge,...] <files...> | --stdin

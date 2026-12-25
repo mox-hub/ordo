@@ -21,6 +21,15 @@ tags: "changelog,release"
 
 ## Unreleased
 
+### affectui 重构批 3：输入件族替换（2026-12-26，risky 批）
+
+- **输入控件全量换芯**（89 文件）：input→TextField 35 文件、SelectField/复合 Select → aui Select options 式 24 场景、Checkbox/Switch `onCheckedChange`→原生 `onChange` 21 处、field→form-field 复合重写 10 处、ui/label 退役 19 处（并入 aui label 槽或裸 label htmlFor）（test_evidence：tsc -b 零错、全量前端测试、八门禁绿）
+- **RHF 接线零变化**：12 个表单（create-release/git-section/team-create/create-workflow/member-create/bind-repository/acceptance-form/user-create/invite-create/template-manager/iteration-form/project-settings）受控流与 `{...field}` 展开逐一验证保持
+- **aui 分叉 6 件登记**（README 批 3 段）：matchMedia `?.` 防护 ×5（jsdom 兼容，浏览器零行为变化）、switch 受控态 `aria-checked`/`data-checked` 契约透出
+- **o-color-presets 收编**：16 色板共享常量（DEFAULT_SWATCHES 平移），两处业务内联去重
+- **登记的能力缺口**：optgroup 拍平（aui Select 无分组）；ColorPicker 恒可自定色（无纯预设模式）；data-ai-* 标记改挂包裹 div；o-radio/o-slider 全仓零消费**不建**（YAGNI，收口批复核）
+- **尺寸档模式确立**：旧 h-*/text-* 微调类 → aui size 三档 + inputClassName + wrapper 布局类
+
 ### affectui 重构批 2：反馈层替换（2026-12-26）
 
 - **toast → aui toaster**（78 文件，API 近 1:1）：main.tsx 挂载点 `ToastProvider`→`Toaster`（top-right 保留）；`toast.warning` 6 处映射 `toast.info`（aui 无 warning 类型，登记视觉走查）；测试 mock 同步迁移（test_evidence：tsc -b 零错、全量前端测试、七门禁绿）

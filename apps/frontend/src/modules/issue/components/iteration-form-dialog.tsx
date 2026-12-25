@@ -8,7 +8,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { FormDialog } from '@/components/semantic/form-dialog';
 import {
   useCreateIteration,
@@ -112,7 +112,7 @@ export function IterationFormDialog({
               <FormItem>
                 <FormLabel>{t('project.milestonesPage.iterationName', '迭代名称')}</FormLabel>
                 <FormControl>
-                  <Input
+                  <TextField
                     placeholder={t('project.milestonesPage.iterationNamePlaceholder', '例如：Sprint 1')}
                     {...field}
                   />
@@ -129,7 +129,7 @@ export function IterationFormDialog({
                 <FormItem>
                   <FormLabel>{t('project.milestonesPage.iterationStartDate', '开始日期')}</FormLabel>
                   <FormControl>
-                    <Input type="date" className="h-9" {...field} />
+                    <TextField type="date" size="lg" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -142,7 +142,7 @@ export function IterationFormDialog({
                 <FormItem>
                   <FormLabel>{t('project.milestonesPage.iterationEndDate', '结束日期')}</FormLabel>
                   <FormControl>
-                    <Input type="date" className="h-9" {...field} />
+                    <TextField type="date" size="lg" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

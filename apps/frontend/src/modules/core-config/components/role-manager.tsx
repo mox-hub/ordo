@@ -17,8 +17,8 @@ import { DefinitionRow } from '@/components/semantic/definition-row';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { TextField } from '@/components/aui/text-field';
+import { TextArea } from '@/components/aui/text-area';
 import {
   Dialog,
   DialogContent,
@@ -348,7 +348,7 @@ function RoleDialog({
             <div className="text-xs text-content-text-secondary">
               {t('settings.roleName')} *
             </div>
-            <Input
+            <TextField
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               placeholder={t('settings.roleNamePlaceholder')}
@@ -359,11 +359,11 @@ function RoleDialog({
             <div className="text-xs text-content-text-secondary">
               {t('settings.roleScope')}
             </div>
-            <Textarea
+            <TextArea
               value={draft.description}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
               placeholder={t('settings.roleScopePlaceholder')}
-              rows={2}
+              minRows={2}
             />
           </div>
           <p className="font-mono text-3xs text-content-text-muted">

@@ -13,7 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { AvatarPickerField } from '@/components/ui/avatar-picker-field';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { FormDialog } from '@/components/semantic/form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useCreateMember, useUpdateMember } from '../hooks';

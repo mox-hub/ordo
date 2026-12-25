@@ -42,7 +42,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/aui/button';
 import { PropsCard, SubTaskCard } from '@/shared/components/property-panel';
-import { Switch } from '@/components/ui/switch';
+import { Switch } from '@/components/aui/switch';
 import { Alert, AlertDescription } from '@/components/aui/o-alert';
 import {
   AlertDialog,
@@ -482,10 +482,11 @@ export function UnifiedCreateDialog({
         <div className="flex items-center justify-between gap-3 px-5 h-13 shrink-0 border-t border-border/50 bg-muted/15">
           {/* 左侧：连续创建 */}
           <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-muted-foreground hover:text-foreground transition-colors">
-              <span>{t('unifiedCreate.createMore')}</span>
-              <Switch checked={createMore} onCheckedChange={setCreateMore} />
-            </label>
+            <Switch
+              checked={createMore}
+              onChange={(e) => setCreateMore(e.target.checked)}
+              label={t('unifiedCreate.createMore')}
+            />
           </div>
 
           {/* 右侧：取消与提交主按钮 */}

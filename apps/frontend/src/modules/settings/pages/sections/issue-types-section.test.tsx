@@ -137,9 +137,9 @@ describe('任务类型管理面（CAP-A-04 增强 / GAP-T-25）', () => {
     mockTypes([taskType, storyType]);
     renderSection();
     const switches = screen.getAllByRole('switch');
-    // 第一行为 task（data-disabled = base-ui 禁用态），第二行 story 可交互
-    expect(switches[0]).toHaveAttribute('data-disabled');
-    expect(switches[1]).not.toHaveAttribute('data-disabled');
+    // 第一行为 task（aui Switch 禁用态=原生 disabled），第二行 story 可交互
+    expect(switches[0]).toBeDisabled();
+    expect(switches[1]).not.toBeDisabled();
     fireEvent.click(switches[1]);
     expect(updateMock).toHaveBeenCalledWith({
       id: 'type-story',

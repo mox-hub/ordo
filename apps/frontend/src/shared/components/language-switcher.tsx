@@ -3,13 +3,7 @@
  * Allows users to switch between supported languages at runtime
  */
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select } from '@/components/aui/select';
 import { useTranslation } from '@/hooks/useTranslation';
 import { SUPPORTED_LOCALES, LOCALE_LABELS, LOCALE_FLAGS } from '@/i18n/config';
 import type { Locale } from '@/shared/types/i18n';
@@ -31,7 +25,7 @@ interface LanguageSwitcherProps {
 }
 
 /**
- * Language switcher with dropdown menu
+ * Language switcher with dropdown menu（aui Select 单组件：options 数组 + 受控 value）
  */
 export function LanguageSwitcher({
   onChange,
@@ -49,54 +43,32 @@ export function LanguageSwitcher({
     onChange?.(newLocale as Locale);
   };
 
+  const options = SUPPORTED_LOCALES.map((locale) => ({
+    value: locale,
+    label: LOCALE_LABELS[locale],
+    icon: showFlag ? <span aria-hidden="true">{LOCALE_FLAGS[locale]}</span> : undefined,
+  }));
+
   if (compact) {
     return (
-      <Select value={currentLocale} onValueChange={handleValueChange}>
-        <SelectTrigger className={cn('w-auto border-0 bg-transparent', className)}>
-          <span className="flex items-center gap-1.5">
-            {showFlag && <span className="text-lg">{LOCALE_FLAGS[currentLocale]}</span>}
-            {(!showFlag || showLabel) && (
-              <span className={showFlag ? 'text-sm' : 'text-xs'}>
-                {LOCALE_LABELS[currentLocale]}
-              </span>
-            )}
-          </span>
-        </SelectTrigger>
-        <SelectContent>
-          {SUPPORTED_LOCALES.map((locale) => (
-            <SelectItem key={locale} value={locale}>
-              <span className="flex items-center gap-2">
-                <span>{LOCALE_FLAGS[locale]}</span>
-                <span>{LOCALE_LABELS[locale]}</span>
-              </span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Select
+        value={currentLocale}
+        onChange={(v) => handleValueChange(v)}
+        options={options}
+        aria-label="切换语言"
+        className={cn('w-fit', className)}
+      />
     );
   }
 
   return (
-    <Select value={currentLocale} onValueChange={handleValueChange}>
-      <SelectTrigger className={cn('w-40', className)}>
-        <SelectValue>
-          <span className="flex items-center gap-2">
-            {showFlag && <span>{LOCALE_FLAGS[currentLocale]}</span>}
-            {showLabel && <span>{LOCALE_LABELS[currentLocale]}</span>}
-          </span>
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {SUPPORTED_LOCALES.map((locale) => (
-          <SelectItem key={locale} value={locale}>
-            <span className="flex items-center gap-2">
-              {showFlag && <span>{LOCALE_FLAGS[locale]}</span>}
-              {showLabel && <span>{LOCALE_LABELS[locale]}</span>}
-            </span>
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <Select
+      value={currentLocale}
+      onChange={(v) => handleValueChange(v)}
+      options={options}
+      aria-label="切换语言"
+      className={cn('w-40', className)}
+    />
   );
 }
 

@@ -3,8 +3,8 @@ import { EmptyState } from '@/shared/components/empty-state';
 import { useForm } from 'react-hook-form';
 import { useProjectTemplates, useCreateProjectTemplate, useUpdateProjectTemplate, useTaskTemplates, useCreateTaskTemplate, useUpdateTaskTemplate, useDeleteTaskTemplate, type ProjectTemplate, type TaskTemplate } from '../hooks/use-metadata';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
+import { TextField } from '@/components/aui/text-field';
+import { Select } from '@/components/aui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SegmentedControl } from '@/components/aui/segmented-control';
 import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form';
@@ -282,7 +282,7 @@ export function TemplateManager() {
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel>{t('settings.templateManagerFormNameLabel')}</FormLabel>
-                                <Input
+                                <TextField
                                   value={field.value}
                                   onChange={(e) => field.onChange(e.target.value)}
                                   placeholder={t('settings.templateManagerFormNameProjectPlaceholder')}
@@ -297,17 +297,15 @@ export function TemplateManager() {
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel>{t('settings.templateManagerFormTypeLabel')}</FormLabel>
-                                <SelectField
+                                <Select
                                   value={field.value}
-                                  onChange={(e) => field.onChange(e.target.value)}
+                                  onChange={(v) => field.onChange(v)}
                                   className="w-full"
-                                >
-                                  {PROJECT_TYPES.map((type) => (
-                                    <SelectFieldOption key={type} value={type}>
-                                      {t(projectTypeKey(type))}
-                                    </SelectFieldOption>
-                                  ))}
-                                </SelectField>
+                                  options={PROJECT_TYPES.map((type) => ({
+                                    value: type,
+                                    label: t(projectTypeKey(type)),
+                                  }))}
+                                />
                               </FormItem>
                             )}
                           />
@@ -318,7 +316,7 @@ export function TemplateManager() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>{t('settings.templateManagerFormDescriptionLabel')}</FormLabel>
-                              <Input
+                              <TextField
                                 value={field.value}
                                 onChange={(e) => field.onChange(e.target.value)}
                                 placeholder={t('settings.templateManagerFormDescriptionPlaceholder')}
@@ -429,7 +427,7 @@ export function TemplateManager() {
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel>{t('settings.templateManagerFormNameLabel')}</FormLabel>
-                                <Input
+                                <TextField
                                   value={field.value}
                                   onChange={(e) => field.onChange(e.target.value)}
                                   placeholder={t('settings.templateManagerFormNameTaskPlaceholder')}
@@ -444,17 +442,15 @@ export function TemplateManager() {
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel>{t('settings.templateManagerFormCategoryLabel')}</FormLabel>
-                                <SelectField
+                                <Select
                                   value={field.value}
-                                  onChange={(e) => field.onChange(e.target.value)}
+                                  onChange={(v) => field.onChange(v)}
                                   className="w-full"
-                                >
-                                  {TASK_CATEGORIES.map((category) => (
-                                    <SelectFieldOption key={category} value={category}>
-                                      {t(taskCategoryKey(category))}
-                                    </SelectFieldOption>
-                                  ))}
-                                </SelectField>
+                                  options={TASK_CATEGORIES.map((category) => ({
+                                    value: category,
+                                    label: t(taskCategoryKey(category)),
+                                  }))}
+                                />
                               </FormItem>
                             )}
                           />
@@ -465,7 +461,7 @@ export function TemplateManager() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>{t('settings.templateManagerFormDescriptionLabel')}</FormLabel>
-                              <Input
+                              <TextField
                                 value={field.value}
                                 onChange={(e) => field.onChange(e.target.value)}
                                 placeholder={t('settings.templateManagerFormDescriptionPlaceholder')}

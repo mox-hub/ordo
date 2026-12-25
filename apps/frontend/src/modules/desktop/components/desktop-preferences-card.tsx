@@ -17,8 +17,7 @@ import {
 import { SectionCard } from '@/components/semantic/section-card';
 import { Button } from '@/components/aui/button';
 import { Progress } from '@/components/aui/o-progress';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/aui/switch';
 import { toast } from '@/components/aui/toaster';
 
 const UPDATE_STATE_KEY: Record<DesktopUpdateStatus['state'], string> = {
@@ -124,9 +123,9 @@ export function DesktopPreferencesCard() {
     >
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-0.5">
-          <Label htmlFor="desktop-close-to-tray" className="text-sm">
+          <label htmlFor="desktop-close-to-tray" className="text-sm">
             {t('settings.desktopPrefsCloseToTray')}
-          </Label>
+          </label>
           <p className="text-xs text-muted-foreground">
             {t('settings.desktopPrefsCloseToTrayDesc')}
           </p>
@@ -134,14 +133,14 @@ export function DesktopPreferencesCard() {
         <Switch
           id="desktop-close-to-tray"
           checked={closeToTray}
-          onCheckedChange={(next) => void handleCloseToTrayChange(next)}
+          onChange={(e) => void handleCloseToTrayChange(e.target.checked)}
         />
       </div>
 
       <div className="mt-4 space-y-2 border-t pt-4">
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <Label className="text-sm">{t('settings.desktopPrefsUpdateTitle')}</Label>
+            <span className="text-sm">{t('settings.desktopPrefsUpdateTitle')}</span>
             <p className="text-xs text-muted-foreground">
               {appVersion
                 ? t('settings.desktopPrefsCurrentVersion', { version: appVersion })

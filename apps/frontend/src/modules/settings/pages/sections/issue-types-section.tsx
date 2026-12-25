@@ -14,11 +14,11 @@ import { SectionCard } from '@/components/semantic/section-card';
 import { DefinitionRow } from '@/components/semantic/definition-row';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { ColorPicker } from '@/components/ui/color-picker';
-import { Switch } from '@/components/ui/switch';
+import { TextField as Input } from '@/components/aui/text-field';
+import { ColorPicker } from '@/components/aui/color-picker';
+import { Switch } from '@/components/aui/switch';
 import { Badge } from '@/components/aui/badge';
-import { Textarea } from '@/components/ui/textarea';
+import { TextArea as Textarea } from '@/components/aui/text-area';
 import {
   Dialog,
   DialogContent,
@@ -233,7 +233,7 @@ function SortableTypeRow({
           <Switch
             checked={type.enabled}
             disabled={isDefault}
-            onCheckedChange={onEnabledChange}
+            onChange={(e) => onEnabledChange(e.target.checked)}
             aria-label={t('settings.enabled', '启用')}
           />
           <Menu>
@@ -350,7 +350,7 @@ function CreateTypeDialog({
               value={draft.description}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
               placeholder={t('settings.issueTypeDescPlaceholder', '一句话说明该类型跟踪什么工作')}
-              rows={2}
+              minRows={2}
             />
           </div>
           <div className="space-y-1.5">

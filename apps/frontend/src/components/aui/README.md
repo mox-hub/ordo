@@ -39,11 +39,21 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 - **加载族删除执行**（旧 D2 裁决）：global-loading-state / loading-overlay 及其测试物理删除，main.tsx 解除 LoadingProvider 包裹——**用户可见行为变化：全局顶部加载条移除**。
 - **codemod 教训固化**：--only 显式圈族（跨批贪翻转批 2 实证：FAMILIES 全量会把复合式消费的 dialog/select 翻到 API 不兼容的 aui 单组件），后续每批派发必须带 --only。
 
+## 批 3 主线程裁定与登记
+
+- **aui 拷贝件 matchMedia 防护补齐（5 处，jsdom 兼容）**：快照内各件对 `window.matchMedia` 的写法不一致（dialog/combobox/number-input 等已带 `?.`，button/text-area/otp-input/usage-meter/compact-breakdown 为裸调用）。批 3 起测试组件（TextArea 等）在 jsdom（无 matchMedia）挂载即崩，故把 5 处裸调用对齐为 `window.matchMedia?.(...)?.matches`（button.tsx:80、text-area.tsx:125 附近、otp-input.tsx:74、usage-meter.tsx:103、compact-breakdown.tsx:54）。零行为变化：浏览器内返回值不变；上游重放升级时此项需保留。
+- **switch 受控态 DOM 契约补齐（接线适配）**：旧 ordo Switch（Base UI）受控时带 `aria-checked`/`data-checked` 属性，desktop-preferences-card 与 notification-settings-dialog 的测试及潜在状态选择器依赖之；aui switch.tsx 受控 `checked` 时透出同名属性（`data-checked={checked ? "" : undefined}`、`aria-checked={checked ? true : undefined}`；非受控不透出，缺契约诚实降级）。上游重放升级时此项需保留。
+- **色板常量收编**（主线程）：aui ColorPicker 无缺省 DEFAULT_SWATCHES → `aui/o-color-presets.ts` 共享常量（16 色），tag-manager 与 status-definition-dialog 两处本地副本去重并入（palette 门禁红线随 aui/ 豁免）。
+- **optgroup 拍平**：aui Select 无分组能力，acceptance-detail-page 审计清单「系统/团队」分组拍平为单列（顺序保留）——能力缺口登记。
+- **data-ai-\* 协议标记通道**：aui Select 封闭 props 不透传 → 标记挂包裹 div（contract-bindings-panel、project-settings-page）；TextField 经 rest 落 input 与旧行为一致。
+- **尺寸档迁移**：旧 `h-7/h-8/h-9/h-10` 微调类 → aui `size="sm|md|lg"`（28/32/36px）；真输入样式（font-mono 等）走 `inputClassName`；布局类留 wrapper——此模式为后续批次标准做法。
+
 ## o- 自建件账
 
 | 件 | 用途 | 批次 | 依据 |
 |----|------|------|------|
 | o-alert | 全局提示（API 对齐原 shadcn 复合式：Alert/AlertTitle/AlertDescription；variant destructive 用色 13 处全量） | 2 已建 | affectui 无对应件；affectui clean 视觉语言 + --aui- token |
 | o-progress | 进度条（API 对齐：<Progress value className/>，默认高 6px=h-1.5；不确定态扫动 + reduced-motion 降级） | 2 已建 | affectui 无纯进度条 |
-| （批 3）o-radio / o-slider | 单选 / 滑杆 | 待建 | affectui 无对应件 |
+| o-color-presets | 16 色共享色板常量（DEFAULT_SWATCHES 平移） | 3 已建 | aui ColorPicker 无缺省色板 |
+| o-radio / o-slider | 单选 / 滑杆 | 待建（批 3 实测全仓零消费——可能直接退役，收口批裁决） | affectui 无对应件 |
 | （批 5）o-data-table | TanStack 内核重皮（D6） | 待建 | 功能零损失裁决 |

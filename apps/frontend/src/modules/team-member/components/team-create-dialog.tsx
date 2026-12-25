@@ -9,7 +9,7 @@
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { FormDialog } from '@/components/semantic/form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useCreateTeam } from '../hooks';

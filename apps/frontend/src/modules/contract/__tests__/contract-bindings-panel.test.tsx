@@ -102,13 +102,14 @@ describe('ContractBindingsPanel', () => {
     // 同步模式 label 现在出现两处：行内徽章 + 同步模式下拉框的 trigger。
     // 下拉框此前显示的是原始 value（managed）而非 label（2026-09-11 修复 Select 的 items 映射），
     // 故此处按组件标记分别断言，避免 getByText 多元素歧义：
-    // aui Badge 无 data-slot 且文字在内层 ui-bdgc__label 里，向上找 ui-bdgc；select-value 沿用 data-slot。
+    // aui Badge 无 data-slot 且文字在内层 ui-bdgc__label 里，向上找 ui-bdgc；
+    // 同步模式走 aui Select（批 3），trigger 为 role="combobox"。
     const syncModeLabels = screen.getAllByText('contract.syncMode.managed');
     expect(
       syncModeLabels.some((el) => el.closest('.ui-bdgc') != null),
     ).toBe(true);
     expect(
-      syncModeLabels.some((el) => el.getAttribute('data-slot') === 'select-value'),
+      syncModeLabels.some((el) => el.closest('[role="combobox"]') != null),
     ).toBe(true);
   });
 

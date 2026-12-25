@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { TextField } from '@/components/aui/text-field';
 import {
   GitBranch,
   GitMerge,
@@ -88,15 +87,15 @@ export function GithubPanel({
       <CardContent className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div className="space-y-1">
-            <Label htmlFor="repo-name" className="text-xs">
+            <label htmlFor="repo-name" className="text-xs">
               仓库 (owner/repo)
-            </Label>
-            <Input
+            </label>
+            <TextField
               id="repo-name"
               value={repo}
               onChange={(e) => setRepo(e.target.value.trim())}
               placeholder="例如 owner/repo"
-              className="h-8 text-sm"
+
             />
           </div>
           <div className="flex items-end gap-2">
@@ -164,41 +163,41 @@ export function GithubPanel({
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1">
-            <Label className="text-xs">PR 标题</Label>
-            <Input
+            <label className="text-xs">PR 标题</label>
+            <TextField
               value={createInput.title}
               onChange={(e) => setCreateInput((s) => ({ ...s, title: e.target.value }))}
               placeholder="feat(scope): ..."
-              className="text-sm"
+
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
-              <Label className="text-xs">Head 分支</Label>
-              <Input
+              <label className="text-xs">Head 分支</label>
+              <TextField
                 value={createInput.head}
                 onChange={(e) => setCreateInput((s) => ({ ...s, head: e.target.value }))}
                 placeholder="feat/xxx"
-                className="text-sm"
+
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">Base 分支</Label>
-              <Input
+              <label className="text-xs">Base 分支</label>
+              <TextField
                 value={createInput.base}
                 onChange={(e) => setCreateInput((s) => ({ ...s, base: e.target.value }))}
                 placeholder="main"
-                className="text-sm"
+
               />
             </div>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs">描述（可选）</Label>
-            <Input
+            <label className="text-xs">描述（可选）</label>
+            <TextField
               value={createInput.body}
               onChange={(e) => setCreateInput((s) => ({ ...s, body: e.target.value }))}
               placeholder="关联任务：..."
-              className="text-sm"
+
             />
           </div>
           <DialogFooter>
@@ -336,12 +335,12 @@ export function GithubPanelEmbedded({
       {/* repo 行：图标 + 仓库输入 + 刷新 */}
       <div className="flex items-center gap-1.5">
         <GitBranch className="size-3.5 shrink-0 text-muted-foreground" />
-        <Input
+        <TextField
           value={repo}
           onChange={(e) => setRepo(e.target.value.trim())}
           placeholder={t('github.panel.repoPlaceholder')}
           aria-label={t('github.panel.repoPlaceholder')}
-          className="h-6 flex-1 px-2 text-xs"
+          inputClassName="h-6 px-2 text-xs" className="flex-1"
         />
         <button
           type="button"
@@ -408,41 +407,41 @@ export function GithubPanelEmbedded({
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1">
-              <Label className="text-xs">{t('github.panel.prTitleLabel')}</Label>
-              <Input
+              <label className="text-xs">{t('github.panel.prTitleLabel')}</label>
+              <TextField
                 value={createInput.title}
                 onChange={(e) => setCreateInput((s) => ({ ...s, title: e.target.value }))}
                 placeholder="feat(scope): ..."
-                className="text-sm"
+
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <Label className="text-xs">{t('github.panel.headBranch')}</Label>
-                <Input
+                <label className="text-xs">{t('github.panel.headBranch')}</label>
+                <TextField
                   value={createInput.head}
                   onChange={(e) => setCreateInput((s) => ({ ...s, head: e.target.value }))}
                   placeholder="feat/xxx"
-                  className="text-sm"
+
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">{t('github.panel.baseBranch')}</Label>
-                <Input
+                <label className="text-xs">{t('github.panel.baseBranch')}</label>
+                <TextField
                   value={createInput.base}
                   onChange={(e) => setCreateInput((s) => ({ ...s, base: e.target.value }))}
                   placeholder="main"
-                  className="text-sm"
+
                 />
               </div>
             </div>
             <div className="space-y-1">
-              <Label className="text-xs">{t('github.panel.descOptional')}</Label>
-              <Input
+              <label className="text-xs">{t('github.panel.descOptional')}</label>
+              <TextField
                 value={createInput.body}
                 onChange={(e) => setCreateInput((s) => ({ ...s, body: e.target.value }))}
                 placeholder={t('github.panel.descPlaceholder')}
-                className="text-sm"
+
               />
             </div>
             <DialogFooter>

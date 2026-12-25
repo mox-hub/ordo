@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
+import { TextField as Input } from '@/components/aui/text-field';
+import { TextArea as Textarea } from '@/components/aui/text-area';
+import { Checkbox } from '@/components/aui/checkbox';
 import { Badge } from '@/components/aui/badge';
-import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
+import { Select } from '@/components/aui/select';
 import {
   Dialog,
   DialogContent,
@@ -311,22 +311,17 @@ function ChecklistsCard() {
               <Textarea
                 value={draft.description}
                 onChange={(e) => setDraft((p) => ({ ...p, description: e.target.value }))}
-                rows={2}
+                minRows={2}
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium">{t('settings.checklistsProjectType')}</label>
-                <SelectField
+                <Select
                   value={draft.projectType}
-                  onChange={(e) => setDraft((p) => ({ ...p, projectType: e.target.value }))}
-                >
-                  {PROJECT_TYPES.map((pt) => (
-                    <SelectFieldOption key={pt} value={pt} className="font-mono">
-                      {pt}
-                    </SelectFieldOption>
-                  ))}
-                </SelectField>
+                  onChange={(v) => setDraft((p) => ({ ...p, projectType: v }))}
+                  options={PROJECT_TYPES.map((pt) => ({ value: pt, label: pt }))}
+                />
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-medium">{t('settings.checklistsTechStack')}</label>
@@ -334,7 +329,7 @@ function ChecklistsCard() {
                   value={draft.techStack}
                   onChange={(e) => setDraft((p) => ({ ...p, techStack: e.target.value }))}
                   placeholder="ts-node / react / go-gin"
-                  className="font-mono"
+                  inputClassName="font-mono"
                 />
               </div>
             </div>
@@ -360,19 +355,17 @@ function ChecklistsCard() {
                         value={item.category}
                         onChange={(e) => setItem(index, { category: e.target.value })}
                         placeholder={t('settings.checklistItemCategory')}
-                        className="h-8 flex-1 text-xs"
+                        className="flex-1"
+                        size="sm"
+                        inputClassName="text-xs"
                       />
-                      <SelectField
+                      <Select
                         value={item.severity}
-                        onChange={(e) => setItem(index, { severity: e.target.value })}
-                        className="h-8 w-28 text-xs"
-                      >
-                        {SEVERITIES.map((s) => (
-                          <SelectFieldOption key={s} value={s}>
-                            {t(`acceptance.severity.${s}`)}
-                          </SelectFieldOption>
-                        ))}
-                      </SelectField>
+                        onChange={(v) => setItem(index, { severity: v })}
+                        options={SEVERITIES.map((s) => ({ value: s, label: t(`acceptance.severity.${s}`) }))}
+                        className="w-28"
+                        size="sm"
+                      />
                       <Button
                         variant="ghost"
                         size="sm"

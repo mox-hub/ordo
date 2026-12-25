@@ -13,8 +13,8 @@ import { z } from 'zod';
 import { Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/aui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { DatePicker } from '@/components/ui/date-picker';
+import { Checkbox } from '@/components/aui/checkbox';
+import { DatePicker } from '@/components/aui/date-picker';
 import {
   FormControl,
   FormField,
@@ -22,8 +22,8 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { SelectField } from '@/components/ui/select-field';
+import { TextField as Input } from '@/components/aui/text-field';
+import { Select } from '@/components/aui/select';
 import { FormDialog } from '@/components/semantic/form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useProjectMilestones } from '@/modules/issue/hooks/use-project-tasks';
@@ -70,7 +70,7 @@ export function CreateReleaseDialog({
   const [pidOverride, setPidOverride] = useState<string | null>(null);
   const pid = pidOverride ?? projectId;
   // 伴随状态：计划时间与目标平台（联动型控件，提交时与表单字段合并）
-  const [plannedAt, setPlannedAt] = useState<Date | undefined>(undefined);
+  const [plannedAt, setPlannedAt] = useState<Date | null>(null);
   const [platforms, setPlatforms] = useState<ReleasePlatform[]>([]);
   const [basis, setBasis] = useState('');
 
@@ -142,19 +142,19 @@ export function CreateReleaseDialog({
               <FormItem>
                 <FormLabel>{t('release.create.project')}</FormLabel>
                 <FormControl>
-                  <SelectField
+                  <Select
                     value={field.value}
-                    onChange={(e) => {
-                      field.onChange(e.target.value);
-                      setPidOverride(e.target.value);
+                    onChange={(v) => {
+                      field.onChange(v);
+                      setPidOverride(v);
                     }}
-                    className="h-8 w-full text-xs"
-                  >
-                    <option value="">{t('release.filter.pickProject')}</option>
-                    {projects.map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
-                    ))}
-                  </SelectField>
+                    options={[
+                      { value: '', label: t('release.filter.pickProject') },
+                      ...projects.map((p) => ({ value: p.id, label: p.name })),
+                    ]}
+                    className="w-full"
+                    size="sm"
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -206,7 +206,7 @@ export function CreateReleaseDialog({
               <FormItem>
                 <FormLabel>{t('release.create.nameLabel')}</FormLabel>
                 <FormControl>
-                  <Input className="h-8 text-xs" {...field} value={field.value ?? ''} />
+                  <Input size="sm" inputClassName="text-xs" {...field} value={field.value ?? ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -214,60 +214,61 @@ export function CreateReleaseDialog({
           />
           <div className="space-y-1.5" data-testid="release-milestone-select">
             <FormLabel>{t('release.create.milestoneLabel')}</FormLabel>
-            <SelectField
+            <Select
               value={form.watch('milestoneId') ?? ''}
-              onChange={(e) => handleMilestoneChange(e.target.value)}
+              onChange={(v) => handleMilestoneChange(v)}
               disabled={!watchPid}
-              className="h-8 w-full text-xs"
-            >
-              <option value="">{t('release.create.milestoneNone')}</option>
-              {(milestones ?? []).map((m) => (
-                <option key={m.id} value={m.id}>{m.name}</option>
-              ))}
-            </SelectField>
+              options={[
+                { value: '', label: t('release.create.milestoneNone') },
+                ...(milestones ?? []).map((m) => ({ value: m.id, label: m.name })),
+              ]}
+              className="w-full"
+              size="sm"
+            />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5" data-testid="release-plannedat-picker">
               <FormLabel>{t('release.create.plannedAt')}</FormLabel>
               <DatePicker
                 value={plannedAt}
-                onValueChange={setPlannedAt}
+                onChange={(d) => setPlannedAt(d)}
                 placeholder={t('release.create.plannedAtPlaceholder')}
-                buttonClassName="h-8 w-full text-xs"
+                className="w-full"
+                size="sm"
               />
             </div>
             <div className="space-y-1.5" data-testid="release-hotfix-select">
               <FormLabel>{t('release.create.hotfixOf')}</FormLabel>
-              <SelectField
+              <Select
                 value={form.watch('hotfixOfId') ?? ''}
-                onChange={(e) => form.setValue('hotfixOfId', e.target.value)}
+                onChange={(v) => form.setValue('hotfixOfId', v)}
                 disabled={!watchPid || hotfixCandidates.length === 0}
-                className="h-8 w-full text-xs"
-              >
-                <option value="">{t('release.create.hotfixNone')}</option>
-                {hotfixCandidates.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    v{r.version}{r.name ? ` ${r.name}` : ''}
-                  </option>
-                ))}
-              </SelectField>
+                options={[
+                  { value: '', label: t('release.create.hotfixNone') },
+                  ...hotfixCandidates.map((r) => ({
+                    value: r.id,
+                    label: `v${r.version}${r.name ? ` ${r.name}` : ''}`,
+                  })),
+                ]}
+                className="w-full"
+                size="sm"
+              />
             </div>
           </div>
           <div className="space-y-1.5" data-testid="release-platform-checks">
             <FormLabel>{t('release.create.platforms')}</FormLabel>
             <div className="flex flex-wrap gap-x-3 gap-y-1.5">
               {RELEASE_PLATFORMS.map((p) => (
-                <label key={p} className="flex cursor-pointer items-center gap-1.5 text-xs text-content-text">
-                  <Checkbox
-                    checked={platforms.includes(p)}
-                    onCheckedChange={() =>
-                      setPlatforms((prev) =>
-                        prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p],
-                      )
-                    }
-                  />
-                  {RELEASE_PLATFORM_LABELS[p]}
-                </label>
+                <Checkbox
+                  key={p}
+                  checked={platforms.includes(p)}
+                  onChange={() =>
+                    setPlatforms((prev) =>
+                      prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p],
+                    )
+                  }
+                  label={RELEASE_PLATFORM_LABELS[p]}
+                />
               ))}
             </div>
           </div>

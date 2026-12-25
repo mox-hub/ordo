@@ -3,13 +3,9 @@ import { useDocLinks, useAddDocLink, useDeleteDocLink } from '../hooks/use-proje
 import type { ProjectDocLinkRequest } from '../api/project-api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  SelectField,
-  SelectFieldOption,
-} from '@/components/ui/select-field';
+import { Checkbox } from '@/components/aui/checkbox';
+import { TextField } from '@/components/aui/text-field';
+import { Select } from '@/components/aui/select';
 
 const DOC_TYPE_OPTIONS = [
   { value: 'wiki', label: 'Wiki', icon: '📝' },
@@ -66,8 +62,8 @@ export function DocLinksManager({ projectId }: DocLinksManagerProps) {
           <CardContent className="flex flex-col gap-4 pt-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label className="mb-1 block text-sm text-muted-foreground font-medium">Label</Label>
-                <Input
+                <label className="mb-1 block text-sm text-muted-foreground font-medium">Label</label>
+                <TextField
                   type="text"
                   value={newLink.label}
                   onChange={(e) => setNewLink({ ...newLink, label: e.target.value })}
@@ -75,23 +71,18 @@ export function DocLinksManager({ projectId }: DocLinksManagerProps) {
                 />
               </div>
               <div>
-                <Label className="mb-1 block text-sm text-muted-foreground font-medium">Type</Label>
-                <SelectField
+                <label className="mb-1 block text-sm text-muted-foreground font-medium">Type</label>
+                <Select
                   className="w-full"
                   value={newLink.type}
-                  onChange={(e) => setNewLink({ ...newLink, type: e.target.value as ProjectDocLinkRequest['type'] })}
-                >
-                  {DOC_TYPE_OPTIONS.map((opt) => (
-                    <SelectFieldOption key={opt.value} value={opt.value}>
-                      {opt.icon} {opt.label}
-                    </SelectFieldOption>
-                  ))}
-                </SelectField>
+                  onChange={(type) => setNewLink({ ...newLink, type: type as ProjectDocLinkRequest['type'] })}
+                  options={DOC_TYPE_OPTIONS}
+                />
               </div>
             </div>
             <div>
-              <Label className="mb-1 block text-sm text-muted-foreground font-medium">URL</Label>
-              <Input
+              <label className="mb-1 block text-sm text-muted-foreground font-medium">URL</label>
+              <TextField
                 type="url"
                 value={newLink.url}
                 onChange={(e) => setNewLink({ ...newLink, url: e.target.value })}
@@ -99,24 +90,19 @@ export function DocLinksManager({ projectId }: DocLinksManagerProps) {
               />
             </div>
             <div>
-              <Label className="mb-1 block text-sm text-muted-foreground font-medium">Description (optional)</Label>
-              <Input
+              <label className="mb-1 block text-sm text-muted-foreground font-medium">Description (optional)</label>
+              <TextField
                 type="text"
                 value={newLink.description}
                 onChange={(e) => setNewLink({ ...newLink, description: e.target.value })}
                 placeholder="Brief description..."
               />
             </div>
-            <div className="flex items-center gap-4">
-              <Checkbox
-                id="aiIndexed"
-                checked={newLink.aiIndexed}
-                onChange={(e) => setNewLink({ ...newLink, aiIndexed: e.target.checked })}
-              />
-              <Label htmlFor="aiIndexed" className="text-sm text-muted-foreground">
-                Index for AI context (make available to AI assistant)
-              </Label>
-            </div>
+            <Checkbox
+              label="Index for AI context (make available to AI assistant)"
+              checked={newLink.aiIndexed}
+              onChange={(e) => setNewLink({ ...newLink, aiIndexed: e.target.checked })}
+            />
             <div className="flex gap-2 justify-end">
               <Button variant="secondary" onClick={() => setIsAdding(false)}>
                 Cancel

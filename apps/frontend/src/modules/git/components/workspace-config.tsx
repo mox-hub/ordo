@@ -9,8 +9,8 @@ import { gitApi } from '../api/git-api';
 import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Button } from '@/components/aui/button';
 import { Card } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/aui/checkbox';
+import { TextField } from '@/components/aui/text-field';
 import { Spinner } from '@/components/aui/spinner';
 import { PathInput } from '@/components/semantic/path-input';
 import { useConfirm } from '@/shared/confirm/use-confirm';
@@ -127,7 +127,7 @@ export function WorkspaceConfig({ projectId }: WorkspaceConfigProps) {
             <p className="text-sm font-medium text-foreground">
               {t('git.workspace.remoteUrl')}
             </p>
-            <Input
+            <TextField
               value={remoteUrl}
               onChange={(e) => setRemoteUrl(e.target.value)}
               placeholder="https://github.com/user/repo.git or git@github.com:user/repo.git"

@@ -24,6 +24,10 @@ beforeAll(() => {
       }
     };
   }
+  // aui Select 弹层高亮滚动走 Element.scrollIntoView（jsdom 未实现）
+  if (typeof Element.prototype.scrollIntoView !== 'function') {
+    Element.prototype.scrollIntoView = function scrollIntoView() {};
+  }
 });
 
 vi.mock('react-i18next', () => ({
@@ -330,9 +334,9 @@ describe('ReleaseListPage', () => {
     renderWithRouter(<ReleaseListPage />, '/?project=p-1');
     await user.click(screen.getByText('创建发版'));
     expect(screen.getByText('所属里程碑（可选）')).toBeTruthy();
-    // 里程碑下拉（SelectField=base-ui 封装，trigger 为 BUTTON，jsdom 下用键盘开层）
+    // 里程碑下拉（aui Select：trigger 为 role=combobox 按钮，jsdom 下用键盘开层）
     const milestoneTrigger = document.querySelector(
-      '[data-testid="release-milestone-select"] [data-slot="select-field"]',
+      '[data-testid="release-milestone-select"] button[role="combobox"]',
     ) as HTMLElement;
     expect(milestoneTrigger).toBeTruthy();
     expect(milestoneTrigger.textContent).toContain('不关联里程碑');
@@ -356,16 +360,16 @@ describe('ReleaseListPage', () => {
     await user.type(screen.getByPlaceholderText('1.0.0'), '2.0.0');
     // 热修基线下拉默认「非热修」，候选来自同项目已发布发版（打开弹层可见 v1.0.0）
     const hotfixTrigger = document.querySelector(
-      '[data-testid="release-hotfix-select"] [data-slot="select-field"]',
+      '[data-testid="release-hotfix-select"] button[role="combobox"]',
     ) as HTMLElement | null;
     expect(hotfixTrigger).toBeTruthy();
     expect(hotfixTrigger.textContent).toContain('非热修');
     hotfixTrigger.focus();
     await user.keyboard('{ArrowDown}');
     expect(await screen.findByText(/v1\.0\.0 首个发版/)).toBeTruthy();
-    // 平台多选：勾选 Windows + Web（base-ui Checkbox 渲染 role=checkbox 按钮）
+    // 平台多选：勾选 Windows + Web（aui Checkbox 为原生 input[type=checkbox]）
     const platformChecks = document.querySelectorAll(
-      '[data-testid="release-platform-checks"] [role="checkbox"]',
+      '[data-testid="release-platform-checks"] input[type="checkbox"]',
     );
     expect(platformChecks.length).toBe(6);
     // 枚举顺序 android,ios,windows,macos,linux,web → 勾第 3、6 个
@@ -702,9 +706,9 @@ describe('ReleaseDetailPage', () => {
     await user.clear(versionInput);
     await user.type(versionInput, '2.1.0');
     // 平台初始勾选 windows（初值来自 release.platforms），追加勾选 web；
-    // base-ui Checkbox 勾选态不落根元素 data-state，以保存载荷断言为准
+    // aui Checkbox 勾选态落在原生 input.checked，以保存载荷断言为准
     const checks = form.querySelectorAll(
-      '[data-testid="release-meta-platforms"] [role="checkbox"]',
+      '[data-testid="release-meta-platforms"] input[type="checkbox"]',
     );
     expect(checks.length).toBe(6);
     await user.click(checks[5] as HTMLElement);

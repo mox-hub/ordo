@@ -21,7 +21,7 @@ import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { Skeleton } from '@/components/aui/skeleton';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { cn } from '@/lib/utils';

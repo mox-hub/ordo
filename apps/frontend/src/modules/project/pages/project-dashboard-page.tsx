@@ -15,7 +15,7 @@ import { Button } from '@/components/aui/button';
 import { Alert, AlertDescription } from '@/components/aui/o-alert';
 import { Skeleton } from '@/components/aui/skeleton';
 import { Badge } from '@/components/aui/badge';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatsCard } from '@/components/semantic/stats-card';
@@ -165,12 +165,13 @@ export function ProjectDashboardPage() {
                 handleCreateTask(newTaskTitle);
               }}
             >
-              <Input
+              <TextField
                 value={newTaskTitle}
                 onChange={(event) => setNewTaskTitle(event.target.value)}
                 placeholder={t('project.detail.taskTitle')}
                 autoFocus
-                className="h-9 min-w-65 flex-1 bg-background"
+                size="lg"
+                className="min-w-65 flex-1"
                 data-ai-component="project.project-dashboard.inline-create.title-input"
                 data-ai-action="project.project-dashboard.inline-create.title-input.change"
               />

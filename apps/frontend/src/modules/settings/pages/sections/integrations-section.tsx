@@ -29,7 +29,7 @@ import {
   FileText,
   Users,
 } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { cn } from '@/lib/utils';
 import { PageShell } from '@/components/semantic/page-shell';
 import { nodeToText } from '@/components/semantic/page-header';

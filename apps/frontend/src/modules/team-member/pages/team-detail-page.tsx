@@ -32,15 +32,9 @@ import { SidebarButton, SidebarButtonGroup } from '@/components/semantic/right-s
 import { DetailPageFrame } from '@/components/semantic/detail-page-frame';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select } from '@/components/aui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { EmptyState } from '@/shared/components/empty-state';
 import {
@@ -395,16 +389,13 @@ export default function TeamDetailPage() {
                       />
                       <div className="flex items-center gap-2">
                         <label className="text-xs">{t('teamDetail.members.role', '角色')}:</label>
-                        <Select value={memberRole} onValueChange={setMemberRole}>
-                          <SelectTrigger size="sm" className="w-36">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {MEMBER_ROLE_OPTIONS.map((role) => (
-                              <SelectItem key={role} value={role}>{role}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <Select
+                          value={memberRole}
+                          onChange={(v) => setMemberRole(v)}
+                          options={MEMBER_ROLE_OPTIONS.map((role) => ({ value: role, label: role }))}
+                          className="w-36"
+                          size="sm"
+                        />
                         <div className="ml-auto flex gap-2">
                           <Button variant="ghost" size="sm" onClick={() => setPickerOpen(false)}>
                             {t('common.cancel', '取消')}
@@ -516,9 +507,9 @@ export default function TeamDetailPage() {
                       <div className="flex items-center gap-2">
                         <Select
                           value={bindProjectId || '__none__'}
-                          onValueChange={(value) => setBindProjectId(value === '__none__' ? '' : value)}
-                          // items：让 trigger 显示项目名而非项目 id（含「选择项目」哨兵项）
-                          items={[
+                          onChange={(value) => setBindProjectId(value === '__none__' ? '' : value)}
+                          // options：让 trigger 显示项目名而非项目 id（含「选择项目」哨兵项）
+                          options={[
                             {
                               value: '__none__',
                               label: t('teamDetail.projects.pickPlaceholder', '选择项目'),
@@ -528,21 +519,8 @@ export default function TeamDetailPage() {
                               label: candidate.name,
                             })),
                           ]}
-                        >
-                          <SelectTrigger className="w-56">
-                            <SelectValue placeholder={t('teamDetail.projects.pickPlaceholder', '选择项目')} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="__none__">
-                              {t('teamDetail.projects.pickPlaceholder', '选择项目')}
-                            </SelectItem>
-                            {bindableProjects.map((candidate) => (
-                              <SelectItem key={candidate.id} value={candidate.id}>
-                                {candidate.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          className="w-56"
+                        />
                         <Button
                           size="sm"
                           disabled={!bindProjectId || bindTeamProject.isPending}
@@ -663,16 +641,13 @@ export default function TeamDetailPage() {
                         placeholder="name@example.com"
                         className="max-w-xs"
                       />
-                      <Select value={inviteRole} onValueChange={setInviteRole}>
-                        <SelectTrigger size="sm" className="w-36">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {MEMBER_ROLE_OPTIONS.filter((r) => r !== 'owner').map((role) => (
-                            <SelectItem key={role} value={role}>{role}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Select
+                        value={inviteRole}
+                        onChange={(v) => setInviteRole(v)}
+                        options={MEMBER_ROLE_OPTIONS.filter((r) => r !== 'owner').map((role) => ({ value: role, label: role }))}
+                        className="w-36"
+                        size="sm"
+                      />
                       <Button size="sm" onClick={handleInvite} disabled={inviteBusy || !inviteEmail.trim()}>
                         {inviteBusy ? t('teamDetail.invite.pending', '创建中…') : t('teamDetail.invite.create', '创建邀请')}
                       </Button>

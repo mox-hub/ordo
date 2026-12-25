@@ -22,10 +22,10 @@ import {
 } from "lucide-react";
 import { Button } from '@/components/aui/button';
 import { Card, CardContent } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { DatePicker } from "@/components/ui/date-picker";
-import { Input } from "@/components/ui/input";
-import { SelectField } from "@/components/ui/select-field";
+import { Checkbox } from '@/components/aui/checkbox';
+import { DatePicker } from '@/components/aui/date-picker';
+import { TextField as Input } from '@/components/aui/text-field';
+import { Select } from '@/components/aui/select';
 import { Spinner } from '@/components/aui/spinner';
 import { toast } from "@/components/aui/toaster";
 import { useProjectMilestones } from "@/modules/issue/hooks/use-project-tasks";
@@ -237,8 +237,8 @@ function MetaEditForm({
   const { t } = useTranslation();
   const [version, setVersion] = useState(release.version);
   const [name, setName] = useState(release.name ?? "");
-  const [plannedAt, setPlannedAt] = useState<Date | undefined>(
-    release.plannedAt ? new Date(release.plannedAt) : undefined,
+  const [plannedAt, setPlannedAt] = useState<Date | null>(
+    release.plannedAt ? new Date(release.plannedAt) : null,
   );
   const [platforms, setPlatforms] = useState<ReleasePlatform[]>(
     (release.platforms ?? []) as ReleasePlatform[],
@@ -319,7 +319,9 @@ function MetaEditForm({
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="h-8 text-xs"
+            size="sm"
+            inputClassName="text-xs"
+            className="w-full"
           />
         </div>
         <div className="space-y-1.5">
@@ -327,46 +329,45 @@ function MetaEditForm({
             {t("release.create.plannedAt")}
           </label>
           <DatePicker
-            value={plannedAt}
-            onValueChange={setPlannedAt}
-            buttonClassName="h-8 w-full text-xs"
+            value={plannedAt ?? null}
+            onChange={(d) => setPlannedAt(d)}
+            className="w-full"
+            size="sm"
           />
         </div>
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-content-text">
             {t("release.create.hotfixOf")}
           </label>
-          <SelectField
+          <Select
             value={hotfixOfId}
-            onChange={(e) => setHotfixOfId(e.target.value)}
+            onChange={(v) => setHotfixOfId(v)}
             disabled={hotfixCandidates.length === 0}
-            className="h-8 w-full text-xs"
-          >
-            <option value="">{t("release.create.hotfixNone")}</option>
-            {hotfixCandidates.map((r) => (
-              <option key={r.id} value={r.id}>
-                v{r.version}
-                {r.name ? ` ${r.name}` : ""}
-              </option>
-            ))}
-          </SelectField>
+            options={[
+              { value: '', label: t("release.create.hotfixNone") },
+              ...hotfixCandidates.map((r) => ({
+                value: r.id,
+                label: `v${r.version}${r.name ? ` ${r.name}` : ''}`,
+              })),
+            ]}
+            className="w-full"
+            size="sm"
+          />
         </div>
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-content-text">
             {t("release.create.milestoneLabel")}
           </label>
-          <SelectField
+          <Select
             value={milestoneId}
-            onChange={(e) => setMilestoneId(e.target.value)}
-            className="h-8 w-full text-xs"
-          >
-            <option value="">{t("release.create.milestoneNone")}</option>
-            {(milestones ?? []).map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </SelectField>
+            onChange={(v) => setMilestoneId(v)}
+            options={[
+              { value: '', label: t("release.create.milestoneNone") },
+              ...(milestones ?? []).map((m) => ({ value: m.id, label: m.name })),
+            ]}
+            className="w-full"
+            size="sm"
+          />
         </div>
         <div className="space-y-1.5" data-testid="release-meta-platforms">
           <label className="text-xs font-medium text-content-text">
@@ -374,16 +375,12 @@ function MetaEditForm({
           </label>
           <div className="flex flex-wrap gap-x-3 gap-y-1.5 pt-1">
             {RELEASE_PLATFORMS.map((p) => (
-              <label
+              <Checkbox
                 key={p}
-                className="flex cursor-pointer items-center gap-1.5 text-xs text-content-text"
-              >
-                <Checkbox
-                  checked={platforms.includes(p)}
-                  onCheckedChange={() => togglePlatform(p)}
-                />
-                {RELEASE_PLATFORM_LABELS[p]}
-              </label>
+                checked={platforms.includes(p)}
+                onChange={() => togglePlatform(p)}
+                label={RELEASE_PLATFORM_LABELS[p]}
+              />
             ))}
           </div>
         </div>

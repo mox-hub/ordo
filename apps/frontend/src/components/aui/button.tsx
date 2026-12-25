@@ -77,7 +77,8 @@ export function Button({
     lastWidth.current = width;
     lastContent.current = content;
     if (!changed || !from || Math.abs(from - width) < 0.5) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // 分叉改动（2026-12-26 批 3）：matchMedia 加 ? 防护（同 dialog/combobox 已有防护的写法对齐）
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
     el.animate([{ width: `${from}px` }, { width: `${width}px` }], {
       duration: 480,
       easing: "cubic-bezier(0.25, 1, 0.5, 1)",

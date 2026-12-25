@@ -3,12 +3,8 @@ import { useExternalLinks, useAddExternalLink, useDeleteExternalLink } from '../
 import type { ExternalProjectLinkRequest } from '../api/project-api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  SelectField,
-  SelectFieldOption,
-} from '@/components/ui/select-field';
+import { TextField } from '@/components/aui/text-field';
+import { Select } from '@/components/aui/select';
 
 const PROVIDER_OPTIONS = [
   { value: 'github_projects', label: 'GitHub Projects', icon: '🐙' },
@@ -61,22 +57,17 @@ export function ExternalLinksManager({ projectId }: ExternalLinksManagerProps) {
         <Card className="mb-4 bg-muted/50">
           <CardContent className="flex flex-col gap-4 pt-4">
             <div>
-              <Label className="mb-1 block text-sm text-muted-foreground font-medium">Provider</Label>
-              <SelectField
+              <label className="mb-1 block text-sm text-muted-foreground font-medium">Provider</label>
+              <Select
                 className="w-full"
                 value={newLink.provider}
-                onChange={(e) => setNewLink({ ...newLink, provider: e.target.value as ExternalProjectLinkRequest['provider'] })}
-              >
-                {PROVIDER_OPTIONS.map((opt) => (
-                  <SelectFieldOption key={opt.value} value={opt.value}>
-                    {opt.icon} {opt.label}
-                  </SelectFieldOption>
-                ))}
-              </SelectField>
+                onChange={(provider) => setNewLink({ ...newLink, provider: provider as ExternalProjectLinkRequest['provider'] })}
+                options={PROVIDER_OPTIONS}
+              />
             </div>
             <div>
-              <Label className="mb-1 block text-sm text-muted-foreground font-medium">External Project ID</Label>
-              <Input
+              <label className="mb-1 block text-sm text-muted-foreground font-medium">External Project ID</label>
+              <TextField
                 type="text"
                 value={newLink.externalProjectId}
                 onChange={(e) => setNewLink({ ...newLink, externalProjectId: e.target.value })}
@@ -84,8 +75,8 @@ export function ExternalLinksManager({ projectId }: ExternalLinksManagerProps) {
               />
             </div>
             <div>
-              <Label className="mb-1 block text-sm text-muted-foreground font-medium">External Project URL</Label>
-              <Input
+              <label className="mb-1 block text-sm text-muted-foreground font-medium">External Project URL</label>
+              <TextField
                 type="url"
                 value={newLink.externalProjectUrl}
                 onChange={(e) => setNewLink({ ...newLink, externalProjectUrl: e.target.value })}

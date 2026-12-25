@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangleIcon, Search } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/aui/o-alert';
 import { SkeletonListFallback } from '@/shared/components/skeleton-list-fallback';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { Avatar } from '@/components/aui/avatar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/aui/o-progress';

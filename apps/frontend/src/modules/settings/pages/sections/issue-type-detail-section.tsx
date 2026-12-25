@@ -22,12 +22,12 @@ import { SettingsFieldRow } from '@/components/semantic/settings-field-row';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { ToolbarRow } from '@/components/semantic/toolbar-row';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
+import { TextField as Input } from '@/components/aui/text-field';
+import { Switch } from '@/components/aui/switch';
 import { Badge } from '@/components/aui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Textarea } from '@/components/ui/textarea';
-import { SelectField } from '@/components/ui/select-field';
+import { Checkbox } from '@/components/aui/checkbox';
+import { TextArea as Textarea } from '@/components/aui/text-area';
+import { Select } from '@/components/aui/select';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import {
   Dialog,
@@ -228,7 +228,7 @@ function BasicsTab({ type, isDefault }: { type: IssueTypeMeta; isDefault: boolea
           value={draft.description}
           onChange={(e) => setDraft({ ...draft, description: e.target.value })}
           placeholder={t('settings.issueTypeDescPlaceholder', '一句话说明该类型跟踪什么工作')}
-          rows={2}
+          minRows={2}
         />
       </div>
       <div className="space-y-1.5">
@@ -274,7 +274,7 @@ function BasicsTab({ type, isDefault }: { type: IssueTypeMeta; isDefault: boolea
           <Switch
             checked={draft.enabled}
             disabled={isDefault}
-            onCheckedChange={(checked) => setDraft({ ...draft, enabled: checked })}
+            onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })}
           />
         }
       />
@@ -408,7 +408,7 @@ function FieldsTab({ type }: { type: IssueTypeMeta }) {
                 </button>
                 <Switch
                   checked={def.enabled !== false}
-                  onCheckedChange={(checked) => void toggleEnabled(index, checked)}
+                  onChange={(e) => void toggleEnabled(index, e.target.checked)}
                   aria-label={t('settings.enabled', '启用')}
                 />
               </div>
@@ -522,23 +522,21 @@ function FieldDialog({
               value={draft.key}
               onChange={(e) => setDraft({ ...draft, key: e.target.value.toLowerCase() })}
               placeholder="severity"
-              className="font-mono"
+              inputClassName="font-mono"
               maxLength={64}
               disabled={!isNew}
             />
           </div>
           <div className="space-y-1.5">
             <label className="text-xs text-content-text-secondary">{t('settings.fieldTypeLabel', '类型')}</label>
-            <SelectField
+            <Select
               value={draft.type}
-              onChange={(e) => setDraft({ ...draft, type: e.target.value as FieldSchemaType })}
-            >
-              {FIELD_TYPE_CHOICES.map((type) => (
-                <option key={type} value={type}>
-                  {t(`settings.issueTypesFieldTypes${type.charAt(0).toUpperCase()}${type.slice(1)}`)}
-                </option>
-              ))}
-            </SelectField>
+              onChange={(v) => setDraft({ ...draft, type: v as FieldSchemaType })}
+              options={FIELD_TYPE_CHOICES.map((type) => ({
+                value: type,
+                label: t(`settings.issueTypesFieldTypes${type.charAt(0).toUpperCase()}${type.slice(1)}`),
+              }))}
+            />
           </div>
           {(draft.type === 'select' || draft.type === 'multiselect') && (
             <div className="space-y-1.5">
@@ -558,24 +556,24 @@ function FieldDialog({
           <div className="space-y-1.5">
             <label className="text-xs text-content-text-secondary">{t('settings.fieldDefaultValue', '默认值（可选）')}</label>
             {draft.type === 'boolean' ? (
-              <SelectField
+              <Select
                 value={draft.defaultValue ?? ''}
-                onChange={(e) => setDraft({ ...draft, defaultValue: e.target.value || undefined })}
-              >
-                <option value="">{t('settings.none', '无')}</option>
-                <option value="true">true</option>
-                <option value="false">false</option>
-              </SelectField>
+                onChange={(v) => setDraft({ ...draft, defaultValue: v || undefined })}
+                options={[
+                  { value: '', label: t('settings.none', '无') },
+                  { value: 'true', label: 'true' },
+                  { value: 'false', label: 'false' },
+                ]}
+              />
             ) : draft.type === 'select' ? (
-              <SelectField
+              <Select
                 value={draft.defaultValue ?? ''}
-                onChange={(e) => setDraft({ ...draft, defaultValue: e.target.value || undefined })}
-              >
-                <option value="">{t('settings.none', '无')}</option>
-                {(draft.options ?? []).map((opt) => (
-                  <option key={opt} value={opt}>{opt}</option>
-                ))}
-              </SelectField>
+                onChange={(v) => setDraft({ ...draft, defaultValue: v || undefined })}
+                options={[
+                  { value: '', label: t('settings.none', '无') },
+                  ...(draft.options ?? []).map((opt) => ({ value: opt, label: opt })),
+                ]}
+              />
             ) : draft.type === 'multiselect' ? (
               <Input
                 value={draft.defaultValue ?? ''}
@@ -595,16 +593,14 @@ function FieldDialog({
               value={draft.description ?? ''}
               onChange={(e) => setDraft({ ...draft, description: e.target.value || undefined })}
               placeholder={t('settings.fieldDescPlaceholder', '说明此字段的用途和使用场景。')}
-              rows={2}
+              minRows={2}
             />
           </div>
-          <label className="flex cursor-pointer items-center gap-1.5 text-xs text-content-text-secondary">
-            <Checkbox
-              checked={!!draft.required}
-              onCheckedChange={(checked) => setDraft({ ...draft, required: checked === true })}
-            />
-            {t('settings.issueTypesFieldRequired', '必填')}
-          </label>
+          <Checkbox
+            checked={!!draft.required}
+            onChange={(e) => setDraft({ ...draft, required: e.target.checked })}
+            label={t('settings.issueTypesFieldRequired', '必填')}
+          />
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
         </div>
         <DialogFooter>

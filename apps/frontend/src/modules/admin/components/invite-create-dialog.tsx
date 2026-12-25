@@ -11,9 +11,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
-import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
+import { Select } from '@/components/aui/select';
 import { FormDialog } from '@/components/semantic/form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
@@ -90,7 +90,7 @@ export function InviteCreateDialog({
                 <FormItem>
                   <FormLabel>{t('admin.inviteEmailOptional', '限定邮箱（可选）')}</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="name@example.com" {...field} value={field.value ?? ''} />
+                    <TextField type="email" placeholder="name@example.com" {...field} value={field.value ?? ''} />
                   </FormControl>
                   <FormMessage />
                   <p className="text-xs text-muted-foreground">
@@ -106,11 +106,15 @@ export function InviteCreateDialog({
                 <FormItem>
                   <FormLabel>{t('admin.inviteExpiry', '有效期')}</FormLabel>
                   <FormControl>
-                    <SelectField value={field.value} onChange={field.onChange}>
-                      <SelectFieldOption value="1">1 {t('admin.days', '天')}</SelectFieldOption>
-                      <SelectFieldOption value="7">7 {t('admin.days', '天')}</SelectFieldOption>
-                      <SelectFieldOption value="30">30 {t('admin.days', '天')}</SelectFieldOption>
-                    </SelectField>
+                    <Select
+                      value={field.value}
+                      onChange={field.onChange}
+                      options={[
+                        { value: '1', label: `1 ${t('admin.days', '天')}` },
+                        { value: '7', label: `7 ${t('admin.days', '天')}` },
+                        { value: '30', label: `30 ${t('admin.days', '天')}` },
+                      ]}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -136,7 +140,7 @@ export function InviteCreateDialog({
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-2">
-            <Input readOnly value={link} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
+            <TextField readOnly value={link} inputClassName="font-mono text-xs" onFocus={(e) => e.target.select()} />
             <Button
               variant="secondary"
               className="shrink-0"

@@ -11,8 +11,8 @@ import { useTranslation } from 'react-i18next';
 import { Bot, ListChecks, MoreHorizontal, Plus, RotateCcw, ScrollText, UserRound } from 'lucide-react';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
+import { TextField } from '@/components/aui/text-field';
+import { Select } from '@/components/aui/select';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -313,37 +313,36 @@ export function ExecutionItemsPanel({ issueId, projectId }: ExecutionItemsPanelP
       {/* 添加人工执行项表单 */}
       {formOpen && (
         <div className="mx-6 mb-2 flex flex-col gap-1.5 rounded-lg border border-border bg-muted/20 p-2">
-          <Input
+          <TextField
             autoFocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t('taskDetail.execItemsTitlePlaceholder')}
-            className="h-7 text-xs"
+            size="sm"
           />
-          <Input
+          <TextField
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t('taskDetail.execItemsDescPlaceholder')}
-            className="h-7 text-xs"
+            size="sm"
           />
           <div className="flex items-center gap-1.5">
-            <SelectField
-              value={subjectId}
-              onChange={(e) => setSubjectId(e.target.value)}
-              className="h-7 flex-1 text-xs"
-            >
-              <SelectFieldOption value="">
-                {humanMembers.length === 0
+            <Select
+              value={subjectId || null}
+              onChange={(v) => setSubjectId(v)}
+              className="flex-1"
+              size="sm"
+              placeholder={
+                humanMembers.length === 0
                   ? t('taskDetail.execItemsNoMembers')
-                  : t('taskDetail.execItemsAssigneePlaceholder')}
-              </SelectFieldOption>
-              {humanMembers.map((m) => (
-                <SelectFieldOption key={m.id} value={m.id}>
-                  {m.displayName || m.handle}
-                </SelectFieldOption>
-              ))}
-            </SelectField>
-            <Input
+                  : t('taskDetail.execItemsAssigneePlaceholder')
+              }
+              options={humanMembers.map((m) => ({
+                value: m.id,
+                label: m.displayName || m.handle,
+              }))}
+            />
+            <TextField
               type="number"
               min={0}
               step={0.5}
@@ -351,7 +350,8 @@ export function ExecutionItemsPanel({ issueId, projectId }: ExecutionItemsPanelP
               onChange={(e) => setEstimateHours(e.target.value)}
               placeholder={t('taskDetail.execItemsEstimatePlaceholder')}
               title={t('taskDetail.execItemsEstimate')}
-              className="h-7 w-16 text-xs"
+              size="sm"
+              className="w-16"
             />
             <Button
               size="sm"

@@ -51,7 +51,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import { EmptyState } from '@/shared/components/empty-state';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/aui/skeleton';
 import {
@@ -79,7 +79,7 @@ import {
   useWaiveCompletion,
   useChecklists,
 } from '../hooks/use-acceptance';
-import { SelectField, SelectFieldOptGroup, SelectFieldOption } from '@/components/ui/select-field';
+import { Select } from '@/components/aui/select';
 import { AuditReportPanel } from '../components/audit-report-panel';
 import {
   extractFailures,
@@ -782,12 +782,11 @@ export function AcceptanceDetailPage() {
                       </button>
                     ))}
                   </div>
-                  <Input
+                  <TextField
                     value={addContent}
                     onChange={(e) => setAddContent(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleAddCriterion()}
                     placeholder={t('acceptanceDetail.criteria.addPlaceholder')}
-                    className="h-8 text-sm"
                     disabled={addCriterion.isPending}
                   />
                   <Button
@@ -820,34 +819,20 @@ export function AcceptanceDetailPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <SelectField
+                    <Select
                       value={auditChecklistId}
-                      onChange={(e) => setAuditChecklistId(e.target.value)}
-                      className="h-8 w-52 text-xs"
+                      onChange={(v) => setAuditChecklistId(v)}
+                      size="sm"
+                      className="w-52"
                       aria-label={t('acceptanceDetail.audit.checklistSelect')}
-                    >
-                      <SelectFieldOption value="auto">
-                        {t('acceptanceDetail.audit.autoChecklist')}
-                      </SelectFieldOption>
-                      {systemChecklists.length > 0 && (
-                        <SelectFieldOptGroup label={t('acceptanceDetail.audit.systemChecklists')}>
-                          {systemChecklists.map((c) => (
-                            <SelectFieldOption key={c.id} value={c.id}>
-                              {c.name} ({c.checklist?.length ?? 0})
-                            </SelectFieldOption>
-                          ))}
-                        </SelectFieldOptGroup>
-                      )}
-                      {teamChecklists.length > 0 && (
-                        <SelectFieldOptGroup label={t('acceptanceDetail.audit.teamChecklists')}>
-                          {teamChecklists.map((c) => (
-                            <SelectFieldOption key={c.id} value={c.id}>
-                              {c.name} ({c.checklist?.length ?? 0})
-                            </SelectFieldOption>
-                          ))}
-                        </SelectFieldOptGroup>
-                      )}
-                    </SelectField>
+                      options={[
+                        { value: 'auto', label: t('acceptanceDetail.audit.autoChecklist') },
+                        ...[...systemChecklists, ...teamChecklists].map((c) => ({
+                          value: c.id,
+                          label: `${c.name} (${c.checklist?.length ?? 0})`,
+                        })),
+                      ]}
+                    />
                     <Button
                       variant="secondary"
                       size="sm"

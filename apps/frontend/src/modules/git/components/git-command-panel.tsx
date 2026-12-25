@@ -3,12 +3,8 @@ import { useExecuteCommand, useCommandHistory } from '../hooks/use-git-command';
 import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Button } from '@/components/aui/button';
 import { Card } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from '@/components/ui/input-group';
+import { Checkbox } from '@/components/aui/checkbox';
+import { TextField } from '@/components/aui/text-field';
 import { Spinner } from '@/components/aui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TerminalSquare } from 'lucide-react';
@@ -78,31 +74,24 @@ export function GitCommandPanel({ repoId }: GitCommandPanelProps) {
             <div className="space-y-2">
               <div>
                 <p className="text-sm font-medium text-foreground">Command</p>
-                <InputGroup>
-                  <InputGroupAddon>
-                    <TerminalSquare size={15} className="text-muted-foreground" />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    value={command}
-                    onChange={(e) => setCommand(e.target.value)}
-                    placeholder="git command (e.g., pull, push, status)"
-                    disabled={executing}
-                  />
-                </InputGroup>
+                {/* InputGroup 退役：图标/文本前缀改走 aui TextField 的 prefix 槽 */}
+                <TextField
+                  value={command}
+                  onChange={(e) => setCommand(e.target.value)}
+                  placeholder="git command (e.g., pull, push, status)"
+                  disabled={executing}
+                  prefix={<TerminalSquare size={15} className="text-muted-foreground" />}
+                />
               </div>
               <div>
                 <p className="text-sm font-medium text-foreground">Arguments</p>
-                <InputGroup>
-                  <InputGroupAddon>
-                    <span className="text-xs text-muted-foreground">args</span>
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    value={args}
-                    onChange={(e) => setArgs(e.target.value)}
-                    placeholder="command arguments (space-separated)"
-                    disabled={executing}
-                  />
-                </InputGroup>
+                <TextField
+                  value={args}
+                  onChange={(e) => setArgs(e.target.value)}
+                  placeholder="command arguments (space-separated)"
+                  disabled={executing}
+                  prefix={<span className="text-xs text-muted-foreground">args</span>}
+                />
               </div>
               <label className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Checkbox

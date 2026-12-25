@@ -7,7 +7,7 @@ import NiceAvatar, { genConfig } from "react-nice-avatar"
 
 import { cn } from "@/lib/utils"
 import { Button } from '@/components/aui/button'
-import { Input } from "@/components/ui/input"
+import { TextField } from '@/components/aui/text-field'
 import {
   Popover,
   PopoverContent,
@@ -193,7 +193,7 @@ function AvatarPickerField({
             ) : null}
           </div>
           <div className="flex items-center gap-1.5">
-            <Input
+            <TextField
               type="url"
               placeholder="或粘贴自定义头像 URL…"
               disabled={disabled}
@@ -202,7 +202,8 @@ function AvatarPickerField({
                 setUrlDraft(e.target.value)
                 onValueChange(e.target.value || null)
               }}
-              className="h-8 flex-1 text-xs"
+              size="sm"
+              className="flex-1"
             />
             {urlDraft && !isBuiltIn ? (
               <span className="size-8 shrink-0 overflow-hidden rounded-full border border-border">

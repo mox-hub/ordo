@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
+import { TextField as Input } from '@/components/aui/text-field'
 import { Button } from '@/components/aui/button'
 
 type PromptOptions = {

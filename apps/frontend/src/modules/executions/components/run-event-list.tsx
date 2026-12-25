@@ -24,7 +24,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ScrollArea } from '@/components/aui/scroll-area';
 import { MarkdownView } from '@/shared/components/markdown-view';
@@ -189,15 +189,14 @@ export function RunEventList({
     <div className={cn('flex min-h-0 flex-col', className)}>
       {/* 工具栏单行：搜索 + 步骤数 + 右对齐类型过滤 chips */}
       <div className="flex shrink-0 flex-wrap items-center gap-2 px-4 py-2.5">
-        <div className="relative w-64 max-w-full">
-          <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-content-text-muted" />
-          <Input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t('runDetails.searchPlaceholder')}
-            className="pl-8 text-xs"
-          />
-        </div>
+        {/* 搜索图标走 aui TextField 的 prefix 槽（旧实现是 absolute 覆盖裸 input） */}
+        <TextField
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder={t('runDetails.searchPlaceholder')}
+          prefix={<Search className="size-3.5 text-content-text-muted" />}
+          className="w-64 max-w-full"
+        />
         <span className="shrink-0 whitespace-nowrap text-2xs text-content-text-muted">
           {t('runDetails.stepCount', { count: filtered.length })}
         </span>

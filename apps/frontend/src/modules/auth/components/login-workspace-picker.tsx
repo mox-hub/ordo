@@ -1,11 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Input } from '@/components/ui/input';
-import {
-  SelectField,
-  SelectFieldOption,
-} from '@/components/ui/select-field';
+import { TextField } from '@/components/aui/text-field';
+import { Select } from '@/components/aui/select';
 import {
   getRecentWorkspaces,
   type PublicWorkspace,
@@ -77,33 +74,28 @@ export function LoginWorkspacePicker({
       </label>
 
       {manual ? (
-        <Input
+        <TextField
           id="login-workspace"
           type="text"
           value={value === DEFAULT_WORKSPACE_ID ? '' : value}
           onChange={(e) => onChange(e.target.value.trim() || DEFAULT_WORKSPACE_ID)}
           placeholder={t('auth.workspace.manualPlaceholder')}
           disabled={disabled}
-          className="h-10 text-sm"
+          inputClassName="h-10 text-sm"
           autoComplete="off"
         />
       ) : (
-        <SelectField
+        <Select
           id="login-workspace"
           value={value}
-          onChange={(e) => handleSelect(e.target.value)}
+          onChange={handleSelect}
           disabled={disabled}
-          className="h-10 text-sm"
-        >
-          {options.map((w) => (
-            <SelectFieldOption key={w.id} value={w.id}>
-              {w.name}
-            </SelectFieldOption>
-          ))}
-          <SelectFieldOption value={MANUAL_VALUE}>
-            {t('auth.workspace.manualOption')}
-          </SelectFieldOption>
-        </SelectField>
+          aria-label={t('auth.workspace.label')}
+          options={[
+            ...options.map((w) => ({ value: w.id, label: w.name })),
+            { value: MANUAL_VALUE, label: t('auth.workspace.manualOption') },
+          ]}
+        />
       )}
     </div>
   );

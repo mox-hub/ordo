@@ -7,7 +7,7 @@ import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SubscribeButton } from '@/shared/subscription/subscribe-button';
 import { Button } from '@/components/aui/button';
 import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { Spinner } from '@/components/aui/spinner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Card } from '@/components/ui/card';
@@ -133,7 +133,7 @@ export function RepositorySettingsPage() {
           <div className="space-y-4">
             <div className="space-y-1">
               <label className="text-sm font-medium text-foreground">Repository Name</label>
-              <Input
+              <TextField
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="my-repository"
@@ -142,7 +142,7 @@ export function RepositorySettingsPage() {
 
             <div className="space-y-1">
               <label className="text-sm font-medium text-foreground">Local Path</label>
-              <Input
+              <TextField
                 value={localPath}
                 onChange={(e) => setLocalPath(e.target.value)}
                 placeholder="E:/code/my-repo"
@@ -154,7 +154,7 @@ export function RepositorySettingsPage() {
 
             <div className="space-y-1">
               <label className="text-sm font-medium text-foreground">Remote URL</label>
-              <Input
+              <TextField
                 value={remoteUrl}
                 onChange={(e) => setRemoteUrl(e.target.value)}
                 placeholder="git@github.com:user/repo.git"
@@ -167,7 +167,7 @@ export function RepositorySettingsPage() {
             <div className="flex gap-4">
               <div className="flex-1 space-y-1">
                 <label className="text-sm font-medium text-foreground">Default Branch</label>
-                <Input
+                <TextField
                   value={defaultBranch}
                   onChange={(e) => setDefaultBranch(e.target.value)}
                   placeholder="main"
@@ -175,7 +175,7 @@ export function RepositorySettingsPage() {
               </div>
               <div className="flex-1 space-y-1">
                 <label className="text-sm font-medium text-foreground">Provider</label>
-                <Input
+                <TextField
                   value={provider}
                   onChange={(e) => setProvider(e.target.value)}
                   placeholder="github, gitlab, etc."

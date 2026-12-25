@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
+import { TextField as Input } from '@/components/aui/text-field';
 import { ScrollArea } from '@/components/aui/scroll-area';
 import { NavStatusDot } from '@/components/semantic/nav-status-dot';
 import type { Tone } from '@/components/ui/tone';

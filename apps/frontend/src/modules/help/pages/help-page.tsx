@@ -26,7 +26,7 @@ import {
   Plug,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { Button } from '@/components/aui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHeader, nodeToText } from '@/components/semantic/page-header';
@@ -170,15 +170,13 @@ export function HelpPage() {
         <div className="w-80 border-r flex flex-col shrink-0">
           {/* Search */}
           <div className="p-4 border-b">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder={t('help.searchPlaceholder')}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
-              />
-            </div>
+            {/* 搜索图标走 aui TextField 的 prefix 槽（旧实现是 absolute 覆盖裸 input） */}
+            <TextField
+              placeholder={t('help.searchPlaceholder')}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              prefix={<Search className="w-4 h-4 text-muted-foreground" />}
+            />
           </div>
 
           {/* Sections */}

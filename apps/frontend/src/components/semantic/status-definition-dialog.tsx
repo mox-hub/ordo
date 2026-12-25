@@ -19,15 +19,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import { RawButton } from '@/components/raw/raw-button';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
-import { CheckboxGroup } from '@/components/ui/checkbox-group';
-import { ColorPicker, DEFAULT_SWATCHES } from '@/components/ui/color-picker';
-import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
+import { TextField } from '@/components/aui/text-field';
+import { TextArea } from '@/components/aui/text-area';
+import { Checkbox } from '@/components/aui/checkbox';
+import { ColorPicker } from '@/components/aui/color-picker';
+import { Select } from '@/components/aui/select';
 import {
   STATUS_ICON_CHOICES,
   STATUS_GROUP_DEFAULT_ICON,
@@ -36,9 +34,10 @@ import {
 } from '@/shared/status/status-visuals';
 import { STATUS_GROUP_ORDER, type StatusDefinitionLike } from './status-definition-list';
 import { deriveSlugKey } from '@/shared/lib/slug-key';
+import { PRESET_SWATCHES } from '@/components/aui/o-color-presets';
 
 /** 新建默认色：取项目预设色板第 9 格（#3b82f6，与参考形态一致；色值单一来源是色板常量） */
-const DEFAULT_COLOR = DEFAULT_SWATCHES[8];
+const DEFAULT_COLOR = PRESET_SWATCHES[8];
 
 export interface StatusDefinitionDraft {
   type: string;
@@ -193,7 +192,7 @@ export function StatusDefinitionDialog({
             <div className="text-xs text-content-text-secondary">
               {t('settings.statusName')} *
             </div>
-            <Input
+            <TextField
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               placeholder={t('settings.statusNamePlaceholder', '例如：Code Review')}
@@ -205,16 +204,14 @@ export function StatusDefinitionDialog({
             <div className="text-xs text-content-text-secondary">
               {t('settings.statusCategoryLabel', '分类')}
             </div>
-            <SelectField
+            <Select
               value={draft.group}
-              onChange={(e) => setDraft({ ...draft, group: e.target.value })}
-            >
-              {STATUS_GROUP_ORDER.map((group) => (
-                <SelectFieldOption key={group} value={group}>
-                  {t(`settings.statusGroup.${group}`)}
-                </SelectFieldOption>
-              ))}
-            </SelectField>
+              onChange={(group) => setDraft({ ...draft, group })}
+              options={STATUS_GROUP_ORDER.map((group) => ({
+                value: group,
+                label: t(`settings.statusGroup.${group}`),
+              }))}
+            />
             <p className="text-xs text-content-text-muted">
               {t(`settings.statusGroup.${draft.group}Desc`)}
             </p>
@@ -224,11 +221,11 @@ export function StatusDefinitionDialog({
             <div className="text-xs text-content-text-secondary">
               {t('settings.statusDescLabel', '描述')}
             </div>
-            <Textarea
+            <TextArea
               value={draft.description}
               onChange={(e) => setDraft({ ...draft, description: e.target.value })}
               placeholder={t('settings.statusDescPlaceholder', '这个状态对团队意味着什么')}
-              rows={3}
+              minRows={3}
             />
           </div>
 
@@ -239,6 +236,7 @@ export function StatusDefinitionDialog({
             <ColorPicker
               value={draft.color}
               onValueChange={(color) => setDraft({ ...draft, color })}
+              presets={PRESET_SWATCHES}
             />
           </div>
 
@@ -289,20 +287,24 @@ export function StatusDefinitionDialog({
                 {t('settings.allowedNextStatusesEmpty')}
               </p>
             ) : (
-              <CheckboxGroup
-                value={draft.allowedNextStatusKeys}
-                onValueChange={(value) =>
-                  setDraft({ ...draft, allowedNextStatusKeys: (value as string[]) ?? [] })
-                }
-                className="flex-row flex-wrap"
-              >
+              <div className="flex flex-row flex-wrap gap-x-4 gap-y-1.5">
                 {transitionCandidates.map((c) => (
-                  <Label key={c.id} className="cursor-pointer font-normal text-content-text-secondary">
-                    <Checkbox value={c.key} />
-                    {c.name}
-                  </Label>
+                  <Checkbox
+                    key={c.id}
+                    label={c.name}
+                    checked={draft.allowedNextStatusKeys.includes(c.key)}
+                    onChange={(e) => {
+                      const { checked } = e.target;
+                      setDraft({
+                        ...draft,
+                        allowedNextStatusKeys: checked
+                          ? [...draft.allowedNextStatusKeys, c.key]
+                          : draft.allowedNextStatusKeys.filter((k) => k !== c.key),
+                      });
+                    }}
+                  />
                 ))}
-              </CheckboxGroup>
+              </div>
             )}
             <p className="text-xs text-content-text-muted">
               {t('settings.allowedNextStatusesHint', '未勾选任何状态时流转不受限制。')}
@@ -310,22 +312,16 @@ export function StatusDefinitionDialog({
           </div>
 
           <div className="flex gap-6">
-            <Label className="cursor-pointer font-normal text-content-text-secondary">
-              <Checkbox
-                checked={draft.isFinal}
-                onCheckedChange={(checked) => setDraft({ ...draft, isFinal: checked === true })}
-              />
-              {t('settings.isFinal')}
-            </Label>
-            <Label className="cursor-pointer font-normal text-content-text-secondary">
-              <Checkbox
-                checked={draft.isBlockedState}
-                onCheckedChange={(checked) =>
-                  setDraft({ ...draft, isBlockedState: checked === true })
-                }
-              />
-              {t('settings.isBlockedState')}
-            </Label>
+            <Checkbox
+              label={t('settings.isFinal')}
+              checked={draft.isFinal}
+              onChange={(e) => setDraft({ ...draft, isFinal: e.target.checked })}
+            />
+            <Checkbox
+              label={t('settings.isBlockedState')}
+              checked={draft.isBlockedState}
+              onChange={(e) => setDraft({ ...draft, isBlockedState: e.target.checked })}
+            />
           </div>
 
           <p className="font-mono text-3xs text-content-text-muted">

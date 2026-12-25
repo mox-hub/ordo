@@ -24,7 +24,7 @@ import {
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
 import { Spinner } from '@/components/aui/spinner';
-import { SelectField } from '@/components/ui/select-field';
+import { Select } from '@/components/aui/select';
 import { Skeleton } from '@/components/aui/skeleton';
 import { useWorkspaceList } from '@/modules/workspace/hooks/use-workspace-list';
 import {
@@ -112,19 +112,20 @@ export function BackupsSection() {
               {t('workspace.backups.backupWsTitle')}
             </p>
             <div className="mt-2 flex items-center gap-2">
-              <SelectField
+              <Select
                 value={workspaceTarget}
-                onChange={(e) => setWorkspaceTarget(e.target.value)}
+                onChange={(v) => setWorkspaceTarget(v)}
+                options={[
+                  { value: '', label: t('workspace.backups.wsSelectPlaceholder') },
+                  ...(workspacesRes?.workspaces ?? []).map((ws) => ({
+                    value: ws.id,
+                    label: ws.id === 'default' ? t('workspace.backups.defaultWsName') : ws.name,
+                  })),
+                ]}
+                placeholder={t('workspace.backups.wsSelectPlaceholder')}
                 className="max-w-64"
                 aria-label={t('workspace.backups.wsSelectLabel')}
-              >
-                <option value="">{t('workspace.backups.wsSelectPlaceholder')}</option>
-                {(workspacesRes?.workspaces ?? []).map((ws) => (
-                  <option key={ws.id} value={ws.id}>
-                    {ws.id === 'default' ? t('workspace.backups.defaultWsName') : ws.name}
-                  </option>
-                ))}
-              </SelectField>
+              />
               <Button
                 variant="secondary"
                 disabled={!workspaceTarget || createBackup.isPending}

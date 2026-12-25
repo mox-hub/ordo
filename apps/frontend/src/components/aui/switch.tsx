@@ -22,7 +22,7 @@ export type SwitchProps = Omit<ComponentPropsWithRef<"input">, "type" | "size" |
   size?: "sm" | "md";
 };
 
-export function Switch({ label, description, placement = "start", size = "md", className, id, disabled, ref, "aria-describedby": describedBy, ...rest }: SwitchProps) {
+export function Switch({ label, description, placement = "start", size = "md", className, id, disabled, checked, ref, "aria-describedby": describedBy, ...rest }: SwitchProps) {
   const autoId = useId();
   const inputId = id ?? `${autoId}-input`;
   const descId = `${autoId}-desc`;
@@ -42,12 +42,17 @@ export function Switch({ label, description, placement = "start", size = "md", c
         <span className="ui-swc__control">
           <input
             {...rest}
+            checked={checked}
             ref={ref}
             id={inputId}
             type="checkbox"
             role="switch"
             className="ui-swc__input"
             disabled={disabled}
+            // 分叉改动（2026-12-26 批 3）：受控 checked 时透出 aria-checked / data-checked——
+            // 对齐旧 ordo Switch（Base UI）的 DOM 契约，消费方测试与状态选择器依赖这两个属性
+            aria-checked={checked ? true : undefined}
+            data-checked={checked ? "" : undefined}
             aria-describedby={[describedBy, description ? descId : null].filter(Boolean).join(" ") || undefined}
           />
           <span className="ui-swc__track" aria-hidden="true">

@@ -50,7 +50,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/aui/o-alert";
 import { Spinner } from '@/components/aui/spinner';
 import { toast } from "@/components/aui/toaster";
-import { Textarea } from "@/components/ui/textarea";
+import { TextArea as Textarea } from '@/components/aui/text-area';
 import {
   useApprovalRequest,
   useGateRelease,
@@ -878,7 +878,7 @@ function MarkDeployedRow({ releaseId }: { releaseId: string }) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={t("release.detail.deployNotePlaceholder")}
-            rows={3}
+            minRows={3}
           />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>

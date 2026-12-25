@@ -10,9 +10,8 @@ import { isDesktopShellAvailable } from '@/shared/types/electron-api';
 import { useDesktopLogs, type LogLevelFilter } from '../hooks/use-desktop-logs';
 import { SectionCard } from '@/components/semantic/section-card';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
+import { TextField } from '@/components/aui/text-field';
+import { Switch } from '@/components/aui/switch';
 import { toast } from '@/components/aui/toaster';
 
 const LEVEL_FILTERS: LogLevelFilter[] = ['ALL', 'INFO', 'WARN', 'ERROR'];
@@ -92,11 +91,11 @@ export function DesktopLogCard() {
             <Switch
               id="desktop-log-follow"
               checked={autoRefresh}
-              onCheckedChange={setAutoRefresh}
+              onChange={(e) => setAutoRefresh(e.target.checked)}
             />
-            <Label htmlFor="desktop-log-follow" className="text-xs text-muted-foreground">
+            <label htmlFor="desktop-log-follow" className="text-xs text-muted-foreground">
               {t('settings.desktopLogFollow')}
-            </Label>
+            </label>
           </div>
           <Button size="sm" variant="secondary" onClick={() => void handleCopy()}>
             <Copy className="mr-1 size-3.5" />
@@ -110,15 +109,14 @@ export function DesktopLogCard() {
       }
     >
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <div className="relative min-w-52 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('settings.desktopLogSearch')}
-            className="h-8 pl-8 text-xs"
-          />
-        </div>
+        {/* 搜索图标走 aui TextField 的 prefix 槽（旧实现是 absolute 覆盖裸 input） */}
+        <TextField
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t('settings.desktopLogSearch')}
+          prefix={<Search className="size-3.5" />}
+          className="min-w-52 flex-1"
+        />
         <div className="flex items-center gap-1">
           {LEVEL_FILTERS.map((level) => {
             const active = levelFilter === level;

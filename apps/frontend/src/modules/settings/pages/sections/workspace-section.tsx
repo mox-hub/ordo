@@ -27,7 +27,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Switch } from '@/components/ui/switch';
+import { Switch } from '@/components/aui/switch';
 import { Spinner } from '@/components/aui/spinner';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import { usePublicWorkspaceList } from '@/modules/workspace/hooks/use-public-workspace-list';

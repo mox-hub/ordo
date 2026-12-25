@@ -8,7 +8,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { Spinner } from '@/components/aui/spinner';
 import { Server, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 
@@ -104,7 +104,7 @@ export function ServerConfigDialog({ open, onOpenChange }: ServerConfigDialogPro
             <label className="text-xs font-medium text-foreground" htmlFor="api-url-input">
               后端服务基础 URL (API Base URL)
             </label>
-            <Input
+            <TextField
               id="api-url-input"
               value={url}
               onChange={(e) => {
@@ -112,7 +112,7 @@ export function ServerConfigDialog({ open, onOpenChange }: ServerConfigDialogPro
                 setTestResult(null);
               }}
               placeholder="例如 http://localhost:3000/_api 或 https://ordo.internal"
-              className="font-mono text-xs"
+              inputClassName="font-mono text-xs"
             />
           </div>
 

@@ -100,7 +100,7 @@ function resetText(at: Date) {
 
 const PALETTE = ["var(--ui-umc-c1)", "var(--ui-umc-c2)", "var(--ui-umc-c3)", "var(--ui-umc-c4)", "var(--ui-umc-c5)"];
 const ease = (t: number) => 1 - Math.pow(1 - t, 4);
-const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
 /**
  * Tweens a set of named numbers: every key rolls from where it is now to its target, new keys from zero.

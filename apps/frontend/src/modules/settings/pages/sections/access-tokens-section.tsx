@@ -23,8 +23,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { SelectField } from '@/components/ui/select-field';
+import { TextField as Input } from '@/components/aui/text-field';
+import { Select } from '@/components/aui/select';
 import { Label } from '@/components/ui/label';
 import { Alert } from '@/components/aui/o-alert';
 import {
@@ -269,19 +269,17 @@ export function AccessTokensSettingsSection() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="token-expiry">{t('settings.tokenExpiryLabel')}</Label>
-              <SelectField
+              <Select
                 id="token-expiry"
                 value={expiry}
-                onChange={(e) => setExpiry(e.target.value)}
-              >
-                {EXPIRY_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.days === 0
-                      ? t('settings.tokenExpiryNever')
-                      : t('settings.tokenExpiryDays', { days: option.days })}
-                  </option>
-                ))}
-              </SelectField>
+                onChange={(v) => setExpiry(v)}
+                options={EXPIRY_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: option.days === 0
+                    ? t('settings.tokenExpiryNever')
+                    : t('settings.tokenExpiryDays', { days: option.days }),
+                }))}
+              />
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setCreateOpen(false)}>

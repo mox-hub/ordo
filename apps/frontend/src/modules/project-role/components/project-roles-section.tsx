@@ -5,18 +5,12 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { SectionCard } from '@/components/semantic/section-card';
 import { Spinner } from '@/components/aui/spinner';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { Badge } from '@/components/aui/badge';
 import { Separator } from '@/components/aui/separator';
 import { Skeleton } from '@/components/aui/skeleton';
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select, type SelectOption } from '@/components/aui/select';
 import {
   Dialog,
   DialogContent,
@@ -55,7 +49,7 @@ function SkeletonList({ count }: { count: number }) {
   );
 }
 
-const EXECUTION_ROLES: { value: ExecutionRole; label: string }[] = [
+const EXECUTION_ROLES: SelectOption[] = [
   { value: 'coder', label: 'Coder (编码)' },
   { value: 'reviewer', label: 'Reviewer (评审)' },
   { value: 'pm', label: 'PM (项目经理)' },
@@ -308,7 +302,7 @@ function RoleEditDialog({
           {mode === 'create' && (
             <div className="space-y-1.5">
               <label className="text-xs font-medium">Key (唯一标识) *</label>
-              <Input
+              <TextField
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
                 placeholder="如: coder"
@@ -318,7 +312,7 @@ function RoleEditDialog({
           )}
           <div className="space-y-1.5">
             <label className="text-xs font-medium">名称 *</label>
-            <Input
+            <TextField
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="如: Coder"
@@ -327,7 +321,7 @@ function RoleEditDialog({
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-medium">描述</label>
-            <Input
+            <TextField
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="如: 负责按需求实现代码改动"
@@ -337,20 +331,9 @@ function RoleEditDialog({
             <label className="text-xs font-medium">执行角色</label>
             <Select
               value={executionRole}
-              onValueChange={(v) => setExecutionRole(v as ExecutionRole)}
-              items={EXECUTION_ROLES}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {EXECUTION_ROLES.map((r) => (
-                  <SelectItem key={r.value} value={r.value}>
-                    {r.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onChange={(v) => setExecutionRole(v as ExecutionRole)}
+              options={EXECUTION_ROLES}
+            />
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-medium">

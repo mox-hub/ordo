@@ -1,18 +1,17 @@
 /**
  * CustomFieldInput / CustomFieldsSection - 自定义字段动态渲染器（IssueType fieldSchema 适配引擎二期）
  *
- * - 按字段 type 渲染对应控件：text→Input、textarea→Textarea、select→SelectField、
+ * - 按字段 type 渲染对应控件：text→TextField、textarea→TextArea、select→Select、
  *   multiselect→Checkbox 组、number→Input[type=number]、date→Input[type=date]
  * - label 必显示，required 加标记；值统一走 onChange(unknown)，空值以 null 表示
  * - 值格式化工具 formatCustomFieldValue 供只读展示复用
  */
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { SelectField } from '@/components/ui/select-field';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
+import { TextField } from '@/components/aui/text-field';
+import { TextArea } from '@/components/aui/text-area';
+import { Select } from '@/components/aui/select';
+import { Checkbox } from '@/components/aui/checkbox';
 import type { FieldSchemaDef } from '@/modules/issue/api/issue-type-api';
 
 /** 按字段定义渲染单个自定义字段控件（label + 控件） */
@@ -29,10 +28,10 @@ export function CustomFieldInput({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-xs text-muted-foreground">
+      <label htmlFor={id} className="text-xs text-muted-foreground">
         {field.label}
         {field.required ? <span className="text-destructive">*</span> : null}
-      </Label>
+      </label>
       <FieldControl field={field} value={value} onChange={onChange} id={id} />
     </div>
   );
@@ -54,27 +53,24 @@ function FieldControl({
   switch (field.type) {
     case 'textarea':
       return (
-        <Textarea
+        <TextArea
           id={id}
-          rows={3}
+          minRows={3}
           value={value == null ? '' : String(value)}
           onChange={(e) => onChange(e.target.value)}
         />
       );
     case 'select':
       return (
-        <SelectField
+        <Select
           id={id}
-          value={value == null ? '' : String(value)}
-          onChange={(e) => onChange(e.target.value === '' ? null : e.target.value)}
-        >
-          <option value="">{t('common.none')}</option>
-          {(field.options ?? []).map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </SelectField>
+          value={value == null || value === '' ? '' : String(value)}
+          onChange={(v) => onChange(v === '' ? null : v)}
+          options={[
+            { value: '', label: t('common.none') },
+            ...(field.options ?? []).map((option) => ({ value: option, label: option })),
+          ]}
+        />
       );
     case 'multiselect': {
       const selected = Array.isArray(value) ? value.map(String) : [];
@@ -83,22 +79,18 @@ function FieldControl({
           {(field.options ?? []).map((option) => {
             const checked = selected.includes(option);
             return (
-              <label
+              <Checkbox
                 key={option}
-                className="flex cursor-pointer items-center gap-1.5 text-sm text-foreground"
-              >
-                <Checkbox
-                  checked={checked}
-                  onCheckedChange={(next) =>
-                    onChange(
-                      next
-                        ? [...selected, option]
-                        : selected.filter((item) => item !== option),
-                    )
-                  }
-                />
-                {option}
-              </label>
+                label={option}
+                checked={checked}
+                onChange={(e) =>
+                  onChange(
+                    e.target.checked
+                      ? [...selected, option]
+                      : selected.filter((item) => item !== option),
+                  )
+                }
+              />
             );
           })}
         </div>
@@ -106,7 +98,7 @@ function FieldControl({
     }
     case 'number':
       return (
-        <Input
+        <TextField
           id={id}
           type="number"
           value={value == null ? '' : String(value)}
@@ -117,7 +109,7 @@ function FieldControl({
       );
     case 'date':
       return (
-        <Input
+        <TextField
           id={id}
           type="date"
           value={value == null ? '' : String(value).split('T')[0]}
@@ -127,7 +119,7 @@ function FieldControl({
     case 'text':
     default:
       return (
-        <Input
+        <TextField
           id={id}
           value={value == null ? '' : String(value)}
           onChange={(e) => onChange(e.target.value)}

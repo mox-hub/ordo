@@ -3,9 +3,9 @@ import { AsyncState } from "@/components/semantic/async-state";
 import { Button } from '@/components/aui/button';
 import { DataTableShell } from "@/components/semantic/data-table-shell";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { TextField } from '@/components/aui/text-field';
 import { SectionCard } from "@/components/semantic/section-card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select } from '@/components/aui/select';
 import { useCreateRepository, useRepositories } from "../hooks/use-repositories";
 import { useProjectList } from "@/modules/project/hooks/use-project-list";
 import { gitApi, type CreateRepositoryDto } from "../api/git-api";
@@ -129,29 +129,18 @@ export function RepositoryList({ projectId: propProjectId, provider = "all", que
           )}
 
           {!propProjectId && (
-            <div className="space-y-1">
-              <label className="text-xs text-muted-foreground">Project</label>
-              <Select
-                value={formData.projectId}
-                onValueChange={(value) => setFormData({ ...formData, projectId: value })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a project" />
-                </SelectTrigger>
-                <SelectContent>
-                  {projects?.items.map((project) => (
-                    <SelectItem key={project.id} value={project.id}>
-                      {project.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <Select
+              label="Project"
+              value={formData.projectId || null}
+              placeholder="Select a project"
+              options={(projects?.items ?? []).map((project) => ({ value: project.id, label: project.name }))}
+              onChange={(value) => setFormData({ ...formData, projectId: value })}
+            />
           )}
 
           <div className="space-y-1">
             <label className="text-xs text-muted-foreground">Name</label>
-            <Input
+            <TextField
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               required
@@ -185,7 +174,7 @@ export function RepositoryList({ projectId: propProjectId, provider = "all", que
 
           <div className="space-y-1">
             <label className="text-xs text-muted-foreground">Remote URL</label>
-            <Input
+            <TextField
               value={formData.remoteUrl || ""}
               onChange={(e) => setFormData({ ...formData, remoteUrl: e.target.value })}
               placeholder="git@github.com:user/repo.git"

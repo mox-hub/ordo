@@ -24,7 +24,7 @@ import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { Skeleton } from '@/components/aui/skeleton';
 
 import { AsyncState } from '@/components/semantic/async-state';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -225,16 +225,14 @@ export function NotificationCenterPage() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              {/* 搜索框 */}
-              <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-2 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
-                <Input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="搜索条目、工单或 Agent..."
-                  className="h-7 pl-7 text-xs bg-background"
-                />
-              </div>
+              {/* 搜索框：图标走 aui TextField 的 prefix 槽（旧实现是 absolute 覆盖裸 input） */}
+              <TextField
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="搜索条目、工单或 Agent..."
+                prefix={<Search className="size-3.5 text-muted-foreground" />}
+                className="flex-1 min-w-0"
+              />
             </div>
 
             {/* 批量动作 */}

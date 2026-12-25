@@ -18,13 +18,10 @@ import { ApiDocLinksManager } from '../components/api-doc-links-manager';
 import { ContractBindingsPanel } from '@/modules/contract/components/contract-bindings-panel';
 import { Card, CardAction, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
-import { Input } from '@/components/ui/input';
+import { TextField } from '@/components/aui/text-field';
 import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form';
-import {
-  SelectField,
-  SelectFieldOption,
-} from '@/components/ui/select-field';
-import { Textarea } from '@/components/ui/textarea';
+import { Select } from '@/components/aui/select';
+import { TextArea } from '@/components/aui/text-area';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/aui/scroll-area';
 import type { ProjectType, ProjectVisibility } from '../api/project-api';
@@ -336,7 +333,7 @@ export function ProjectSettingsPage() {
                               <FormLabel className={cn(fieldLabelClasses, 'flex items-center gap-2')}>
                                 {t('projectSettings.projectName')}
                               </FormLabel>
-                              <Input
+                              <TextField
                                 value={field.value}
                                 onChange={(event) => field.onChange(event.target.value)}
                                 data-ai-component="project.project-settings.general.name"
@@ -355,10 +352,10 @@ export function ProjectSettingsPage() {
                               <FormLabel className={cn(fieldLabelClasses, 'flex items-center gap-2')}>
                                 {t('projectSettings.description')}
                               </FormLabel>
-                              <Textarea
+                              <TextArea
                                 value={field.value}
                                 onChange={(event) => field.onChange(event.target.value)}
-                                rows={4}
+                                minRows={4}
                                 data-ai-component="project.project-settings.general.description"
                                 data-ai-action="project.project-settings.general.description.change"
                                 data-ai-role="input"
@@ -374,18 +371,23 @@ export function ProjectSettingsPage() {
                             render={({ field }) => (
                               <FormItem className={sectionClasses}>
                                 <FormLabel className={fieldLabelClasses}>{t('projectSettings.type')}</FormLabel>
-                                <SelectField
-                                  value={field.value}
-                                  onChange={(event) => field.onChange(event.target.value as ProjectType)}
+                                {/* AI 协议标记挂容器（aui Select 封闭 props 不透传 data-ai-*） */}
+                                <div
                                   data-ai-component="project.project-settings.general.type"
                                   data-ai-action="project.project-settings.general.type.change"
                                   data-ai-role="select"
                                 >
-                                  <SelectFieldOption value="personal">{t('project.type.personal')}</SelectFieldOption>
-                                  <SelectFieldOption value="team">{t('project.type.team')}</SelectFieldOption>
-                                  <SelectFieldOption value="experiment">{t('project.type.experiment')}</SelectFieldOption>
-                                  <SelectFieldOption value="enterprise">{t('project.type.enterprise')}</SelectFieldOption>
-                                </SelectField>
+                                  <Select
+                                    value={field.value}
+                                    onChange={(v) => field.onChange(v as ProjectType)}
+                                    options={[
+                                      { value: 'personal', label: t('project.type.personal') },
+                                      { value: 'team', label: t('project.type.team') },
+                                      { value: 'experiment', label: t('project.type.experiment') },
+                                      { value: 'enterprise', label: t('project.type.enterprise') },
+                                    ]}
+                                  />
+                                </div>
                               </FormItem>
                             )}
                           />
@@ -396,17 +398,22 @@ export function ProjectSettingsPage() {
                             render={({ field }) => (
                               <FormItem className={sectionClasses}>
                                 <FormLabel className={fieldLabelClasses}>{t('projectSettings.visibility')}</FormLabel>
-                                <SelectField
-                                  value={field.value}
-                                  onChange={(event) => field.onChange(event.target.value as ProjectVisibility)}
+                                {/* AI 协议标记挂容器（aui Select 封闭 props 不透传 data-ai-*） */}
+                                <div
                                   data-ai-component="project.project-settings.general.visibility"
                                   data-ai-action="project.project-settings.general.visibility.change"
                                   data-ai-role="select"
                                 >
-                                  <SelectFieldOption value="private">{t('project.visibility.private')}</SelectFieldOption>
-                                  <SelectFieldOption value="internal">{t('project.visibility.internal')}</SelectFieldOption>
-                                  <SelectFieldOption value="public">{t('project.visibility.public')}</SelectFieldOption>
-                                </SelectField>
+                                  <Select
+                                    value={field.value}
+                                    onChange={(v) => field.onChange(v as ProjectVisibility)}
+                                    options={[
+                                      { value: 'private', label: t('project.visibility.private') },
+                                      { value: 'internal', label: t('project.visibility.internal') },
+                                      { value: 'public', label: t('project.visibility.public') },
+                                    ]}
+                                  />
+                                </div>
                               </FormItem>
                             )}
                           />
@@ -528,7 +535,7 @@ export function ProjectSettingsPage() {
                           render={({ field }) => (
                             <FormItem className={sectionClasses}>
                                 <FormLabel className={fieldLabelClasses}>{t('projectSettings.defaultBranch')}</FormLabel>
-                              <Input
+                              <TextField
                                 value={field.value}
                                 onChange={(event) => field.onChange(event.target.value)}
                                 placeholder="main"
@@ -546,10 +553,10 @@ export function ProjectSettingsPage() {
                           render={({ field }) => (
                             <FormItem className={sectionClasses}>
                                 <FormLabel className={fieldLabelClasses}>{t('projectSettings.commitTemplate')}</FormLabel>
-                              <Textarea
+                              <TextArea
                                 value={field.value}
                                 onChange={(event) => field.onChange(event.target.value)}
-                                rows={3}
+                                minRows={3}
                                 placeholder={t('projectSettings.commitTemplatePlaceholder')}
                                 data-ai-component="project.project-settings.git.commit-template"
                                 data-ai-action="project.project-settings.git.commit-template.change"
@@ -565,7 +572,7 @@ export function ProjectSettingsPage() {
                           render={({ field }) => (
                             <FormItem className={sectionClasses}>
                                 <FormLabel className={fieldLabelClasses}>{t('projectSettings.branchNaming')}</FormLabel>
-                              <Input
+                              <TextField
                                 value={field.value}
                                 onChange={(event) => field.onChange(event.target.value)}
                                 placeholder={t('projectSettings.branchNamingPlaceholder')}
@@ -584,7 +591,7 @@ export function ProjectSettingsPage() {
                             render={({ field }) => (
                               <FormItem className={sectionClasses}>
                                 <FormLabel className={fieldLabelClasses}>{t('projectSettings.defaultCwd')}</FormLabel>
-                                <Input
+                                <TextField
                                   value={field.value}
                                   onChange={(event) => field.onChange(event.target.value)}
                                   placeholder={t('projectSettings.cwdPlaceholder')}
@@ -602,19 +609,24 @@ export function ProjectSettingsPage() {
                             render={({ field }) => (
                               <FormItem className={sectionClasses}>
                                 <FormLabel className={fieldLabelClasses}>{t('projectSettings.defaultShell')}</FormLabel>
-                                <SelectField
-                                  value={field.value}
-                                  onChange={(event) => field.onChange(event.target.value)}
+                                {/* AI 协议标记挂容器（aui Select 封闭 props 不透传 data-ai-*） */}
+                                <div
                                   data-ai-component="project.project-settings.terminal.default-shell"
                                   data-ai-action="project.project-settings.terminal.default-shell.change"
                                   data-ai-role="select"
                                 >
-                                  <SelectFieldOption value="">{t('projectSettings.shellUseGlobal')}</SelectFieldOption>
-                                  <SelectFieldOption value="pwsh">PowerShell (pwsh)</SelectFieldOption>
-                                  <SelectFieldOption value="bash">Bash</SelectFieldOption>
-                                  <SelectFieldOption value="zsh">Zsh</SelectFieldOption>
-                                  <SelectFieldOption value="cmd">CMD (Windows)</SelectFieldOption>
-                                </SelectField>
+                                  <Select
+                                    value={field.value}
+                                    onChange={(v) => field.onChange(v)}
+                                    options={[
+                                      { value: '', label: t('projectSettings.shellUseGlobal') },
+                                      { value: 'pwsh', label: 'PowerShell (pwsh)' },
+                                      { value: 'bash', label: 'Bash' },
+                                      { value: 'zsh', label: 'Zsh' },
+                                      { value: 'cmd', label: 'CMD (Windows)' },
+                                    ]}
+                                  />
+                                </div>
                               </FormItem>
                             )}
                           />
@@ -626,10 +638,10 @@ export function ProjectSettingsPage() {
                           render={({ field }) => (
                             <FormItem className={sectionClasses}>
                                 <FormLabel className={fieldLabelClasses}>{t('projectSettings.envVars')}</FormLabel>
-                              <Textarea
+                              <TextArea
                                 value={field.value}
                                 onChange={(event) => field.onChange(event.target.value)}
-                                rows={4}
+                                minRows={4}
                                 placeholder='{"NODE_ENV":"development"}'
                                 data-ai-component="project.project-settings.terminal.env"
                                 data-ai-action="project.project-settings.terminal.env.change"
