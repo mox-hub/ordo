@@ -12,7 +12,7 @@ import { AsyncState } from '@/components/semantic/async-state';
 import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { Skeleton } from '@/components/aui/skeleton';
 
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { DefinitionRow } from '@/components/semantic/definition-row';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
 import { Badge } from '@/components/aui/badge';
@@ -27,7 +27,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { SegmentedControl } from '@/components/aui/segmented-control';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useAuth } from '@/modules/auth/hooks/use-auth';

@@ -26,7 +26,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import { Label } from '@/components/ui/label';
-import { Alert } from '@/components/ui/alert';
+import { Alert } from '@/components/aui/o-alert';
 import {
   Table,
   TableBody,
@@ -38,7 +38,7 @@ import {
 import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { AsyncState } from '@/components/semantic/async-state';
 import { Skeleton } from '@/components/aui/skeleton';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { formatDateTime } from '@/shared/lib/date-format';

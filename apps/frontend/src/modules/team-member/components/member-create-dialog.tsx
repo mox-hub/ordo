@@ -15,7 +15,7 @@ import { AvatarPickerField } from '@/components/ui/avatar-picker-field';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { FormDialog } from '@/components/semantic/form-dialog';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useCreateMember, useUpdateMember } from '../hooks';
 import { MEMBER_TRUST_TIERS, type Member } from '../types';
 import { api } from '@/infrastructure/api-client';

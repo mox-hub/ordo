@@ -5,7 +5,7 @@ import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/comp
 import { Input } from '@/components/ui/input';
 import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
 import { FormDialog } from '@/components/semantic/form-dialog';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useCreateAdminUser } from '../hooks/use-admin';
 import type { CreateAdminUserResponse } from '../api/admin-api';
 

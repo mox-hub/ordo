@@ -27,7 +27,7 @@ import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { Menu, MenuTrigger, MenuPopup, MenuItem } from '@/components/ui/menu';
 import { AsyncState } from '@/components/semantic/async-state';
 import { useConfirm } from '@/shared/confirm/use-confirm';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useAdminUsers, useToggleAdminRole, useUpdateAdminUser } from '../hooks/use-admin';
 import type { AdminUser } from '../api/admin-api';
 import { UserEditDialog } from './user-edit-dialog';

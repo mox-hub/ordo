@@ -27,8 +27,17 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 - **消费方 className 微调类失效**：aui 运行时注入 `<style>` 晚于 Tailwind 主表，同特异性时 aui 赢——按钮/Badge 上的 `h-7 text-xs px-2 bg-accent-*` 等微调类变死类。**按 affectui「不改件外样式」规则这是预期行为**：视觉统一留待视觉走查批收口（tone.badgeClass 自定义色徽章：team-detail / github-integration / route-preview-card / milestones 四处最明显）。
 - **SegmentedControl**：旧 `pill`/`rect` → aui `tray`；`SegmentedOption` → `SegmentOption`；选项语义色（green/blue/purple）暂失，视觉走查批回看。
 - **Avatar 档位**：aui 仅 20/24/32/40，28px 场景取 24（project-dashboard）。
-- **SkeletonListFallback** 局部函数三处（project-team-settings-panel / project-milestones / project-team-page）待批 2 骨架件收编后删除。
+- ~~**SkeletonListFallback** 局部函数三处待批 2 收编~~ ✅ 批 2 已收编为 `shared/components/skeleton-list-fallback.tsx`。
 - **route-preview-trigger.test** 修复：aui 走廊模型需指针离开走廊才启动关闭计时（jsdom 补发 pointermove）。
+
+## 批 2 主线程裁定与登记
+
+- **消费换芯**：o-alert 15 文件（含双引号漏网 release-detail-page）/ o-progress 11 文件全到位；toast 76+2 文件 → aui toaster（main.tsx 挂载点 ToastProvider→Toaster，position top-right 保留）。
+- **toast.warning→info 映射 6 处**（aui 无 warning 类型）：acceptance-list-page / use-auth / batch-update-issues-dialog / execution-items-panel / use-assignee-sync / use-project-tasks——视觉走查批回看是否要 o- 扩展 warning 语义。
+- **o- 件着色标准通道确立**：CSS 变量继承——根元素 `style={{'--aui-primary':'var(--aui-danger)'}}` 无侵入着色（负荷色阈值条 4 处：project-team-settings-panel / project-team-page / project-dashboard-page / boot-progress-bar）。
+- **empty-state 形态裁定**：check-ui-forwarding 对 semantic/ 的冻结门禁使「semantic 内适配器」不可行 → 适配器实体落 `src/shared/components/empty-state.tsx`（icon/visual/text 映射 + page→tall / card→默认 / compact 保留旧横向渲染），34 消费方各改一行 import；semantic/empty-state.ts shim 物理删除。IconStack 等距插画入 42px 图标槽溢出（10 处 page 空态）留视觉走查。
+- **加载族删除执行**（旧 D2 裁决）：global-loading-state / loading-overlay 及其测试物理删除，main.tsx 解除 LoadingProvider 包裹——**用户可见行为变化：全局顶部加载条移除**。
+- **codemod 教训固化**：--only 显式圈族（跨批贪翻转批 2 实证：FAMILIES 全量会把复合式消费的 dialog/select 翻到 API 不兼容的 aui 单组件），后续每批派发必须带 --only。
 
 ## o- 自建件账
 

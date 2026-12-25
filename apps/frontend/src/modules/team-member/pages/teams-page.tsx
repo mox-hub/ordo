@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Archive, CheckCircle2, LayoutGrid, List, Plus, TableProperties, Users } from 'lucide-react';

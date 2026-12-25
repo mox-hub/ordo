@@ -13,7 +13,7 @@ import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 
 const LEVEL_FILTERS: LogLevelFilter[] = ['ALL', 'INFO', 'WARN', 'ERROR'];
 

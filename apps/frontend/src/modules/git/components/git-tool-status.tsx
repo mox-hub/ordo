@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useGitToolStatus, useSetGitPath } from '../hooks/use-git-tool';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Button } from '@/components/aui/button';
 import { Card } from '@/components/ui/card';
 import { Spinner } from '@/components/aui/spinner';

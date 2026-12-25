@@ -14,7 +14,7 @@ import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SectionCard } from '@/components/semantic/section-card';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { toast } from '@/hooks/use-toast';
 import {
   useBindTeamProject,

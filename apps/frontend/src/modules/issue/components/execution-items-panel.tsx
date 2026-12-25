@@ -20,8 +20,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/aui/spinner';
-import { toast } from '@/components/ui/toast';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { toast } from '@/components/aui/toaster';
+import { EmptyState } from '@/shared/components/empty-state';
 import { DetailSection } from '@/components/semantic/detail-section';
 import { eventClient } from '@/infrastructure/event-client';
 import { cn } from '@/lib/utils';
@@ -261,7 +261,7 @@ export function ExecutionItemsPanel({ issueId, projectId }: ExecutionItemsPanelP
       });
       // 人工执行审计闸门黄牌（CAP-B-08 二期）：与 AI 指派路径同口径，不阻断
       if (created?.auditWarning) {
-        toast.warning(created.auditWarning, { duration: 8000 });
+        toast.info(created.auditWarning, { duration: 8000 });
       }
       setTitle('');
       setDescription('');

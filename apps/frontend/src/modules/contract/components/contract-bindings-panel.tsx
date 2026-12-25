@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FolderOpen, FileSearch, GitCompareArrows, Sparkles } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Badge } from '@/components/aui/badge';
 import { Button, buttonCss } from '@/components/aui/button';
 import {
   SelectField,
   SelectFieldOption,
 } from '@/components/ui/select-field';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { cn } from '@/lib/utils';
 import type {
   ContractAlignmentReport,

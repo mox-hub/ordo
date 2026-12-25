@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useUpdateAdminUser } from '../hooks/use-admin';
 import type { AdminUser } from '../api/admin-api';
 

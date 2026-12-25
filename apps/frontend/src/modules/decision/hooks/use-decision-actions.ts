@@ -4,7 +4,7 @@
  * 微调/替代方案暂无重提案写路径，显式提示待接入。
  */
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import type { Decision } from '@/shared/decision-card/types';
 import {
   useResolveDecision,

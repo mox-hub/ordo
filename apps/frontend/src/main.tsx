@@ -7,13 +7,11 @@ import { RouterProvider } from "react-router-dom"
 import { ThemeProvider } from "@/shared/theme/theme-context"
 import { ConfirmProvider } from "@/shared/confirm/confirm-provider"
 import { PromptProvider } from "@/shared/components/prompt-dialog"
-import { ToastProvider } from "@/components/ui/toast"
+import { Toaster } from "@/components/aui/toaster"
 import { router } from "./app/router"
 import { UiI18nProvider } from "./app/ui-i18n-provider"
 import { renderStartupFailure } from "./app/startup-failure"
 import { restoreDesktopSession } from "@/shared/lib/desktop-session"
-import { LoadingProvider } from "@/components/semantic/loading-overlay"
-import { GlobalLoadingState } from "@/components/semantic/global-loading-state"
 import { MockBadge } from "@/components/ui/mock-badge"
 import { isMockModeEnabled } from "@/mocks"
 import "./index.css"
@@ -35,18 +33,15 @@ function renderApp(): void {
     <StrictMode>
       <UiI18nProvider>
         <QueryClientProvider client={queryClient}>
-          <LoadingProvider defaultMode="bar">
-            <ThemeProvider>
-              <ConfirmProvider>
-                <PromptProvider>
-                  <RouterProvider router={router} />
-                  <GlobalLoadingState />
-                  <ToastProvider position="top-right" />
-                  <MockBadge />
-                </PromptProvider>
-              </ConfirmProvider>
-            </ThemeProvider>
-          </LoadingProvider>
+          <ThemeProvider>
+            <ConfirmProvider>
+              <PromptProvider>
+                <RouterProvider router={router} />
+                <Toaster position="top-right" />
+                <MockBadge />
+              </PromptProvider>
+            </ConfirmProvider>
+          </ThemeProvider>
         </QueryClientProvider>
       </UiI18nProvider>
     </StrictMode>

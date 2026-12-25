@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ListTodo } from 'lucide-react';
 
 import { SectionCard } from '@/components/semantic/section-card';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { Badge } from '@/components/aui/badge';
 import { useMemberTasks } from '../hooks';
 

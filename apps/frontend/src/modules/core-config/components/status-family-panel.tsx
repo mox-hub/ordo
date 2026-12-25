@@ -13,7 +13,7 @@ import {
 import { Skeleton } from '@/components/aui/skeleton';
 
 import { DataTableShell } from '@/components/semantic/data-table-shell';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import {

@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/aui/button';
 import { Spinner } from '@/components/aui/spinner';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useMembers } from '@/modules/team-member/hooks';
 import { taskApi, type TaskPriority } from '../api/issue-api';
 
@@ -126,7 +126,7 @@ export function BatchUpdateIssuesDialog({
         if (okCount === 0) {
           toast.error(message, { duration: 8000 });
         } else {
-          toast.warning(message, { duration: 8000 });
+          toast.info(message, { duration: 8000 });
         }
       }
 

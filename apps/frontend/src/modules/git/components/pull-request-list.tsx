@@ -4,7 +4,7 @@ import { GitPullRequest } from 'lucide-react';
 import { usePullRequests } from '../hooks/use-pull-requests';
 import { PullRequestCard } from './pull-request-card';
 import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { Skeleton } from '@/components/aui/skeleton';
 /** 旧复合骨架（@mox-hub/ui SkeletonList）等价物：count 张卡片的列表灰架 */
 function SkeletonList({ count }: { count: number }) {

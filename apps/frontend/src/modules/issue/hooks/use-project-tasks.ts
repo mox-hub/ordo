@@ -5,7 +5,7 @@ import {
   type UseQueryOptions,
 } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { taskApi } from '../api/issue-api';
 import { activityApi } from '@/modules/activity/api/activity-api';
 import type {
@@ -593,7 +593,7 @@ export function useBackfillShortIds() {
       if (result.success) {
         toast.success(t('task.messages.shortIdBackfilled', { count: result.successCount }));
       } else {
-        toast.warning(
+        toast.info(
           t('task.messages.shortIdBackfillPartial', {
             success: result.successCount,
             failed: result.failed,

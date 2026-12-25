@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { Clipboard, ClipboardCheck, FileWarning } from 'lucide-react';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import {
   Dialog,
   DialogContent,

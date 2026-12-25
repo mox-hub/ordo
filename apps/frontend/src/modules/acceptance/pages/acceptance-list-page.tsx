@@ -19,7 +19,7 @@ import { QuickCardsToggle } from '@/components/semantic/quick-cards-toggle';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
 import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
 import { Badge } from '@/components/aui/badge';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@/components/aui/o-progress';
 import { Skeleton } from '@/components/aui/skeleton';
 import { DataTable, type ColumnDef } from '@/components/ui/data-table';
 import {
@@ -44,13 +44,13 @@ import {
   ArrowUpRight,
   SearchX,
 } from 'lucide-react';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { useAcceptanceList } from '../hooks/use-acceptance';
 import { AcceptanceFormDialog } from '../components/acceptance-form-dialog';
 import { DataList, ListActionButton } from '@/shared/components/data-list';
 import { useConfirm } from '@/shared/confirm/use-confirm';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import {
   acceptanceApi,
   isActiveAcceptance,
@@ -408,7 +408,7 @@ export function AcceptanceListPage() {
       );
       const failed = results.filter((r) => r.status === 'rejected').length;
       if (failed > 0) {
-        toast.warning(`${selected.length - failed} 已删除 · ${failed} 失败`);
+        toast.info(`${selected.length - failed} 已删除 · ${failed} 失败`);
       } else {
         toast.success(`${selected.length} 已删除`);
       }

@@ -42,7 +42,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import {
   AutoSizeTextarea,
   CapsuleSelect,
@@ -51,7 +51,7 @@ import {
 } from '@/shared/components/property-panel';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useDebouncedCallback } from '@/shared/hooks/use-debounced-callback';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import {
   useTeamDetail,
   useTeamMembers,

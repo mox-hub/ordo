@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { FormDialog } from '@/components/semantic/form-dialog';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useCreateTeam } from '../hooks';
 
 const createTeamSchema = z.object({

@@ -40,8 +40,8 @@ import { Spinner } from '@/components/aui/spinner';
 import { useIntegrations, useDeleteIntegration } from '@/modules/integration/hooks/use-integrations';
 import type { IntegrationConfig } from '@/modules/integration/api/integration-api';
 import { formatDistanceToNow } from 'date-fns';
-import { toast } from '@/components/ui/toast';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { toast } from '@/components/aui/toaster';
+import { EmptyState } from '@/shared/components/empty-state';
 import { GithubConfigForm } from '@/modules/github/components/github-config-form';
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 

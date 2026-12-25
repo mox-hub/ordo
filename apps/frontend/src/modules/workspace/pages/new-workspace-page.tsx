@@ -15,7 +15,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertTitle, AlertDescription } from '@/components/aui/o-alert';
 import { Spinner } from '@/components/aui/spinner';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
@@ -23,9 +23,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { PathInput } from '@/components/semantic/path-input';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@/components/aui/o-progress';
 import { ScrollArea } from '@/components/aui/scroll-area';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { AuthGuard } from '@/modules/auth/components/auth-guard';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import {

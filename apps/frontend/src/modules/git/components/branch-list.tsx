@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useConfirm } from '@/shared/confirm/use-confirm';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import {
   Check,
   GitBranch,

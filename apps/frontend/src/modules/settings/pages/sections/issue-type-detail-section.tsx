@@ -47,7 +47,7 @@ import type {
 import { useStatuses } from '@/modules/core-config/hooks/use-metadata';
 import { StatusFamilyPanel } from '@/modules/core-config/components/status-family-panel';
 import { ISSUE_TYPE_ICONS, IssueTypeIcon } from '@/shared/components/issue-type-icon';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 
 const ICON_CHOICES = Object.keys(ISSUE_TYPE_ICONS);
 

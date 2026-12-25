@@ -45,12 +45,12 @@ vi.mock('@/modules/team-member/hooks', () => ({
 }));
 
 const toastSuccess = vi.fn();
-const toastWarning = vi.fn();
+const toastInfo = vi.fn();
 const toastError = vi.fn();
-vi.mock('@/components/ui/toast', () => ({
+vi.mock('@/components/aui/toaster', () => ({
   toast: {
     success: (...args: unknown[]) => toastSuccess(...(args as [])),
-    warning: (...args: unknown[]) => toastWarning(...(args as [])),
+    info: (...args: unknown[]) => toastInfo(...(args as [])),
     error: (...args: unknown[]) => toastError(...(args as [])),
   },
 }));
@@ -84,7 +84,7 @@ const renderDialog = (props: Partial<Parameters<typeof BatchUpdateIssuesDialog>[
 beforeEach(() => {
   updateMock.mockReset();
   toastSuccess.mockClear();
-  toastWarning.mockClear();
+  toastInfo.mockClear();
   toastError.mockClear();
 });
 
@@ -111,7 +111,7 @@ describe('BatchUpdateIssuesDialog（P1-12 批量修改）', () => {
     });
     expect(updateMock).toHaveBeenCalledWith('t2', { status: 'in_progress', priority: 'high' });
     expect(toastSuccess).toHaveBeenCalledWith('已更新 3 条工单');
-    expect(toastWarning).not.toHaveBeenCalled();
+    expect(toastInfo).not.toHaveBeenCalled();
     expect(toastError).not.toHaveBeenCalled();
     expect(onCompleted).toHaveBeenCalledTimes(1);
   });
@@ -127,9 +127,9 @@ describe('BatchUpdateIssuesDialog（P1-12 批量修改）', () => {
     fireEvent.click(screen.getByRole('button', { name: '应用到 3 条' }));
 
     await waitFor(() => {
-      expect(toastWarning).toHaveBeenCalled();
+      expect(toastInfo).toHaveBeenCalled();
     });
-    const message = String(toastWarning.mock.calls[0][0]);
+    const message = String(toastInfo.mock.calls[0][0]);
     expect(message).toContain('已更新 2 条、失败 1 条');
     // 弱网部分失败不静默：失败项逐条列出（shortId + 原因）
     expect(message).toContain('T-02');

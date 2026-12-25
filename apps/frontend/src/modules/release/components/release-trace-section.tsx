@@ -23,11 +23,11 @@ import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { ScrollArea } from '@/components/aui/scroll-area';
 import { Skeleton } from '@/components/aui/skeleton';
 import { StatusPill } from '@/components/semantic/status-pill';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { taskApi, type Task } from '@/modules/issue/api/issue-api';
 import { useProjectTasks } from '@/modules/issue/hooks/use-project-tasks';
 import {

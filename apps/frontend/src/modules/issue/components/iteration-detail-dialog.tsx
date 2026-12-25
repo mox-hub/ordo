@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/aui/skeleton';
 
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { useProjectTasks } from '../hooks/use-project-tasks';
 import type { IterationRef } from '../api/issue-api';
 import {

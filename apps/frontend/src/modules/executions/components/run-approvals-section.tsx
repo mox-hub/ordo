@@ -1,7 +1,7 @@
 import { ShieldAlert, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/infrastructure/api-client';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { cn } from '@/lib/utils';
 import { ApprovalCard } from '@/components/semantic/approval-card';
 import type { ConfidenceSignal } from '@/components/semantic/ai-verdict-pill';

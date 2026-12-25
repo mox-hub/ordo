@@ -10,7 +10,7 @@ import {
   useAddTaskAssignee,
   useRemoveTaskAssignee,
 } from '@/modules/team-member/hooks';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 
 /**
  * 任务主负责人同步（V3 口径）：真相源是 TaskAssignee 多对多，
@@ -50,7 +50,7 @@ export function useAssigneeSync(issueId: string | undefined) {
         );
       }
       if (result?.dispatchError) {
-        toast.warning(
+        toast.info(
           t('task.aiAssign.assignedButDispatchFailedShort', { error: result.dispatchError }),
           {
             duration: 8000,

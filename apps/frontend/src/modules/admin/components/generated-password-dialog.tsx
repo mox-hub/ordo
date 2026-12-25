@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertTitle, AlertDescription } from '@/components/aui/o-alert';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 
 /** 随机密码一次性展示弹窗（建号/重置密码共用） */

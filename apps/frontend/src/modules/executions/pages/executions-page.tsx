@@ -36,13 +36,13 @@ import { PageShell } from '@/components/semantic/page-shell';
 import { Button } from '@/components/aui/button';
 import { DataList, ListText } from '@/shared/components/data-list';
 import type { MenuItem } from '@/components/ui/context-menu';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { QuickCardsToggle } from '@/components/semantic/quick-cards-toggle';
 import { StatsCard, type StatsCardItem } from '@/components/semantic/stats-card';
 import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import {
   isTerminalRunStatus,
   executionApi,

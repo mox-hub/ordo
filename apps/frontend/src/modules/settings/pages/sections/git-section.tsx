@@ -18,7 +18,7 @@ import { useGlobalConfig, useUpdateGlobalConfig } from '@/modules/config/hooks/u
 import { useGitToolStatus, useSetGitPath } from '@/modules/git/hooks/use-git-tool';
 import { GitBranch, RefreshCw, CheckCircle2, XCircle, Settings2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 
 // 表单类型定义
 type GitConfigForm = {

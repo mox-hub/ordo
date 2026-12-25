@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/aui/button';
 import { Spinner } from '@/components/aui/spinner';
 import { Input } from '@/components/ui/input';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { authApi, type RegisterInvitePreview } from '../api/auth-api';
 import { AuthVisualCard } from '../components/auth-visual-card';
 

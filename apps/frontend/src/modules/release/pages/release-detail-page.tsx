@@ -47,9 +47,9 @@ import {
   StepperSeparator,
   StepperTitle,
 } from "@/components/ui/stepper";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/aui/o-alert";
 import { Spinner } from '@/components/aui/spinner';
-import { toast } from "@/components/ui/toast";
+import { toast } from "@/components/aui/toaster";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useApprovalRequest,

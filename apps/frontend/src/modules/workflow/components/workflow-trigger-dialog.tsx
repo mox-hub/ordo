@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useTriggerWorkflow } from '../hooks/use-workflows';
 import type { WorkflowSummary } from '../api/workflow-api';
 

@@ -18,7 +18,7 @@ import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/aui/badge';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@/components/aui/o-progress';
 import { Button } from '@/components/aui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AsyncState } from '@/components/semantic/async-state';

@@ -27,7 +27,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { SelectField } from "@/components/ui/select-field";
 import { Spinner } from '@/components/aui/spinner';
-import { toast } from "@/components/ui/toast";
+import { toast } from "@/components/aui/toaster";
 import { useProjectMilestones } from "@/modules/issue/hooks/use-project-tasks";
 import {
   useRecommendVersion,

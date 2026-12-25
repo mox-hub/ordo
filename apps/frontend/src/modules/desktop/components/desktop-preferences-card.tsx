@@ -16,10 +16,10 @@ import {
 } from '@/shared/types/electron-api';
 import { SectionCard } from '@/components/semantic/section-card';
 import { Button } from '@/components/aui/button';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@/components/aui/o-progress';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 
 const UPDATE_STATE_KEY: Record<DesktopUpdateStatus['state'], string> = {
   idle: 'settings.desktopPrefsUpdateIdle',

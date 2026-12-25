@@ -10,7 +10,7 @@ import { Bot, Calendar, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/aui/badge';
 import { Avatar } from '@/components/aui/avatar';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@/components/aui/o-progress';
 import { cn } from '@/lib/utils';
 import type { Project } from '@/modules/project/api/project-api';
 import {

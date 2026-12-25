@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { useProjectDetail } from '../hooks/use-project-detail';
 import { useUpdateProject, useArchiveProject } from '../hooks/use-project-mutations';
 import { useConfirm } from '@/shared/confirm/use-confirm';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useProjectConfig, useUpdateProjectConfig } from '@/modules/config/hooks/use-project-config';
 import { RepositoryList } from '@/modules/git/components/repository-list';
 import { WorkspaceConfig } from '@/modules/git/components/workspace-config';

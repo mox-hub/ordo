@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { ClipboardCheck, Lock, Plus } from 'lucide-react';
 import { Delete02Icon, PencilEdit01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import {

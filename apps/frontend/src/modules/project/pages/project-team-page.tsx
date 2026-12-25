@@ -1,15 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangleIcon, Search } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Skeleton } from '@/components/aui/skeleton';
+import { Alert, AlertDescription } from '@/components/aui/o-alert';
+import { SkeletonListFallback } from '@/shared/components/skeleton-list-fallback';
 import { Input } from '@/components/ui/input';
 import { Avatar } from '@/components/aui/avatar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@/components/aui/o-progress';
 import { SectionCard } from '@/components/semantic/section-card';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { cn } from '@/lib/utils';
 import { useProjectDashboardSummary } from '../hooks/use-project-dashboard-summary';
 import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame';
@@ -19,35 +19,19 @@ import { useProjectDetail } from '../hooks/use-project-detail';
 import { ProjectTeamBindings } from '../components/project-team-bindings';
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
-/** aui Skeleton 等价组合（旧 mox-hub SkeletonList 移除后的过渡实现；批 2 o- 骨架件收编） */
-function SkeletonListFallback({ count, avatar = false }: { count: number; avatar?: boolean }) {
-  return (
-    <div className="space-y-3">
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3">
-          {avatar && <Skeleton width={40} height={40} radius="50%" className="shrink-0" />}
-          <div className="flex-1 space-y-2">
-            <Skeleton height={16} width="33.333%" />
-            <Skeleton height={12} width="50%" />
-            <Skeleton height={12} />
-            <Skeleton height={12} width="66.666%" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function workloadColor(load: number) {
   if (load >= 70) return 'text-accent-red';
   if (load >= 40) return 'text-accent-yellow';
   return 'text-accent-green';
 }
 
-function workloadIndicatorClass(load: number) {
-  if (load >= 70) return '[&_[data-slot=progress-indicator]]:bg-accent-red';
-  if (load >= 40) return '[&_[data-slot=progress-indicator]]:bg-accent-yellow';
-  return '[&_[data-slot=progress-indicator]]:bg-accent-green';
+// 负荷语义色：o-progress 填充色走 --aui-primary（CSS 变量继承，根元素覆盖即着色）。
+// 旧 data-slot=progress-indicator 选择器与 Tailwind bg-* 覆盖对 o-progress 均不生效
+// （aui 运行时注入样式未分层，晚于 Tailwind utilities，批 1 README 裁决口径）。
+function workloadIndicatorStyle(load: number): CSSProperties {
+  if (load >= 70) return { '--aui-primary': 'var(--aui-danger)' } as CSSProperties;
+  if (load >= 40) return { '--aui-primary': 'var(--aui-warning)' } as CSSProperties;
+  return { '--aui-primary': 'var(--aui-success)' } as CSSProperties;
 }
 
 export function ProjectTeamPage() {
@@ -160,7 +144,7 @@ export function ProjectTeamPage() {
                         </div>
                         <Progress
                           value={member.percentage}
-                          className={workloadIndicatorClass(member.percentage)}
+                          style={workloadIndicatorStyle(member.percentage)}
                         />
                       </div>
                     </CardContent>

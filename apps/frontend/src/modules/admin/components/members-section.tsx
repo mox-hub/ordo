@@ -19,7 +19,7 @@ import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { Menu, MenuTrigger, MenuPopup, MenuItem } from '@/components/ui/menu';
 import { AsyncState } from '@/components/semantic/async-state';
 import { useConfirm } from '@/shared/confirm/use-confirm';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { MemberAvatar } from '@/modules/team-member/components/member-avatar';
 import { MemberCreateDialog } from '@/modules/team-member/components/member-create-dialog';
 import {

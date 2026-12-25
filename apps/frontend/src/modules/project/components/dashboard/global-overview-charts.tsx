@@ -23,7 +23,7 @@ import { Button } from '@/components/aui/button';
 import { ChartCard } from '@/components/semantic/chart-card';
 import { DonutChart } from '@/components/semantic/donut-chart';
 import { ProportionBar } from '@/components/semantic/proportion-bar';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import {
   ChartContainer,
   ChartLegend,

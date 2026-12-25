@@ -9,7 +9,7 @@ import { Button } from '@/components/aui/button';
 import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/aui/spinner';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Card } from '@/components/ui/card';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { ArrowLeft, Settings, Trash2 } from 'lucide-react';

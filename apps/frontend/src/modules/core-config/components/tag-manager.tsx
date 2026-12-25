@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/dialog';
 import { Sortable } from '@/components/ui/sortable';
 import { ColorPicker, DEFAULT_SWATCHES } from '@/components/ui/color-picker';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/shared/lib/date-format';

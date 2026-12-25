@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { toast as baseToast } from '@/components/ui/toast';
+import { toast as baseToast } from '@/components/aui/toaster';
 
 type ToastVariant = "default" | "destructive"
 
@@ -9,7 +9,8 @@ type ToastOptions = {
   id?: string
   title?: React.ReactNode
   description?: React.ReactNode
-  action?: React.ReactNode
+  /** aui toaster 的 action 按钮 label（aui 要求 string label + 必填 onClick，此处统一补 no-op） */
+  action?: string
   variant?: ToastVariant
 }
 
@@ -19,7 +20,7 @@ function toast({ id, title, description, action, variant = "default" }: ToastOpt
   const toastId = baseToast[tone](title ?? "", {
     id,
     description,
-    action: action ? { label: action } : undefined,
+    action: action ? { label: action, onClick: () => {} } : undefined,
   })
 
   return {
@@ -29,7 +30,7 @@ function toast({ id, title, description, action, variant = "default" }: ToastOpt
       baseToast[tone](next.title ?? title ?? "", {
         id: toastId,
         description: next.description ?? description,
-        action: next.action ? { label: next.action } : undefined,
+        action: next.action ? { label: next.action, onClick: () => {} } : undefined,
       })
     },
   }

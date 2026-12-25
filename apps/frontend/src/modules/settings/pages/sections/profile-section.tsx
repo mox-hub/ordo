@@ -14,7 +14,7 @@ import { PageShell } from '@/components/semantic/page-shell';
 import { SettingsHeader } from '@/components/semantic/settings-header';
 import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useAppStore } from '@/infrastructure/store/app-store';
 import { authApi } from '@/modules/auth/api/auth-api';
 import { useAuth } from '@/modules/auth/hooks/use-auth';

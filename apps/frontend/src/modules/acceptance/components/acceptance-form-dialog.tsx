@@ -10,7 +10,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { FormDialog } from '@/components/semantic/form-dialog';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useAllTasks } from '@/modules/issue/hooks/use-project-tasks';
 import { useCreateAcceptance } from '../hooks/use-acceptance';
 import type { CompletionType } from '../api/acceptance-api';

@@ -14,8 +14,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Badge } from '@/components/aui/badge';
-import { Progress } from '@/components/ui/progress';
-import { Skeleton } from '@/components/aui/skeleton';
+import { Progress } from '@/components/aui/o-progress';
+import { SkeletonListFallback } from '@/shared/components/skeleton-list-fallback';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { useTranslation } from 'react-i18next';
 import { SectionCard } from '@/components/semantic/section-card';
@@ -41,25 +41,6 @@ import type {
 } from '@/modules/issue/api/issue-api';
 import { formatDate } from '@/shared/lib/date-format';
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
-
-/** aui Skeleton 等价组合（旧 mox-hub SkeletonList 移除后的过渡实现；批 2 o- 骨架件收编） */
-function SkeletonListFallback({ count, avatar = false }: { count: number; avatar?: boolean }) {
-  return (
-    <div className="space-y-3">
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3">
-          {avatar && <Skeleton width={40} height={40} radius="50%" className="shrink-0" />}
-          <div className="flex-1 space-y-2">
-            <Skeleton height={16} width="33.333%" />
-            <Skeleton height={12} width="50%" />
-            <Skeleton height={12} />
-            <Skeleton height={12} width="66.666%" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /**
  * 里程碑五态（对齐后端 Milestone.status 字面量）：

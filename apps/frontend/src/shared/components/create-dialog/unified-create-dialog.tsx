@@ -43,7 +43,7 @@ import {
 import { Button } from '@/components/aui/button';
 import { PropsCard, SubTaskCard } from '@/shared/components/property-panel';
 import { Switch } from '@/components/ui/switch';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/aui/o-alert';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,7 +59,7 @@ import { useCreateTask } from '@/modules/issue/hooks/use-project-tasks';
 import { useCreateProjectMilestone } from '@/modules/project/hooks/use-project-dashboard-summary';
 import { listProjectMembers } from '@/modules/team-member/api/team-member-api';
 import { cn } from '@/lib/utils';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { type EntityKind } from '@/shared/entity-icons/entity-icons';
 import {
   TASK_STATUS_VISUALS,

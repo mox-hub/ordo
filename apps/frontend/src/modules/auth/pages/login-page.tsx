@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/use-auth';
 import { Button } from '@/components/aui/button';
 import { Spinner } from '@/components/aui/spinner';
 import { Input } from '@/components/ui/input';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useTranslation } from 'react-i18next';
 import { AuthVisualCard } from '../components/auth-visual-card';
 import { LoginWorkspacePicker } from '../components/login-workspace-picker';

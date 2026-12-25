@@ -18,7 +18,7 @@ vi.mock('@/shared/types/electron-api', () => ({
   invoke: invokeMock,
 }));
 
-vi.mock('@/components/ui/toast', () => ({ toast: toastMock }));
+vi.mock('@/components/aui/toaster', () => ({ toast: toastMock }));
 
 const SNAPSHOT = {
   lines: [

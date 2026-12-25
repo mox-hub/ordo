@@ -28,7 +28,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter,
   DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { acceptanceApi, isActiveAcceptance, extractFailures, type Acceptance, type CompletionType, type AcceptanceFailure } from '@/modules/acceptance/api/acceptance-api';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import { AcceptanceFormDialog } from '@/modules/acceptance/components/acceptance-form-dialog';

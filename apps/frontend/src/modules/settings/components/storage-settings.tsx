@@ -6,7 +6,7 @@ import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/aui/spinner';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import {
   useStorageConfig,
   useUpdateStorageConfig,

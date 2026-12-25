@@ -40,7 +40,7 @@ vi.mock('@/shared/types/electron-api', () => ({
   },
 }));
 
-vi.mock('@/components/ui/toast', () => ({ toast: toastMock }));
+vi.mock('@/components/aui/toaster', () => ({ toast: toastMock }));
 
 /** 壳 IPC 桩：close_to_tray 既有链路 + 新增 app_info/update_status 读面，未匹配命令回空对象 */
 function stubInvoke(extra?: Record<string, (cmd: string) => unknown>): void {
@@ -143,9 +143,7 @@ describe('DesktopPreferencesCard', () => {
     expect(
       await screen.findByText(/settings\.desktopPrefsUpdateDownloading/),
     ).toBeInTheDocument();
-    expect(
-      view.container.querySelector('[data-slot="progress-track"]'),
-    ).not.toBeNull();
+    expect(view.container.querySelector('[role="progressbar"]')).not.toBeNull();
     expect(
       screen.getByRole('button', { name: 'settings.desktopPrefsCheckUpdate' }),
     ).toBeDisabled();

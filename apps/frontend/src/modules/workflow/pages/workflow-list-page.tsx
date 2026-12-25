@@ -14,11 +14,11 @@ import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { Skeleton } from '@/components/aui/skeleton';
 import { Input } from '@/components/ui/input';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { cn } from '@/lib/utils';
 import {
   useCreateWorkflow,

@@ -40,7 +40,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { PageShell } from '@/components/semantic/page-shell';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { Kbd } from '@/components/aui/kbd';
 import { useTranslation } from '@/hooks/useTranslation';

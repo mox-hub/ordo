@@ -36,14 +36,14 @@ import {
   ListText,
 } from '@/shared/components/data-list';
 import { AsyncState } from '@/components/semantic/async-state';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { Spinner } from '@/components/aui/spinner';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { Button } from '@/components/aui/button';
 import type { MenuItem } from '@/components/ui/context-menu';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { cn } from '@/lib/utils';
 import { BindRepositoryDialog } from '../components/bind-repository-dialog';
 import {

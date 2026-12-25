@@ -10,7 +10,7 @@ import { useProcessStats } from '../hooks/use-process-stats';
 import { SectionCard } from '@/components/semantic/section-card';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { Button } from '@/components/aui/button';
-import { Alert } from '@/components/ui/alert';
+import { Alert } from '@/components/aui/o-alert';
 import {
   Table,
   TableBody,

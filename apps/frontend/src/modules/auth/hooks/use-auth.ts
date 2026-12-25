@@ -6,7 +6,7 @@ import type { LoginRequest } from '../api/auth-api';
 import { consumeWorkspaceReset } from '@/infrastructure/api-client';
 import { useAppStore } from '@/infrastructure/store/app-store';
 import { persistTokenToShell } from '@/shared/lib/desktop-session';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { ApiClientError } from '@/shared/types/api';
 import { useNavigate } from 'react-router-dom';
 
@@ -39,7 +39,7 @@ export function useAuth() {
     if (!reset) {
       return;
     }
-    toast.warning(t('auth.workspaceReset.title'), {
+    toast.info(t('auth.workspaceReset.title'), {
       description: t('auth.workspaceReset.hint', { id: reset.workspaceId }),
     });
   }, [t]);

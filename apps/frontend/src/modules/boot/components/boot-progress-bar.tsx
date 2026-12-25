@@ -1,5 +1,6 @@
+import type { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@/components/aui/o-progress';
 
 export interface BootProgressBarProps {
   progress: number;
@@ -34,10 +35,12 @@ export function BootProgressBar({
       </div>
       <Progress
         value={progress}
-        className={cn(
-          'h-1.5 transition-all',
-          errors > 0 && allDone ? '[&>div]:bg-destructive' : undefined,
-        )}
+        className="h-1.5 transition-all"
+        style={
+          errors > 0 && allDone
+            ? ({ '--aui-primary': 'var(--aui-danger)' } as CSSProperties)
+            : undefined
+        }
       />
     </div>
   );

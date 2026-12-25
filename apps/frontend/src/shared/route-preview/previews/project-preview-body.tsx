@@ -1,4 +1,4 @@
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@/components/aui/o-progress';
 import { useProjectDetail } from '@/modules/project/hooks/use-project-detail';
 import { useTranslation } from '@/hooks/useTranslation';
 import { StatusPill } from '@/components/semantic/status-pill';

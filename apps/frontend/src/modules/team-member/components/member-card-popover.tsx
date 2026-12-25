@@ -21,7 +21,7 @@ import {
 import { useMemberCard } from '../hooks';
 import { cn } from '@/lib/utils';
 import { Link, useNavigate } from 'react-router-dom';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 
 export interface MemberCardPopoverProps {
   memberId: string;

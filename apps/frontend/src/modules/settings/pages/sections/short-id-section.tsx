@@ -11,7 +11,7 @@ import { useUpdateShortIdPrefix, useShortIdPrefix } from '@/modules/config/hooks
 import { useBackfillShortIds, useShortIdStats } from '@/modules/issue/hooks/use-project-tasks';
 import { Hash, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { cn } from '@/lib/utils';
 
 /** Short ID 设置子页：ID 统计与回填 + 前缀配置 */

@@ -35,7 +35,7 @@ const {
 
 vi.mock('react-router-dom', () => ({ useNavigate: () => mockNavigate }));
 
-vi.mock('@/components/ui/toast', () => ({
+vi.mock('@/components/aui/toaster', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 

@@ -9,7 +9,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const FAMILIES = new Set([
+const ALL_FAMILIES = [
   // 批 0/1/2 已拷贝件（后续批次随拷随加）
   'button', 'icon-button', 'badge', 'avatar', 'breadcrumb', 'separator', 'kbd', 'tooltip',
   'hover-card', 'scroll-area', 'spinner', 'skeleton', 'pagination', 'toggle-group', 'segmented-control',
@@ -18,7 +18,7 @@ const FAMILIES = new Set([
   'dialog', 'popover', 'dropdown-menu', 'context-menu', 'command-menu', 'stat-card', 'kpi-chart',
   'trend-chart', 'breakdown-chart', 'compact-breakdown', 'usage-meter', 'change-summary',
   'tree-view', 'tool-activity', 'resizable', 'inline-diff', 'empty-state',
-]);
+];
 
 // Ordo 旧件名 → aui 件名（改名映射；o- 前缀=ordo-native 自建）
 const ALIAS = new Map([
@@ -27,7 +27,16 @@ const ALIAS = new Map([
   ['progress', 'o-progress'],
 ]);
 
-const names = [...FAMILIES, ...ALIAS.keys()];
+// 用法：node scripts/aui-codemod.mjs [--only button,badge,...] <files...> | --stdin
+// --only 显式圈定本批族表（防跨批贪翻转——批 2 教训：FAMILIES 全量会把文件里
+// 复合式消费的 dialog/select 等翻到 API 不兼容的单组件 aui 件）
+const onlyIdx = process.argv.indexOf('--only');
+const wanted = onlyIdx >= 0
+  ? process.argv[onlyIdx + 1].split(',').filter((n) => ALL_FAMILIES.includes(n) || ALIAS.has(n))
+  : [...ALL_FAMILIES, ...ALIAS.keys()];
+const FAMILIES = new Set(wanted.filter((n) => !ALIAS.has(n)));
+const aliasTargets = wanted.filter((n) => ALIAS.has(n));
+const names = [...FAMILIES, ...aliasTargets];
 const files = process.argv.includes('--stdin')
   ? readFileSync(0, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean)
   : process.argv.slice(2);

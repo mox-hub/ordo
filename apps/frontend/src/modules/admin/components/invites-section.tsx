@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/table';
 import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { AsyncState } from '@/components/semantic/async-state';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { authApi } from '@/modules/auth/api/auth-api';
 import {

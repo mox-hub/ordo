@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangleIcon,
@@ -12,14 +12,14 @@ import {
   Zap,
 } from 'lucide-react';
 import { Button } from '@/components/aui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/aui/o-alert';
 import { Skeleton } from '@/components/aui/skeleton';
 import { Badge } from '@/components/aui/badge';
 import { Input } from '@/components/ui/input';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatsCard } from '@/components/semantic/stats-card';
-import { Progress } from '@/components/ui/progress';
+import { Progress } from '@/components/aui/o-progress';
 import { useCreateTask } from '@/modules/issue/hooks/use-project-tasks';
 import { useProjectDashboardSummary } from '../hooks/use-project-dashboard-summary';
 import { IntegrationStatusStrip } from '../components/dashboard/integration-status-strip';
@@ -27,14 +27,16 @@ import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame
 import { ProjectOverviewCharts } from '../components/dashboard/project-overview-charts';
 import { toast } from '@/hooks/use-toast';
 import { useTranslation } from '@/hooks/useTranslation';
-import { cn } from '@/lib/utils';
 import { Avatar } from '@/components/aui/avatar';
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
-function workloadTrackClass(load: number) {
-  if (load >= 60) return '[&>div]:bg-accent-red';
-  if (load >= 40) return '[&>div]:bg-accent-yellow';
-  return '[&>div]:bg-accent-green';
+// 负荷语义色：o-progress 填充色走 --aui-primary（CSS 变量继承，根元素覆盖即着色）。
+// 旧 [&>div]:bg-* Tailwind 覆盖对 o-progress 不生效（aui 运行时注入样式未分层，
+// 晚于 Tailwind utilities，批 1 README 裁决口径）。
+function workloadIndicatorStyle(load: number): CSSProperties {
+  if (load >= 60) return { '--aui-primary': 'var(--aui-danger)' } as CSSProperties;
+  if (load >= 40) return { '--aui-primary': 'var(--aui-warning)' } as CSSProperties;
+  return { '--aui-primary': 'var(--aui-success)' } as CSSProperties;
 }
 
 export function ProjectDashboardPage() {
@@ -302,7 +304,8 @@ export function ProjectDashboardPage() {
                         </div>
                         <Progress
                           value={member.percentage}
-                          className={cn('h-1.5', workloadTrackClass(member.percentage))}
+                          className="h-1.5"
+                          style={workloadIndicatorStyle(member.percentage)}
                         />
                       </div>
                     </div>

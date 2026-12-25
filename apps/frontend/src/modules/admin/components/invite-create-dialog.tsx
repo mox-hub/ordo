@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
 import { FormDialog } from '@/components/semantic/form-dialog';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useCreateRegistrationInvite } from '../hooks/use-admin';
 import { buildRegisterInviteLink, type RegistrationInviteItem } from '../api/admin-api';

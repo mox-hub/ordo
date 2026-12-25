@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useAuth } from '../hooks/use-auth';
 
 /** 管理员路由守卫：等待角色加载完成后校验全局 admin 角色 */

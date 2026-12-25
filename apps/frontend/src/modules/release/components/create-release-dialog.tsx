@@ -25,7 +25,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
 import { FormDialog } from '@/components/semantic/form-dialog';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { useProjectMilestones } from '@/modules/issue/hooks/use-project-tasks';
 import {
   useCreateRelease,

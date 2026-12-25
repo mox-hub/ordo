@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/aui/button';
 import { AsyncState } from '@/components/semantic/async-state';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { PageHeader, nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
@@ -54,7 +54,7 @@ import { useActiveExecutionsMap, type ActiveAiExecution } from '@/modules/execut
 import { AiExecutionBadge } from '@/modules/issue/components/ai-execution-badge';
 import { ListActionButton } from '@/shared/components/data-list';
 import { useConfirm } from '@/shared/confirm/use-confirm';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { BoardView, type BoardColumnDef } from '@/shared/components/board-view/board-view';
 import { useIssueRowMenu } from '@/shared/context-menu/use-issue-row-menu';
 import { cn } from '@/lib/utils';

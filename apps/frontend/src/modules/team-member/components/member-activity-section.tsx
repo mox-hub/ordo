@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Activity, Bot, Clock } from 'lucide-react';
 
 import { SectionCard } from '@/components/semantic/section-card';
-import { EmptyState } from '@/components/semantic/empty-state';
+import { EmptyState } from '@/shared/components/empty-state';
 import { StatsCard } from '@/components/semantic/stats-card';
 import { Badge } from '@/components/aui/badge';
 import {

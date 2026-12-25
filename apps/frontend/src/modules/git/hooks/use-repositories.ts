@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { gitApi, type CreateRepositoryDto, type UpdateRepositoryDto } from '../api/git-api';
 
 export function useRepositories(params?: {

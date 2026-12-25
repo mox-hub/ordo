@@ -21,6 +21,15 @@ tags: "changelog,release"
 
 ## Unreleased
 
+### affectui 重构批 2：反馈层替换（2026-12-26）
+
+- **toast → aui toaster**（78 文件，API 近 1:1）：main.tsx 挂载点 `ToastProvider`→`Toaster`（top-right 保留）；`toast.warning` 6 处映射 `toast.info`（aui 无 warning 类型，登记视觉走查）；测试 mock 同步迁移（test_evidence：tsc -b 零错、全量前端测试、七门禁绿）
+- **alert → o-alert**（15 文件）/ **progress → o-progress**（11 文件）：ordo-native 自建件落地；负荷语义色 4 处经 CSS 变量继承通道（`--aui-primary`→danger/warning/success）无侵入着色
+- **empty-state 换芯**：aui 件不适配旧 API（icon 组件/visual/variant/description）→ 新建 `shared/components/empty-state.tsx` 适配器（50 处消费 JSX 零改动，仅 import 行×34）；semantic/empty-state shim 物理删除；compact 形态保留旧横向渲染
+- **加载族删除**（旧 D2 裁决执行）：`semantic/global-loading-state`、`loading-overlay` 及测试物理删除，main.tsx 解除 LoadingProvider 包裹——**用户可见行为变化：全局顶部加载条移除**
+- **SkeletonListFallback 收编**：`shared/components/skeleton-list-fallback.tsx`（aui Loading+Skeleton，150ms 延迟淡入防闪骨架）替换三处局部函数
+- **工具**：aui-codemod 增加 `--only` 显式圈族（批 2 实证跨批贪翻转风险后固化）
+
 ### affectui 重构批 1：原子件族替换（2026-12-26）
 
 - **15 组件 / 162 消费文件**切换到 aui：button(121 文件) / badge / avatar / breadcrumb / separator / kbd / tooltip / hover-card / scroll-area / spinner / skeleton / pagination / toggle-group / segmented-control / icon-button；`ui/card` 按裁决移出随页面批消化（test_evidence：tsc -b 零错、全量前端 877 用例全过、八门禁绿）

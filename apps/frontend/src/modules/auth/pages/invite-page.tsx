@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { Button, buttonCss } from '@/components/aui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/aui/o-alert';
 import { Spinner } from '@/components/aui/spinner';
 import { Logo } from '@/components/brand/logo';
 import { authApi, type InvitePreview } from '../api/auth-api';

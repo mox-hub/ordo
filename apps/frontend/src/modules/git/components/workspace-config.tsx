@@ -6,7 +6,7 @@ import {
   useCloneRepository,
 } from '../hooks/use-workspace';
 import { gitApi } from '../api/git-api';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Button } from '@/components/aui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';

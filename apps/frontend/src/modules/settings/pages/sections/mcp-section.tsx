@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { AlertCircle, Globe, Pencil, Plus, RefreshCw, Server, Terminal, Trash2 } from 'lucide-react';
 import { Spinner } from '@/components/aui/spinner';
 import { cn } from '@/lib/utils';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';

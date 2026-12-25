@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RunApprovalsSection } from './run-approvals-section';
 import { api } from '@/infrastructure/api-client';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 
 // i18n mock 仅透传键名，断言直接对着键写（run-isolation-badge.test 同款）
 vi.mock('react-i18next', () => ({
@@ -13,7 +13,7 @@ vi.mock('@/infrastructure/api-client', () => ({
   api: { post: vi.fn() },
 }));
 
-vi.mock('@/components/ui/toast', () => ({
+vi.mock('@/components/aui/toaster', () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }));
 

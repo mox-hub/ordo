@@ -40,7 +40,7 @@ import type { IssueTypeMeta } from '@/modules/issue/api/issue-type-api';
 import { ISSUE_TYPE_ICONS, issueTypeIcon } from '@/shared/components/issue-type-icon';
 import { useStatuses } from '@/modules/core-config/hooks/use-metadata';
 import { useConfirm } from '@/shared/confirm/use-confirm';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 
 const ICON_CHOICES = Object.keys(ISSUE_TYPE_ICONS);
 

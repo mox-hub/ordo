@@ -16,7 +16,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { Button } from '@/components/aui/button';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { cn } from '@/lib/utils';
 
 export interface CriterionItem {

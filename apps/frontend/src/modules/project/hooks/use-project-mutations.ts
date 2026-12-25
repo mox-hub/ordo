@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from '@/components/ui/toast';
+import { toast } from '@/components/aui/toaster';
 import { projectApi } from '../api/project-api';
 import type { CreateProjectRequest, UpdateProjectRequest } from '../api/project-api';
 

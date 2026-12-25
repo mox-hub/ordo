@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useExecuteCommand, useCommandHistory } from '../hooks/use-git-command';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Button } from '@/components/aui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
