@@ -14,10 +14,10 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { StatusPill } from '@/components/semantic/status-pill';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Spinner } from '@/components/ui/spinner';
+import { Skeleton } from '@/components/aui/skeleton';
+import { Spinner } from '@/components/aui/spinner';
 import { EmptyState } from '@/components/semantic/empty-state';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { cn } from '@/lib/utils';
 import {
@@ -256,7 +256,7 @@ export function RunDetailsDialog({
           <div className="flex flex-1 flex-col items-center justify-center gap-3">
             {detail.isLoading ? (
               <>
-                <Spinner className="text-accent-blue" />
+                <Spinner label="加载中" className="text-accent-blue" />
                 <Skeleton className="h-4 w-40" />
               </>
             ) : (
@@ -493,7 +493,7 @@ function FullPromptPanel({ prompt }: { prompt: string | null }) {
         <span className="text-xs text-content-text-muted">
           {t('runDetails.fullPromptChars', { count: prompt.length })}
         </span>
-        <Button variant="ghost" size="xs" onClick={() => copyToClipboard(prompt)}>
+        <Button variant="ghost" size="sm" onClick={() => copyToClipboard(prompt)}>
           {isCopied ? (
             <Check className="size-3" />
           ) : (

@@ -9,15 +9,15 @@ import {
   CheckSquare,
   Clock,
   FileText,
-  Mail,
-  MailOpen,
   RotateCcw,
   Sparkles,
   User,
   Zap,
 } from 'lucide-react';
+import { MailIcon, MailOpenIcon, Clock01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -249,14 +249,13 @@ export function InboxItemRow({
         {/* 标记已读/未读 */}
         <Button
           variant="ghost"
-          size="icon"
-          className="size-7 rounded-md bg-background/90 shadow-xs hover:bg-muted"
+          size="sm"
+          icon={item.isUnread ? <HugeiconsIcon icon={MailOpenIcon} size={14} /> : <HugeiconsIcon icon={MailIcon} size={14} />}
+          className="rounded-md bg-background/90 shadow-xs hover:bg-muted"
           title={item.isUnread ? '标记已读' : '标记未读'}
           aria-label={item.isUnread ? '标记已读' : '标记未读'}
           onClick={handleReadClick}
-        >
-          {item.isUnread ? <MailOpen className="size-3.5 text-muted-foreground" /> : <Mail className="size-3.5 text-muted-foreground" />}
-        </Button>
+        />
 
         {/* 稍后处理（Snooze） */}
         {!item.isCleared && (
@@ -265,15 +264,14 @@ export function InboxItemRow({
               render={
                 <Button
                   variant="ghost"
-                  size="icon"
-                  className="size-7 rounded-md bg-background/90 shadow-xs hover:bg-muted"
+                  size="sm"
+                  icon={<HugeiconsIcon icon={Clock01Icon} size={14} />}
+                  className="rounded-md bg-background/90 shadow-xs hover:bg-muted"
                   title="稍后提醒"
                   aria-label="稍后提醒"
                 />
               }
-            >
-              <Clock className="size-3.5 text-muted-foreground" />
-            </DropdownMenuTrigger>
+            />
             <DropdownMenuContent align="end" className="w-36">
               <DropdownMenuItem onClick={() => onSnooze(item.id, 60 * 60 * 1000)}>
                 <Clock className="mr-2 size-3.5" />
@@ -293,7 +291,7 @@ export function InboxItemRow({
 
         {/* 清理 / 恢复 */}
         <Button
-          variant={item.isCleared ? 'outline' : 'secondary'}
+          variant={item.isCleared ? 'secondary' : 'primary'}
           size="sm"
           className={cn(
             'h-7 gap-1 px-2 text-xs font-medium shadow-xs',

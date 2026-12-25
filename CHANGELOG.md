@@ -21,6 +21,14 @@ tags: "changelog,release"
 
 ## Unreleased
 
+### affectui 重构批 1：原子件族替换（2026-12-26）
+
+- **15 组件 / 162 消费文件**切换到 aui：button(121 文件) / badge / avatar / breadcrumb / separator / kbd / tooltip / hover-card / scroll-area / spinner / skeleton / pagination / toggle-group / segmented-control / icon-button；`ui/card` 按裁决移出随页面批消化（test_evidence：tsc -b 零错、全量前端 877 用例全过、八门禁绿）
+- **关键形态确立**：①Button icon 槽 `<HugeiconsIcon icon={XxxIcon}/>`；②导航钮「真链接钮」=`<a|Link className="ui-buttonc" data-variant data-size>` + 按需注入 `buttonCss`（aui 分叉 +7 行已登记 aui/README）；③base-ui `render={<Button/>}` 触发器形态兼容保留
+- **登记的视觉差异**（视觉走查批收口）：消费方 className 微调类在 aui 注入序下失效（预期行为，affectui 规则禁件外重刷）；icon 钮 28→24px；Avatar 28px 档→24；SegmentedControl 选项语义色暂失；Skeleton 复合族（Table/List/Card）12 用法内联等价组合
+- **门禁补丁**：check-ui-governance 的裸 `<table>` 禁令对 `src/components/aui/**` 豁免（breakdown-chart 自带联动表格；业务代码禁令不变）
+- **工具**：aui-codemod 升级改名映射（toast→toaster / alert→o-alert / progress→o-progress）与批 2 族表
+
 ### affectui 前端整体重构开工（ADR-024，批 0 基建与试点，2026-12-25）
 
 - **新组件层**：`apps/frontend/src/components/aui/` 建立——affectui 拷贝件层（快照 `D:/workspace/affectui` @ `32459ff`，clean 风格）；批 0 拷入 button / badge / text-field，试点消费 `activity/comment-input.tsx` 打通「拷贝→主题→消费→测试→门禁」全链（test_evidence：tsc -b 零错、activity 5/5、build ✓、check:bundle 1952KB 零增量）

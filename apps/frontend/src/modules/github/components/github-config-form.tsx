@@ -10,10 +10,10 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { Github, CheckCircle2, AlertCircle } from 'lucide-react';
 import { githubApi } from '../api/github-api';
 import {

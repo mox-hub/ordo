@@ -14,8 +14,8 @@ import { GlobalCreateDialog } from '@/shared/components/global-create-dialog';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { cn } from '@/lib/utils';
 import { StatusPill } from '@/components/semantic/status-pill';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
+import { ScrollArea } from '@/components/aui/scroll-area';
+import { Tooltip } from '@/components/aui/tooltip';
 import {
   HelpCircle,
   LayoutDashboard,
@@ -354,7 +354,6 @@ export function ShellLayout() {
             data-ai-component="layout.sidebar"
             data-ai-role="nav"
           >
-            <TooltipProvider>
               {/* Logo / App Header - 与菜单图标严格垂直对齐与居中 */}
               <div className={cn(
                 'flex items-center h-12 shrink-0',
@@ -378,51 +377,37 @@ export function ShellLayout() {
                 </button>
                 {!sidebarCollapsed && (
                   <div className="shrink-0 flex items-center gap-1">
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={
-                          <button
-                            type="button"
-                            onClick={() =>
-                              window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))
-                            }
-                            className="relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                            aria-label={t('nav.search')}
-                          >
-                            <Search className="size-4" />
-                          </button>
+                    <Tooltip content={t('nav.search')} side="bottom">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))
                         }
-                      />
-                      <TooltipContent side="bottom">
-                        {t('nav.search')}
-                      </TooltipContent>
+                        className="relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                        aria-label={t('nav.search')}
+                      >
+                        <Search className="size-4" />
+                      </button>
                     </Tooltip>
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={
-                          <NavLink
-                            to="/app/notifications"
-                            className={({ isActive }) =>
-                              cn(
-                                'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
-                                isActive && 'bg-sidebar-accent text-sidebar-foreground',
-                              )
-                            }
-                            aria-label={t('nav.notifications')}
-                          >
-                            <Bell className="size-4" />
-                            {unreadCount > 0 && (
-                              <span
-                                className="absolute right-1.5 top-1.5 size-2 rounded-full bg-destructive ring-2 ring-sidebar"
-                                aria-hidden="true"
-                              />
-                            )}
-                          </NavLink>
+                    <Tooltip content={t('nav.notifications')} side="bottom">
+                      <NavLink
+                        to="/app/notifications"
+                        className={({ isActive }) =>
+                          cn(
+                            'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                            isActive && 'bg-sidebar-accent text-sidebar-foreground',
+                          )
                         }
-                      />
-                      <TooltipContent side="bottom">
-                        {t('nav.notifications')}
-                      </TooltipContent>
+                        aria-label={t('nav.notifications')}
+                      >
+                        <Bell className="size-4" />
+                        {unreadCount > 0 && (
+                          <span
+                            className="absolute right-1.5 top-1.5 size-2 rounded-full bg-destructive ring-2 ring-sidebar"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </NavLink>
                     </Tooltip>
                   </div>
                 )}
@@ -635,11 +620,13 @@ export function ShellLayout() {
                             }
 
                             return (
-                              <Tooltip key={navKey}>
-                                <TooltipTrigger render={renderLink()} />
-                                {sidebarCollapsed && (
-                                  <TooltipContent side="right">{tooltipText}</TooltipContent>
-                                )}
+                              <Tooltip
+                                key={navKey}
+                                content={tooltipText}
+                                side="right"
+                                disabled={!sidebarCollapsed}
+                              >
+                                {renderLink()}
                               </Tooltip>
                             );
                           })}
@@ -654,72 +641,50 @@ export function ShellLayout() {
               {/* Sidebar Toggle Button & Notification & Search - Only show when collapsed */}
               {sidebarCollapsed && (
                 <div className="shrink-0 flex flex-col items-center gap-1.5 px-0 py-2">
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <button
-                          type="button"
-                          onClick={() =>
-                            window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))
-                          }
-                          className="relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
-                          aria-label={t('nav.search')}
-                        >
-                          <Search className="size-4" />
-                        </button>
+                  <Tooltip content={t('nav.search')} side="right">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))
                       }
-                    />
-                    <TooltipContent side="right">
-                      {t('nav.search')}
-                    </TooltipContent>
+                      className="relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+                      aria-label={t('nav.search')}
+                    >
+                      <Search className="size-4" />
+                    </button>
                   </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <NavLink
-                          to="/app/notifications"
-                          className={({ isActive }) =>
-                            cn(
-                              'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
-                              isActive && 'bg-sidebar-accent text-sidebar-foreground',
-                            )
-                          }
-                          aria-label={t('nav.notifications')}
-                        >
-                          <Bell className="size-4" />
-                          {unreadCount > 0 && (
-                            <span
-                              className="absolute right-1 top-1 size-2 rounded-full bg-destructive ring-2 ring-sidebar"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </NavLink>
+                  <Tooltip content={t('nav.notifications')} side="right">
+                    <NavLink
+                      to="/app/notifications"
+                      className={({ isActive }) =>
+                        cn(
+                          'relative flex size-8 items-center justify-center rounded-full text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                          isActive && 'bg-sidebar-accent text-sidebar-foreground',
+                        )
                       }
-                    />
-                    <TooltipContent side="right">
-                      {t('nav.notifications')}
-                    </TooltipContent>
+                      aria-label={t('nav.notifications')}
+                    >
+                      <Bell className="size-4" />
+                      {unreadCount > 0 && (
+                        <span
+                          className="absolute right-1 top-1 size-2 rounded-full bg-destructive ring-2 ring-sidebar"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </NavLink>
                   </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <button
-                          type="button"
-                          onClick={toggleSidebar}
-                          className="flex items-center justify-center size-10 rounded-lg text-sidebar-foreground/60 hover:bg-sidebar-accent/80 hover:text-sidebar-foreground transition-colors"
-                          aria-label={t('shell.expandSidebar')}
-                        >
-                          <PanelLeftOpen className="size-4.5 shrink-0" />
-                        </button>
-                      }
-                    />
-                    <TooltipContent side="right">
-                      {t('shell.expandSidebar')}
-                    </TooltipContent>
+                  <Tooltip content={t('shell.expandSidebar')} side="right">
+                    <button
+                      type="button"
+                      onClick={toggleSidebar}
+                      className="flex items-center justify-center size-10 rounded-lg text-sidebar-foreground/60 hover:bg-sidebar-accent/80 hover:text-sidebar-foreground transition-colors"
+                      aria-label={t('shell.expandSidebar')}
+                    >
+                      <PanelLeftOpen className="size-4.5 shrink-0" />
+                    </button>
                   </Tooltip>
                 </div>
               )}
-            </TooltipProvider>
           </aside>
 
           {/* Main content area */}
@@ -761,10 +726,12 @@ export function ShellLayout() {
                     </ErrorBoundary>
                   </div>
                 ) : (
-                  <ScrollArea className="h-full w-full" fill>
-                    <ErrorBoundary fallback={<PageErrorFallback />}>
-                      <Outlet />
-                    </ErrorBoundary>
+                  <ScrollArea className="h-full w-full">
+                    <div className="flex min-h-full w-full flex-col">
+                      <ErrorBoundary fallback={<PageErrorFallback />}>
+                        <Outlet />
+                      </ErrorBoundary>
+                    </div>
                   </ScrollArea>
                 )}
               </div>

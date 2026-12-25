@@ -5,17 +5,17 @@
  */
 import { useState } from 'react';
 import { AlertCircle, Globe, Pencil, Plus, RefreshCw, Server, Terminal, Trash2 } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { cn } from '@/lib/utils';
 import { toast } from '@/components/ui/toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
 import { StatusPill } from '@/components/semantic/status-pill';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { SegmentedControl } from '@/components/ui/segmented-control';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SettingsHeader } from '@/components/semantic/settings-header';
 import { nodeToText } from '@/components/semantic/page-header';
@@ -104,7 +104,7 @@ function McpServerCard({
             <span className="truncate">{server.name}</span>
           </CardTitle>
           <div className="flex shrink-0 items-center gap-1.5">
-            <Badge variant="outline" className="text-xs uppercase">{server.transport}</Badge>
+            <Badge tone="neutral" className="text-xs uppercase">{server.transport}</Badge>
             <McpStatusBadge status={mcpServerStatus(server)} />
           </div>
         </div>
@@ -132,11 +132,11 @@ function McpServerCard({
           </p>
         ) : null}
         <div className="flex items-center gap-1.5">
-          <Button variant="outline" size="sm" onClick={onRefresh} disabled={refreshing} className="gap-1.5">
+          <Button variant="secondary" size="sm" onClick={onRefresh} disabled={refreshing} className="gap-1.5">
             {refreshing ? <Spinner className="size-3.5 text-inherit" /> : <RefreshCw size={13} />}
             {t('aiHub.probe')}
           </Button>
-          <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5">
+          <Button variant="secondary" size="sm" onClick={onEdit} className="gap-1.5">
             <Pencil size={13} />
             {t('common.edit')}
           </Button>
@@ -222,6 +222,7 @@ function McpServerDialog({
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-foreground">{t('aiHub.mcpFieldTransport')}</label>
             <SegmentedControl
+              variant="tray"
               value={transport}
               onChange={(value) => setTransport(value as McpTransportType)}
               options={MCP_TRANSPORTS.map((item) => ({ value: item, label: item.toUpperCase() }))}
@@ -246,7 +247,7 @@ function McpServerDialog({
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
+          <Button variant="secondary" size="sm" onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
           <Button size="sm" onClick={handleSubmit} disabled={!valid || pending} className="gap-1.5">
             {pending ? <Spinner className="size-3.5 text-inherit" /> : null}
             {server ? t('aiHub.saveProbe') : t('aiHub.addProbe')}
@@ -296,7 +297,7 @@ export function McpTab() {
         </div>
         <div className="flex items-center gap-2">
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={() =>
               refreshAllServersMutation.mutate(undefined, {
@@ -320,14 +321,14 @@ export function McpTab() {
       {mcpLoading ? (
         <div className="grid gap-3 lg:grid-cols-2">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-32" />
+            <Skeleton key={i} height={128} />
           ))}
         </div>
       ) : servers.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border p-10 text-center">
           <Server size={20} className="mb-2 text-muted-foreground/50" />
           <p className="text-sm text-muted-foreground">{t('aiHub.noMcpServers')}</p>
-          <Button size="sm" variant="outline" className="mt-3" onClick={() => { setEditingServer(null); setServerDialogOpen(true); }}>
+          <Button size="sm" variant="secondary" className="mt-3" onClick={() => { setEditingServer(null); setServerDialogOpen(true); }}>
             <Plus size={14} className="mr-1" /> {t('aiHub.addFirstServer')}
           </Button>
         </div>

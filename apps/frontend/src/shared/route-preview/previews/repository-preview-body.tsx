@@ -1,7 +1,7 @@
 import { GitBranch } from 'lucide-react';
 import { useRepository } from '@/modules/git/hooks/use-repositories';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import {
   PreviewBodyError,
   PreviewBodySkeleton,
@@ -24,7 +24,7 @@ export function RepositoryPreviewBody({ id }: { id: string }) {
     <div className="space-y-3">
       {/* 顶部 Hero 带：默认分支 + 项目 */}
       <div className="flex items-center justify-between pb-1.5 border-b border-border/50">
-        <Badge variant="outline" className="text-3xs font-mono">
+        <Badge tone="neutral" className="text-3xs font-mono">
           <GitBranch className="size-2.5 mr-1 text-accent-purple" />
           {branch}
         </Badge>

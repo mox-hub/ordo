@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { Plus, Pencil, RefreshCw, Trash2 } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
+import { PencilEdit02Icon, Delete02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { SectionCard } from '@/components/semantic/section-card';
-import { Spinner } from '@/components/ui/spinner';
-import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/aui/spinner';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { SkeletonList } from '@/components/ui/skeleton';
+import { Badge } from '@/components/aui/badge';
+import { Separator } from '@/components/aui/separator';
+import { Skeleton } from '@/components/aui/skeleton';
+
 import {
   Select,
   SelectContent,
@@ -32,6 +35,25 @@ import {
   useUpdateProjectRole,
 } from '../hooks/use-project-roles';
 import type { ExecutionRole, ProjectRole } from '../api/project-roles-api';
+/** 旧复合骨架（@mox-hub/ui SkeletonList）等价物：count 张卡片的列表灰架 */
+function SkeletonList({ count }: { count: number }) {
+  return (
+    <div className="space-y-3" role="status" aria-label="加载中">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="space-y-3 rounded-xl border border-border bg-card p-4">
+          <div className="space-y-2">
+            <Skeleton width="33%" height={16} />
+            <Skeleton width="50%" height={12} />
+          </div>
+          <div className="space-y-1.5 pt-1">
+            <Skeleton height={12} />
+            <Skeleton width="66%" height={12} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 const EXECUTION_ROLES: { value: ExecutionRole; label: string }[] = [
   { value: 'coder', label: 'Coder (编码)' },
@@ -69,7 +91,7 @@ export function ProjectRolesSection({ projectId }: { projectId: string }) {
         actions={
           <div className="flex items-center gap-2">
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               className="gap-1.5"
               onClick={handleSeed}
@@ -104,7 +126,7 @@ export function ProjectRolesSection({ projectId }: { projectId: string }) {
               <div className="space-y-2 text-sm text-muted-foreground">
                 <div>项目还没有执行角色。</div>
                 <Button
-                  variant="link"
+                  variant="ghost"
                   size="sm"
                   onClick={handleSeed}
                   disabled={seed.isPending}
@@ -195,10 +217,10 @@ function RoleRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="font-medium">{role.name}</span>
-          <Badge variant="secondary" className="font-mono text-xs">
+          <Badge tone="neutral" className="font-mono text-xs">
             {role.key}
           </Badge>
-          <Badge variant="outline" className="text-xs">
+          <Badge tone="neutral" className="text-xs">
             {role.executionRole}
           </Badge>
         </div>
@@ -210,12 +232,21 @@ function RoleRow({
       </div>
       {!readonly && (
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon" onClick={onEdit}>
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={onDelete}>
-            <Trash2 className="h-4 w-4 text-destructive" />
-          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<HugeiconsIcon icon={PencilEdit02Icon} size={14} />}
+            aria-label="编辑角色"
+            onClick={onEdit}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<HugeiconsIcon icon={Delete02Icon} size={14} />}
+            className="text-destructive hover:text-destructive"
+            aria-label="删除角色"
+            onClick={onDelete}
+          />
         </div>
       )}
     </div>

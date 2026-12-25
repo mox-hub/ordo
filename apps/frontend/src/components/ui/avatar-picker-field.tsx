@@ -6,7 +6,7 @@ import { PlusIcon, RefreshCwIcon } from "lucide-react"
 import NiceAvatar, { genConfig } from "react-nice-avatar"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button } from '@/components/aui/button'
 import { Input } from "@/components/ui/input"
 import {
   Popover,
@@ -122,7 +122,7 @@ function AvatarPickerField({
           render={
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               disabled={disabled}
               title={selectedLabel ?? (value || "选择头像")}
               data-slot="avatar-picker-trigger"
@@ -169,7 +169,7 @@ function AvatarPickerField({
             <Button
               type="button"
               variant="secondary"
-              size="xs"
+              size="sm"
               disabled={disabled}
               onClick={rollRandom}
             >
@@ -180,7 +180,7 @@ function AvatarPickerField({
               <Button
                 type="button"
                 variant="ghost"
-                size="xs"
+                size="sm"
                 disabled={disabled}
                 onClick={() => {
                   onValueChange(null)

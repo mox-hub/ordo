@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PackageCheck, Plus, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import {
   Card,
   CardContent,
@@ -94,7 +94,7 @@ export function ReleaseDeliverablesCard({ release }: { release: ReleaseRecord })
         </CardTitle>
         {editing ? null : (
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             className="h-7 text-xs"
             onClick={startEdit}
@@ -183,7 +183,7 @@ export function ReleaseDeliverablesCard({ release }: { release: ReleaseRecord })
             </div>
             <div className="flex items-center justify-between">
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="h-7 text-xs"
                 onClick={() => setDraft((prev) => [...prev, { ...EMPTY_ITEM }])}
@@ -193,7 +193,7 @@ export function ReleaseDeliverablesCard({ release }: { release: ReleaseRecord })
               </Button>
               <div className="flex gap-2">
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   className="h-7 text-xs"
                   onClick={() => setEditing(false)}

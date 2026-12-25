@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { FileTypeIcon } from '@/components/semantic/file-type-icon';
 import { useUploadArtifacts } from '@/modules/artifact/hooks/use-artifacts';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -161,7 +161,7 @@ export function ArtifactUploadDialog({
         )}
 
         <div className="flex justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={() => resetAndClose(false)}>
+          <Button variant="secondary" size="sm" onClick={() => resetAndClose(false)}>
             {items.some((i) => i.state === 'error')
               ? t('common.close', '关闭')
               : t('common.done', '完成')}

@@ -14,14 +14,15 @@ import {
   PauseCircle,
   Square,
   UserCheck,
-  X,
   XCircle,
   type LucideIcon,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Cancel01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { cn } from '@/lib/utils';
 import {
@@ -117,7 +118,7 @@ export function WorkflowRunPanel({
   const cancel = useCancelWorkflow();
   const [note, setNote] = useState('');
 
-  if (isLoading || !run) return <Skeleton className="h-64 rounded-lg" />;
+  if (isLoading || !run) return <Skeleton height={256} radius={8} />;
 
   const isV2Run = run.engineVersion === 2;
   const meta = RUN_KIND_META[run.status] ?? RUN_KIND_META.running;
@@ -157,7 +158,7 @@ export function WorkflowRunPanel({
           <code className="text-3xs">{run.id.slice(0, 12)}…</code>
         </StatusPill>
         {isV2Run ? (
-          <Badge variant="secondary" className="shrink-0 text-3xs">
+          <Badge tone="neutral" className="shrink-0 text-3xs">
             {t('workflow.engineV2')}
           </Badge>
         ) : null}
@@ -173,7 +174,7 @@ export function WorkflowRunPanel({
         {cancellable ? (
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             className="h-7 shrink-0 text-xs text-destructive"
             disabled={cancel.isPending}
             onClick={() => cancel.mutate(runId)}
@@ -184,15 +185,14 @@ export function WorkflowRunPanel({
           </Button>
         ) : null}
         <Button
-          size="icon"
+          size="sm"
           variant="ghost"
-          className="size-7 shrink-0 text-muted-foreground"
+          icon={<HugeiconsIcon icon={Cancel01Icon} size={14} />}
+          className="shrink-0 text-muted-foreground"
           onClick={onClose}
           aria-label={t('workflow.runPanel.close')}
           data-ai-component="workflow.run.close"
-        >
-          <X className="size-4" />
-        </Button>
+        />
       </div>
 
       {/* 人工确认卡（suspended） */}
@@ -212,7 +212,7 @@ export function WorkflowRunPanel({
           <div className="flex justify-end gap-1.5">
             <Button
               size="sm"
-              variant="outline"
+              variant="secondary"
               className="h-7 text-xs"
               disabled={resume.isPending}
               onClick={() =>

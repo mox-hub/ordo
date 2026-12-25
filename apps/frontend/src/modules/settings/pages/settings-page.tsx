@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/components/aui/scroll-area';
 import { NavStatusDot } from '@/components/semantic/nav-status-dot';
 import type { Tone } from '@/components/ui/tone';
 import { readHistoryIdx, resolveBackSteps } from '@/shared/lib/history-back';
@@ -207,8 +207,10 @@ export function SettingsPage() {
 
       {/* 右侧内容区：子路由子页（PageShell + PageHeader + 卡片内容） */}
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <ScrollArea className="h-full w-full" contentClassName="pb-14">
-          <Outlet />
+        <ScrollArea className="h-full w-full">
+          <div className="pb-14">
+            <Outlet />
+          </div>
         </ScrollArea>
       </main>
     </div>

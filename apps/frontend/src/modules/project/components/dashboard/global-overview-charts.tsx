@@ -15,9 +15,11 @@
  * col-span 与网格包装留在调用方（ChartCard 不接 className）。
  */
 import { useState } from 'react';
-import { Activity, DollarSign, Maximize2, TrendingUp } from 'lucide-react';
+import { Activity, DollarSign, TrendingUp } from 'lucide-react';
+import { Maximize02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { ChartCard } from '@/components/semantic/chart-card';
 import { DonutChart } from '@/components/semantic/donut-chart';
 import { ProportionBar } from '@/components/semantic/proportion-bar';
@@ -52,9 +54,13 @@ function ChartEmpty() {
 function LupiExpandButton({ onClick }: { onClick: () => void }) {
   const { t } = useTranslation();
   return (
-    <Button variant="ghost" size="icon-sm" aria-label={t('dashboard.panel.lupiExpand')} onClick={onClick}>
-      <Maximize2 />
-    </Button>
+    <Button
+      variant="ghost"
+      size="sm"
+      icon={<HugeiconsIcon icon={Maximize02Icon} size={14} />}
+      aria-label={t('dashboard.panel.lupiExpand')}
+      onClick={onClick}
+    />
   );
 }
 

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CircleUser, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CircleUser, Plus } from 'lucide-react';
+import { PencilEdit02Icon, Delete02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { PageShell } from '@/components/semantic/page-shell';
 import { nodeToText } from '@/components/semantic/page-header';
 import { SettingsHeader } from '@/components/semantic/settings-header';
@@ -8,12 +10,13 @@ import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { AsyncState } from '@/components/semantic/async-state';
 import { DataTableShell } from '@/components/semantic/data-table-shell';
-import { SkeletonTable } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
+
 import { EmptyState } from '@/components/semantic/empty-state';
 import { DefinitionRow } from '@/components/semantic/definition-row';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -25,7 +28,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/toast';
-import { SegmentedControl } from '@/components/ui/segmented-control';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import { deriveSlugKey } from '@/shared/lib/slug-key';
@@ -36,6 +39,25 @@ import {
   useDeleteProjectRole,
   type ProjectRoleDefinition,
 } from '../hooks/use-metadata';
+/** 旧复合骨架（@mox-hub/ui SkeletonTable）等价物：表头 + rows×columns 灰条（aui Skeleton 组合） */
+function SkeletonTable({ rows, columns }: { rows: number; columns: number }) {
+  return (
+    <div className="space-y-3" role="status" aria-label="加载中">
+      <div className="flex gap-3 px-1">
+        {Array.from({ length: columns }).map((_, i) => (
+          <Skeleton key={i} height={16} className="flex-1" />
+        ))}
+      </div>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3 rounded-lg border border-border p-3">
+          {Array.from({ length: columns }).map((_, j) => (
+            <Skeleton key={j} height={16} className="flex-1" />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 interface RoleDraft {
   key: string;
@@ -150,13 +172,13 @@ export function RoleManager() {
       />
       <div className="flex justify-center">
         <SegmentedControl<RoleScopeFilter>
-          variant="rect"
+          variant="tray"
           value={scopeFilter}
           onChange={setScopeFilter}
           options={[
             { value: 'all', label: t('common.all') },
-            { value: 'global', label: t('settings.globalAccess'), tone: 'green' },
-            { value: 'project', label: t('settings.projectOnlyRole'), tone: 'blue' },
+            { value: 'global', label: t('settings.globalAccess') },
+            { value: 'project', label: t('settings.projectOnlyRole') },
           ]}
         />
       </div>
@@ -179,8 +201,8 @@ export function RoleManager() {
               {DEFAULT_ROLES.slice(0, 5).map((role) => (
                 <Button
                   key={role.key}
-                  variant="outline"
-                  size="xs"
+                  variant="secondary"
+                  size="sm"
                   disabled={createRole.isPending}
                   onClick={() => void addDefaultRole(role)}
                 >
@@ -226,9 +248,9 @@ export function RoleManager() {
                     <>
                       <span className="w-24 shrink-0 text-xs text-content-text-muted">
                         {role.projectId ? (
-                          <Badge variant="outline">{t('settings.projectOnlyRole')}</Badge>
+                          <Badge tone="neutral">{t('settings.projectOnlyRole')}</Badge>
                         ) : (
-                          <Badge variant="secondary">{t('settings.globalRole')}</Badge>
+                          <Badge tone="neutral">{t('settings.globalRole')}</Badge>
                         )}
                       </span>
                       {isAdmin ? (
@@ -236,25 +258,23 @@ export function RoleManager() {
                           <Button
                             type="button"
                             variant="ghost"
-                            size="icon-xs"
+                            size="sm"
+                            icon={<HugeiconsIcon icon={PencilEdit02Icon} size={14} />}
                             aria-label={t('common.edit')}
                             title={t('common.edit')}
                             onClick={() => openEdit(role)}
-                          >
-                            <Pencil />
-                          </Button>
+                          />
                           <Button
                             type="button"
                             variant="ghost"
-                            size="icon-xs"
+                            size="sm"
+                            icon={<HugeiconsIcon icon={Delete02Icon} size={14} />}
                             aria-label={t('common.delete')}
                             title={t('common.delete')}
                             disabled={deleteRole.isPending}
                             className="text-destructive hover:text-destructive"
                             onClick={() => void handleDelete(role)}
-                          >
-                            <Trash2 />
-                          </Button>
+                          />
                         </div>
                       ) : (
                         <span className="w-14 shrink-0" />

@@ -20,7 +20,7 @@ import {
   Trash2,
   User as UserIcon,
 } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
 import { EntityIcon } from '@/shared/entity-icons/entity-icons';
@@ -29,7 +29,7 @@ import { SubscribeButton } from '@/shared/subscription/subscribe-button';
 import { MarkdownView } from '@/shared/components/markdown-view';
 import { DetailPageFrame } from '@/components/semantic/detail-page-frame';
 import { SidebarButtonGroup, SidebarButton } from '@/components/semantic/right-sidebar';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter,
   DialogHeader, DialogTitle,

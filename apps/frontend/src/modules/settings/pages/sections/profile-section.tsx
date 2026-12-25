@@ -4,7 +4,7 @@ import { UserRound, KeyRound, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input, PasswordInput } from '@/components/ui/input';
 import { Field, FieldContent, FieldLabel } from '@/components/ui/field';
 import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
@@ -131,7 +131,7 @@ export function ProfileSettingsSection() {
           </CardTitle>
           <CardDescription>{t('settings.profileBasicDesc')}</CardDescription>
           <CardAction>
-            <Button size="sm" variant="outline" onClick={() => setEditOpen(true)} disabled={isLoading}>
+            <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)} disabled={isLoading}>
               <Pencil className="size-3.5" />
               {t('common.edit')}
             </Button>
@@ -294,7 +294,7 @@ function PasswordCard() {
           </CardTitle>
           <CardDescription>{t('settings.profilePasswordDesc')}</CardDescription>
           <CardAction>
-            <Button size="sm" variant="outline" onClick={() => setEditOpen(true)}>
+            <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)}>
               <KeyRound className="size-3.5" />
               {t('settings.profilePasswordSubmit')}
             </Button>

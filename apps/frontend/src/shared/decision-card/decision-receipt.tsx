@@ -10,7 +10,7 @@ import './decision-card.css';
 import { Check, History, Minus, Undo2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import type { DecisionOutcome, DecisionReceiptData } from './types';
 
 /** 审阅收场仪式文案（中文缺省，props 可覆写；i18n 登记批统一接入） */
@@ -140,12 +140,12 @@ export function DecisionReceiptRow({
       </span>
 
       {/* 撤销入口：消费方传入 onUndo 才渲染（可撤销操作必须提供 Undo，§22.4）。
-          quiet 档 = 弱文字色无底色（与凭证行的静默留痕气质一致），xs = 紧行内凭证几何 */}
+          ghost 档（旧 quiet 映射）= 弱文字色无底色（与凭证行的静默留痕气质一致），sm = aui 最小档 */}
       {onUndo ? (
         <Button
           type="button"
-          variant="quiet"
-          size="xs"
+          variant="ghost"
+          size="sm"
           onClick={() => onUndo(receipt)}
           data-ai="decision-receipt-undo"
           title={undoLabel ?? DEFAULT_CEREMONY_TEXTS.undo}

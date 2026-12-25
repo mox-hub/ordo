@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DatePicker } from '@/components/ui/date-picker';
 import {
@@ -171,7 +171,7 @@ export function CreateReleaseDialog({
                     <Input placeholder="1.0.0" className="h-8 font-mono text-xs" {...field} value={field.value ?? ''} />
                   </FormControl>
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     className="h-8 shrink-0 text-xs"
                     disabled={!watchPid || recommend.isPending}

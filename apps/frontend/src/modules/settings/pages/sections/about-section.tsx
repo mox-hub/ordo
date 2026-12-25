@@ -20,8 +20,8 @@ import { SettingsHeader } from '@/components/semantic/settings-header';
 import { SettingsSectionCard } from '@/components/semantic/settings-section-card';
 import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { buttonCss } from '@/components/aui/button';
 
 const RELEASES_URL = 'https://github.com/mox-hub/ordo/releases';
 const REPO_URL = 'https://github.com/mox-hub/ordo';
@@ -71,31 +71,22 @@ export function AboutSection() {
                   : t('settings.aboutVersionFallback')}
               </p>
             </div>
-            <Badge variant="outline" className="text-xs">
+            <Badge tone="neutral" className="text-xs">
               {isDesktop ? t('settings.aboutModeDesktop') : t('settings.aboutModeWeb')}
             </Badge>
           </div>
           <div className="flex flex-wrap gap-2">
-            {/* base-ui render 到 <a> 运行时会挂 role="button"（全仓既有行为，同 invite-page）；
-                no-redundant-roles 禁显式 role="link"，测试按 href 断言 */}
-            <Button
-              size="sm"
-              variant="outline"
-              nativeButton={false}
-              render={<a href={RELEASES_URL} target="_blank" rel="noreferrer" />}
-            >
+            {/* aui Button 无 render prop：外链改真 <a> 挂 aui 按钮类（本节无其他 Button 渲染，
+                显式注入按钮样式），保留 href/中键/读屏链接语义，测试按 href 断言 */}
+            <style href="ui-buttonc" precedence="default">{buttonCss}</style>
+            <a className="ui-buttonc" data-variant="secondary" data-size="sm" href={RELEASES_URL} target="_blank" rel="noreferrer">
               <ExternalLink className="mr-1 size-3.5" />
               {t('settings.aboutReleases')}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              nativeButton={false}
-              render={<a href={REPO_URL} target="_blank" rel="noreferrer" />}
-            >
+            </a>
+            <a className="ui-buttonc" data-variant="secondary" data-size="sm" href={REPO_URL} target="_blank" rel="noreferrer">
               <ExternalLink className="mr-1 size-3.5" />
               {t('settings.aboutRepository')}
-            </Button>
+            </a>
           </div>
         </div>
       </SettingsSectionCard>

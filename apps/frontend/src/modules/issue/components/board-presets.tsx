@@ -15,7 +15,7 @@ import {
   Minus,
   type LucideIcon,
 } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar } from '@/components/aui/avatar';
 import { cn } from '@/lib/utils';
 import { TASK_STATUS_VISUALS, type StatusTone } from '@/shared/status/status-visuals';
 import type { Task } from '@/modules/issue/api/issue-api';
@@ -212,14 +212,12 @@ export function taskCardRow3(task: Task): ReactNode {
           与底色同色、完全不可见；改语义 border-border 后浅色主题才真的有环，深色主题结果不变
           （原 dark:border-border 冗余，一并去掉，宪法 §5.5）。 */}
       {task.assignee ? (
-        <Avatar className="h-6 w-6 border border-border shadow-xs">
-          {task.assignee.avatarUrl ? (
-            <AvatarImage src={task.assignee.avatarUrl} alt={task.assignee.displayName} />
-          ) : null}
-          <AvatarFallback className="text-xs">
-            {(task.assignee.displayName || task.assignee.username).slice(0, 2).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+        <Avatar
+          name={task.assignee.displayName || task.assignee.username}
+          src={task.assignee.avatarUrl || undefined}
+          size={24}
+          className="border border-border shadow-xs"
+        />
       ) : (
         <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
           ?
@@ -342,14 +340,12 @@ export function bugCardRow3(bug: Task, projectName?: string, t?: Translate): Rea
         ) : null}
       </div>
       {bug.assignee ? (
-        <Avatar className="size-5 shrink-0 border border-background shadow-xs">
-          {bug.assignee.avatarUrl ? (
-            <AvatarImage src={bug.assignee.avatarUrl} alt={bug.assignee.displayName} />
-          ) : null}
-          <AvatarFallback className="text-3xs">
-            {(bug.assignee.displayName || bug.assignee.username).slice(0, 2).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+        <Avatar
+          name={bug.assignee.displayName || bug.assignee.username}
+          src={bug.assignee.avatarUrl || undefined}
+          size={20}
+          className="shrink-0 border border-background shadow-xs"
+        />
       ) : (
         <span
           className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-muted/60 text-3xs font-semibold text-muted-foreground/60"

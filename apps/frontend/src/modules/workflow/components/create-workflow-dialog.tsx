@@ -12,7 +12,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { z } from 'zod';
 import { Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import {
   FormControl,
   FormField,
@@ -124,7 +124,7 @@ export function CreateWorkflowDialog({ open, onClose }: CreateWorkflowDialogProp
                   : t('workflow.createDialog.aiHint')}
               </span>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="h-7 text-xs"
                 disabled={draft.isPending || !aiPrompt.trim()}

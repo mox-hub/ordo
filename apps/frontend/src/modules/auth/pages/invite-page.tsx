@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonCss } from '@/components/aui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { Logo } from '@/components/brand/logo';
 import { authApi, type InvitePreview } from '../api/auth-api';
 import { useAuth } from '../hooks/use-auth';
@@ -120,23 +120,25 @@ export function InvitePage() {
               </Button>
             ) : (
               <div className="space-y-2">
-                {/* 宪法 §10.7：组合唯一方式为 render prop（旧 Radix 组合写法已禁）；
-                    render 到 <Link> 非原生 button，须显式 nativeButton={false}（同 ui/pagination） */}
-                <Button
-                  className="w-full"
-                  nativeButton={false}
-                  render={<Link to={`/login?next=/invite/${token}`} />}
+                {/* aui Button 无 render prop：导航钮改真 <Link> 挂 aui 按钮类（批 1 真链接钮形态），
+                    显式注入样式保证独立渲染时有样式 */}
+                <style href="ui-buttonc" precedence="default">{buttonCss}</style>
+                <Link
+                  to={`/login?next=/invite/${token}`}
+                  className="ui-buttonc w-full"
+                  data-variant="primary"
+                  data-size="md"
                 >
                   登录后接受
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  nativeButton={false}
-                  render={<Link to={`/register?invite=${token}`} />}
+                </Link>
+                <Link
+                  to={`/register?invite=${token}`}
+                  className="ui-buttonc w-full"
+                  data-variant="secondary"
+                  data-size="md"
                 >
                   没有账号？注册
-                </Button>
+                </Link>
               </div>
             )}
 

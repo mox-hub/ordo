@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Logo } from '@/components/brand/logo';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { useTheme, type ResolvedTheme } from '@/shared/theme/theme-context';
 import { BlueprintCanvas } from './visuals/blueprint-canvas';
 import { PrismCanvas } from './visuals/prism-canvas';
@@ -220,7 +220,7 @@ export function AuthVisualCard({
                 <Button
                   type="button"
                   role="link"
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => setServerDialogOpen(true)}
                   className="h-8 gap-1.5 px-3 text-xs font-normal shadow-xs hover:bg-muted/80"
@@ -234,7 +234,7 @@ export function AuthVisualCard({
                   role="combobox"
                   aria-expanded="false"
                   aria-label="切换语言"
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={handleLanguageToggle}
                   className="h-8 gap-1.5 px-2.5 text-xs font-normal shadow-xs hover:bg-muted/80"

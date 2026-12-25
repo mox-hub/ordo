@@ -8,8 +8,8 @@
 import { format } from 'date-fns';
 import type { ReactNode } from 'react';
 import { Flag } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/aui/badge';
+import { Skeleton } from '@/components/aui/skeleton';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -149,7 +149,7 @@ export function PreviewBodySkeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="flex flex-col gap-2">
       {Array.from({ length: rows }).map((_, i) => (
-        <Skeleton key={i} className={cn('h-4', i === rows - 1 ? 'w-3/5' : 'w-full')} />
+        <Skeleton key={i} height={16} width={i === rows - 1 ? '60%' : '100%'} />
       ))}
     </div>
   );
@@ -161,32 +161,32 @@ export function PreviewBodyError() {
   return <p className="text-2xs text-muted-foreground">{t('routePreview.loadError')}</p>;
 }
 
-const STATUS_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+const STATUS_BADGE_TONE: Record<string, 'neutral' | 'danger'> = {
   // 项目 / 通用
-  active: 'default',
-  archived: 'outline',
-  paused: 'outline',
+  active: 'neutral',
+  archived: 'neutral',
+  paused: 'neutral',
   // 健康度
-  on_track: 'default',
-  at_risk: 'secondary',
-  off_track: 'destructive',
+  on_track: 'neutral',
+  at_risk: 'neutral',
+  off_track: 'danger',
   // 文档
-  draft: 'outline',
-  reviewing: 'secondary',
-  published: 'default',
-  rejected: 'destructive',
+  draft: 'neutral',
+  reviewing: 'neutral',
+  published: 'neutral',
+  rejected: 'danger',
   // 验收
-  pending: 'secondary',
-  in_review: 'secondary',
-  passed: 'default',
-  failed: 'destructive',
-  waived: 'outline',
+  pending: 'neutral',
+  in_review: 'neutral',
+  passed: 'neutral',
+  failed: 'danger',
+  waived: 'neutral',
   // 优先级 / 严重程度
-  low: 'outline',
-  medium: 'secondary',
-  high: 'default',
-  critical: 'destructive',
-  urgent: 'destructive',
+  low: 'neutral',
+  medium: 'neutral',
+  high: 'neutral',
+  critical: 'danger',
+  urgent: 'danger',
 };
 
 function humanize(value: string): string {
@@ -204,9 +204,9 @@ export function StatusPreviewBadge({
 }) {
   const { t } = useTranslation();
   if (!status) return null;
-  const variant = STATUS_BADGE_VARIANT[status] ?? 'secondary';
+  const tone = STATUS_BADGE_TONE[status] ?? 'neutral';
   return (
-    <Badge variant={variant}>
+    <Badge tone={tone}>
       {t(`routePreview.${namespace}.${status}`, { defaultValue: humanize(status) })}
     </Badge>
   );

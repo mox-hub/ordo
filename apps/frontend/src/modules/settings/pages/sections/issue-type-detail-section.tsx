@@ -21,10 +21,10 @@ import { StickySaveBar } from '@/components/semantic/sticky-save-bar';
 import { SettingsFieldRow } from '@/components/semantic/settings-field-row';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { ToolbarRow } from '@/components/semantic/toolbar-row';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { SelectField } from '@/components/ui/select-field';
@@ -146,8 +146,8 @@ function IssueTypeDetailBody({ type }: { type: IssueTypeMeta }) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span className="text-base font-semibold text-foreground">{type.name}</span>
-              {isDefault ? <Badge variant="secondary">{t('settings.defaultType', '默认')}</Badge> : null}
-              {!type.enabled ? <Badge variant="outline">{t('settings.typeDisabled', '已停用')}</Badge> : null}
+              {isDefault ? <Badge tone="neutral">{t('settings.defaultType', '默认')}</Badge> : null}
+              {!type.enabled ? <Badge tone="neutral">{t('settings.typeDisabled', '已停用')}</Badge> : null}
             </div>
             <div className="truncate text-xs text-content-text-secondary">
               {type.description || t('settings.issueTypeNoDesc', '尚未填写类型描述')}
@@ -396,10 +396,10 @@ function FieldsTab({ type }: { type: IssueTypeMeta }) {
                   <div className="flex items-center gap-2">
                     <span className="truncate text-sm text-foreground">{def.label}</span>
                     {def.required ? (
-                      <Badge variant="secondary">{t('settings.issueTypesFieldRequired')}</Badge>
+                      <Badge tone="neutral">{t('settings.issueTypesFieldRequired')}</Badge>
                     ) : null}
                     {def.enabled === false ? (
-                      <Badge variant="outline">{t('settings.typeDisabled', '已停用')}</Badge>
+                      <Badge tone="neutral">{t('settings.typeDisabled', '已停用')}</Badge>
                     ) : null}
                   </div>
                   <div className="truncate font-mono text-xs text-content-text-muted">
@@ -418,7 +418,7 @@ function FieldsTab({ type }: { type: IssueTypeMeta }) {
       )}
       <Button
         size="sm"
-        variant="outline"
+        variant="secondary"
         className="gap-1"
         onClick={() => {
           setDialogIndex(-1);

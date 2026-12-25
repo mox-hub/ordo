@@ -7,9 +7,9 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { Server, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 
 interface ServerConfigDialogProps {
@@ -121,8 +121,8 @@ export function ServerConfigDialog({ open, onOpenChange }: ServerConfigDialogPro
             <span className="text-2xs text-muted-foreground">常用预设:</span>
             <Button
               type="button"
-              variant="outline"
-              size="xs"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setUrl('/_api');
                 setTestResult(null);
@@ -133,8 +133,8 @@ export function ServerConfigDialog({ open, onOpenChange }: ServerConfigDialogPro
             </Button>
             <Button
               type="button"
-              variant="outline"
-              size="xs"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setUrl('http://localhost:3000/_api');
                 setTestResult(null);
@@ -178,7 +178,7 @@ export function ServerConfigDialog({ open, onOpenChange }: ServerConfigDialogPro
           <div className="flex items-center gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={handleTest}
               disabled={testing || !url.trim()}

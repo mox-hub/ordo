@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Archive, ArchiveRestore, Plus, Tags, Trash2 } from 'lucide-react';
+import { Plus, Tags } from 'lucide-react';
+import { ArchiveIcon, ArchiveRestoreIcon, Delete02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { PageShell } from '@/components/semantic/page-shell';
 import { nodeToText } from '@/components/semantic/page-header';
 import { SettingsHeader } from '@/components/semantic/settings-header';
@@ -8,14 +10,14 @@ import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { AsyncState } from '@/components/semantic/async-state';
 import { DefinitionRow } from '@/components/semantic/definition-row';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
-import { SkeletonTable } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
+
 import { DataTableShell } from '@/components/semantic/data-table-shell';
-import { SegmentedControl } from '@/components/ui/segmented-control';
-import type { SegmentedTone } from '@/components/ui/segmented-control';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import {
   Dialog,
   DialogContent,
@@ -38,6 +40,25 @@ import {
   useDeleteTag,
   type Tag,
 } from '../hooks/use-metadata';
+/** 旧复合骨架（@mox-hub/ui SkeletonTable）等价物：表头 + rows×columns 灰条（aui Skeleton 组合） */
+function SkeletonTable({ rows, columns }: { rows: number; columns: number }) {
+  return (
+    <div className="space-y-3" role="status" aria-label="加载中">
+      <div className="flex gap-3 px-1">
+        {Array.from({ length: columns }).map((_, i) => (
+          <Skeleton key={i} height={16} className="flex-1" />
+        ))}
+      </div>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3 rounded-lg border border-border p-3">
+          {Array.from({ length: columns }).map((_, j) => (
+            <Skeleton key={j} height={16} className="flex-1" />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 type ResourceType = 'project' | 'task' | 'document';
 type TagFilter = ResourceType;
@@ -51,12 +72,6 @@ const FILTER_I18N_KEY: Record<ResourceType, string> = {
   project: 'settings.typeProject',
   task: 'settings.typeTask',
   document: 'settings.typeDocument',
-};
-
-const FILTER_TONE: Record<ResourceType, SegmentedTone> = {
-  project: 'blue',
-  task: 'green',
-  document: 'purple',
 };
 
 /** 单行表格列宽类（行与列头必须同款保证列对齐） */
@@ -192,13 +207,12 @@ export function TagManager() {
       />
       <div className="flex justify-center">
         <SegmentedControl<TagFilter>
-          variant="rect"
+          variant="tray"
           value={filter}
           onChange={setFilter}
           options={TAG_FILTERS.map((f) => ({
             value: f,
             label: t(FILTER_I18N_KEY[f]),
-            tone: FILTER_TONE[f],
           }))}
         />
       </div>
@@ -272,26 +286,24 @@ export function TagManager() {
                         <Button
                           type="button"
                           variant="ghost"
-                          size="icon-xs"
+                          size="sm"
+                          icon={tag.isArchived ? <HugeiconsIcon icon={ArchiveRestoreIcon} size={14} /> : <HugeiconsIcon icon={ArchiveIcon} size={14} />}
                           aria-label={tag.isArchived ? t('settings.restore') : t('common.archive')}
                           title={tag.isArchived ? t('settings.restore') : t('common.archive')}
                           disabled={updateTag.isPending}
                           onClick={() => void handleArchive(tag)}
-                        >
-                          {tag.isArchived ? <ArchiveRestore /> : <Archive />}
-                        </Button>
+                        />
                         <Button
                           type="button"
                           variant="ghost"
-                          size="icon-xs"
+                          size="sm"
+                          icon={<HugeiconsIcon icon={Delete02Icon} size={14} />}
                           aria-label={t('common.delete')}
                           title={t('common.delete')}
                           disabled={deleteTag.isPending}
                           className="text-destructive hover:text-destructive"
                           onClick={() => void handleDelete(tag)}
-                        >
-                          <Trash2 />
-                        </Button>
+                        />
                       </div>
                     ) : (
                       <span className="w-14 shrink-0" />

@@ -21,11 +21,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
+import { Spinner } from '@/components/aui/spinner';
 import { SelectField } from '@/components/ui/select-field';
-import { SkeletonList } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { useWorkspaceList } from '@/modules/workspace/hooks/use-workspace-list';
 import {
   useCreateWorkspaceBackup,
@@ -126,7 +126,7 @@ export function BackupsSection() {
                 ))}
               </SelectField>
               <Button
-                variant="outline"
+                variant="secondary"
                 disabled={!workspaceTarget || createBackup.isPending}
                 onClick={() =>
                   workspaceTarget &&
@@ -152,7 +152,7 @@ export function BackupsSection() {
           <div className="flex items-center justify-between">
             <CardTitle>{t('workspace.backups.listTitle')}</CardTitle>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={() => refetch()}
               disabled={isFetching}
@@ -168,7 +168,18 @@ export function BackupsSection() {
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <SkeletonList count={3} />
+            <div className="space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="flex-1 space-y-2">
+                    <Skeleton height={16} width="33.333%" />
+                    <Skeleton height={12} width="50%" />
+                    <Skeleton height={12} />
+                    <Skeleton height={12} width="66.666%" />
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : !backups || backups.length === 0 ? (
             <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
               <Inbox className="h-4 w-4" />
@@ -186,13 +197,13 @@ export function BackupsSection() {
                       <span className="text-sm font-medium">
                         {new Date(backup.createdAt).toLocaleString()}
                       </span>
-                      <Badge variant="outline">
+                      <Badge tone="neutral">
                         {backup.scope === 'all'
                           ? t('workspace.backups.scopeAll')
                           : (backup.workspaceName ?? backup.workspaceId)}
                       </Badge>
                       {backup.reason === 'pre-restore' && (
-                        <Badge variant="secondary">
+                        <Badge tone="neutral">
                           {t('workspace.backups.reasonPreRestore')}
                         </Badge>
                       )}

@@ -8,7 +8,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Plus, AlertCircle, ListTodo, Bot as BotIcon, List, Kanban, CalendarRange, TableProperties, Trash2, CircleDashed, SearchX, Flag, Users, Target, Upload, SlidersHorizontal, Tag as TagIcon,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { AsyncState } from '@/components/semantic/async-state';
 import { EmptyState } from '@/components/semantic/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
@@ -930,7 +930,7 @@ export function TasksPage() {
             action={
               hasActiveFilters ? (
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => {
                     setSearch('');

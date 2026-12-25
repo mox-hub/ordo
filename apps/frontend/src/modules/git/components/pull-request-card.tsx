@@ -1,6 +1,6 @@
 import React from 'react';
 import { type PullRequest } from '../api/git-api';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { Card } from '@/components/ui/card';
 import { StatusPill } from '@/components/semantic/status-pill';
 
@@ -49,10 +49,10 @@ export function PullRequestCard({ pullRequest, onClick }: PullRequestCardProps) 
         </div>
 
         <div className="flex flex-wrap gap-1">
-          <Badge variant="outline" className="text-xs">
+          <Badge tone="neutral" className="text-xs">
             <span className="text-muted-foreground">←</span> {pullRequest.targetBranch}
           </Badge>
-          <Badge variant="outline" className="text-xs">
+          <Badge tone="neutral" className="text-xs">
             <span className="text-muted-foreground">→</span> {pullRequest.sourceBranch}
           </Badge>
         </div>
@@ -60,7 +60,7 @@ export function PullRequestCard({ pullRequest, onClick }: PullRequestCardProps) 
         {pullRequest.labels && pullRequest.labels.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {pullRequest.labels.map((label) => (
-              <Badge key={label} variant="secondary" className="text-xs">
+              <Badge key={label} tone="neutral" className="text-xs">
                 {label}
               </Badge>
             ))}

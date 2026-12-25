@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
 import {
   Dialog,
@@ -19,7 +19,9 @@ import { SettingsHeader } from '@/components/semantic/settings-header';
 import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { useTranslation } from 'react-i18next';
-import { ClipboardCheck, Lock, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ClipboardCheck, Lock, Plus } from 'lucide-react';
+import { Delete02Icon, PencilEdit01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { toast } from '@/components/ui/toast';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
@@ -96,12 +98,12 @@ function ChecklistRow({
           <div className="flex items-center gap-2">
             <span className="truncate text-sm font-medium">{checklist.name}</span>
             {checklist.isSystem ? (
-              <Badge variant="secondary" className="gap-1 text-2xs">
+              <Badge tone="neutral" className="gap-1 text-2xs">
                 <Lock className="size-3" />
                 {t('settings.checklistsSystemBadge')}
               </Badge>
             ) : (
-              <Badge variant="outline" className="text-2xs">
+              <Badge tone="neutral" className="text-2xs">
                 v{checklist.version}
               </Badge>
             )}
@@ -110,10 +112,10 @@ function ChecklistRow({
             <p className="text-xs text-muted-foreground">{checklist.description}</p>
           )}
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant="outline" className="font-mono text-2xs">
+            <Badge tone="neutral" className="font-mono text-2xs">
               {checklist.projectType}
             </Badge>
-            <Badge variant="outline" className="font-mono text-2xs">
+            <Badge tone="neutral" className="font-mono text-2xs">
               {checklist.techStack}
             </Badge>
             <span className="text-xs text-muted-foreground">
@@ -123,12 +125,22 @@ function ChecklistRow({
         </div>
         {!checklist.isSystem && mine && (
           <div className="flex shrink-0 items-center gap-1">
-            <Button variant="ghost" size="icon-sm" onClick={() => onEdit(checklist)}>
-              <Pencil className="size-3.5" />
-            </Button>
-            <Button variant="ghost" size="icon-sm" onClick={() => onDelete(checklist)}>
-              <Trash2 className="size-3.5 text-accent-red" />
-            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<HugeiconsIcon icon={PencilEdit01Icon} size={14} />}
+              aria-label="编辑"
+              title="编辑"
+              onClick={() => onEdit(checklist)}
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<HugeiconsIcon icon={Delete02Icon} size={14} className="text-accent-red" />}
+              aria-label="删除"
+              title="删除"
+              onClick={() => onDelete(checklist)}
+            />
           </div>
         )}
       </div>
@@ -363,7 +375,10 @@ function ChecklistsCard() {
                       </SelectField>
                       <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="sm"
+                        icon={<HugeiconsIcon icon={Delete02Icon} size={14} className="text-accent-red" />}
+                        aria-label="移除该验收项"
+                        title="移除该验收项"
                         onClick={() =>
                           setDraft((p) => ({
                             ...p,
@@ -371,9 +386,7 @@ function ChecklistsCard() {
                           }))
                         }
                         disabled={draft.checklist.length === 1}
-                      >
-                        <Trash2 className="size-3.5 text-accent-red" />
-                      </Button>
+                      />
                     </div>
                     <div className="flex items-center gap-2">
                       <Input
@@ -396,7 +409,7 @@ function ChecklistsCard() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setDialogOpen(false)}>
+            <Button variant="secondary" size="sm" onClick={() => setDialogOpen(false)}>
               {t('common.cancel')}
             </Button>
             <Button

@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Copy, Undo2, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
+import { Copy01Icon, Undo02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { StatusPill } from '@/components/semantic/status-pill';
 import {
   Table,
@@ -128,22 +130,22 @@ export function InvitesSection({ statusFilter }: { statusFilter: string }) {
                       <div className="flex items-center justify-end gap-1">
                         <Button
                           variant="ghost"
-                          size="icon-sm"
+                          size="sm"
+                          icon={<HugeiconsIcon icon={Copy01Icon} size={14} />}
                           title={t('admin.copyLink', '复制链接')}
+                          aria-label={t('admin.copyLink', '复制链接')}
                           onClick={() => handleCopy(inv.token)}
-                        >
-                          <Copy className="size-3.5" />
-                        </Button>
+                        />
                         {inv.status === 'pending' ? (
                           <Button
                             variant="ghost"
-                            size="icon-sm"
+                            size="sm"
+                            icon={<HugeiconsIcon icon={Undo02Icon} size={14} />}
                             title={t('admin.revokeInvite', '撤销')}
+                            aria-label={t('admin.revokeInvite', '撤销')}
                             disabled={revokeInvite.isPending}
                             onClick={() => handleRevoke(inv.id)}
-                          >
-                            <Undo2 className="size-3.5" />
-                          </Button>
+                          />
                         ) : null}
                       </div>
                     </TableCell>

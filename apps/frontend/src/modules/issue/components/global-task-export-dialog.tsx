@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Task } from '../api/issue-api';
 

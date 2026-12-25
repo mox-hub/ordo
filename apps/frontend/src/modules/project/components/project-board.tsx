@@ -8,8 +8,8 @@
 import { useMemo } from 'react';
 import { Bot, Calendar, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/aui/badge';
+import { Avatar } from '@/components/aui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import type { Project } from '@/modules/project/api/project-api';
@@ -88,8 +88,8 @@ function useProjectCardModel(getProjectExecutionCount?: (projectId: string) => n
     },
     row1: (project) => (
       <>
-        <Badge variant="outline" className="text-3xs">{t(`project.type.${project.type}`)}</Badge>
-        <Badge variant="secondary" className="text-3xs">{t(`project.visibility.${project.visibility}`)}</Badge>
+        <Badge tone="neutral" className="text-3xs">{t(`project.type.${project.type}`)}</Badge>
+        <Badge tone="neutral" className="text-3xs">{t(`project.visibility.${project.visibility}`)}</Badge>
       </>
     ),
     dataEntity: (project) => `project:${project.id}`,
@@ -135,12 +135,11 @@ function useProjectCardModel(getProjectExecutionCount?: (projectId: string) => n
             )}
           </span>
           {project.owner ? (
-            <Avatar className="h-5 w-5">
-              <AvatarImage src={project.owner.avatarUrl ?? undefined} />
-              <AvatarFallback className="text-3xs">
-                {(project.owner.displayName || project.owner.username || 'U').slice(0, 2).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <Avatar
+              name={project.owner.displayName || project.owner.username || 'U'}
+              src={project.owner.avatarUrl ?? undefined}
+              size={20}
+            />
           ) : null}
         </div>
       </div>

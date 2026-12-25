@@ -19,13 +19,13 @@ import {
   SquareTerminal,
 } from 'lucide-react';
 import { api } from '@/infrastructure/api-client';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { EmptyState } from '@/components/semantic/empty-state';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
+import { ScrollArea } from '@/components/aui/scroll-area';
+import { Skeleton } from '@/components/aui/skeleton';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { toast } from '@/components/ui/toast';
 import { taskApi, type Task } from '@/modules/issue/api/issue-api';
@@ -146,7 +146,7 @@ export function ReleaseTraceSection({ release }: { release: ReleaseRecord }) {
         </div>
         {isDraft ? (
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             className="h-7 text-xs"
             onClick={() => setEditing((v) => !v)}
@@ -297,7 +297,7 @@ function TraceIssueRow({
                             {a.title || t('release.trace.unnamedAcceptance')}
                           </span>
                           {a.auditReport?.riskLevel ? (
-                            <Badge variant="secondary" className="text-3xs">
+                            <Badge tone="neutral" className="text-3xs">
                               {a.auditReport.riskLevel}
                             </Badge>
                           ) : null}
@@ -434,13 +434,12 @@ function ScopeEditor({
       <p className="border-b border-border px-3 py-2 text-xs font-medium text-content-text">
         {t('release.trace.scopeEditorTitle')}
       </p>
-      {/* max-h 必须落在 viewport 上：根容器高度不定时 h-full 百分比失效，
-          viewport 会被内容撑高溢出根容器，压住底栏且无从滚动 */}
-      <ScrollArea className="[&_[data-slot=scroll-area-viewport]]:max-h-64">
+      {/* aui ScrollArea：maxHeight 落根容器（纵向 flex 列），viewport 自动被约束不溢出 */}
+      <ScrollArea maxHeight={256}>
         {isLoading ? (
           <div className="space-y-2 p-3">
             {[...Array(4)].map((_, i) => (
-              <Skeleton key={i} className="h-6" />
+              <Skeleton key={i} height={24} />
             ))}
           </div>
         ) : tasks.length === 0 ? (
@@ -470,7 +469,7 @@ function ScopeEditor({
           {t('release.trace.selectedCount', { count: selected.size })}
         </span>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="h-7 text-xs" onClick={onDone}>
+          <Button variant="secondary" size="sm" className="h-7 text-xs" onClick={onDone}>
             {t('common.cancel')}
           </Button>
           <Button

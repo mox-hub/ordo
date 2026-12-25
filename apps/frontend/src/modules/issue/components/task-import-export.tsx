@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import {
   Dialog,
   DialogContent,

@@ -16,7 +16,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { cn } from '@/lib/utils';
 import { MarkdownLiveEditor } from './markdown-live-editor';
 import { MarkdownView } from './markdown-view';

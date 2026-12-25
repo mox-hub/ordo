@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SettingsHeader } from '@/components/semantic/settings-header';
 import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { useUpdateShortIdPrefix, useShortIdPrefix } from '@/modules/config/hooks/use-global-config';
 import { useBackfillShortIds, useShortIdStats } from '@/modules/issue/hooks/use-project-tasks';
 import { Hash, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
@@ -146,7 +146,6 @@ function ShortIdSettingsCard() {
                 </p>
               </div>
               <Button
-                variant="default"
                 size="sm"
                 onClick={handleBackfill}
                 disabled={backfillMutation.isPending}

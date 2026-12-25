@@ -5,9 +5,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDistanceToNow } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
-import { Pencil, Reply, Trash2 } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
-import { Button } from '@/components/ui/button';
+import { ReplyIcon, PencilEdit02Icon, Delete02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Spinner } from '@/components/aui/spinner';
+import { Button } from '@/components/aui/button';
 import { MemberAvatar } from '@/shared/components/property-panel';
 import { MarkdownView } from '@/shared/components/markdown-view';
 import { MarkdownEditor } from '@/shared/components/markdown-editor';
@@ -74,36 +75,32 @@ export function ActivityComment({
           <span className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity group-hover/comment:opacity-100">
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="sm"
+              icon={<HugeiconsIcon icon={ReplyIcon} size={14} />}
               title={t('activity.comment.reply')}
+              aria-label={t('activity.comment.reply')}
               onClick={() => onReply(authorName)}
-            >
-              <Reply className="size-3" />
-            </Button>
+            />
             {isMine && (
               <>
                 <Button
                   variant="ghost"
-                  size="icon-xs"
+                  size="sm"
+                  icon={<HugeiconsIcon icon={PencilEdit02Icon} size={14} />}
                   title={t('common.edit')}
+                  aria-label={t('common.edit')}
                   onClick={startEdit}
-                >
-                  <Pencil className="size-3" />
-                </Button>
+                />
                 <Button
                   variant="ghost"
-                  size="icon-xs"
+                  size="sm"
+                  icon={deleteComment.isPending ? <Spinner size={14} /> : <HugeiconsIcon icon={Delete02Icon} size={14} />}
                   title={t('common.delete')}
+                  aria-label={t('common.delete')}
                   className="hover:text-destructive"
                   disabled={deleteComment.isPending}
                   onClick={() => deleteComment.mutate(activity.id)}
-                >
-                  {deleteComment.isPending ? (
-                    <Spinner className="size-3 text-inherit" />
-                  ) : (
-                    <Trash2 className="size-3" />
-                  )}
-                </Button>
+                />
               </>
             )}
           </span>
@@ -120,10 +117,10 @@ export function ActivityComment({
             maxHeight={220}
             actions={
               <>
-                <Button variant="ghost" size="xs" onClick={() => setEditing(false)}>
+                <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
                   {t('common.cancel')}
                 </Button>
-                <Button size="xs" disabled={!draft.trim() || updateComment.isPending} onClick={saveEdit}>
+                <Button size="sm" disabled={!draft.trim() || updateComment.isPending} onClick={saveEdit}>
                   {updateComment.isPending ? <Spinner className="size-3 text-inherit" /> : t('common.save')}
                 </Button>
               </>

@@ -11,7 +11,7 @@ import { Activity, Bot, Clock } from 'lucide-react';
 import { SectionCard } from '@/components/semantic/section-card';
 import { EmptyState } from '@/components/semantic/empty-state';
 import { StatsCard } from '@/components/semantic/stats-card';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import {
   useExecutionRuns,
   isTerminalRunStatus,
@@ -163,7 +163,7 @@ export function MemberActivitySection({ memberId }: { memberId: string }) {
                     <span className="font-mono">{formatCost(run.totalCost)}</span>
                   )}
                   {!isTerminalRunStatus(run.status) && (
-                    <Badge variant="secondary" className="text-3xs">
+                    <Badge tone="neutral" className="text-3xs">
                       {run.status}
                     </Badge>
                   )}

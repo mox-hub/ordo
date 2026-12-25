@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
@@ -55,7 +55,7 @@ export function GeneratedPasswordDialog({
               onFocus={(e) => e.target.select()}
             />
             <Button
-              variant="outline"
+              variant="secondary"
               className="shrink-0"
               onClick={() => copyToClipboard(password)}
             >

@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
@@ -138,7 +138,7 @@ export function InviteCreateDialog({
           <div className="flex gap-2">
             <Input readOnly value={link} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
             <Button
-              variant="outline"
+              variant="secondary"
               className="shrink-0"
               onClick={() => copyToClipboard(link)}
             >

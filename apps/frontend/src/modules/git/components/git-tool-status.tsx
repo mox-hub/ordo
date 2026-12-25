@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useGitToolStatus, useSetGitPath } from '../hooks/use-git-tool';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Card } from '@/components/ui/card';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { Input } from '@/components/ui/input';
 
 export interface GitToolStatusProps {
@@ -49,7 +49,7 @@ export function GitToolStatusPanel(_props: GitToolStatusProps) {
             />
             <p className="text-sm font-semibold text-foreground">Git Tool Status</p>
           </div>
-          <Button size="xs" variant="ghost" onClick={() => refetch()} disabled={isFetching}>
+          <Button size="sm" variant="ghost" onClick={() => refetch()} disabled={isFetching}>
             Refresh
           </Button>
         </div>
@@ -95,13 +95,13 @@ export function GitToolStatusPanel(_props: GitToolStatusProps) {
                 {status.suggestion && <p>{status.suggestion}</p>}
                 <div className="mt-2 flex gap-2">
                   <Button
-                    size="xs"
+                    size="sm"
                     onClick={() => setShowPathDialog(true)}
                     disabled={setGitPath.isPending}
                   >
                     {setGitPath.isPending ? 'Setting...' : 'Set Git Path'}
                   </Button>
-                  <Button size="xs" variant="outline" onClick={() => refetch()}>
+                  <Button size="sm" variant="secondary" onClick={() => refetch()}>
                     Retry
                   </Button>
                 </div>

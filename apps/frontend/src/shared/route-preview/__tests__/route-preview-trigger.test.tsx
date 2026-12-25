@@ -54,6 +54,11 @@ describe('RoutePreviewTrigger', () => {
 
     await act(async () => {
       await user.unhover(screen.getByText('tasks-tab'));
+      // aui HoverCard 走廊模型：离开触发器后需一次「离开走廊」的指针移动才启动关闭计时
+      // （jsdom 不会自发派发 pointermove，这里手动派发到走廊外）
+      document.dispatchEvent(
+        new MouseEvent('pointermove', { clientX: 500, clientY: 500, bubbles: true }),
+      );
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     await waitFor(() => {

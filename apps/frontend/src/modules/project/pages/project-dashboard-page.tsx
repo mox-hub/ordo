@@ -11,10 +11,10 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { SkeletonList } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/aui/skeleton';
+import { Badge } from '@/components/aui/badge';
 import { Input } from '@/components/ui/input';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,7 +28,7 @@ import { ProjectOverviewCharts } from '../components/dashboard/project-overview-
 import { toast } from '@/hooks/use-toast';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/utils';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar } from '@/components/aui/avatar';
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
 function workloadTrackClass(load: number) {
@@ -71,7 +71,19 @@ export function ProjectDashboardPage() {
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-8">
-        <SkeletonList count={6} avatar />
+        <div className="w-full max-w-xl space-y-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3">
+              <Skeleton width={40} height={40} radius="50%" className="shrink-0" />
+              <div className="flex-1 space-y-2">
+                <Skeleton height={16} width="33.333%" />
+                <Skeleton height={12} width="50%" />
+                <Skeleton height={12} />
+                <Skeleton height={12} width="66.666%" />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -86,7 +98,7 @@ export function ProjectDashboardPage() {
           </AlertDescription>
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             className="mt-3"
             onClick={() => window.location.reload()}
           >
@@ -109,8 +121,8 @@ export function ProjectDashboardPage() {
         topActions={null}
         actions={(
           <>
-            <Badge variant="secondary">{t(`project.type.${project.type}`, project.type)}</Badge>
-            <Badge variant="outline" className="capitalize">
+            <Badge tone="neutral">{t(`project.type.${project.type}`, project.type)}</Badge>
+            <Badge tone="neutral" className="capitalize">
               {project.status}
             </Badge>
             <HeaderActionButton
@@ -232,7 +244,7 @@ export function ProjectDashboardPage() {
               </CardTitle>
               <Button
                 variant="ghost"
-                size="xs"
+                size="sm"
                 className="text-xs text-muted-foreground"
                 onClick={() => navigate(`/app/projects/${projectId}/issues`)}
               >
@@ -266,7 +278,7 @@ export function ProjectDashboardPage() {
               </CardTitle>
               <Button
                 variant="ghost"
-                size="xs"
+                size="sm"
                 className="text-xs text-muted-foreground"
                 onClick={() => navigate(`/app/projects/${projectId}/team`)}
               >
@@ -280,12 +292,7 @@ export function ProjectDashboardPage() {
                 <div className="space-y-3">
                   {summary.teamWorkload.slice(0, 5).map((member) => (
                     <div key={member.memberId} className="flex items-center gap-3">
-                      <Avatar className="h-7 w-7 shrink-0">
-                        {member.avatarUrl ? <AvatarImage src={member.avatarUrl} alt="" /> : null}
-                        <AvatarFallback className="text-xs">
-                          {member.memberName.slice(0, 1).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <Avatar size={24} name={member.memberName} src={member.avatarUrl} />
                       <div className="min-w-0 flex-1">
                         <div className="mb-1 flex items-center justify-between">
                           <span className="text-xs font-medium text-foreground">{member.memberName}</span>

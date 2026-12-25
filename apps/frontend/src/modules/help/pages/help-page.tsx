@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PageHeader, nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
@@ -42,7 +42,7 @@ import {
 import { PageShell } from '@/components/semantic/page-shell';
 import { EmptyState } from '@/components/semantic/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
-import { Kbd, KbdGroup } from '@/components/ui/kbd';
+import { Kbd } from '@/components/aui/kbd';
 import { useTranslation } from '@/hooks/useTranslation';
 import { HOTKEY_DEFINITIONS } from '@/shared/hotkeys/hotkey-definitions';
 import { getEffectiveCombo } from '@/shared/hotkeys/hotkey-store';
@@ -272,7 +272,7 @@ export function HelpPage() {
                       <p className="text-sm text-muted-foreground">
                         {t(articleKey(currentSection.id, article.id, 'content'))}
                       </p>
-                      <Button variant="link" size="sm" className="mt-2 p-0">
+                      <Button variant="ghost" size="sm" className="mt-2 p-0">
                         {t('help.readMore')} <ExternalLink className="w-3 h-3 ml-1" />
                       </Button>
                     </CardContent>
@@ -309,11 +309,11 @@ export function HelpPage() {
                     {KEYBOARD_SHORTCUTS.map((shortcut, index) => (
                       <TableRow key={index}>
                         <TableCell>
-                          <KbdGroup>
+                          <span className="inline-flex items-center gap-1">
                             {shortcut.keys.map((key, i) => (
                               <Kbd key={i}>{key}</Kbd>
                             ))}
-                          </KbdGroup>
+                          </span>
                         </TableCell>
                         <TableCell className="text-sm">{shortcut.action}</TableCell>
                       </TableRow>

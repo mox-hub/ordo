@@ -10,12 +10,24 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const FAMILIES = new Set([
-  // 批 0/1 已拷贝件（后续批次随拷随加）
+  // 批 0/1/2 已拷贝件（后续批次随拷随加）
   'button', 'icon-button', 'badge', 'avatar', 'breadcrumb', 'separator', 'kbd', 'tooltip',
   'hover-card', 'scroll-area', 'spinner', 'skeleton', 'pagination', 'toggle-group', 'segmented-control',
-  'text-field',
+  'text-field', 'toaster', 'select', 'checkbox', 'text-area', 'number-input', 'otp-input',
+  'tag-input', 'color-picker', 'date-picker', 'time-picker', 'combobox', 'form-field', 'switch',
+  'dialog', 'popover', 'dropdown-menu', 'context-menu', 'command-menu', 'stat-card', 'kpi-chart',
+  'trend-chart', 'breakdown-chart', 'compact-breakdown', 'usage-meter', 'change-summary',
+  'tree-view', 'tool-activity', 'resizable', 'inline-diff', 'empty-state',
 ]);
 
+// Ordo 旧件名 → aui 件名（改名映射；o- 前缀=ordo-native 自建）
+const ALIAS = new Map([
+  ['toast', 'toaster'],
+  ['alert', 'o-alert'],
+  ['progress', 'o-progress'],
+]);
+
+const names = [...FAMILIES, ...ALIAS.keys()];
 const files = process.argv.includes('--stdin')
   ? readFileSync(0, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean)
   : process.argv.slice(2);
@@ -25,10 +37,10 @@ const changed = [];
 for (const file of files) {
   const src = readFileSync(file, 'utf8');
   const re = new RegExp(
-    `from ['"]@/components/ui/(${[...FAMILIES].join('|')})['"]`,
+    `from ['"]@/components/ui/(${names.join('|')})['"]`,
     'g',
   );
-  const out = src.replace(re, "from '@/components/aui/$1'");
+  const out = src.replace(re, (_m, name) => `from '@/components/aui/${ALIAS.get(name) ?? name}'`);
   if (out !== src) {
     writeFileSync(file, out);
     changed.push(file);

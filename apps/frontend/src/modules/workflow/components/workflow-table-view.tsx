@@ -10,8 +10,8 @@ import { useTranslation } from 'react-i18next';
 import { type ColumnDef } from '@tanstack/react-table';
 import { GitBranch, Play } from 'lucide-react';
 import { DataTable } from '@/components/ui/data-table';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import type { WorkflowSummary } from '../api/workflow-api';
 
 export interface WorkflowTableViewProps {
@@ -44,7 +44,7 @@ export function WorkflowTableView({
             <span className="min-w-0 truncate text-sm font-medium text-foreground">
               {row.original.name}
             </span>
-            <Badge variant="secondary" className="shrink-0 text-3xs" title={t('workflow.grammarVersionBadge')}>
+            <Badge tone="neutral" className="shrink-0 text-3xs" title={t('workflow.grammarVersionBadge')}>
               v{row.original.grammarVersion ?? 1}
             </Badge>
           </span>
@@ -78,7 +78,7 @@ export function WorkflowTableView({
         cell: ({ row }) => (
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             className="h-7 gap-1.5 px-2.5 text-xs"
             onClick={(event) => {
               event.stopPropagation();

@@ -1,4 +1,4 @@
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { PageShell } from '@/components/semantic/page-shell';
 import { nodeToText } from '@/components/semantic/page-header';
@@ -101,7 +101,7 @@ function FontPickerField({
           className="h-8 text-xs"
         />
         {supportsLocalFonts && (
-          <Button variant="outline" size="sm" className="h-8 shrink-0" onClick={pickFromSystem}>
+          <Button variant="secondary" size="sm" className="h-8 shrink-0" onClick={pickFromSystem}>
             {t('settings.fontFromSystem')}
           </Button>
         )}
@@ -189,7 +189,7 @@ export function AppearanceSettingsSection() {
           >
             <div className="flex items-center gap-3">
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => setAppearance({ zoom: Math.max(50, appearance.zoom - 10) })}
                 disabled={appearance.zoom <= 50}
@@ -206,7 +206,7 @@ export function AppearanceSettingsSection() {
                 className="flex-1 accent-accent-blue"
               />
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => setAppearance({ zoom: Math.min(200, appearance.zoom + 10) })}
                 disabled={appearance.zoom >= 200}

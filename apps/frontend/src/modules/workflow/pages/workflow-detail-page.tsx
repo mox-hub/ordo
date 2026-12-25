@@ -13,10 +13,10 @@ import { PageShell } from '@/components/semantic/page-shell';
 import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { RightSidebar } from '@/components/semantic/right-sidebar';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { cn } from '@/lib/utils';
 import {
   useUpdateWorkflow,
@@ -230,7 +230,7 @@ export function WorkflowDetailPage() {
           <>
             {workflow ? (
               <Badge
-                variant="secondary"
+                tone="neutral"
                 className="shrink-0 text-3xs"
                 title={t('workflow.grammarVersionBadge')}
               >
@@ -287,7 +287,7 @@ export function WorkflowDetailPage() {
 
       {isLoading || !workflow ? (
         <div className="min-h-0 flex-1 p-4">
-          <Skeleton className="h-full w-full rounded-lg" />
+          <Skeleton height="100%" width="100%" radius={8} />
         </div>
       ) : (
         <div className="flex min-h-0 flex-1 gap-0">
@@ -303,7 +303,7 @@ export function WorkflowDetailPage() {
                       {t('workflow.runPanel.previewTitle')}
                     </span>
                     <Badge
-                      variant="secondary"
+                      tone="neutral"
                       className="shrink-0 text-3xs"
                       title={t('workflow.grammarVersionBadge')}
                     >
@@ -456,7 +456,7 @@ function RunsPanel({
       <h2 className="text-xs font-medium text-muted-foreground">{t('workflow.runs')}</h2>
       <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto">
         {runsLoading ? (
-          <Skeleton className="h-16 rounded-lg" />
+          <Skeleton height={64} radius={8} />
         ) : !runsPage || runsPage.data.length === 0 ? (
           <p className="py-4 text-center text-xs text-muted-foreground">
             {t('workflow.noRuns')}

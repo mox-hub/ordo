@@ -17,13 +17,13 @@ import { PageShell } from '@/components/semantic/page-shell';
 import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AsyncState } from '@/components/semantic/async-state';
 import { StatusPill } from '@/components/semantic/status-pill';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { StatTile } from '@/components/semantic/stat-tile';
 import { StatsCard } from '@/components/semantic/stats-card';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -128,7 +128,7 @@ function TasksDialog({ data, open, onClose }: { data: DashboardOverview['deliver
             {data.byPriority.map((item) => (
               <div key={item.priority} className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground capitalize">{item.priority}</span>
-                <Badge variant="secondary">{item.count}</Badge>
+                <Badge tone="neutral">{item.count}</Badge>
               </div>
             ))}
           </div>
@@ -208,15 +208,15 @@ export function DashboardPage() {
             <div className="mx-auto w-full max-w-7xl px-6 py-5 sm:px-8 sm:py-6 lg:px-10 space-y-4">
               <div className="space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                  {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
+                  {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} height={112} radius={12} />)}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
+                  {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} height={112} radius={12} />)}
                 </div>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-                <Skeleton className="h-56 rounded-xl" />
-                <Skeleton className="h-56 rounded-xl" />
+                <Skeleton height={224} radius={12} />
+                <Skeleton height={224} radius={12} />
               </div>
             </div>
           </div>
@@ -290,15 +290,15 @@ export function DashboardPage() {
                 <CardContent className="p-4">
                   <p className="text-sm font-medium mb-2.5">{t('dashboard.actions.title')}</p>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    <Button variant="outline" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/issues')}>
+                    <Button variant="secondary" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/issues')}>
                       <CheckSquare className="size-4.5" />
                       <span className="text-xs">{t('dashboard.actions.tasks')}</span>
                     </Button>
-                    <Button variant="outline" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/bugs')}>
+                    <Button variant="secondary" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/bugs')}>
                       <Bug className="size-4.5" />
                       <span className="text-xs">{t('dashboard.actions.bugs')}</span>
                     </Button>
-                    <Button variant="outline" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/repositories')}>
+                    <Button variant="secondary" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/repositories')}>
                       <GitBranch className="size-4.5" />
                       <span className="text-xs">{t('dashboard.actions.repos')}</span>
                     </Button>

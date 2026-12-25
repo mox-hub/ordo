@@ -15,7 +15,7 @@ import {
   Sparkles,
   Lightbulb,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
 
@@ -139,7 +139,7 @@ export function AcceptanceCriteriaField({
           <Button
             type="button"
             variant="ghost"
-            size="xs"
+            size="sm"
             onClick={handleAiGenerate}
             disabled={isGenerating}
             className="h-6 gap-1 px-2 text-2xs text-accent-purple hover:bg-accent-purple/10 hover:text-accent-purple"
@@ -150,7 +150,7 @@ export function AcceptanceCriteriaField({
           <Button
             type="button"
             variant="ghost"
-            size="xs"
+            size="sm"
             onClick={handleAdd}
             className="h-6 gap-1 px-2 text-2xs text-muted-foreground hover:text-foreground"
           >

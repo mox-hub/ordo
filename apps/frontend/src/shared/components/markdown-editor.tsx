@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Eye, Pencil } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SlashRefTextarea } from '@/shared/entity-ref/slash-ref-textarea';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { MarkdownView } from './markdown-view';
 
 export interface MarkdownInputProps {
@@ -161,7 +161,7 @@ export function MarkdownEditor({
             <div className="flex items-center gap-0.5">
               <Button
                 variant="ghost"
-                size="xs"
+                size="sm"
                 onClick={() => setShowPreview(false)}
                 className={cn(!showPreview && 'text-foreground')}
               >
@@ -170,7 +170,7 @@ export function MarkdownEditor({
               </Button>
               <Button
                 variant="ghost"
-                size="xs"
+                size="sm"
                 onClick={() => setShowPreview(true)}
                 className={cn(showPreview && 'text-foreground')}
               >

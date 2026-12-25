@@ -13,8 +13,10 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Layers, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Layers } from 'lucide-react';
+import { Cancel01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Button } from '@/components/aui/button';
 import type {
   Decision,
   DecisionActionOptions,
@@ -148,14 +150,13 @@ export function DecisionReviewModal({
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            size="icon"
+            size="sm"
+            icon={<HugeiconsIcon icon={Cancel01Icon} size={20} />}
+            className="rounded-full"
             onClick={onClose}
-            className="size-9 rounded-full"
             aria-label={t('common.close')}
             title="Esc"
-          >
-            <X className="size-5" />
-          </Button>
+          />
         </div>
       </header>
 

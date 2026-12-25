@@ -12,7 +12,7 @@
  * 属设备级 UI 偏好，不进后端配置。改动即时生效并落盘，无「保存」按钮。
  */
 import { useMemo } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Switch } from '@/components/ui/switch';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SettingsHeader } from '@/components/semantic/settings-header';
@@ -226,7 +226,7 @@ function DockActionsCard() {
 
         <div className="mt-4 flex justify-end">
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             className="gap-1.5"
             onClick={resetDockSettings}

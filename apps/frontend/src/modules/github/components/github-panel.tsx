@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -16,7 +16,7 @@ import {
   X,
   RefreshCcw,
 } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useGithubPulls, useCreatePull } from '../hooks/use-github';
 import type { GitHubPullRequest as Pr } from '../api/github-api';
@@ -79,7 +79,7 @@ export function GithubPanel({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="font-mono text-3xs">
+            <Badge tone="neutral" className="font-mono text-3xs">
               V3 Stage 2
             </Badge>
           </div>
@@ -102,7 +102,7 @@ export function GithubPanel({
           <div className="flex items-end gap-2">
             <Button
               size="sm"
-              variant="outline"
+              variant="secondary"
               onClick={() => refetch()}
               disabled={!repo || isLoading}
               className="h-8"
@@ -116,7 +116,7 @@ export function GithubPanel({
             </Button>
             <Button
               size="sm"
-              variant="default"
+              variant="primary"
               onClick={() => setShowCreate(true)}
               disabled={!repo}
               className="h-8"
@@ -272,17 +272,17 @@ function PrRow({ pr }: { pr: Pr }) {
       </div>
       <div className="flex items-center gap-2">
         {pr.merged ? (
-          <Badge variant="default" className="bg-accent-purple hover:bg-accent-purple">
+          <Badge tone="neutral" className="bg-accent-purple hover:bg-accent-purple">
             <GitMerge className="h-3 w-3 mr-1" />
             merged
           </Badge>
         ) : pr.state === 'closed' ? (
-          <Badge variant="destructive">
+          <Badge tone="danger">
             <X className="h-3 w-3 mr-1" />
             closed
           </Badge>
         ) : (
-          <Badge variant="default" className="bg-accent-green hover:bg-accent-green">
+          <Badge tone="neutral" className="bg-accent-green hover:bg-accent-green">
             <CheckCircle2 className="h-3 w-3 mr-1" />
             open
           </Badge>
@@ -362,7 +362,7 @@ export function GithubPanelEmbedded({
       {/* 新建 PR 入口（弹窗承载，F3.6） */}
       <Button
         variant="ghost"
-        size="xs"
+        size="sm"
         className="h-6 px-2"
         onClick={() => setShowCreate(true)}
         disabled={!repo}

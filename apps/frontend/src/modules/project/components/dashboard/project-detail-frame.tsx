@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SidebarToggle } from '@/components/semantic/right-sidebar';
 import { cn } from '@/lib/utils';

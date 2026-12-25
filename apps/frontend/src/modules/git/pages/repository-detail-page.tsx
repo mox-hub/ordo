@@ -18,10 +18,11 @@ import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { RightSidebar, SidebarButton, SidebarButtonGroup } from '@/components/semantic/right-sidebar';
 import { AsyncState } from '@/components/semantic/async-state';
 import { EmptyState } from '@/components/semantic/empty-state';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { SectionCard } from '@/components/semantic/section-card';
 import { StatusPill } from '@/components/semantic/status-pill';
-import { SkeletonText } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
+
 import {
   AutoSizeTextarea,
   CapsuleSelect,
@@ -49,6 +50,16 @@ import { useCommits } from '../hooks/use-commits';
 import { useBranches } from '../hooks/use-branches';
 import { useSetViewingContext } from '@/shared/viewing-context';
 import type { DiffResult } from '../api/git-api';
+/** 旧复合骨架（@mox-hub/ui SkeletonText）等价物：lines 条文本灰条，末行 75% 宽 */
+function SkeletonText({ lines }: { lines: number }) {
+  return (
+    <div className="space-y-2" role="status" aria-label="加载中">
+      {Array.from({ length: lines }).map((_, i) => (
+        <Skeleton key={i} width={i === lines - 1 ? '75%' : '100%'} height={14} />
+      ))}
+    </div>
+  );
+}
 
 const PROVIDER_OPTIONS = ['github', 'gitlab', 'bitbucket'].map((value) => ({ value, label: value }));
 const ROLE_OPTIONS = ['primary', 'secondary', 'mirror'].map((value) => ({ value, label: value }));

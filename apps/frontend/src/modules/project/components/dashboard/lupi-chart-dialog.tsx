@@ -7,8 +7,8 @@
  * buildLupiSrcDoc 替换。「导出报告」仅预留（disabled，功能后续按 C 线立项）。
  */
 import { useMemo } from 'react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { useTranslation } from '@/hooks/useTranslation';
 import healthHairlineHtml from './lupi/health-hairline.html?raw';
@@ -63,7 +63,7 @@ export function LupiChartDialog({
       <DialogContent size="full">
         <header className="flex items-center justify-between border-b border-border px-6 py-3">
           <DialogTitle>{t('dashboard.panel.lupiTitle')}</DialogTitle>
-          <Badge variant="secondary">{t('dashboard.panel.lupiSource')}</Badge>
+          <Badge tone="neutral">{t('dashboard.panel.lupiSource')}</Badge>
         </header>
         <div className="min-h-0 flex-1 px-6 py-4">
           <iframe
@@ -75,7 +75,7 @@ export function LupiChartDialog({
         </div>
         <footer className="flex items-center justify-between border-t border-border px-6 py-3">
           <p className="text-xs text-muted-foreground">{t('dashboard.panel.lupiReplayHint')}</p>
-          <Button variant="outline" size="sm" disabled title={t('dashboard.panel.lupiComingSoon')}>
+          <Button variant="secondary" size="sm" disabled title={t('dashboard.panel.lupiComingSoon')}>
             {t('dashboard.panel.lupiExport')}
           </Button>
         </footer>

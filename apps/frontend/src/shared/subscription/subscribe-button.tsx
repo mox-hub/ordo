@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Search, UserRoundPlus } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar } from '@/components/aui/avatar';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Popover,
@@ -81,10 +81,7 @@ export function SubscribeButton({ className }: SubscribeButtonProps) {
         data-checked={checked}
       >
         <Checkbox checked={checked} aria-hidden="true" className="pointer-events-none size-3.5" />
-        <Avatar size="sm" className="size-5 shrink-0">
-          {m.avatarUrl ? <AvatarImage src={m.avatarUrl} alt={m.displayName} /> : null}
-          <AvatarFallback className="text-3xs">{m.displayName[0]?.toUpperCase() ?? '?'}</AvatarFallback>
-        </Avatar>
+        <Avatar size={20} name={m.displayName} src={m.avatarUrl} />
         <span className="min-w-0 flex-1 truncate">{m.displayName}</span>
       </button>
     );
@@ -113,16 +110,15 @@ export function SubscribeButton({ className }: SubscribeButtonProps) {
             {subscribers.slice(0, 3).map((m, i) => (
               <Avatar
                 key={m.memberId}
-                size="sm"
+                size={20}
                 className={cn(
-                  'size-4.5 rounded-full ring-1 ring-background',
+                  'ring-1 ring-background',
                   i > 0 && '-ml-1.5',
                   subscribed && 'ring-accent-purple/60',
                 )}
-              >
-                {m.avatarUrl ? <AvatarImage src={m.avatarUrl} alt={m.displayName} /> : null}
-                <AvatarFallback className="text-3xs">{m.displayName[0]?.toUpperCase() ?? '?'}</AvatarFallback>
-              </Avatar>
+                name={m.displayName}
+                src={m.avatarUrl}
+              />
             ))}
             {subscribers.length > 3 ? (
               <span className="-ml-1.5 rounded-full bg-muted px-1 text-3xs leading-relaxed ring-1 ring-background">

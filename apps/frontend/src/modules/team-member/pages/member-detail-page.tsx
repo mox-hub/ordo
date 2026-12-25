@@ -33,7 +33,7 @@ import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SubscribeButton } from '@/shared/subscription/subscribe-button';
 import { SidebarButton, SidebarButtonGroup } from '@/components/semantic/right-sidebar';
 import { DetailPageFrame } from '@/components/semantic/detail-page-frame';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { SectionCard } from '@/components/semantic/section-card';
 import { StatsCard } from '@/components/semantic/stats-card';
 import {
@@ -252,7 +252,7 @@ export default function MemberDetailPage() {
               {(member.tags ?? []).length > 0 && (
                 <span className="flex flex-wrap items-center gap-1">
                   {(member.tags ?? []).map((tag) => (
-                    <Badge key={tag} variant="secondary" className="px-1.5 py-0 text-3xs">
+                    <Badge key={tag} tone="neutral" className="px-1.5 py-0 text-3xs">
                       {tag}
                     </Badge>
                   ))}
@@ -429,7 +429,7 @@ export default function MemberDetailPage() {
             >
               {(card?.projects ?? []).map((p) => (
                 <PropertyRow key={p.projectId} icon={<Folder className="size-3.5" />} label={p.projectName}>
-                  <Badge variant="outline" className="text-3xs">{p.role}</Badge>
+                  <Badge tone="neutral" className="text-3xs">{p.role}</Badge>
                 </PropertyRow>
               ))}
             </PropsCard>

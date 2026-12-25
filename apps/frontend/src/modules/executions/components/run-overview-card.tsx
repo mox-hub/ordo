@@ -9,7 +9,7 @@ import { Bot, Link2, X } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { CostFigure } from '@/components/semantic/cost-figure';
 import { StatusPill } from '@/components/semantic/status-pill';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { cn } from '@/lib/utils';
 import {
   isTerminalRunStatus,

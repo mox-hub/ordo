@@ -27,7 +27,7 @@ import {
 import { cn } from '@/lib/utils';
 import { ContextMenu, type MenuItem } from '@/components/ui/context-menu';
 import { EmptyState } from '@/components/semantic/empty-state';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { MemberAvatar } from '@/modules/team-member/components/member-avatar';
 
 // ============================================================================
@@ -509,8 +509,8 @@ function SelectionBar<T extends DataListItem>({
 // 内部：加载骨架（行结构对齐 Row / GroupBar 真实布局）
 // ============================================================================
 
-/** 骨架行标题条的宽度档位（交错宽度更接近真实数据的长短分布） */
-const ROW_TITLE_WIDTHS = ['w-1/4', 'w-2/5', 'w-1/3', 'w-1/2', 'w-1/5', 'w-1/3'];
+/** 骨架行标题条的宽度档位（交错宽度更接近真实数据的长短分布）；aui Skeleton 用长度值 */
+const ROW_TITLE_WIDTHS = ['25%', '40%', '33.333%', '50%', '20%', '33.333%'];
 
 export function DataListSkeleton({ grouping = false }: { grouping?: boolean }) {
   return (
@@ -518,26 +518,26 @@ export function DataListSkeleton({ grouping = false }: { grouping?: boolean }) {
       {grouping ? (
         // 分组条骨架：展开符 + 圆点图标 + 标签 + 计数 + 右侧进度条
         <div className="flex items-center gap-3 px-4 py-2.5">
-          <Skeleton className="size-4 rounded-sm" />
-          <Skeleton className="size-3.5 rounded-full" />
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-4 w-6 rounded-full" />
+          <Skeleton width={16} height={16} radius={2} className="shrink-0" />
+          <Skeleton width={14} height={14} radius="50%" className="shrink-0" />
+          <Skeleton height={16} width={80} />
+          <Skeleton height={16} width={24} radius={999} />
           <span className="flex-1" />
-          <Skeleton className="h-1.5 w-24 rounded-full" />
-          <Skeleton className="h-3 w-8" />
+          <Skeleton height={6} width={96} radius={999} />
+          <Skeleton height={12} width={32} />
         </div>
       ) : null}
       {ROW_TITLE_WIDTHS.map((width, index) => (
         <div key={index} className="flex items-center gap-2.5 px-4 py-2">
           <div className="w-7 shrink-0" />
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <Skeleton className="size-7 shrink-0 rounded-md" />
-            <Skeleton className={cn('h-4', width)} />
+            <Skeleton width={28} height={28} radius={6} className="shrink-0" />
+            <Skeleton height={16} width={width} />
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Skeleton className="h-5 w-14 rounded-sm" />
-            <Skeleton className="h-3 w-10" />
-            <Skeleton className="size-6 rounded-full" />
+            <Skeleton height={20} width={56} radius={2} />
+            <Skeleton height={12} width={40} />
+            <Skeleton width={24} height={24} radius="50%" />
           </div>
         </div>
       ))}

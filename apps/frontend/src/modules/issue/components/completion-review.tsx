@@ -21,9 +21,9 @@ import {
   Plus,
   ExternalLink,
 } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Spinner } from '@/components/aui/spinner';
+import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter,
   DialogHeader, DialogTitle,
@@ -113,7 +113,7 @@ function EvidencePreview({ acceptance }: { acceptance: Acceptance }) {
           </a>
         ) : null}
         <div className="text-3xs text-muted-foreground">
-          {t('acceptance.prState')} <Badge variant="outline" className="text-3xs py-0">{String(ev.state ?? '?')}</Badge>
+          {t('acceptance.prState')} <Badge tone="neutral" className="text-3xs py-0">{String(ev.state ?? '?')}</Badge>
         </div>
       </div>
     );
@@ -200,7 +200,7 @@ function AcceptanceCard({
               {t(`acceptance.status.${acceptance.status}`)}
             </span>
             {isActiveAcceptance(acceptance) && (
-              <Badge variant="secondary" className="text-3xs px-1 py-0">
+              <Badge tone="neutral" className="text-3xs px-1 py-0">
                 {t('acceptance.activeBadge')}
               </Badge>
             )}
@@ -244,7 +244,7 @@ function AcceptanceCard({
         <div className="flex gap-1.5 pt-1">
           <Button
             size="sm"
-            variant="default"
+            variant="primary"
             className="bg-accent-green hover:bg-accent-green/90 text-white"
             onClick={onAccept}
             disabled={isAccepting || isRejecting}
@@ -254,7 +254,7 @@ function AcceptanceCard({
           </Button>
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             className="text-accent-red border-accent-red/50"
             onClick={onReject}
             disabled={isAccepting || isRejecting}
@@ -408,7 +408,7 @@ export function CompletionReview({ issueId, acceptances }: CompletionReviewProps
             ))}
           </ul>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setAcceptFailures(null)}>
+            <Button variant="secondary" onClick={() => setAcceptFailures(null)}>
               {t('common.close')}
             </Button>
           </DialogFooter>
@@ -439,7 +439,7 @@ export function CompletionReview({ issueId, acceptances }: CompletionReviewProps
             className="w-full min-h-25 rounded-md border border-border bg-background p-2 text-sm outline-hidden focus:ring-1 focus:ring-accent-purple"
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => { setRejectingId(null); setReason(''); }}>
+            <Button variant="secondary" onClick={() => { setRejectingId(null); setReason(''); }}>
               {t('common.cancel')}
             </Button>
             <Button

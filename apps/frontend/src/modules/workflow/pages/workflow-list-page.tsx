@@ -12,11 +12,11 @@ import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { PageShell } from '@/components/semantic/page-shell';
 import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
 import { EmptyState } from '@/components/semantic/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
@@ -145,7 +145,7 @@ export function WorkflowListPage() {
         {isLoading ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-32 rounded-lg" />
+              <Skeleton key={i} height={128} radius={8} />
             ))}
           </div>
         ) : filteredWorkflows.length === 0 ? (
@@ -155,7 +155,7 @@ export function WorkflowListPage() {
               title={t('workflow.empty')}
               description={t('workflow.emptyHint')}
               action={
-                <Button variant="outline" size="sm" onClick={() => setSearch('')}>
+                <Button variant="secondary" size="sm" onClick={() => setSearch('')}>
                   {t('common.filterClear', '清除筛选')}
                 </Button>
               }
@@ -198,7 +198,7 @@ export function WorkflowListPage() {
                           {wf.name}
                         </span>
                         <Badge
-                          variant="secondary"
+                          tone="neutral"
                           className="shrink-0 text-3xs"
                           title={t('workflow.grammarVersionBadge')}
                         >
@@ -216,7 +216,7 @@ export function WorkflowListPage() {
                   <div className="flex shrink-0 items-center gap-2">
                     <Button
                       size="sm"
-                      variant="outline"
+                      variant="secondary"
                       className="h-7 gap-1.5 px-2.5 text-xs"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -251,7 +251,7 @@ export function WorkflowListPage() {
                       </span>
                     </button>
                     <Badge
-                      variant="secondary"
+                      tone="neutral"
                       className="shrink-0"
                       title={t('workflow.grammarVersionBadge')}
                     >
@@ -271,7 +271,7 @@ export function WorkflowListPage() {
                     <code className="truncate text-2xs text-muted-foreground/60">{wf.key}</code>
                     <Button
                       size="sm"
-                      variant="outline"
+                      variant="secondary"
                       className="h-7 gap-1.5 px-2.5 text-xs"
                       onClick={() => setTriggerTarget(wf)}
                     >

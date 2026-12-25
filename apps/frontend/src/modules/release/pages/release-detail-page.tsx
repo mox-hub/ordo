@@ -28,10 +28,10 @@ import {
 } from "@/components/semantic/section-scrubber";
 import { PromptEditor } from "@/shared/components/prompt-editor";
 import { MarkdownView } from "@/shared/components/markdown-view";
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/aui/button';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { SkeletonCard } from "@/components/ui/skeleton";
+import { Badge } from '@/components/aui/badge';
+import { Skeleton } from '@/components/aui/skeleton';
 import {
   Dialog,
   DialogContent,
@@ -48,7 +48,7 @@ import {
   StepperTitle,
 } from "@/components/ui/stepper";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from '@/components/aui/spinner';
 import { toast } from "@/components/ui/toast";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -156,7 +156,7 @@ export function ReleaseDetailPage() {
         actions={
           release ? (
             <Badge
-              variant="secondary"
+              tone="neutral"
               className={cn(
                 "shrink-0 text-3xs",
                 RELEASE_STATUS_TONE[release.status],
@@ -177,7 +177,18 @@ export function ReleaseDetailPage() {
         <div className="flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-5xl space-y-4 px-6 py-5 sm:px-8">
             {releaseQuery.isLoading || !release ? (
-              <SkeletonCard className="h-64" />
+              <div className="h-64 rounded-xl border border-border bg-card p-4 space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 space-y-2">
+                    <Skeleton height={16} width="33.333%" />
+                    <Skeleton height={12} width="50%" />
+                  </div>
+                </div>
+                <div className="space-y-1.5 pt-1">
+                  <Skeleton height={12} />
+                  <Skeleton height={12} width="66.666%" />
+                </div>
+              </div>
             ) : (
               <>
                 {/* 状态机进度链（纯展示指示器式；publishing 步 loading，failed 不在链上另挂徽章） */}
@@ -194,7 +205,6 @@ export function ReleaseDetailPage() {
                           completed: <Check className="size-3" />,
                           loading: (
                             <Spinner
-                              size="sm"
                               className="size-3.5 text-primary-foreground"
                             />
                           ),
@@ -227,7 +237,7 @@ export function ReleaseDetailPage() {
                       </Stepper>
                       {release.status === "failed" ? (
                         <Badge
-                          variant="secondary"
+                          tone="neutral"
                           className={cn(
                             "shrink-0 text-3xs",
                             RELEASE_STATUS_TONE.failed,
@@ -479,7 +489,7 @@ function GateCard({
         <CardTitle className="text-sm">{t("release.gate.title")}</CardTitle>
         {status === "draft" ? (
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             className="h-7 text-xs"
             disabled={gatePending}
@@ -600,7 +610,7 @@ function ActionCard({
               {t("release.action.requestApproval")}
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               className="h-7 text-xs"
               disabled={rejectPending}
@@ -621,7 +631,7 @@ function ActionCard({
               {t("release.action.publish")}
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               className="h-7 text-xs"
               disabled={rejectPending}
@@ -744,7 +754,7 @@ function UpgradeNotesBlock({ release }: { release: ReleaseRecord }) {
           />
           <div className="flex justify-end gap-2">
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               className="h-7 text-xs"
               onClick={() => setEditing(false)}

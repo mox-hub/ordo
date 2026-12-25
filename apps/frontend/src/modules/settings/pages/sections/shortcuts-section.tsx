@@ -10,12 +10,12 @@
  */
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SettingsHeader } from '@/components/semantic/settings-header';
 import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { Kbd, KbdGroup } from '@/components/ui/kbd';
+import { Kbd } from '@/components/aui/kbd';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, Pencil, RotateCcw } from 'lucide-react';
 import { HOTKEY_DEFINITIONS, getHotkeyDefinition, type HotkeyDefinition } from '@/shared/hotkeys/hotkey-definitions';
@@ -27,13 +27,8 @@ import {
 import { eventToCombo, formatComboForDisplay } from '@/shared/hotkeys/hotkey-utils';
 
 function ComboKbd({ combo }: { combo: string }) {
-  return (
-    <KbdGroup>
-      {formatComboForDisplay(combo).map((part) => (
-        <Kbd key={part}>{part}</Kbd>
-      ))}
-    </KbdGroup>
-  );
+  // aui Kbd：组合键以 keys 数组收进单枚键帽（mod/ctrl 等命名键自动出对应字形）
+  return <Kbd keys={formatComboForDisplay(combo)} />;
 }
 
 function GlobalHotkeyRow({
@@ -115,7 +110,7 @@ function GlobalHotkeyRow({
             </span>
             <Button
               variant="ghost"
-              size="xs"
+              size="sm"
               onClick={onStopRecording}
               data-testid={`shortcut-cancel-${def.id}`}
             >
@@ -126,8 +121,8 @@ function GlobalHotkeyRow({
           <>
             <ComboKbd combo={combo} />
             <Button
-              variant="outline"
-              size="xs"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 setConflictId(null);
                 onStartRecording(def.id);
@@ -140,7 +135,7 @@ function GlobalHotkeyRow({
             {overridden ? (
               <Button
                 variant="ghost"
-                size="xs"
+                size="sm"
                 onClick={() => resetOne(def.id)}
                 data-testid={`shortcut-reset-${def.id}`}
               >
@@ -204,7 +199,7 @@ export function ShortcutsSettingsSection() {
             <CardDescription>{t('settings.shortcutsGlobalDesc')}</CardDescription>
           </div>
           {hasOverrides ? (
-            <Button variant="outline" size="xs" onClick={resetAll} data-testid="shortcut-reset-all">
+            <Button variant="secondary" size="sm" onClick={resetAll} data-testid="shortcut-reset-all">
               <RotateCcw className="size-3" />
               {t('settings.shortcutsResetAll')}
             </Button>

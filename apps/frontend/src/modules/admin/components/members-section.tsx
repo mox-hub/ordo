@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MoreHorizontal, Pencil, Ban, Trash2, Bot } from 'lucide-react';
+import { Pencil, Ban, Trash2, Bot } from 'lucide-react';
+import { MoreHorizontalIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import { StatusPill } from '@/components/semantic/status-pill';
 import {
   Table,
@@ -138,9 +140,9 @@ export function MembersSection({
                   </TableCell>
                   <TableCell>
                     {m.type === 'ai_agent' ? (
-                      <Badge variant="secondary">{t('admin.typeAi', 'AI')}</Badge>
+                      <Badge tone="neutral">{t('admin.typeAi', 'AI')}</Badge>
                     ) : (
-                      <Badge variant="outline">{t('admin.typeHuman', '人类')}</Badge>
+                      <Badge tone="neutral">{t('admin.typeHuman', '人类')}</Badge>
                     )}
                   </TableCell>
                   <TableCell>
@@ -162,9 +164,12 @@ export function MembersSection({
                     <Menu>
                       <MenuTrigger
                         render={
-                          <Button variant="ghost" size="icon-sm" aria-label="more">
-                            <MoreHorizontal />
-                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            icon={<HugeiconsIcon icon={MoreHorizontalIcon} size={14} />}
+                            aria-label="更多操作"
+                          />
                         }
                       />
                       <MenuPopup align="end">

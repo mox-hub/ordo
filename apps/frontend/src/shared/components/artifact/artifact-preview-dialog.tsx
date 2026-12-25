@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Download, Maximize2, Minimize2 } from 'lucide-react';
+import { DownloadIcon, MaximizeIcon, MinimizeIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Dialog,
   DialogContent,
@@ -7,7 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import {
   Select,
   SelectContent,
@@ -102,29 +103,28 @@ export function ArtifactPreviewDialog({
                   {artifact.kind === 'upload' && (
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="sm"
+                      icon={<HugeiconsIcon icon={DownloadIcon} size={14} />}
                       onClick={() => void handleDownload()}
                       aria-label={t('artifact.preview.download', '下载')}
-                    >
-                      <Download className="size-4" />
-                    </Button>
+                    />
                   )}
                   <Button
                     variant="ghost"
-                    size="icon-sm"
+                    size="sm"
+                    icon={
+                      <HugeiconsIcon
+                        icon={maximized ? MinimizeIcon : MaximizeIcon}
+                        size={14}
+                      />
+                    }
                     onClick={() => setMaximized((v) => !v)}
                     aria-label={
                       maximized
                         ? t('artifact.preview.restore', '还原')
                         : t('artifact.preview.maximize', '最大化')
                     }
-                  >
-                    {maximized ? (
-                      <Minimize2 className="size-4" />
-                    ) : (
-                      <Maximize2 className="size-4" />
-                    )}
-                  </Button>
+                  />
                 </div>
               </>
             )}

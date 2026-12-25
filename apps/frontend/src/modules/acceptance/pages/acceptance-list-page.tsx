@@ -13,14 +13,14 @@ import { PageHeader, nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { PageShell } from '@/components/semantic/page-shell';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { QuickCardsToggle } from '@/components/semantic/quick-cards-toggle';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
 import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { DataTable, type ColumnDef } from '@/components/ui/data-table';
 import {
   CheckCircle2,
@@ -436,7 +436,7 @@ export function AcceptanceListPage() {
           <span className="flex max-w-60 items-center gap-1.5 truncate">
             <span className="truncate">{row.original.title || t('acceptance.title')}</span>
             {isActiveAcceptance(row.original) && (
-              <Badge variant="secondary" className="shrink-0 text-3xs">
+              <Badge tone="neutral" className="shrink-0 text-3xs">
                 {t('acceptance.activeBadge')}
               </Badge>
             )}
@@ -637,7 +637,7 @@ export function AcceptanceListPage() {
               description={t('acceptance.emptyFilteredHint', '换个关键词，或清除筛选条件再试')}
               action={
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => {
                     setSearch('');
@@ -798,7 +798,7 @@ export function AcceptanceListPage() {
                   </span>
                   <StatusBadge status={acceptance.status} />
                   {isActiveAcceptance(acceptance) && (
-                    <Badge variant="secondary" className="shrink-0 text-3xs">
+                    <Badge tone="neutral" className="shrink-0 text-3xs">
                       {t('acceptance.activeBadge')}
                     </Badge>
                   )}

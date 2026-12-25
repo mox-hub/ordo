@@ -1,4 +1,4 @@
-import { useRouteError, isRouteErrorResponse, Link } from "react-router-dom"
+import { useRouteError, isRouteErrorResponse, useNavigate } from "react-router-dom"
 import {
   FileQuestionIcon,
   ServerCrashIcon,
@@ -6,7 +6,7 @@ import {
   HomeIcon,
   ArrowLeftIcon,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from '@/components/aui/button'
 import { cn } from "@/lib/utils"
 import { useTranslation } from "react-i18next"
 
@@ -17,6 +17,7 @@ interface ErrorPageProps {
 export function ErrorPage({ className }: ErrorPageProps) {
   const { t } = useTranslation()
   const error = useRouteError()
+  const navigate = useNavigate()
 
   let errorMessage = t("error.unexpected")
   let errorStatus: number | undefined
@@ -90,14 +91,16 @@ export function ErrorPage({ className }: ErrorPageProps) {
 
         {/* Actions */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-          <Button size="sm" variant="outline" onClick={() => window.history.back()}>
+          <Button size="sm" variant="secondary" onClick={() => window.history.back()}>
             <ArrowLeftIcon className="size-3.5 mr-1.5" />
             {t("error.actions.goBack")}
           </Button>
-          {/* render 换成 <Link>（即 <a>）时必须显式传 nativeButton={false}：
-              否则 base-ui 渲染出 <a type="button" href> 且 role 为空，读屏/测试都无法识别为链接。
-              口径见 components/ui/pagination.tsx 的 PaginationLink。 */}
-          <Button size="sm" nativeButton={false} render={<Link to="/app" />}>
+          {/* aui Button 不支持 base-ui render（无 <a> 形态）：路由跳转过渡期改 onClick+navigate，
+              中键新开标签语义降级；后续 aui/自建链接钮件落地后回改 */}
+          <Button
+            size="sm"
+            onClick={() => navigate('/app')}
+          >
             <HomeIcon className="size-3.5 mr-1.5" />
             {t("error.actions.goHome")}
           </Button>

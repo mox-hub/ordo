@@ -13,13 +13,13 @@ import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
-  ChevronLeft,
-  ChevronRight,
   RotateCw,
   Sparkles,
   X,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ChevronLeftIcon, ChevronRightIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Button } from '@/components/aui/button';
 import { cn } from '@/lib/utils';
 import type {
   Decision,
@@ -322,7 +322,7 @@ export function DecisionDeckStack({
           <Button
             onClick={onAllDone}
             className="mt-6 gap-2"
-            variant="outline"
+            variant="secondary"
             data-ai="deck-back-inbox"
           >
             {t('decision.review.backToInbox')}
@@ -408,26 +408,28 @@ export function DecisionDeckStack({
       >
         {/* 上一张 */}
         <Button
-          variant="outline"
-          size="icon"
+          variant="secondary"
+          size="sm"
+          icon={
+            <HugeiconsIcon
+              icon={ChevronLeftIcon}
+              size={compact ? 16 : 20}
+              className="shrink-0"
+            />
+          }
           onClick={handlePrev}
           disabled={safeOffset <= 0 || isProcessing}
-          className={cn(
-            'rounded-full border-border/80 shrink-0',
-            compact ? 'size-8' : 'size-10',
-          )}
+          className="shrink-0 rounded-full"
           title={t('decision.review.prevCard')}
           aria-label={t('decision.review.prevCard')}
           data-ai="deck-prev"
-        >
-          <ChevronLeft className={compact ? 'size-4' : 'size-5'} />
-        </Button>
+        />
 
         {/* 核心操作组 */}
         <div className="flex items-center gap-2 shrink-0">
           {/* 驳回 */}
           <Button
-            variant="outline"
+            variant="secondary"
             onClick={() => handleReject()}
             disabled={isProcessing}
             className={cn(
@@ -459,7 +461,6 @@ export function DecisionDeckStack({
 
           {/* 勾选通过（高亮大按钮） */}
           <Button
-            variant="default"
             onClick={handlePass}
             disabled={isProcessing}
             className={cn(
@@ -476,20 +477,22 @@ export function DecisionDeckStack({
 
         {/* 下一张 */}
         <Button
-          variant="outline"
-          size="icon"
+          variant="secondary"
+          size="sm"
+          icon={
+            <HugeiconsIcon
+              icon={ChevronRightIcon}
+              size={compact ? 16 : 20}
+              className="shrink-0"
+            />
+          }
           onClick={handleNext}
           disabled={safeOffset >= pending.length - 1 || isProcessing}
-          className={cn(
-            'rounded-full border-border/80 shrink-0',
-            compact ? 'size-8' : 'size-10',
-          )}
+          className="shrink-0 rounded-full"
           title={t('decision.review.nextCard')}
           aria-label={t('decision.review.nextCard')}
           data-ai="deck-next"
-        >
-          <ChevronRight className={compact ? 'size-4' : 'size-5'} />
-        </Button>
+        />
       </div>
 
       {/* ── 凭证条（§22.4 第 2 拍）：已决定的不消失，折叠为一行凭证（决定 + 时间 + 撤销） ── */}

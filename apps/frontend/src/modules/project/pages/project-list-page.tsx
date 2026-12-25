@@ -9,23 +9,15 @@ import { ProjectGantt } from '../components/project-gantt';
 import { ProjectTableView } from '../components/project-table-view';
 import type { ProjectListParams, ProjectWorkflowStatus } from '../api/project-api';
 import { useAppStore } from '@/infrastructure/store/app-store';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { EmptyState } from '@/components/semantic/empty-state';
-import { SkeletonList } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { PageShell } from '@/components/semantic/page-shell';
 import { PageHeader, nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination';
+import { Pagination } from '@/components/aui/pagination';
 import { buildFilterStateFromQuery, buildQueryFromFilterState } from '@/shared/filters/adapters';
 import type { FilterState } from '@/shared/filters/types';
 import type { MenuItem } from '@/components/ui/context-menu';
@@ -210,22 +202,6 @@ export function ProjectListPage() {
     }));
   };
 
-  const pageNumbers: (number | 'ellipsis')[] = (() => {
-    if (totalPages <= 7) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
-    }
-    const pages: (number | 'ellipsis')[] = [1];
-    if (currentPage > 3) pages.push('ellipsis');
-    const start = Math.max(2, currentPage - 1);
-    const end = Math.min(totalPages - 1, currentPage + 1);
-    for (let i = start; i <= end; i++) {
-      if (!pages.includes(i)) pages.push(i);
-    }
-    if (currentPage < totalPages - 2) pages.push('ellipsis');
-    if (totalPages > 1) pages.push(totalPages);
-    return pages.filter((p, i, arr) => p !== 'ellipsis' || arr[i - 1] !== 'ellipsis');
-  })();
-
   useEffect(() => {
     if (visibleColumns.includes('icon')) return;
     setVisibleColumns(
@@ -336,7 +312,13 @@ export function ProjectListPage() {
           <div className="flex flex-1 flex-col gap-3 overflow-hidden">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="flex items-center gap-3">
-                <SkeletonList count={1} avatar />
+                <Skeleton width={40} height={40} radius="50%" className="shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton height={16} width="33.333%" />
+                  <Skeleton height={12} width="50%" />
+                  <Skeleton height={12} />
+                  <Skeleton height={12} width="66.666%" />
+                </div>
               </div>
             ))}
           </div>
@@ -483,50 +465,12 @@ export function ProjectListPage() {
               {t('project.messages.pageShowing', { from, to, total })}
             </p>
             {totalPages > 1 && (
-              <Pagination className="mx-0 w-auto justify-end">
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handlePageChange(currentPage - 1);
-                      }}
-                      className={currentPage <= 1 ? 'pointer-events-none opacity-50' : ''}
-                    />
-                  </PaginationItem>
-                  {pageNumbers.map((p, i) =>
-                    p === 'ellipsis' ? (
-                      <PaginationItem key={`e-${i}`}>
-                        <PaginationEllipsis />
-                      </PaginationItem>
-                    ) : (
-                      <PaginationItem key={p}>
-                        <PaginationLink
-                          href="#"
-                          isActive={p === currentPage}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handlePageChange(p);
-                          }}
-                        >
-                          {p}
-                        </PaginationLink>
-                      </PaginationItem>
-                    ),
-                  )}
-                  <PaginationItem>
-                    <PaginationNext
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handlePageChange(currentPage + 1);
-                      }}
-                      className={currentPage >= totalPages ? 'pointer-events-none opacity-50' : ''}
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
+              <Pagination
+                page={currentPage}
+                onPageChange={handlePageChange}
+                pageCount={totalPages}
+                className="justify-end"
+              />
             )}
           </div>
         )}

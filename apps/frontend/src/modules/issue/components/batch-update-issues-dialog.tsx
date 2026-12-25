@@ -10,8 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@/components/aui/button';
+import { Spinner } from '@/components/aui/spinner';
 import { toast } from '@/components/ui/toast';
 import { useMembers } from '@/modules/team-member/hooks';
 import { taskApi, type TaskPriority } from '../api/issue-api';

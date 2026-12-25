@@ -1,6 +1,6 @@
 import { Check, CircleAlert, SkipForward } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import {
   Stepper,
   StepperDescription,
@@ -57,7 +57,7 @@ export function BootChecklist({ steps, className }: BootChecklistProps) {
                     ) : step.status === 'skipped' ? (
                       <SkipForward className="size-3.5" />
                     ) : step.status === 'running' ? (
-                      <Spinner size="sm" className="size-3.5 text-primary-foreground" />
+                      <Spinner size={16} className="size-3.5 text-primary-foreground" />
                     ) : isError ? (
                       <CircleAlert className="size-3.5" />
                     ) : (

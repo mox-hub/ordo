@@ -33,7 +33,7 @@ import { cn } from '@/lib/utils';
 import { PageHeader, nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { PageShell } from '@/components/semantic/page-shell';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { DataList, ListText } from '@/shared/components/data-list';
 import type { MenuItem } from '@/components/ui/context-menu';
 import { EmptyState } from '@/components/semantic/empty-state';
@@ -452,7 +452,7 @@ export function ExecutionsPage() {
               title={t('execution.empty.none')}
               description={t('execution.empty.noneDesc')}
               action={
-                <Button variant="outline" size="sm" onClick={() => navigate('/app/tasks')}>
+                <Button variant="secondary" size="sm" onClick={() => navigate('/app/tasks')}>
                   {t('execution.empty.goTasks')}
                 </Button>
               }
@@ -463,7 +463,7 @@ export function ExecutionsPage() {
               title={t('execution.empty.filtered')}
               description={t('execution.empty.filteredDesc')}
               action={
-                <Button variant="outline" size="sm" onClick={clearFilters}>
+                <Button variant="secondary" size="sm" onClick={clearFilters}>
                   {t('common.filterClear')}
                 </Button>
               }

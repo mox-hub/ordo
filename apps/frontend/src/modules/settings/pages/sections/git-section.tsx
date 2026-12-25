@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
@@ -12,7 +12,7 @@ import { SettingsHeader } from '@/components/semantic/settings-header';
 import { StickySaveBar } from '@/components/semantic/sticky-save-bar';
 import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { PathInput } from '@/components/semantic/path-input';
 import { useGlobalConfig, useUpdateGlobalConfig } from '@/modules/config/hooks/use-global-config';
 import { useGitToolStatus, useSetGitPath } from '@/modules/git/hooks/use-git-tool';
@@ -85,7 +85,7 @@ function GitToolStatusCard() {
             <CardTitle className="text-base">{t('settings.gitToolStatus')}</CardTitle>
           </div>
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={handleTestGit}
             disabled={testing || isLoading}
@@ -100,7 +100,7 @@ function GitToolStatusCard() {
       <CardContent className="space-y-4">
         {isLoading ? (
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Spinner size="sm" />
+            <Spinner size={14} />
             <span>{t('settings.gitChecking')}</span>
           </div>
         ) : gitStatus?.available ? (

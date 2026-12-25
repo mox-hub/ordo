@@ -17,7 +17,7 @@ import { DocLinksManager } from '../components/doc-links-manager';
 import { ApiDocLinksManager } from '../components/api-doc-links-manager';
 import { ContractBindingsPanel } from '@/modules/contract/components/contract-bindings-panel';
 import { Card, CardAction, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import {
@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/components/aui/scroll-area';
 import type { ProjectType, ProjectVisibility } from '../api/project-api';
 import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame';
 import { ProjectTeamSettingsPanel } from '../components/settings/project-team-settings-panel';
@@ -292,7 +292,7 @@ export function ProjectSettingsPage() {
                     <CardAction>
                       <Button
                         size="sm"
-                        variant="outline"
+                        variant="secondary"
                         onClick={() => setProjectEditOpen(true)}
                         disabled={projectLoading}
                         data-ai-component="project.project-settings.general.edit"
@@ -485,7 +485,7 @@ export function ProjectSettingsPage() {
                     <CardAction>
                       <Button
                         size="sm"
-                        variant="outline"
+                        variant="secondary"
                         onClick={() => setConfigEditOpen(true)}
                         data-ai-component="project.project-settings.git.edit"
                         data-ai-action="project.project-settings.git.edit.click"

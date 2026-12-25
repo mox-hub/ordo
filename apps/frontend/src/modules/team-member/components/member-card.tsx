@@ -8,8 +8,8 @@ import { Link } from 'react-router-dom';
 import { Bot } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import type { Member } from '../types';
 import { isSystemAssistantMember } from '@/shared/member/types';
 import { MemberAvatar } from './member-avatar';
@@ -85,7 +85,7 @@ export function MemberCard({ member, isAdmin, onDeactivate }: MemberCardProps) {
 
         <div className="mt-2 flex flex-wrap gap-1">
           {(member.tags ?? []).slice(0, 3).map((tag) => (
-            <Badge key={tag} variant="secondary" className="px-1.5 py-0 text-3xs">
+            <Badge key={tag} tone="neutral" className="px-1.5 py-0 text-3xs">
               {tag}
             </Badge>
           ))}

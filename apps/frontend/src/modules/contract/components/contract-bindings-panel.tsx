@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FolderOpen, FileSearch, GitCompareArrows, Sparkles } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button, buttonCss } from '@/components/aui/button';
 import {
   SelectField,
   SelectFieldOption,
@@ -108,8 +108,8 @@ export function ContractBindingsPanel({
         <h3 className="text-sm font-medium">{t('contract.list.title')}</h3>
         <div className="flex gap-2">
           <Button
-            size="xs"
-            variant="outline"
+            size="sm"
+            variant="secondary"
             onClick={() => handleCheck()}
             disabled={checkAlignment.isPending || bindings.length === 0}
             data-ai-component="contract.bindings-panel.check-all"
@@ -120,8 +120,8 @@ export function ContractBindingsPanel({
             {t('contract.action.checkAll')}
           </Button>
           <Button
-            size="xs"
-            variant="outline"
+            size="sm"
+            variant="secondary"
             onClick={() => handleSeed({ formatOnly: true })}
             disabled={seedFiles.isPending || !hasWorkspace}
             title={t('contract.action.adoptAllTitle')}
@@ -133,7 +133,7 @@ export function ContractBindingsPanel({
             {t('contract.action.adoptAll')}
           </Button>
           <Button
-            size="xs"
+            size="sm"
             onClick={() => handleSeed()}
             disabled={seedFiles.isPending || !hasWorkspace}
             data-ai-component="contract.bindings-panel.seed-all"
@@ -170,13 +170,13 @@ export function ContractBindingsPanel({
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <span>{t(`contract.fileType.${binding.fileType}`)}</span>
                     <Badge
-                      variant="outline"
+                      tone="neutral"
                       className={cn('text-3xs', syncModeTone[binding.syncMode])}
                     >
                       {t(`contract.syncMode.${binding.syncMode}`)}
                     </Badge>
                     {conflicted && (
-                      <Badge variant="destructive" className="text-3xs">
+                      <Badge tone="danger" className="text-3xs">
                         {t('contract.state.conflicted')}
                       </Badge>
                     )}
@@ -192,20 +192,16 @@ export function ContractBindingsPanel({
                         {t('contract.state.fileChanged')}
                       </span>
                     ) : (
-                      <Button
-                        size="xs"
-                        variant="ghost"
-                        nativeButton={false}
-                        render={<Link to="/app/notifications" />}
-                      >
+                      /* aui Button 无 render prop：导航钮改真 <Link> 挂 aui 按钮类（批 1 真链接钮形态） */
+                      <Link to="/app/notifications" className="ui-buttonc" data-variant="ghost" data-size="sm">
                         {t('contract.action.viewProposal')}
-                      </Button>
+                      </Link>
                     ))}
                   {!conflicted &&
                     binding.syncMode !== 'detached' &&
                     seedable && (
                       <Button
-                        size="xs"
+                        size="sm"
                         variant="ghost"
                         onClick={() => handleCheck(binding.fileType)}
                         disabled={checkAlignment.isPending}
@@ -217,7 +213,7 @@ export function ContractBindingsPanel({
                     )}
                   {seedable && (
                     <Button
-                      size="xs"
+                      size="sm"
                       variant="ghost"
                       onClick={() =>
                         handleSeed({ fileTypes: [binding.fileType] })
@@ -260,10 +256,7 @@ export function ContractBindingsPanel({
           {lastSeed.files.map((file) => (
             <div key={file.path} className="flex items-center gap-2 text-xs">
               <span className="font-mono">{file.path}</span>
-              <Badge
-                variant={file.action === 'created' || file.action === 'updated' ? 'secondary' : 'outline'}
-                className="text-3xs"
-              >
+              <Badge tone="neutral" className="text-3xs">
                 {t(`contract.seedAction.${file.action}`)}
               </Badge>
             </div>
@@ -278,7 +271,7 @@ export function ContractBindingsPanel({
             <div key={report.fileType} className="flex items-center gap-2 text-xs">
               <span>{t(`contract.fileType.${report.fileType}`)}</span>
               <Badge
-                variant={report.state === 'aligned' ? 'secondary' : report.state === 'conflicted' ? 'destructive' : 'outline'}
+                tone={report.state === 'conflicted' ? 'danger' : 'neutral'}
                 className="text-3xs"
               >
                 {t(`contract.checkState.${report.state}`)}

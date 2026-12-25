@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
+import { Button } from '@/components/aui/button'
 
 type PromptOptions = {
   title: string
@@ -107,7 +107,7 @@ export function PromptProvider({ children }: { children: ReactNode }) {
               className="my-2"
             />
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={dismiss}>
+              <Button type="button" variant="secondary" onClick={dismiss}>
                 {pending?.options.cancelText ?? t("common.cancel")}
               </Button>
               <Button type="submit">{pending?.options.confirmText ?? t("common.confirm")}</Button>

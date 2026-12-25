@@ -10,7 +10,7 @@ import { Archive, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { DataList, ListAvatar, type DataListItem } from '@/shared/components/data-list';
 import type { MenuItem } from '@/components/ui/context-menu';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import type { Team } from '../types';
 
 export type TeamListItem = Team & DataListItem;
@@ -86,7 +86,7 @@ export function TeamList({
             {t('teams.projectCount', { defaultValue: '{{count}} 项目', count: team._count?.projects ?? 0 })}
           </span>
           {team.status === 'archived' && (
-            <Badge variant="secondary" className="text-3xs">
+            <Badge tone="neutral" className="text-3xs">
               {t('teams.status.archived', '已归档')}
             </Badge>
           )}

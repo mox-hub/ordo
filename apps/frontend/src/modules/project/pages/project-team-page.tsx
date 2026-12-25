@@ -3,9 +3,9 @@ import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangleIcon, Search } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { SkeletonList } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { Input } from '@/components/ui/input';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar } from '@/components/aui/avatar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { SectionCard } from '@/components/semantic/section-card';
@@ -18,6 +18,25 @@ import { useProjectDetail } from '../hooks/use-project-detail';
 // （ProjectRoleDefinition 无成员绑定外键、无权限实效，模块 UI 撤离，API 与表暂留）
 import { ProjectTeamBindings } from '../components/project-team-bindings';
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
+
+/** aui Skeleton 等价组合（旧 mox-hub SkeletonList 移除后的过渡实现；批 2 o- 骨架件收编） */
+function SkeletonListFallback({ count, avatar = false }: { count: number; avatar?: boolean }) {
+  return (
+    <div className="space-y-3">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3">
+          {avatar && <Skeleton width={40} height={40} radius="50%" className="shrink-0" />}
+          <div className="flex-1 space-y-2">
+            <Skeleton height={16} width="33.333%" />
+            <Skeleton height={12} width="50%" />
+            <Skeleton height={12} />
+            <Skeleton height={12} width="66.666%" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function workloadColor(load: number) {
   if (load >= 70) return 'text-accent-red';
@@ -91,7 +110,7 @@ export function ProjectTeamPage() {
               </AlertDescription>
             </Alert>
           ) : isLoading ? (
-            <SkeletonList count={4} avatar />
+            <SkeletonListFallback count={4} avatar />
           ) : (
             <>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -99,12 +118,7 @@ export function ProjectTeamPage() {
                   <Card key={member.memberId} size="sm" className="gap-3">
                     <CardHeader>
                       <div className="flex items-center gap-3">
-                        <Avatar size="lg">
-                          {member.avatarUrl ? <AvatarImage src={member.avatarUrl} alt="" /> : null}
-                          <AvatarFallback>
-                            {member.memberName.slice(0, 1).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
+                        <Avatar size={40} name={member.memberName} src={member.avatarUrl} />
                         <div className="min-w-0">
                           <CardTitle className="truncate leading-tight">
                             {member.memberName}

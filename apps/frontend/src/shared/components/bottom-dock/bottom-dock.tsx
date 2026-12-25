@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { Bell, Search, Sun, Moon, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip } from '@/components/aui/tooltip';
 import { DockUserPopover } from './dock-user-popover';
 import { useAppStore, type DockItemId } from '@/infrastructure/store/app-store';
 import { DOCK_ROOT_ATTR } from '@/shared/lib/floating-layers';
@@ -45,41 +45,34 @@ function DockActionButton({
   children,
 }: DockActionButtonProps) {
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.12, y: -2 }}
-            whileTap={{ scale: 0.92, y: 0 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-            onClick={onClick}
-            data-testid={testId}
+    <Tooltip content={label} side="top" offset={8}>
+      <motion.button
+        type="button"
+        whileHover={{ scale: 1.12, y: -2 }}
+        whileTap={{ scale: 0.92, y: 0 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+        onClick={onClick}
+        data-testid={testId}
+        className={cn(
+          'relative flex size-9 shrink-0 items-center justify-center rounded-full',
+          'text-muted-foreground hover:text-foreground transition-colors',
+          'hover:bg-accent/70 active:bg-accent',
+        )}
+      >
+        {children}
+        {badge !== undefined && badge !== null && (
+          <span
             className={cn(
-              'relative flex size-9 shrink-0 items-center justify-center rounded-full',
-              'text-muted-foreground hover:text-foreground transition-colors',
-              'hover:bg-accent/70 active:bg-accent',
+              'absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-3xs font-semibold tabular-nums ring-2 ring-popover',
+              badgeTone === 'destructive' && 'bg-destructive text-destructive-foreground',
+              badgeTone === 'primary' && 'bg-primary text-primary-foreground',
+              badgeTone === 'warning' && 'bg-accent-yellow text-foreground',
             )}
           >
-            {children}
-            {badge !== undefined && badge !== null && (
-              <span
-                className={cn(
-                  'absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-3xs font-semibold tabular-nums ring-2 ring-popover',
-                  badgeTone === 'destructive' && 'bg-destructive text-destructive-foreground',
-                  badgeTone === 'primary' && 'bg-primary text-primary-foreground',
-                  badgeTone === 'warning' && 'bg-accent-yellow text-foreground',
-                )}
-              >
-                {badge}
-              </span>
-            )}
-          </motion.button>
-        }
-      />
-      <TooltipContent side="top" sideOffset={8}>
-        {label}
-      </TooltipContent>
+            {badge}
+          </span>
+        )}
+      </motion.button>
     </Tooltip>
   );
 }

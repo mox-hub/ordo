@@ -16,7 +16,7 @@ import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SectionCard } from '@/components/semantic/section-card';
 import { StatusPill } from '@/components/semantic/status-pill';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import {
   Dialog,
   DialogContent,
@@ -37,7 +37,7 @@ import {
 } from '@/components/ui/table';
 import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { AsyncState } from '@/components/semantic/async-state';
-import { SkeletonTable } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
@@ -159,7 +159,25 @@ export function AccessTokensSettingsSection() {
         >
           <AsyncState
             isLoading={tokens.isLoading}
-            loadingFallback={<SkeletonTable rows={3} columns={5} />}
+            loadingFallback={
+              <div className="space-y-3">
+                <div className="flex gap-3 px-1">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Skeleton key={i} height={16} className="flex-1" />
+                  ))}
+                </div>
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="flex gap-3 items-center p-3 rounded-lg border border-border"
+                  >
+                    {Array.from({ length: 5 }).map((_, j) => (
+                      <Skeleton key={j} height={16} className="flex-1" />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            }
             isEmpty={!tokens.isLoading && (tokens.data?.length ?? 0) === 0}
             emptyTitle={t('settings.tokenEmptyTitle')}
             emptyDescription={t('settings.tokenEmptyDesc')}
@@ -266,7 +284,7 @@ export function AccessTokensSettingsSection() {
               </SelectField>
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setCreateOpen(false)}>
+              <Button variant="secondary" onClick={() => setCreateOpen(false)}>
                 {t('common.cancel')}
               </Button>
               <Button
@@ -298,7 +316,7 @@ export function AccessTokensSettingsSection() {
               </code>
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 onClick={() => copyToClipboard(createdToken ?? '')}
               >
                 {isCopied ? <Check /> : <Copy />}

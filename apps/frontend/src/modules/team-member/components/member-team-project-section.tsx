@@ -9,8 +9,8 @@ import { Folder, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 
 import { SectionCard } from '@/components/semantic/section-card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import { api } from '@/infrastructure/api-client';
 import { useMemberCard, useBindMemberProject, useUnbindMemberProject } from '../hooks';
 import type { MemberCard } from '../types';
@@ -78,10 +78,10 @@ export function MemberTeamProjectSection({ memberId }: { memberId: string }) {
                     {tm.teamName}
                   </Link>
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-3xs">
+                    <Badge tone="neutral" className="text-3xs">
                       {t(`memberDetail.teamProjects.${tm.role}`, tm.role)}
                     </Badge>
-                    <Badge variant="secondary" className="text-3xs">
+                    <Badge tone="neutral" className="text-3xs">
                       {t('memberDetail.teamProjects.projectCount', {
                         count: tm.projects.length,
                         defaultValue: '{{count}} 项目',
@@ -130,7 +130,7 @@ export function MemberTeamProjectSection({ memberId }: { memberId: string }) {
                   {p.projectName}
                 </Link>
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-3xs">
+                  <Badge tone="neutral" className="text-3xs">
                     {p.role}
                   </Badge>
                   <Button

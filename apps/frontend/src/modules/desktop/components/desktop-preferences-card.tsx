@@ -15,7 +15,7 @@ import {
   type DesktopUpdateStatus,
 } from '@/shared/types/electron-api';
 import { SectionCard } from '@/components/semantic/section-card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -116,7 +116,7 @@ export function DesktopPreferencesCard() {
       title={t('settings.desktopPrefsTitle')}
       description={t('settings.desktopPrefsDesc')}
       actions={
-        <Button size="sm" variant="outline" onClick={() => void handleExportDiagnostics()} disabled={exporting}>
+        <Button size="sm" variant="secondary" onClick={() => void handleExportDiagnostics()} disabled={exporting}>
           <Download className="mr-1 size-3.5" />
           {t('settings.desktopPrefsExportDiagnostics')}
         </Button>
@@ -150,7 +150,7 @@ export function DesktopPreferencesCard() {
           </div>
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={() => void handleCheckUpdate()}
             disabled={checking || downloading || state === 'downloaded'}
           >

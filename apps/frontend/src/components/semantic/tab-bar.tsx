@@ -10,16 +10,20 @@
 import { useRef, useState, useEffect } from 'react';
 import {
   X,
-  ChevronLeft,
-  ChevronRight,
   FolderKanban,
-  Plus,
   Pin,
   PinOff,
   XCircle,
   PanelRightClose,
   Ban,
 } from 'lucide-react';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  Add01Icon,
+  Cancel01Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { cn } from '@/lib/utils';
 import { useTabs, type Tab } from '@/shared/tabs/tabs-context';
 // 从独立事件文件取常量（本文件在入口 chunk）：provider 链含 react-markdown
@@ -27,7 +31,7 @@ import { useTabs, type Tab } from '@/shared/tabs/tabs-context';
 import { OPEN_COMMAND_PALETTE_EVENT } from '@/shared/command-palette/open-command-palette-event';
 import { RoutePreviewTrigger } from '@/shared/route-preview/route-preview-trigger';
 import { ContextMenu, createMenuItems } from '@/components/ui/context-menu';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { useTranslation } from '@/hooks/useTranslation';
 
 interface TabBarProps {
@@ -98,12 +102,12 @@ export function TabBar({ className }: TabBarProps) {
       {canScrollLeft && (
         <Button
           variant="ghost"
-          size="icon-xs"
-          className="absolute left-1 z-sticky size-7 shrink-0 bg-background/80 hover:bg-background text-foreground/80 rounded-md border border-border/50 shadow-xs backdrop-blur-xs"
+          size="sm"
+          icon={<HugeiconsIcon icon={ChevronLeftIcon} size={14} />}
+          className="absolute left-1 z-sticky shrink-0 bg-background/80 hover:bg-background text-foreground/80 rounded-md border border-border/50 shadow-xs backdrop-blur-xs"
+          aria-label="向左滚动标签栏"
           onClick={() => scroll('left')}
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
+        />
       )}
 
       {/* Tabs container */}
@@ -147,24 +151,24 @@ export function TabBar({ className }: TabBarProps) {
       {canScrollRight && (
         <Button
           variant="ghost"
-          size="icon-xs"
-          className="absolute right-10 z-sticky size-7 shrink-0 bg-background/80 hover:bg-background text-foreground/80 rounded-md border border-border/50 shadow-xs backdrop-blur-xs"
+          size="sm"
+          icon={<HugeiconsIcon icon={ChevronRightIcon} size={14} />}
+          className="absolute right-10 z-sticky shrink-0 bg-background/80 hover:bg-background text-foreground/80 rounded-md border border-border/50 shadow-xs backdrop-blur-xs"
+          aria-label="向右滚动标签栏"
           onClick={() => scroll('right')}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
+        />
       )}
 
       {/* Add tab button */}
       <Button
         variant="ghost"
-        size="icon-xs"
-        className="absolute right-1.5 z-sticky size-7 shrink-0 bg-sidebar-accent/50 hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground rounded-md border border-sidebar-border/40 transition-colors"
+        size="sm"
+        icon={<HugeiconsIcon icon={Add01Icon} size={14} />}
+        className="absolute right-1.5 z-sticky shrink-0 bg-sidebar-accent/50 hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground rounded-md border border-sidebar-border/40 transition-colors"
         onClick={handleAddTab}
         title={t('tabs.add', 'Add tab')}
-      >
-        <Plus className="h-4 w-4" />
-      </Button>
+        aria-label={t('tabs.add', 'Add tab')}
+      />
     </div>
   );
 }
@@ -283,20 +287,20 @@ function TabItem({
           {tab.closable && !tab.pinned && (
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="sm"
+              icon={<HugeiconsIcon icon={Cancel01Icon} size={14} />}
               className={cn(
-                'h-4 w-4 shrink-0 rounded-md opacity-0 group-hover/tab:opacity-100 transition-all p-0',
+                'shrink-0 rounded-md opacity-0 group-hover/tab:opacity-100 transition-all',
                 isActive
                   ? 'text-foreground/50 hover:text-foreground hover:bg-foreground/10'
                   : 'text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent'
               )}
+              aria-label="关闭标签页"
               onClick={(e) => {
                 e.stopPropagation();
                 onClose();
               }}
-            >
-              <X className="h-3 w-3" />
-            </Button>
+            />
           )}
         </div>
       </RoutePreviewTrigger>

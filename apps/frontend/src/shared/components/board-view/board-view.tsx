@@ -43,7 +43,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { Plus, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import { ContextMenu, type MenuItem } from '@/components/ui/context-menu';
 import { useTranslation } from 'react-i18next';
 
@@ -232,10 +232,10 @@ function useFillViewportHeight(ref: RefObject<HTMLElement | null>, deps: unknown
 function BoardCardSkeleton() {
   return (
     <div className="space-y-2 rounded-lg border border-border/60 bg-card p-2.5">
-      <Skeleton className="h-3.5 w-2/3" />
+      <Skeleton height={14} width="66.666%" />
       <div className="flex items-center justify-between gap-2">
-        <Skeleton className="h-3 w-1/3" />
-        <Skeleton className="size-5 rounded-full" />
+        <Skeleton height={12} width="33.333%" />
+        <Skeleton width={20} height={20} radius="50%" className="shrink-0" />
       </div>
     </div>
   );
@@ -462,7 +462,7 @@ export function BoardView<T extends { id: string }>({
                   <header className="flex h-10 shrink-0 items-center gap-2 border-b border-border bg-muted/40 px-3">
                     {Icon ? <Icon size={13} className="shrink-0 text-muted-foreground" /> : null}
                     <h3 className="truncate text-sm font-medium text-muted-foreground">{column.title}</h3>
-                    <Skeleton className="h-4 w-6 rounded-full" />
+                    <Skeleton height={16} width={24} radius={999} className="shrink-0" />
                   </header>
                   <div className="flex min-h-0 flex-1 flex-col gap-2 p-2">
                     {[0, 1, 2].map((index) => (

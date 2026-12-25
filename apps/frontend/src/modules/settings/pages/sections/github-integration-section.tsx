@@ -16,8 +16,8 @@ import { GithubSetupCard } from '@/modules/github/components/github-setup-card';
 import { GithubConfigForm } from '@/modules/github/components/github-config-form';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Github, AlertCircle } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export function GithubIntegrationSection() {
@@ -114,21 +114,21 @@ function PrLifecycleExplainerCard() {
             </TableRow>
             <TableRow>
               <TableCell className="py-1">
-                <Badge variant="secondary">merged_with_comments</Badge>
+                <Badge tone="neutral">merged_with_comments</Badge>
               </TableCell>
               <TableCell className="py-1">{t('settings.integration.githubIntegration.meaningMergedComments')}</TableCell>
               <TableCell className="py-1 text-accent-green">+4</TableCell>
             </TableRow>
             <TableRow>
               <TableCell className="py-1">
-                <Badge variant="destructive">changes_requested</Badge>
+                <Badge tone="danger">changes_requested</Badge>
               </TableCell>
               <TableCell className="py-1">{t('settings.integration.githubIntegration.meaningChangesRequested')}</TableCell>
               <TableCell className="py-1 text-destructive">−4</TableCell>
             </TableRow>
             <TableRow>
               <TableCell className="py-1">
-                <Badge variant="destructive">closed</Badge>
+                <Badge tone="danger">closed</Badge>
               </TableCell>
               <TableCell className="py-1">{t('settings.integration.githubIntegration.meaningClosed')}</TableCell>
               <TableCell className="py-1 text-destructive">−2</TableCell>

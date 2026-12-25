@@ -94,6 +94,12 @@ export default defineConfig([
       // 拷贝件的库风格与 recommended 的冲突（批 0 实测命中）：
       'no-empty': ['error', { allowEmptyCatch: true }], // 空 catch 吞错是 :focus-visible 特性探测的惯用法；其余空块仍 error
       '@typescript-eslint/no-unused-expressions': 'off', // 逗号表达式连写赋值（库件压缩式风格）
+      // 批 1 物料实测命中（2026-12-26）：库件自身的 a11y/风格写法与本项目 lint 口径差异，
+      // a11y 行为由 affectui 作者实现并经其 checklist 覆盖，不在本项目逐条重审
+      'jsx-a11y/no-redundant-roles': 'off', // ul role="list" 显式声明（屏读兼容旧风格）
+      'jsx-a11y/role-supports-aria-props': 'off', // 触发钮透传 aria-invalid/aria-required
+      'no-misleading-character-class': 'off', // 正则字符类含组合字符（库件原文）
+      'no-irregular-whitespace': 'off', // 源码含不可见空白（库件原文）
     },
   },
   // ══ E 类批 5：设计门禁 AST 规则（design-governance）═════════════════════════

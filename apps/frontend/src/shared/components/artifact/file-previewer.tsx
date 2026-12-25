@@ -7,7 +7,7 @@ import { artifactApi, type Artifact } from '@/modules/artifact/api/artifact-api'
 import { FileTypeIcon } from '@/components/semantic/file-type-icon';
 import { MarkdownView } from '@/shared/components/markdown-view';
 import { formatBytes } from '@/lib/format';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { cn } from '@/lib/utils';
 
 /**
@@ -238,7 +238,7 @@ function FallbackPreview({ artifact }: { artifact: Artifact }) {
           )}
         </p>
       </div>
-      <Button variant="outline" size="sm" onClick={() => void handleDownload()}>
+      <Button variant="secondary" size="sm" onClick={() => void handleDownload()}>
         <Download className="size-4" />
         {t('artifact.preview.download', '下载')}
       </Button>

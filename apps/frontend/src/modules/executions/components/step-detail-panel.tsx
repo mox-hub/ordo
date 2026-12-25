@@ -9,7 +9,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy, RotateCcw, TriangleAlert, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { formatDurationMs, type RunEventEntry } from './run-details-format';
 
 /** 失败叙事文案覆写（新增文案走组件内中文常量 + props 覆写，§16） */
@@ -164,7 +164,7 @@ export function StepDetailPanel({
               {onRetry ? (
                 <Button
                   variant="destructive"
-                  size="xs"
+                  size="sm"
                   className="ml-auto"
                   onClick={() => onRetry(entry)}
                 >

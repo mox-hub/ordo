@@ -20,13 +20,13 @@ import {
   Rocket,
   Tag,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/aui/button';
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { SelectField } from "@/components/ui/select-field";
-import { Spinner } from "@/components/ui/spinner";
+import { Spinner } from '@/components/aui/spinner';
 import { toast } from "@/components/ui/toast";
 import { useProjectMilestones } from "@/modules/issue/hooks/use-project-tasks";
 import {
@@ -297,7 +297,7 @@ function MetaEditForm({
               className="h-8 font-mono text-xs"
             />
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               className="h-8 shrink-0 text-xs"
               disabled={recommend.isPending}
@@ -390,7 +390,7 @@ function MetaEditForm({
       </div>
       <div className="flex justify-end gap-2">
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           className="h-7 text-xs"
           disabled={update.isPending}

@@ -9,7 +9,7 @@ import { isDesktopShellAvailable, type DesktopProcessStat } from '@/shared/types
 import { useProcessStats } from '../hooks/use-process-stats';
 import { SectionCard } from '@/components/semantic/section-card';
 import { StatusPill } from '@/components/semantic/status-pill';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Alert } from '@/components/ui/alert';
 import {
   Table,
@@ -19,7 +19,27 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { SkeletonTable } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
+/** 旧复合骨架（@mox-hub/ui SkeletonTable）等价物：表头 + rows×columns 灰条（aui Skeleton 组合） */
+function SkeletonTable({ rows, columns }: { rows: number; columns: number }) {
+  return (
+    <div className="space-y-3" role="status" aria-label="加载中">
+      <div className="flex gap-3 px-1">
+        {Array.from({ length: columns }).map((_, i) => (
+          <Skeleton key={i} height={16} className="flex-1" />
+        ))}
+      </div>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3 rounded-lg border border-border p-3">
+          {Array.from({ length: columns }).map((_, j) => (
+            <Skeleton key={j} height={16} className="flex-1" />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 
 const ROLE_ICONS: Record<DesktopProcessStat['role'], typeof Cpu> = {
   shell: AppWindow,
@@ -50,7 +70,7 @@ export function ProcessMonitorCard() {
       title={t('settings.desktopProcessTitle')}
       description={t('settings.desktopProcessDesc')}
       actions={
-        <Button size="sm" variant="outline" onClick={() => void refresh()}>
+        <Button size="sm" variant="secondary" onClick={() => void refresh()}>
           <RefreshCw className="mr-1 size-3.5" />
           {t('settings.desktopProcessRefresh')}
         </Button>

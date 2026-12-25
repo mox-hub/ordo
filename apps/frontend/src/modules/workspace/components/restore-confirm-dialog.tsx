@@ -17,7 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { useRestoreWorkspaceBackup } from '../hooks/use-workspace-backups';
 import type { WorkspaceBackup } from '../api/workspace-api';
@@ -119,7 +119,7 @@ export function RestoreConfirmDialog({
           </Button>
           <Button
             type="button"
-            variant="danger"
+            variant="destructive"
             size="sm"
             disabled={!canConfirm || restore.isPending}
             onClick={handleRestore}

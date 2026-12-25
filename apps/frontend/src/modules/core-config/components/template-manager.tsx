@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { EmptyState } from '@/components/semantic/empty-state';
 import { useForm } from 'react-hook-form';
 import { useProjectTemplates, useCreateProjectTemplate, useUpdateProjectTemplate, useTaskTemplates, useCreateTaskTemplate, useUpdateTaskTemplate, useDeleteTaskTemplate, type ProjectTemplate, type TaskTemplate } from '../hooks/use-metadata';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { SegmentedControl } from '@/components/ui/segmented-control';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { PageShell, PageBody } from '@/components/semantic/page-shell';
@@ -235,7 +235,7 @@ export function TemplateManager() {
       <div className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-6 py-2 md:px-7">
         <div />
         <SegmentedControl
-          variant="rect"
+          variant="tray"
           value={filter}
           onChange={(value) => setFilter(value as TemplateFilter)}
           options={[
@@ -259,7 +259,7 @@ export function TemplateManager() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Button onClick={() => setIsProjectFormOpen(true)} variant="default" className="gap-1.5">
+                  <Button onClick={() => setIsProjectFormOpen(true)} className="gap-1.5">
                     <Plus size={15} />
                     {t('settings.templateManagerAddProject')}
                   </Button>
@@ -405,7 +405,7 @@ export function TemplateManager() {
                   <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
                 ) : (
                   <div>
-                    <Button onClick={() => setIsTaskFormOpen(true)} variant="default" className="gap-1.5">
+                    <Button onClick={() => setIsTaskFormOpen(true)} className="gap-1.5">
                       <Plus size={15} />
                       {t('settings.templateManagerAddTask')}
                     </Button>

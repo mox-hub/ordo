@@ -37,9 +37,9 @@ import {
 } from '@/shared/components/data-list';
 import { AsyncState } from '@/components/semantic/async-state';
 import { EmptyState } from '@/components/semantic/empty-state';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { IconStack } from '@/components/semantic/icon-stack';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import type { MenuItem } from '@/components/ui/context-menu';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
@@ -227,7 +227,7 @@ export function RepositoryListPage() {
         description={t('git.filter.noMatchHint')}
         action={
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             onClick={() => {
               setSearch('');

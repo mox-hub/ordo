@@ -4,7 +4,7 @@
  * 右栏：操作组（删除）+ 属性卡 + 完成证据卡
  * 闭环动作：标准逐项判定（自动落证据）/ 运行审计 / 接收（聚合校验）/ 驳回 / 豁免
  */
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { ConfidenceBar } from '@/components/semantic/confidence-bar';
 import { readCriteriaProbability } from '@/modules/acceptance/api/acceptance-probability-api';
 import { AiVerdictPill } from '@/components/semantic/ai-verdict-pill';
@@ -48,12 +48,12 @@ import {
 } from '@/components/semantic/right-sidebar';
 import { PropsCard, PropertyRow } from '@/shared/components/property-panel';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import { EmptyState } from '@/components/semantic/empty-state';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
 import {
   Dialog,
   DialogContent,
@@ -395,13 +395,13 @@ export function AcceptanceDetailPage() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm">{c.content}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-3xs text-muted-foreground">
-                    <Badge variant="outline" className="text-3xs py-0">
+                    <Badge tone="neutral" className="text-3xs py-0">
                       {t(`acceptance.severity.${c.severity}`, c.severity)}
                     </Badge>
                     <span>{t(`acceptance.criterionStatus.${c.status}`, c.status)}</span>
                     {typeof c.revision === 'number' && c.revision > 1 && (
                       <Badge
-                        variant="outline"
+                        tone="neutral"
                         className="text-3xs py-0"
                         title={c.revisedAt ? new Date(c.revisedAt).toLocaleString() : undefined}
                       >
@@ -416,7 +416,7 @@ export function AcceptanceDetailPage() {
                     )}
                     {hasInsufficientEvidence(c) && (
                       <Badge
-                        variant="outline"
+                        tone="neutral"
                         className="border-accent-yellow/50 py-0 text-3xs text-accent-yellow"
                         title={t('acceptanceDetail.criteria.evidenceInsufficientHint')}
                       >
@@ -455,12 +455,12 @@ export function AcceptanceDetailPage() {
                             : null;
                         return (
                           <li key={ev.id} className="flex items-center gap-1.5 text-3xs text-muted-foreground">
-                            <Badge variant="outline" className="text-3xs py-0">
+                            <Badge tone="neutral" className="text-3xs py-0">
                               {t(`acceptanceDetail.evidenceType.${ev.evidenceType}`, ev.evidenceType)}
                             </Badge>
                             {isStaleEvidence(ev, c) && (
                               <Badge
-                                variant="outline"
+                                tone="neutral"
                                 className="py-0 text-3xs text-muted-foreground"
                                 title={t('acceptanceDetail.evidence.list.staleHint', {
                                   revision: c.revision ?? 1,
@@ -598,7 +598,7 @@ export function AcceptanceDetailPage() {
                   {acceptance.title || t('acceptance.title')}
                 </h1>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <Badge variant="outline" className={STATUS_TONE[acceptance.status]}>
+                  <Badge tone="neutral" className={STATUS_TONE[acceptance.status]}>
                     {t(`acceptance.status.${acceptance.status}`)}
                   </Badge>
                   <span className="flex items-center gap-1">
@@ -640,7 +640,7 @@ export function AcceptanceDetailPage() {
                     </Link>
                   )}
                   {active && (
-                    <Badge variant="secondary" className="text-3xs">
+                    <Badge tone="neutral" className="text-3xs">
                       {t('acceptance.activeBadge')}
                     </Badge>
                   )}
@@ -697,7 +697,7 @@ export function AcceptanceDetailPage() {
                 })}
               </p>
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="shrink-0 text-xs"
                 onClick={() => runAudit()}
@@ -849,7 +849,7 @@ export function AcceptanceDetailPage() {
                       )}
                     </SelectField>
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       onClick={() => runAudit()}
                       disabled={auditMutation.isPending}
@@ -879,7 +879,7 @@ export function AcceptanceDetailPage() {
                     description={t('acceptanceDetail.audit.emptyHint')}
                     action={
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
                         onClick={() => runAudit()}
                         disabled={auditMutation.isPending}
@@ -952,7 +952,7 @@ export function AcceptanceDetailPage() {
                     action={
                       acceptance.issueId ? (
                         <Link to={`/app/issues/${acceptance.issueId}`}>
-                          <Button variant="outline" size="sm">
+                          <Button variant="secondary" size="sm">
                             {t('acceptanceDetail.actions.dispatchTask')}
                           </Button>
                         </Link>
@@ -982,7 +982,7 @@ export function AcceptanceDetailPage() {
               icon={<Flag className="size-3.5" />}
               label={t('acceptanceDetail.props.status')}
             >
-              <Badge variant="outline" className={STATUS_TONE[acceptance.status]}>
+              <Badge tone="neutral" className={STATUS_TONE[acceptance.status]}>
                 {t(`acceptance.status.${acceptance.status}`)}
               </Badge>
             </PropertyRow>
@@ -1133,7 +1133,7 @@ export function AcceptanceDetailPage() {
                     </a>
                     {acceptance.completionEvidence.state && (
                       <Badge
-                        variant="outline"
+                        tone="neutral"
                         className={cn(
                           'text-3xs py-0 shrink-0',
                           acceptance.completionEvidence.state === 'merged' && 'text-accent-green',
@@ -1186,7 +1186,7 @@ export function AcceptanceDetailPage() {
           />
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 setShowRejectDialog(false);
                 setRejectReason('');
@@ -1228,7 +1228,7 @@ export function AcceptanceDetailPage() {
           />
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 setShowWaiveDialog(false);
                 setWaiveReason('');

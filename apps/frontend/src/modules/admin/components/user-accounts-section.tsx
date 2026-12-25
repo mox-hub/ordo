@@ -5,14 +5,15 @@ import {
   KeyRound,
   ShieldCheck,
   ShieldOff,
-  MoreHorizontal,
   Ban,
   CheckCircle,
 } from 'lucide-react';
+import { MoreHorizontalIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Avatar } from '@/components/aui/avatar';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import { StatusPill } from '@/components/semantic/status-pill';
 import {
   Table,
@@ -180,10 +181,7 @@ export function UserAccountsSection({
                   <TableRow key={u.id}>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <Avatar className="size-7">
-                          {u.avatarUrl ? <AvatarImage src={u.avatarUrl} /> : null}
-                          <AvatarFallback>{u.displayName.slice(0, 1)}</AvatarFallback>
-                        </Avatar>
+                        <Avatar name={u.displayName} src={u.avatarUrl || undefined} size={24} />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">{u.displayName}</p>
                           <p className="truncate text-xs text-muted-foreground">@{u.username}</p>
@@ -195,12 +193,12 @@ export function UserAccountsSection({
                     </TableCell>
                     <TableCell>
                       {isAdmin ? (
-                        <Badge variant="secondary" className="gap-1">
+                        <Badge tone="neutral" className="gap-1">
                           <ShieldCheck className="size-3" />
                           {t('admin.roleAdmin', '管理员')}
                         </Badge>
                       ) : (
-                        <Badge variant="outline">{t('admin.roleUser', '普通成员')}</Badge>
+                        <Badge tone="neutral">{t('admin.roleUser', '普通成员')}</Badge>
                       )}
                     </TableCell>
                     <TableCell>
@@ -224,9 +222,12 @@ export function UserAccountsSection({
                       <Menu>
                         <MenuTrigger
                           render={
-                            <Button variant="ghost" size="icon-sm" aria-label="more">
-                              <MoreHorizontal />
-                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              icon={<HugeiconsIcon icon={MoreHorizontalIcon} size={14} />}
+                              aria-label="更多操作"
+                            />
                           }
                         />
                         <MenuPopup align="end">

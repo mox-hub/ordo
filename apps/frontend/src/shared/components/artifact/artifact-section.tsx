@@ -3,7 +3,7 @@ import { PackageOpen, Plus } from 'lucide-react';
 import { DetailSection } from '@/components/semantic/detail-section';
 import { FileTypeIcon } from '@/components/semantic/file-type-icon';
 import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { useArtifacts } from '@/modules/artifact/hooks/use-artifacts';
 import type { Artifact } from '@/modules/artifact/api/artifact-api';
 import { formatBytes, formatRelative } from '@/lib/format';

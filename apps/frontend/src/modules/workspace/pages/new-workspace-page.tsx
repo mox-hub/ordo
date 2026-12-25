@@ -16,15 +16,15 @@ import {
 } from 'lucide-react';
 
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Spinner } from '@/components/ui/spinner';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/aui/spinner';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { PathInput } from '@/components/semantic/path-input';
 import { Progress } from '@/components/ui/progress';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/components/aui/scroll-area';
 import { toast } from '@/components/ui/toast';
 import { AuthGuard } from '@/modules/auth/components/auth-guard';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
@@ -175,7 +175,7 @@ function NewWorkspaceContent() {
               <span className="truncate text-sm font-medium">
                 {currentWorkspace?.name ?? 'Default'}
               </span>
-              <Badge variant="outline" className="ml-auto shrink-0">
+              <Badge tone="neutral" className="ml-auto shrink-0">
                 {t('workspace.currentBadge', '当前')}
               </Badge>
             </div>
@@ -520,7 +520,7 @@ function CreatedCard({
         </div>
 
         <div className="flex justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={onBack}>
+          <Button variant="secondary" size="sm" onClick={onBack}>
             {t('workspace.stayHere', '留在当前工作区')}
           </Button>
           <Button size="sm" onClick={() => switchWorkspace(record.id)}>

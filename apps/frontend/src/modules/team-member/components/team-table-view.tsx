@@ -9,7 +9,7 @@ import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { type ColumnDef } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/data-table';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { ListAvatar } from '@/shared/components/data-list';
 import type { MenuItem } from '@/components/ui/context-menu';
 import type { DataListItem } from '@/shared/components/data-list';
@@ -105,7 +105,7 @@ export function TeamTableView({
         size: 100,
         cell: ({ row }) =>
           row.original.status === 'archived' ? (
-            <Badge variant="secondary" className="text-3xs">
+            <Badge tone="neutral" className="text-3xs">
               {t('teams.status.archived', '已归档')}
             </Badge>
           ) : (

@@ -5,7 +5,7 @@ import { PageShell } from '@/components/semantic/page-shell';
 import { nodeToText } from '@/components/semantic/page-header';
 import { SettingsHeader } from '@/components/semantic/settings-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { SegmentedControl } from '@/components/ui/segmented-control';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { StatusFamilyPanel, type StatusFamily } from './status-family-panel';
 
 /**
@@ -34,12 +34,12 @@ export function StatusManager() {
       />
       <div className="flex justify-center">
         <SegmentedControl
-          variant="rect"
+          variant="tray"
           value={family}
           onChange={(value) => setFamily(value as StatusFamily)}
           options={[
-            { value: 'task', label: t('settings.typeTask'), tone: 'green' },
-            { value: 'project', label: t('settings.typeProject'), tone: 'blue' },
+            { value: 'task', label: t('settings.typeTask') },
+            { value: 'project', label: t('settings.typeProject') },
           ]}
         />
       </div>

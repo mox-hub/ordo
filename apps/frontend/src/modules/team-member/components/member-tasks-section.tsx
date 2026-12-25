@@ -8,7 +8,7 @@ import { ListTodo } from 'lucide-react';
 
 import { SectionCard } from '@/components/semantic/section-card';
 import { EmptyState } from '@/components/semantic/empty-state';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { useMemberTasks } from '../hooks';
 
 /** 状态点着色（done 绿 / 进行蓝 / 其余黄，与概览负载卡口径一致） */
@@ -97,7 +97,7 @@ export function MemberTasksSection({ memberId }: { memberId: string }) {
                     <span className="max-w-24 truncate">{task.project.name}</span>
                   </Link>
                 )}
-                <Badge variant="outline" className="text-3xs">
+                <Badge tone="neutral" className="text-3xs">
                   {task.priority}
                 </Badge>
               </div>

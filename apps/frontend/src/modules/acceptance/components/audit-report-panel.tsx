@@ -8,8 +8,8 @@
 import { useTranslation } from 'react-i18next';
 import { AiVerdictPill } from '@/components/semantic/ai-verdict-pill';
 import { AlertTriangle, Download } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
 import { downloadFile } from '@/lib/download';
 import type { AuditReport, AuditItem } from '../api/acceptance-api';
 
@@ -89,7 +89,7 @@ export function AuditReportPanel({
     <div className="space-y-4">
       {/* 风险级别 + 清单 + 上次审计时间 */}
       <div className="flex flex-wrap items-center gap-3">
-        <Badge variant="outline" className={`px-3 py-1 ${RISK_STYLE[report.riskLevel] ?? ''}`}>
+        <Badge tone="neutral" className={`px-3 py-1 ${RISK_STYLE[report.riskLevel] ?? ''}`}>
           {riskLabel}
         </Badge>
         <Button
@@ -110,7 +110,7 @@ export function AuditReportPanel({
         {/* CAP-B-02：审计后标准修订/新增 → 结论过期待重审 */}
         {report.stale && (
           <Badge
-            variant="outline"
+            tone="neutral"
             className="border-accent-yellow/50 bg-accent-yellow/15 px-3 py-1 text-accent-yellow"
           >
             <AlertTriangle className="mr-1 size-3" />
@@ -177,7 +177,7 @@ export function AuditReportPanel({
           </div>
           {onApplySuggestions && suggested.length > 1 && (
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={() => onApplySuggestions(suggested.map((i) => i.id))}
               disabled={loading}
@@ -205,7 +205,7 @@ export function AuditReportPanel({
                 <span className="text-accent-green">✓</span>
                 <span className="flex-1">{item.content}</span>
                 {item.category && (
-                  <Badge variant="secondary" className="text-xs">
+                  <Badge tone="neutral" className="text-xs">
                     {item.category}
                   </Badge>
                 )}
@@ -243,11 +243,11 @@ function AuditItemCard({
         <div className="flex-1 space-y-1">
           <p className="text-sm font-medium">{item.content}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className={`text-xs ${SEVERITY_STYLE[item.severity] ?? ''}`}>
+            <Badge tone="neutral" className={`text-xs ${SEVERITY_STYLE[item.severity] ?? ''}`}>
               {t(`acceptance.severity.${item.severity}`, item.severity)}
             </Badge>
             {item.category && (
-              <Badge variant="secondary" className="text-xs">
+              <Badge tone="neutral" className="text-xs">
                 {item.category}
               </Badge>
             )}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApiDocLinks, useAddApiDocLink, useDeleteApiDocLink } from '../hooks/use-project-links';
 import type { ProjectApiDocLinkRequest } from '../api/project-api';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -56,7 +56,7 @@ export function ApiDocLinksManager({ projectId }: ApiDocLinksManagerProps) {
             Link to Swagger, Apifox, Postman, etc.
           </p>
         </div>
-        <Button variant="default" onClick={() => setIsAdding(true)} disabled={isAdding}>
+        <Button variant="primary" onClick={() => setIsAdding(true)} disabled={isAdding}>
           + Add API Doc
         </Button>
       </div>

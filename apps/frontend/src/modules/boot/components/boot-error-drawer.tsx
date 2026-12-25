@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { copyToClipboard } from '../lib/log-formatter';
 import type { BootErrorEntry } from '../types';
 
@@ -69,7 +69,7 @@ export function BootErrorDrawer({ open, onOpenChange, errors, onCopy }: BootErro
         </div>
 
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
             关闭
           </Button>
           <Button onClick={handleCopy} disabled={errors.length === 0}>

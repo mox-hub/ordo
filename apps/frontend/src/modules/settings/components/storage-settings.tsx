@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FolderOpen, Save, RefreshCw, FileText, AlertCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { toast } from '@/components/ui/toast';
 import {
   useStorageConfig,
@@ -77,7 +77,7 @@ export function StorageSettings() {
     return (
       <Card className="border-border shadow-none">
         <CardContent className="flex items-center gap-2 p-6 text-muted-foreground">
-          <Spinner size="sm" />
+          <Spinner size={14} />
           {t('settings.storageLoading')}
         </CardContent>
       </Card>
@@ -108,7 +108,7 @@ export function StorageSettings() {
                 className="font-mono text-sm"
               />
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={handleDetectDefault}
                 className="shrink-0"
                 disabled={detectDefault.isFetching}
@@ -214,7 +214,7 @@ export function StorageSettings() {
               <CardTitle className="text-base">{t('settings.storageSyncedFiles')}</CardTitle>
             </div>
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={handleListFiles}
               disabled={filesFetching}

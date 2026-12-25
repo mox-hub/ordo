@@ -5,7 +5,27 @@ import { usePullRequests } from '../hooks/use-pull-requests';
 import { PullRequestCard } from './pull-request-card';
 import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
 import { EmptyState } from '@/components/semantic/empty-state';
-import { SkeletonList } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
+/** 旧复合骨架（@mox-hub/ui SkeletonList）等价物：count 张卡片的列表灰架 */
+function SkeletonList({ count }: { count: number }) {
+  return (
+    <div className="space-y-3" role="status" aria-label="加载中">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="space-y-3 rounded-xl border border-border bg-card p-4">
+          <div className="space-y-2">
+            <Skeleton width="33%" height={16} />
+            <Skeleton width="50%" height={12} />
+          </div>
+          <div className="space-y-1.5 pt-1">
+            <Skeleton height={12} />
+            <Skeleton width="66%" height={12} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 
 interface PullRequestListProps {
   repoId: string;

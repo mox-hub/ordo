@@ -180,6 +180,7 @@ function contentKey(node: ReactNode) {
 /* ---------- Styles ---------- */
 
 const css = /* css */ `
+
 /* Colors and motion as variables – override them on .ui-buttonc (see Theming in the docs) */
 .ui-buttonc {
   --ui-btnc-title: var(--aui-ink, #000);
@@ -485,3 +486,9 @@ const css = /* css */ `
   }
 }
 `;
+
+/** 分叉（批 1 链接钮适配，见 aui/README.md 分叉账）：导出按钮样式串，
+ * 供「真链接钮」（`<a className="ui-buttonc" data-variant data-size>`）在页面无其他
+ * <Button> 渲染时也能显式注入样式——aui Button 无 render prop，导航场景按 affectui
+ * 指南应保留真链接语义（可中键新开、读屏识别为链接）。 */
+export const buttonCss = css;

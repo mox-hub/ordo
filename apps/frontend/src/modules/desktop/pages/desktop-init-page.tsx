@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { useNavigate } from 'react-router-dom';
 import { useDesktop } from '@/modules/desktop';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 
 export function DesktopInitPage() {
   const navigate = useNavigate();

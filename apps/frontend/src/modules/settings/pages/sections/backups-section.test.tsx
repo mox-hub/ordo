@@ -52,10 +52,11 @@ beforeEach(() => {
 });
 
 describe('BackupsSection（设置·备份与恢复）', () => {
-  it('加载态渲染骨架（SkeletonList），不渲染空态文案', () => {
+  it('加载态渲染骨架（aui Skeleton），不渲染空态文案', () => {
     backupsState.isLoading = true;
     const { container } = render(<BackupsSection />);
-    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+    // aui Skeleton 无 data-slot，骨架元素类名为 ui-sklc
+    expect(container.querySelectorAll('.ui-sklc').length).toBeGreaterThan(0);
     expect(screen.queryByText('workspace.backups.empty')).toBeNull();
   });
 

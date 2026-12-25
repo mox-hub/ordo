@@ -30,8 +30,8 @@ import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SubscribeButton } from '@/shared/subscription/subscribe-button';
 import { SidebarButton, SidebarButtonGroup } from '@/components/semantic/right-sidebar';
 import { DetailPageFrame } from '@/components/semantic/detail-page-frame';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -329,7 +329,7 @@ export default function TeamDetailPage() {
               <span className="font-mono">@{team.slug}</span>
               <span className="opacity-50">•</span>
               {team.status === 'archived' ? (
-                <Badge variant="secondary" className="text-3xs">
+                <Badge tone="neutral" className="text-3xs">
                   {t('teams.status.archived', '已归档')}
                 </Badge>
               ) : (
@@ -349,7 +349,7 @@ export default function TeamDetailPage() {
               {(team.tags ?? []).length > 0 && (
                 <span className="flex flex-wrap items-center gap-1">
                   {(team.tags ?? []).map((tag) => (
-                    <Badge key={tag} variant="secondary" className="px-1.5 py-0 text-3xs">
+                    <Badge key={tag} tone="neutral" className="px-1.5 py-0 text-3xs">
                       {tag}
                     </Badge>
                   ))}
@@ -461,15 +461,15 @@ export default function TeamDetailPage() {
                             </TableCell>
                             <TableCell className="p-2">
                               {tm.member?.type === 'ai_agent' ? (
-                                <Badge variant="secondary" className="text-3xs">AI</Badge>
+                                <Badge tone="neutral" className="text-3xs">AI</Badge>
                               ) : (
-                                <Badge variant="outline" className="text-3xs">
+                                <Badge tone="neutral" className="text-3xs">
                                   {t('members.filter.human', '人类')}
                                 </Badge>
                               )}
                             </TableCell>
                             <TableCell className="p-2">
-                              <Badge variant="outline" className="text-3xs">{tm.role}</Badge>
+                              <Badge tone="neutral" className="text-3xs">{tm.role}</Badge>
                             </TableCell>
                             <TableCell className="p-2 text-xs text-muted-foreground">
                               {new Date(tm.joinedAt).toLocaleDateString()}
@@ -572,7 +572,7 @@ export default function TeamDetailPage() {
                     ) : (
                       <Button
                         size="sm"
-                        variant="outline"
+                        variant="secondary"
                         onClick={() => {
                           setBindProjectId('');
                           setBindProjectOpen(true);
@@ -709,7 +709,7 @@ export default function TeamDetailPage() {
                                   @{u.username} {u.email ? `· ${u.email}` : ''}
                                 </span>
                               </div>
-                              <Button variant="outline" size="sm" onClick={() => handleDirectAdd(u.id)}>
+                              <Button variant="secondary" size="sm" onClick={() => handleDirectAdd(u.id)}>
                                 {t('teamDetail.invite.directAdd', '直接加入')}
                               </Button>
                             </div>
@@ -747,11 +747,11 @@ export default function TeamDetailPage() {
                             <TableRow key={inv.id}>
                               <TableCell className="p-2">{inv.email || '—'}</TableCell>
                               <TableCell className="p-2">
-                                <Badge variant="outline" className="text-3xs">{inv.role}</Badge>
+                                <Badge tone="neutral" className="text-3xs">{inv.role}</Badge>
                               </TableCell>
                               <TableCell className="p-2">
                                 <Badge
-                                  variant="secondary"
+                                  tone="neutral"
                                   className={
                                     inv.status === 'accepted'
                                       ? 'text-3xs bg-accent-green/10 text-accent-green'
@@ -844,7 +844,7 @@ export default function TeamDetailPage() {
                               </div>
                             </div>
                             <Badge
-                              variant="secondary"
+                              tone="neutral"
                               className={
                                 m.status === 'sent'
                                   ? 'bg-accent-green/10 text-accent-green'

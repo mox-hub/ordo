@@ -1,13 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sortable } from '@/components/ui/sortable';
-import {
-  ChevronRight,
-  MoreHorizontal,
-  Plus,
-  Shapes,
-  Trash2,
-} from 'lucide-react';
+import { ChevronRight, Plus, Shapes, Trash2 } from 'lucide-react';
+import { MoreHorizontalIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { useTranslation } from 'react-i18next';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SettingsHeader } from '@/components/semantic/settings-header';
@@ -17,11 +13,11 @@ import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { SectionCard } from '@/components/semantic/section-card';
 import { DefinitionRow } from '@/components/semantic/definition-row';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { ColorPicker } from '@/components/ui/color-picker';
 import { Switch } from '@/components/ui/switch';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
@@ -219,8 +215,8 @@ function SortableTypeRow({
       title={
         <>
           <span className="truncate text-sm font-medium text-foreground">{type.name}</span>
-          {isDefault ? <Badge variant="secondary">{t('settings.defaultType', '默认')}</Badge> : null}
-          {!type.enabled ? <Badge variant="outline">{t('settings.typeDisabled', '已停用')}</Badge> : null}
+          {isDefault ? <Badge tone="neutral">{t('settings.defaultType', '默认')}</Badge> : null}
+          {!type.enabled ? <Badge tone="neutral">{t('settings.typeDisabled', '已停用')}</Badge> : null}
         </>
       }
       /* 第二行：描述优先，无描述回退统计行（修原三行渲染漂移） */
@@ -243,9 +239,12 @@ function SortableTypeRow({
           <Menu>
             <MenuTrigger
               render={
-                <Button variant="ghost" size="icon-sm" aria-label={t('common.more', '更多')}>
-                  <MoreHorizontal size={14} />
-                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<HugeiconsIcon icon={MoreHorizontalIcon} size={14} />}
+                  aria-label={t('common.more', '更多')}
+                />
               }
             />
             <MenuPopup align="end">
@@ -426,14 +425,14 @@ function RecommendedTypesCard() {
               </div>
               <div className="hidden items-center gap-1 sm:flex">
                 {rec.categories.map((cat) => (
-                  <Badge key={cat} variant="outline">
+                  <Badge key={cat} tone="neutral">
                     {t(`settings.typeCategory.${cat}`)}
                   </Badge>
                 ))}
               </div>
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 disabled={exists || createType.isPending}
                 onClick={() => void handleAdd(rec)}
               >

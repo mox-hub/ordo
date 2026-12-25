@@ -9,7 +9,7 @@
 import { useMemo } from 'react';
 import { Star } from 'lucide-react';
 import type { StatusIconComponent } from '@/shared/status/status-visuals';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { cn } from '@/lib/utils';
 import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
 import { PAGE_REGISTRY } from '@/shared/layout/page-registry';
@@ -71,14 +71,14 @@ function renderTypeBadge(type: RoutePreviewType, label: string) {
   switch (type) {
     case 'bug':
       return (
-        <Badge variant="destructive" className="text-3xs shrink-0">
+        <Badge tone="danger" className="text-3xs shrink-0">
           {label}
         </Badge>
       );
     case 'execution':
       return (
         <Badge
-          variant="outline"
+          tone="neutral"
           className="text-3xs shrink-0 text-accent-purple border-accent-purple/40"
         >
           {label}
@@ -87,7 +87,7 @@ function renderTypeBadge(type: RoutePreviewType, label: string) {
     case 'release':
       return (
         <Badge
-          variant="outline"
+          tone="neutral"
           className="text-3xs shrink-0 text-accent-orange border-accent-orange/40"
         >
           {label}
@@ -96,7 +96,7 @@ function renderTypeBadge(type: RoutePreviewType, label: string) {
     case 'acceptance':
       return (
         <Badge
-          variant="secondary"
+          tone="neutral"
           className="text-3xs shrink-0 text-accent-green bg-accent-green/10"
         >
           {label}
@@ -104,7 +104,7 @@ function renderTypeBadge(type: RoutePreviewType, label: string) {
       );
     default:
       return (
-        <Badge variant="outline" className="text-3xs shrink-0">
+        <Badge tone="neutral" className="text-3xs shrink-0">
           {label}
         </Badge>
       );

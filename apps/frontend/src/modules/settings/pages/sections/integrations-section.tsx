@@ -35,8 +35,8 @@ import { PageShell } from '@/components/semantic/page-shell';
 import { nodeToText } from '@/components/semantic/page-header';
 import { SettingsHeader } from '@/components/semantic/settings-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { SegmentedControl, type SegmentedOption } from '@/components/ui/segmented-control';
-import { Spinner } from '@/components/ui/spinner';
+import { SegmentedControl, type SegmentOption } from '@/components/aui/segmented-control';
+import { Spinner } from '@/components/aui/spinner';
 import { useIntegrations, useDeleteIntegration } from '@/modules/integration/hooks/use-integrations';
 import type { IntegrationConfig } from '@/modules/integration/api/integration-api';
 import { formatDistanceToNow } from 'date-fns';
@@ -587,7 +587,7 @@ export function IntegrationsSettingsSection() {
     return acc;
   }, {} as Record<IntegrationCategory, typeof liveCatalog>);
 
-  const categoryOptions: SegmentedOption<FilterTab>[] = [
+  const categoryOptions: SegmentOption<FilterTab>[] = [
     { value: 'all', label: t('settings.integration.tabs.all') },
     { value: 'task', label: t('settings.integration.tabs.task') },
     { value: 'code', label: t('settings.integration.tabs.code') },
@@ -635,7 +635,7 @@ export function IntegrationsSettingsSection() {
           </p>
           <div className="justify-self-center">
             <SegmentedControl
-              variant="rect"
+              variant="tray"
               value={activeTab}
               options={categoryOptions}
               onChange={(value) => setActiveTab(value)}

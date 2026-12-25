@@ -1,9 +1,11 @@
-import { Download, Eye, GitCommitHorizontal } from 'lucide-react';
+import { GitCommitHorizontal } from 'lucide-react';
+import { DownloadIcon, EyeIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { artifactApi, type Artifact } from '@/modules/artifact/api/artifact-api';
 import { useArtifactVersions } from '@/modules/artifact/hooks/use-artifacts';
 import { formatBytes, formatDateTime } from '@/lib/format';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { DetailSection } from '@/components/semantic/detail-section';
 import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';
 
@@ -84,22 +86,20 @@ export function ArtifactVersionList({ artifact, onPreviewVersion }: ArtifactVers
               {artifact.kind === 'upload' && onPreviewVersion && (
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="sm"
+                  icon={<HugeiconsIcon icon={EyeIcon} size={14} />}
                   aria-label={t('artifact.versions.preview', '预览此版本')}
                   onClick={() => onPreviewVersion(v.version)}
-                >
-                  <Eye className="size-4" />
-                </Button>
+                />
               )}
               {artifact.kind === 'upload' && (
                 <Button
                   variant="ghost"
-                  size="icon-sm"
+                  size="sm"
+                  icon={<HugeiconsIcon icon={DownloadIcon} size={14} />}
                   aria-label={t('artifact.versions.download', '下载此版本')}
                   onClick={() => void handleDownload(v.version)}
-                >
-                  <Download className="size-4" />
-                </Button>
+                />
               )}
             </span>
           </li>

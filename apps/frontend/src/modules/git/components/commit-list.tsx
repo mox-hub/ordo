@@ -2,9 +2,20 @@ import { useTranslation } from 'react-i18next';
 import { GitCommit } from 'lucide-react';
 import { AsyncState } from '@/components/semantic/async-state';
 import { SectionCard } from '@/components/semantic/section-card';
-import { SkeletonText } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
+
 import { useCommits } from '../hooks/use-commits';
 import type { Commit } from '../api/git-api';
+/** 旧复合骨架（@mox-hub/ui SkeletonText）等价物：lines 条文本灰条，末行 75% 宽 */
+function SkeletonText({ lines }: { lines: number }) {
+  return (
+    <div className="space-y-2" role="status" aria-label="加载中">
+      {Array.from({ length: lines }).map((_, i) => (
+        <Skeleton key={i} width={i === lines - 1 ? '75%' : '100%'} height={14} />
+      ))}
+    </div>
+  );
+}
 
 interface CommitListProps {
   repoId: string;

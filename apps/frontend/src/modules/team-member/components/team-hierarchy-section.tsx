@@ -3,7 +3,7 @@ import { EmptyState } from '@/components/semantic/empty-state';
 import { useQuery } from '@tanstack/react-query';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { Bot, User } from 'lucide-react';
 import { listTeamMembers } from '../api/team-member-api';
 import { MemberAvatar } from './member-avatar';
@@ -70,7 +70,7 @@ export function TeamHierarchySection({ teamId }: { teamId: string }) {
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm">
               {ROLE_LABEL[role] ?? role}
-              <Badge variant="secondary" className="text-3xs">{rows.length}</Badge>
+              <Badge tone="neutral" className="text-3xs">{rows.length}</Badge>
             </CardTitle>
           </CardHeader>
           <CardContent>

@@ -40,7 +40,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { PropsCard, SubTaskCard } from '@/shared/components/property-panel';
 import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -77,7 +77,7 @@ import {
   AlertCircle,
   Plus,
 } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { PropertyPillsBar } from './property-pills-bar';
 import {
   DescriptionField,

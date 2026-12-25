@@ -26,7 +26,7 @@ import {
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/semantic/empty-state';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/components/aui/scroll-area';
 import { MarkdownView } from '@/shared/components/markdown-view';
 import {
   formatDurationMs,

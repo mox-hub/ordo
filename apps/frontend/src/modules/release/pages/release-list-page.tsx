@@ -17,7 +17,7 @@ import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
 import { useEventSubscription } from '@/infrastructure/hooks/use-event-subscription';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -345,7 +345,7 @@ export function ReleaseListPage() {
               description={t('release.empty.filteredDesc')}
               action={
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => {
                     setSearch('');

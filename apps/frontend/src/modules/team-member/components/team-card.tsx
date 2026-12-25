@@ -8,8 +8,8 @@ import { Link } from 'react-router-dom';
 import { Archive, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import type { Team } from '../types';
 
 export interface TeamCardProps {
@@ -51,7 +51,7 @@ export function TeamCard({ team, onArchive }: TeamCardProps) {
             </div>
           </div>
           {team.status === 'archived' && (
-            <Badge variant="secondary" className="text-3xs">
+            <Badge tone="neutral" className="text-3xs">
               {t('teams.status.archived', '已归档')}
             </Badge>
           )}
@@ -64,7 +64,7 @@ export function TeamCard({ team, onArchive }: TeamCardProps) {
         {(team.tags ?? []).length > 0 && (
           <div className="mb-3 flex flex-wrap gap-1">
             {(team.tags ?? []).slice(0, 4).map((tag) => (
-              <Badge key={tag} variant="secondary" className="px-1.5 py-0 text-3xs">
+              <Badge key={tag} tone="neutral" className="px-1.5 py-0 text-3xs">
                 {tag}
               </Badge>
             ))}
@@ -87,15 +87,16 @@ export function TeamCard({ team, onArchive }: TeamCardProps) {
                 <Archive className="size-3" />
               </Button>
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-6 px-2"
-              nativeButton={false}
-              render={<Link to={`/app/teams/${team.id}`} />}
+            {/* aui Button 无 render prop：卡片内路由跳转改真 <Link> 挂 aui 按钮类
+                （卡内已有 Button 渲染，ui-buttonc 样式已注入），保留链接语义 */}
+            <Link
+              to={`/app/teams/${team.id}`}
+              className="ui-buttonc"
+              data-variant="ghost"
+              data-size="sm"
             >
               {t('teams.detail', '详情')} <ChevronRight className="size-3" />
-            </Button>
+            </Link>
           </div>
         </div>
       </CardContent>

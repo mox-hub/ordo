@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/use-auth';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@/components/aui/button';
+import { Spinner } from '@/components/aui/spinner';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { useTranslation } from 'react-i18next';

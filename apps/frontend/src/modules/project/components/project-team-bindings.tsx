@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus, Search, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SectionCard } from '@/components/semantic/section-card';
@@ -82,7 +82,7 @@ export function ProjectTeamBindings({ projectId }: { projectId: string }) {
         <Popover open={addOpen} onOpenChange={setAddOpen}>
           <PopoverTrigger
             render={
-              <Button variant="outline" size="sm" className="h-7 text-xs">
+              <Button variant="secondary" size="sm" className="h-7 text-xs">
                 <Plus className="size-3.5" />
                 {t('project.team.bindings.add')}
               </Button>

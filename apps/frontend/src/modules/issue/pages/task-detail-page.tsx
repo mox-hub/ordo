@@ -19,22 +19,21 @@ import {
   Blocks,
   Bot as BotIcon,
   CalendarIcon,
-  Check,
   CheckCircle2,
   Diamond as DiamondIcon,
   Flag,
   ListChecks,
   ListTree,
-  Pencil,
   Plus,
   SlidersHorizontal,
   Sparkles,
   Tag,
   Trash2,
   User as UserIcon,
-  X,
 } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
+import { Tick02Icon, Cancel01Icon, PencilEdit02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Spinner } from '@/components/aui/spinner';
 import { DetailSection } from '@/components/semantic/detail-section';
 import { DetailPageFrame } from '@/components/semantic/detail-page-frame';
 import { PageShell } from '@/components/semantic/page-shell';
@@ -43,7 +42,7 @@ import { EntityIcon } from '@/shared/entity-icons/entity-icons';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SubscribeButton } from '@/shared/subscription/subscribe-button';
 import { SidebarButtonGroup, SidebarButton } from '@/components/semantic/right-sidebar';
-import { SidebarPanel } from '@/components/semantic/sidebar-panel';import { Button } from '@/components/ui/button';
+import { SidebarPanel } from '@/components/semantic/sidebar-panel';import { Button } from '@/components/aui/button';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter,
   DialogHeader, DialogTitle,
@@ -840,7 +839,7 @@ function SubTaskSection({
               <div className="flex shrink-0 items-center gap-1">
                 <Button
                   variant="ghost"
-                  size="xs"
+                  size="sm"
                   disabled={createSubTask.isPending || updateParent.isPending}
                   onClick={() => void confirmAllProposals()}
                 >
@@ -848,7 +847,7 @@ function SubTaskSection({
                 </Button>
                 <Button
                   variant="ghost"
-                  size="xs"
+                  size="sm"
                   disabled={updateParent.isPending}
                   onClick={() => void dismissAllProposals()}
                 >
@@ -872,22 +871,22 @@ function SubTaskSection({
                 <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
                   <Button
                     variant="ghost"
-                    size="icon-xs"
+                    size="sm"
+                    icon={<HugeiconsIcon icon={Tick02Icon} size={14} />}
                     title={t('taskDetail.splitAccept')}
+                    aria-label={t('taskDetail.splitAccept')}
                     disabled={createSubTask.isPending}
                     onClick={() => void confirmProposalItem(index)}
-                  >
-                    <Check className="size-3" />
-                  </Button>
+                  />
                   <Button
                     variant="ghost"
-                    size="icon-xs"
+                    size="sm"
+                    icon={<HugeiconsIcon icon={Cancel01Icon} size={14} />}
                     title={t('taskDetail.splitDismiss')}
+                    aria-label={t('taskDetail.splitDismiss')}
                     disabled={updateParent.isPending}
                     onClick={() => void dismissProposalItem(index)}
-                  >
-                    <X className="size-3" />
-                  </Button>
+                  />
                 </div>
               </div>
             ))}
@@ -980,10 +979,10 @@ function SubTaskSection({
               <div className="mx-3 mb-2 text-xs text-destructive">{mutationError}</div>
             )}
             <div className="px-3 pb-3 flex justify-end gap-2">
-              <Button variant="ghost" size="xs" onClick={() => { setSubOpen(false); setSubTitle(''); setSubDesc(''); }}>
+              <Button variant="ghost" size="sm" onClick={() => { setSubOpen(false); setSubTitle(''); setSubDesc(''); }}>
                 {t('common.cancel')}
               </Button>
-              <Button size="xs" onClick={handleSave} disabled={!subTitle.trim() || createSubTask.isPending}>
+              <Button size="sm" onClick={handleSave} disabled={!subTitle.trim() || createSubTask.isPending}>
                 {createSubTask.isPending ? <Spinner className="size-3 text-inherit" /> : t('taskDetail.saveSubtask')}
               </Button>
             </div>
@@ -1048,9 +1047,14 @@ function CustomFieldsPanel({
       count={`(${schema.length})`}
       action={
         !editing && (
-          <Button variant="ghost" size="icon-xs" title={t('common.edit')} onClick={startEdit}>
-            <Pencil className="size-3" />
-          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<HugeiconsIcon icon={PencilEdit02Icon} size={14} />}
+            title={t('common.edit')}
+            aria-label={t('common.edit')}
+            onClick={startEdit}
+          />
         )
       }
       collapsed={collapsed}

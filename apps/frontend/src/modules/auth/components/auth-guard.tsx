@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { useAuth } from '../hooks/use-auth';
 
 /**
@@ -37,7 +37,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         {authError?.message ? (
           <p className="max-w-md text-xs text-muted-foreground/70">{authError.message}</p>
         ) : null}
-        <Button variant="outline" size="sm" onClick={() => void refetchAuth()}>
+        <Button variant="secondary" size="sm" onClick={() => void refetchAuth()}>
           Retry
         </Button>
       </div>

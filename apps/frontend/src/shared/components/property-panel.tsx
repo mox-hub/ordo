@@ -27,7 +27,7 @@ import {
   ListTodo,
   Sparkles,
 } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { cn } from '@/lib/utils';
 import { SidebarPanel } from '@/components/semantic/sidebar-panel';
 import {

@@ -35,9 +35,7 @@ import {
   CommandPanel,
   CommandShortcut,
 } from "@/components/ui/command"
-import { Button } from "@/components/ui/button"
-import { Kbd, KbdGroup } from "@/components/ui/kbd"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { Kbd } from '@/components/aui/kbd'
 import { useAutocompleteFilter } from "@/components/ui/autocomplete"
 import { useTranslation } from "@/hooks/useTranslation"
 import { useGlobalHotkey } from "@/shared/hotkeys/use-global-hotkey"
@@ -419,14 +417,14 @@ export function CommandPaletteProvider({
                 {hasResults ? (
                   <div className="flex items-center gap-4">
                     <div className="flex items-center gap-1.5">
-                      <KbdGroup>
+                      <span className="inline-flex items-center gap-1">
                         <Kbd>
                           <ArrowUpIcon />
                         </Kbd>
                         <Kbd>
                           <ArrowDownIcon />
                         </Kbd>
-                      </KbdGroup>
+                      </span>
                       <span>{t('commandPalette.hintNavigate')}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -447,12 +445,13 @@ export function CommandPaletteProvider({
                   </div>
                 )}
                 <div className="flex items-center gap-1.5">
-                  {/* 组合键拆分展示：triggerKeys 为空格分隔的键位串（如 "⌘ K" / "Ctrl K"） */}
-                  <KbdGroup>
+                  {/* 组合键拆分展示：triggerKeys 为空格分隔的键位串（如 "⌘ K" / "Ctrl K"）；
+                      aui 无 KbdGroup，用行内 flex 容器等价拼接 */}
+                  <span className="inline-flex items-center gap-1">
                     {triggerKeys.split(" ").map((part) => (
                       <Kbd key={part}>{part}</Kbd>
                     ))}
-                  </KbdGroup>
+                  </span>
                 </div>
               </CommandFooter>
             </Command>

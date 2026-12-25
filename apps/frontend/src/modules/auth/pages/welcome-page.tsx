@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AuthShell } from '../components/auth-shell';
 import { MemberCard } from '../components/member-card';
 import { useAuth } from '../hooks/use-auth';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Logo } from '@/components/brand/logo';
 
 interface WelcomeLocationState {

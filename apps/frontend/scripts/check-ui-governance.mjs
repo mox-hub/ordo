@@ -173,6 +173,9 @@ for (const abs of sourceFiles) {
     /<table[\s>]/.test(text) &&
     !relative.includes("components/ui/table.tsx") &&
     !relative.includes("shared/mdx/components/") &&
+    // aui 拷贝件为自包含第三方资产（如 breakdown-chart 内部联动表格），
+    // 与 check-palette 同源豁免（D9 门禁改造清单，批 0）；业务代码禁令不变
+    !relative.startsWith("src/components/aui/") &&
     // 测试文件中的 HTML 标签是断言文本/fixture（如 markdown 保真测试），
     // 不是 UI 实现
     !TEST_FILE_RE.test(relative)

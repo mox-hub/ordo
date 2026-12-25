@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AsyncState } from "@/components/semantic/async-state";
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/aui/button';
 import { DataTableShell } from "@/components/semantic/data-table-shell";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";

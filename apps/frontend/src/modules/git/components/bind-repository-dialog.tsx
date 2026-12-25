@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import {
   Dialog,
   DialogContent,
@@ -22,7 +22,7 @@ import {
 import { gitApi } from '../api/git-api';
 import { PathInput } from '@/components/semantic/path-input';
 import { GitBranch, Link2 } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 
 interface BindRepositoryDialogProps {
   open: boolean;

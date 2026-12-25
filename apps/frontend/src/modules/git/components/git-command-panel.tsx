@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useExecuteCommand, useCommandHistory } from '../hooks/use-git-command';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -9,7 +9,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from '@/components/ui/input-group';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TerminalSquare } from 'lucide-react';
 
@@ -62,7 +62,7 @@ export function GitCommandPanel({ repoId }: GitCommandPanelProps) {
       <div className="space-y-4 p-4">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold text-foreground">Git Command Panel</p>
-          <Button size="xs" variant="ghost" onClick={() => refetch()}>
+          <Button size="sm" variant="ghost" onClick={() => refetch()}>
             History
           </Button>
         </div>
@@ -135,7 +135,7 @@ export function GitCommandPanel({ repoId }: GitCommandPanelProps) {
               {commonCommands.map((cmd) => (
                 <Button
                   key={cmd.label}
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => handleQuickCommand(cmd.command, cmd.args)}
                 >

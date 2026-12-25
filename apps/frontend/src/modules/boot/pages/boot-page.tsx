@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, FileWarning, RefreshCw, ScrollText } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Logo } from '@/components/brand/logo';
 import { BootProgressBar } from '../components/boot-progress-bar';
 import { BootChecklist } from '../components/boot-checklist';
@@ -70,7 +70,7 @@ export function BootPage() {
           <div className="flex items-center gap-2">
             {state.errors.length > 0 && (
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => setDrawerOpen(true)}
                 className="text-destructive"
@@ -117,7 +117,7 @@ export function BootPage() {
         <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
           {canProceed && failedCount > 0 && (
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={handleRetryFailed}
               className="text-destructive"
             >
@@ -129,7 +129,7 @@ export function BootPage() {
             size="lg"
             onClick={handleProceed}
             disabled={!canProceed}
-            variant={failedCount > 0 ? 'outline' : 'default'}
+            variant={failedCount > 0 ? 'secondary' : 'primary'}
             className={failedCount > 0 ? 'border-destructive/50 text-destructive hover:text-destructive' : undefined}
           >
             {failedCount > 0

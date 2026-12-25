@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { CalendarRange, ListTodo, Pencil } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { SkeletonList } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
+
 import { EmptyState } from '@/components/semantic/empty-state';
 import { useProjectTasks } from '../hooks/use-project-tasks';
 import type { IterationRef } from '../api/issue-api';
@@ -20,6 +21,25 @@ import {
 } from '../lib/iteration-status';
 import { formatDate } from '@/shared/lib/date-format';
 import { cn } from '@/lib/utils';
+/** 旧复合骨架（@mox-hub/ui SkeletonList）等价物：count 张卡片的列表灰架 */
+function SkeletonList({ count }: { count: number }) {
+  return (
+    <div className="space-y-3" role="status" aria-label="加载中">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="space-y-3 rounded-xl border border-border bg-card p-4">
+          <div className="space-y-2">
+            <Skeleton width="33%" height={16} />
+            <Skeleton width="50%" height={12} />
+          </div>
+          <div className="space-y-1.5 pt-1">
+            <Skeleton height={12} />
+            <Skeleton width="66%" height={12} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 interface IterationDetailDialogProps {
   open: boolean;
@@ -143,7 +163,7 @@ export function IterationDetailDialog({
               {onEdit && (
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => onEdit(iteration)}
                   data-ai-component="project.project-milestones.iteration-detail.edit"
                   data-ai-action="project.project-milestones.iteration-detail.edit.click"

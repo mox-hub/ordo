@@ -14,7 +14,7 @@ import {
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { MetricRow } from '@/components/semantic/metric-row';
 import { StatsCard } from '@/components/semantic/stats-card';
 import { ActivityHeatmap } from '@/components/semantic/activity-heatmap';
@@ -171,7 +171,7 @@ export function TeamStatsSection({ teamId }: { teamId: string }) {
                     <TableCell className="p-2 text-right">
                       {fenToYuan(r.rateCents)}
                       {r.rateIsDefault && (
-                        <Badge variant="secondary" className="ml-1 text-3xs">默认</Badge>
+                        <Badge tone="neutral" className="ml-1 text-3xs">默认</Badge>
                       )}
                     </TableCell>
                     <TableCell className="p-2 text-right font-medium">
@@ -214,7 +214,7 @@ export function TeamStatsSection({ teamId }: { teamId: string }) {
                   <TableRow key={r.memberId} className="border-b border-border/50 last:border-0">
                     <TableCell className="p-2">{r.name}</TableCell>
                     <TableCell className="p-2">
-                      <Badge variant="outline" className="text-3xs">
+                      <Badge tone="neutral" className="text-3xs">
                         {r.type === 'ai_agent' ? 'AI' : '人类'}
                       </Badge>
                     </TableCell>
@@ -280,7 +280,7 @@ export function TeamStatsSection({ teamId }: { teamId: string }) {
                         </Link>
                       </TableCell>
                       <TableCell className="p-2">
-                        <Badge variant="outline" className="text-3xs">
+                        <Badge tone="neutral" className="text-3xs">
                           {t(`project.sidebar.statusLabel.${p.status}`, p.status)}
                         </Badge>
                       </TableCell>

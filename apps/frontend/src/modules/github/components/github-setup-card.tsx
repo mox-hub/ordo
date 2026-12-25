@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/aui/badge';
 import { Github, CheckCircle2, AlertCircle } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { githubApi } from '../api/github-api';
 import { useGithubTestStored } from '../hooks/use-github';
 
@@ -105,7 +105,7 @@ export function GithubSetupCard({
         <div className="space-y-2 border-t pt-4">
           <div className="flex items-center justify-between">
             <Label className="text-xs">已存配置</Label>
-            <Badge variant="outline" className="font-mono text-3xs">
+            <Badge tone="neutral" className="font-mono text-3xs">
               ID: {integrationId.slice(-6)}
             </Badge>
           </div>

@@ -9,7 +9,7 @@ import { ArrowDown, Copy, ScrollText, Search, Trash2 } from 'lucide-react';
 import { isDesktopShellAvailable } from '@/shared/types/electron-api';
 import { useDesktopLogs, type LogLevelFilter } from '../hooks/use-desktop-logs';
 import { SectionCard } from '@/components/semantic/section-card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -98,11 +98,11 @@ export function DesktopLogCard() {
               {t('settings.desktopLogFollow')}
             </Label>
           </div>
-          <Button size="sm" variant="outline" onClick={() => void handleCopy()}>
+          <Button size="sm" variant="secondary" onClick={() => void handleCopy()}>
             <Copy className="mr-1 size-3.5" />
             {t('settings.desktopLogCopy')}
           </Button>
-          <Button size="sm" variant="outline" onClick={() => void handleClear()}>
+          <Button size="sm" variant="secondary" onClick={() => void handleClear()}>
             <Trash2 className="mr-1 size-3.5" />
             {t('settings.desktopLogClear')}
           </Button>

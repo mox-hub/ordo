@@ -7,11 +7,11 @@ import {
 } from '../hooks/use-workspace';
 import { gitApi } from '../api/git-api';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { PathInput } from '@/components/semantic/path-input';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 
@@ -98,7 +98,7 @@ export function WorkspaceConfig({ projectId }: WorkspaceConfigProps) {
             {t('git.workspace.title')}
           </p>
           <Button
-            size="xs"
+            size="sm"
             variant="ghost"
             onClick={() => {
               refetch();

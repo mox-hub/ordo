@@ -4,8 +4,10 @@
  * 字段按步骤类型渲染；params/body 等结构化字段用 JSON 文本域 + 保存时服务端校验兜底。
  */
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Plus } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpIcon, Delete02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
@@ -81,30 +83,27 @@ export function WorkflowStepEditor({
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
-            size="icon-xs"
+            size="sm"
+            icon={<HugeiconsIcon icon={ArrowUpIcon} size={14} />}
             disabled={isFirst}
             onClick={onMoveUp}
             aria-label={t('workflow.editor.moveUp')}
-          >
-            <ArrowUp className="size-3.5" />
-          </Button>
+          />
           <Button
             variant="ghost"
-            size="icon-xs"
+            size="sm"
+            icon={<HugeiconsIcon icon={ArrowDownIcon} size={14} />}
             disabled={isLast}
             onClick={onMoveDown}
             aria-label={t('workflow.editor.moveDown')}
-          >
-            <ArrowDown className="size-3.5" />
-          </Button>
+          />
           <Button
             variant="ghost"
-            size="icon-xs"
+            size="sm"
+            icon={<HugeiconsIcon icon={Delete02Icon} size={14} className="text-accent-red" />}
             onClick={onDelete}
             aria-label={t('workflow.editor.delete')}
-          >
-            <Trash2 className="size-3.5 text-accent-red" />
-          </Button>
+          />
         </div>
       </div>
 
@@ -293,7 +292,7 @@ export function WorkflowStepEditor({
       ) : null}
 
       <div className="mt-auto flex items-center justify-between pt-2">
-        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={onInsertAfter}>
+        <Button variant="secondary" size="sm" className="h-7 text-xs" onClick={onInsertAfter}>
           <Plus className="mr-1 size-3" />
           {t('workflow.editor.insertAfter')}
         </Button>

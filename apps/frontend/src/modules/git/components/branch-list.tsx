@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBranches, useCreateBranch, useDeleteBranch, useCheckoutBranch } from '../hooks/use-branches';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import {
   Dialog,
   DialogContent,
@@ -16,14 +16,17 @@ import {
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { toast } from '@/components/ui/toast';
 import {
-  ArrowRightLeft,
   Check,
   GitBranch,
   GitBranch as GitBranchIcon,
-  Plus,
-  RefreshCw,
-  Trash2,
 } from 'lucide-react';
+import {
+  RefreshCcwIcon,
+  Add01Icon,
+  ArrowDataTransferHorizontalIcon,
+  Delete02Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { cn } from '@/lib/utils';
 
 export interface BranchListProps {
@@ -107,12 +110,22 @@ export function BranchList({ repoId }: BranchListProps) {
           </span>
         </div>
         <div className="flex items-center gap-0.5">
-          <Button size="icon-sm" variant="ghost" onClick={() => refetch()} title={t('git.branches.refresh')}>
-            <RefreshCw size={14} />
-          </Button>
-          <Button size="icon-sm" variant="ghost" onClick={() => setShowCreateDialog(true)} title={t('git.branches.createBranch')}>
-            <Plus size={14} />
-          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<HugeiconsIcon icon={RefreshCcwIcon} size={14} />}
+            aria-label={t('git.branches.refresh')}
+            title={t('git.branches.refresh')}
+            onClick={() => refetch()}
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<HugeiconsIcon icon={Add01Icon} size={14} />}
+            aria-label={t('git.branches.createBranch')}
+            title={t('git.branches.createBranch')}
+            onClick={() => setShowCreateDialog(true)}
+          />
         </div>
       </div>
 
@@ -236,7 +249,7 @@ export function BranchList({ repoId }: BranchListProps) {
               {t('git.branches.cancel')}
             </Button>
             <Button size="sm" onClick={handleCreateBranch} disabled={!newBranchName.trim() || createBranch.isPending}>
-              {createBranch.isPending ? <Spinner size="sm" /> : t('git.branches.create')}
+              {createBranch.isPending ? <Spinner size={16} /> : t('git.branches.create')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -312,26 +325,25 @@ function BranchItem({
         <div className="flex items-center gap-0.5">
           {onCheckout && (
             <Button
-              size="icon-sm"
+              size="sm"
               variant="ghost"
+              icon={<HugeiconsIcon icon={ArrowDataTransferHorizontalIcon} size={14} />}
               onClick={onCheckout}
               disabled={isPending}
-              className="size-6"
               title={checkoutLabel}
-            >
-              <ArrowRightLeft size={12} />
-            </Button>
+              aria-label={checkoutLabel}
+            />
           )}
           <Button
-            size="icon-sm"
+            size="sm"
             variant="ghost"
+            icon={<HugeiconsIcon icon={Delete02Icon} size={14} />}
             onClick={onDelete}
             disabled={isPending}
-            className="size-6 text-accent-red hover:bg-accent-red/10"
+            className="text-accent-red hover:bg-accent-red/10"
             title={deleteLabel}
-          >
-            <Trash2 size={12} />
-          </Button>
+            aria-label={deleteLabel}
+          />
         </div>
       )}
 

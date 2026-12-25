@@ -5,23 +5,24 @@ import {
   CheckCheck,
   Clock,
   ExternalLink,
-  Filter,
   Inbox,
   Layers,
   Search,
-  Settings2,
   Sparkles,
   Star,
 } from 'lucide-react';
+import { Settings02Icon, FilterIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { EmptyState } from '@/components/semantic/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { PageShell } from '@/components/semantic/page-shell';
 import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { SkeletonCard } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
+
 import { AsyncState } from '@/components/semantic/async-state';
 import { Input } from '@/components/ui/input';
 import {
@@ -44,6 +45,21 @@ import { InboxItemRow } from '../components/inbox-item-row';
 import { useActionableInbox } from '../hooks/use-actionable-inbox';
 import type { ActionableInboxItem, InboxTab } from '../types/inbox';
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
+/** 旧复合骨架（@mox-hub/ui SkeletonCard）等价物：标题/描述/两行正文的卡片灰架 */
+function SkeletonCard() {
+  return (
+    <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+      <div className="space-y-2">
+        <Skeleton width="33%" height={16} />
+        <Skeleton width="50%" height={12} />
+      </div>
+      <div className="space-y-1.5 pt-1">
+        <Skeleton height={12} />
+        <Skeleton width="66%" height={12} />
+      </div>
+    </div>
+  );
+}
 
 export function NotificationCenterPage() {
   const { t } = useTranslation();
@@ -107,7 +123,7 @@ export function NotificationCenterPage() {
           {/* 快速审阅弹窗按钮（保留用户强诉求的决策卡批量审阅功能） */}
           {rawDecisions.length > 0 && (
             <Button
-              variant="default"
+              variant="primary"
               size="sm"
               className="h-7 gap-1.5 rounded-full px-2.5 text-xs font-semibold shadow-xs"
               onClick={() => setReviewModalOpen(true)}
@@ -122,15 +138,14 @@ export function NotificationCenterPage() {
           )}
           <Button
             variant="ghost"
-            size="icon"
-            className="size-8 rounded-full"
+            size="sm"
+            icon={<HugeiconsIcon icon={Settings02Icon} size={14} />}
+            className="rounded-full"
             aria-label="通知设置"
             title="通知设置"
             data-ai-component="notification.settings-button"
             onClick={() => setSettingsOpen(true)}
-          >
-            <Settings2 size={14} className="text-muted-foreground" />
-          </Button>
+          />
         </>
       }
     >
@@ -184,10 +199,16 @@ export function NotificationCenterPage() {
               {/* 筛选菜单 */}
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  render={<Button variant="ghost" size="icon" className="size-7 shrink-0 text-muted-foreground" />}
-                >
-                  <Filter className="size-3.5" />
-                </DropdownMenuTrigger>
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={<HugeiconsIcon icon={FilterIcon} size={14} />}
+                      className="shrink-0 text-muted-foreground"
+                      aria-label="筛选通知类型"
+                    />
+                  }
+                />
                 <DropdownMenuContent align="start" className="w-36 text-xs">
                   <DropdownMenuItem onClick={() => setTypeFilter('all')}>
                     全部类型
@@ -231,7 +252,7 @@ export function NotificationCenterPage() {
 
               {activeTab !== 'cleared' && items.length > 0 && (
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   className="h-7 gap-1 px-2 text-xs font-medium border-border/80 shadow-xs hover:bg-muted"
                   onClick={clearAllCurrent}
@@ -388,7 +409,7 @@ export function NotificationCenterPage() {
 
                   <div className="mt-auto flex justify-end">
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       className="h-8 gap-1 text-xs"
                       onClick={() => clearItem(selectedItem.id)}

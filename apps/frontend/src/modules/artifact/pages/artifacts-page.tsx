@@ -11,7 +11,7 @@ import {
   ListText,
 } from '@/shared/components/data-list';
 import { DataTable } from '@/components/ui/data-table';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { FileTypeIcon } from '@/components/semantic/file-type-icon';
 import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';
 import { ArtifactUploadDialog } from '@/shared/components/artifact/artifact-upload-dialog';
@@ -267,7 +267,7 @@ export function ArtifactsPage() {
       {viewMode === 'list' && meta && meta.totalPages > 1 && (
         <div className="flex items-center justify-end gap-2 py-2">
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
@@ -278,7 +278,7 @@ export function ArtifactsPage() {
             {meta.page} / {meta.totalPages}
           </span>
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             disabled={page >= meta.totalPages}
             onClick={() => setPage((p) => p + 1)}

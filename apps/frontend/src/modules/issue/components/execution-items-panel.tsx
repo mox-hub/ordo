@@ -9,8 +9,8 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Bot, ListChecks, MoreHorizontal, Plus, RotateCcw, ScrollText, UserRound } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
 import { Input } from '@/components/ui/input';
 import { SelectField, SelectFieldOption } from '@/components/ui/select-field';
 import {
@@ -19,7 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Spinner } from '@/components/ui/spinner';
+import { Spinner } from '@/components/aui/spinner';
 import { toast } from '@/components/ui/toast';
 import { EmptyState } from '@/components/semantic/empty-state';
 import { DetailSection } from '@/components/semantic/detail-section';
@@ -105,7 +105,7 @@ function ExecutionStatusBadge({ status }: { status: ExecutionStatus }) {
   const { t } = useTranslation();
   return (
     <Badge
-      variant="outline"
+      tone="neutral"
       className={cn('shrink-0 border-transparent px-1.5 text-3xs font-medium', STATUS_BADGE[status])}
     >
       {t(STATUS_LABEL_KEY[status])}
@@ -191,7 +191,7 @@ function ExecutionItemRow({ execution, subjectName, disabled, onTransition, onVi
         {primary && (
           <Button
             variant="secondary"
-            size="xs"
+            size="sm"
             className="h-5 px-1.5 text-3xs"
             data-ai-action="task.task-detail.execution-transition.click"
             disabled={disabled}
@@ -354,7 +354,7 @@ export function ExecutionItemsPanel({ issueId, projectId }: ExecutionItemsPanelP
               className="h-7 w-16 text-xs"
             />
             <Button
-              size="xs"
+              size="sm"
               className="h-7"
               data-ai-action="task.task-detail.execution-create.click"
               disabled={!title.trim() || !subjectId || busy}

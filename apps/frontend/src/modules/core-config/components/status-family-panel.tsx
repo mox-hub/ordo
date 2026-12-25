@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { countBy } from '@/components/semantic/filter-chips';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/aui/button';
 import { AsyncState } from '@/components/semantic/async-state';
 import { StatusDefinitionList, type StatusDefinitionLike } from '@/components/semantic/status-definition-list';
 import {
   StatusDefinitionDialog,
   type StatusDefinitionDraft,
 } from '@/components/semantic/status-definition-dialog';
-import { SkeletonTable } from '@/components/ui/skeleton';
+import { Skeleton } from '@/components/aui/skeleton';
+
 import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { toast } from '@/components/ui/toast';
 import { useConfirm } from '@/shared/confirm/use-confirm';
@@ -24,6 +25,25 @@ import {
 import { useStatusVisualMap } from '../hooks/use-status-visual-map';
 import { useAllTasks } from '@/modules/issue/hooks/use-project-tasks';
 import { useProjectList } from '@/modules/project/hooks/use-project-list';
+/** 旧复合骨架（@mox-hub/ui SkeletonTable）等价物：表头 + rows×columns 灰条（aui Skeleton 组合） */
+function SkeletonTable({ rows, columns }: { rows: number; columns: number }) {
+  return (
+    <div className="space-y-3" role="status" aria-label="加载中">
+      <div className="flex gap-3 px-1">
+        {Array.from({ length: columns }).map((_, i) => (
+          <Skeleton key={i} height={16} className="flex-1" />
+        ))}
+      </div>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3 rounded-lg border border-border p-3">
+          {Array.from({ length: columns }).map((_, j) => (
+            <Skeleton key={j} height={16} className="flex-1" />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** 拉满一页等效全量（与任务页 PAGE_SIZE 同口径） */
 const COUNT_PAGE_SIZE = 1000;

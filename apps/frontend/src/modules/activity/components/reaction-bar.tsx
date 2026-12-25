@@ -3,8 +3,9 @@
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SmilePlus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { SmilePlusIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Button } from '@/components/aui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { EmojiPicker } from '@/shared/components/emoji-picker/emoji-picker';
@@ -47,13 +48,12 @@ export function ReactionBar({
           render={
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="sm"
+              icon={<HugeiconsIcon icon={SmilePlusIcon} size={14} />}
               aria-label={t('activity.reaction.add')}
               title={t('activity.reaction.add')}
               className={cn(!hasReactions && 'opacity-0 transition-opacity group-hover/comment:opacity-100', hasReactions && 'opacity-100')}
-            >
-              <SmilePlus className="text-muted-foreground" />
-            </Button>
+            />
           }
         />
         <PopoverContent align="start" className="w-75 p-0">

@@ -8,10 +8,12 @@
  */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Plus } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { Add01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { Sortable } from '@/components/ui/sortable';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
 import { DefinitionRow } from '@/components/semantic/definition-row';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
 import type { StatusVisualEntry } from '@/shared/status/status-visuals';
@@ -109,13 +111,12 @@ export function StatusDefinitionList({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-xs"
+                  size="sm"
+                  icon={<HugeiconsIcon icon={Add01Icon} size={14} />}
                   aria-label={t('settings.addStatus')}
                   title={t('settings.addStatus')}
                   onClick={() => onCreate(group)}
-                >
-                  <Plus />
-                </Button>
+                />
               ) : null}
             </header>
             {items.length === 0 ? (
@@ -196,13 +197,13 @@ function StatusDefinitionRow({
         <>
           <span className="truncate text-sm font-medium text-foreground">{def.name}</span>
           {def.isBlockedState ? (
-            <Badge variant="destructive">{t('settings.isBlockedState')}</Badge>
+            <Badge tone="danger">{t('settings.isBlockedState')}</Badge>
           ) : def.isFinal ? (
-            <Badge variant="outline">{t('settings.statusFinalBadge', '终态')}</Badge>
+            <Badge tone="neutral">{t('settings.statusFinalBadge', '终态')}</Badge>
           ) : null}
           {nextKeys.length > 0 ? (
             <Badge
-              variant="outline"
+              tone="neutral"
               className="gap-0.5 text-accent-blue"
               title={`${t('settings.allowedNextStatuses')}：${nextKeys
                 .map((k) => groupNames.get(k) ?? k)
@@ -225,7 +226,7 @@ function StatusDefinitionRow({
           {onViewTasks ? (
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="sm"
               className="mr-1 hidden shrink-0 group-hover:inline-flex"
               onClick={onViewTasks}
