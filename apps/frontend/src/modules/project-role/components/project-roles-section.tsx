@@ -13,12 +13,7 @@ import { Skeleton } from '@/components/aui/skeleton';
 import { Select, type SelectOption } from '@/components/aui/select';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { useConfirm } from '@/shared/confirm/confirm-provider';
 import { PromptEditor } from '@/shared/components/prompt-editor';
 import {
@@ -290,15 +285,35 @@ function RoleEditDialog({
   };
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{mode === 'create' ? '新建角色' : '编辑角色'}</DialogTitle>
-          <DialogDescription>
-            角色决定 AI 员工接收任务时的行为风格与默认 CLI。
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-3">
+    <Dialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      width={512}
+      title={mode === 'create' ? '新建角色' : '编辑角色'}
+      description="角色决定 AI 员工接收任务时的行为风格与默认 CLI。"
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+          >
+            取消
+          </Button>
+          {/* form 属性关联表单：aui footer 位于 form 外，靠原生 form 关联保持 submit 语义 */}
+          <Button
+            type="submit"
+            size="sm"
+            form="project-role-form"
+            disabled={submitting || !name || (mode === 'create' && !key)}
+          >
+            {submitting ? '保存中…' : mode === 'create' ? '创建' : '保存'}
+          </Button>
+        </>
+      }
+    >
+        <form id="project-role-form" onSubmit={handleSubmit} className="space-y-3">
           {mode === 'create' && (
             <div className="space-y-1.5">
               <label className="text-xs font-medium">Key (唯一标识) *</label>
@@ -346,25 +361,7 @@ function RoleEditDialog({
               rows={4}
             />
           </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-            >
-              取消
-            </Button>
-            <Button
-              type="submit"
-              size="sm"
-              disabled={submitting || !name || (mode === 'create' && !key)}
-            >
-              {submitting ? '保存中…' : mode === 'create' ? '创建' : '保存'}
-            </Button>
-          </DialogFooter>
         </form>
-      </DialogContent>
     </Dialog>
   );
 }

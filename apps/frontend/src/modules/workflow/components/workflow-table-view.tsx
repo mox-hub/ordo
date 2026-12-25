@@ -9,7 +9,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type ColumnDef } from '@tanstack/react-table';
 import { GitBranch, Play } from 'lucide-react';
-import { DataTable } from '@/components/ui/data-table';
+import { DataTable } from '@/components/aui/o-data-table';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import type { WorkflowSummary } from '../api/workflow-api';

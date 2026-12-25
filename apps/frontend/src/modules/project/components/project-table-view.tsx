@@ -9,11 +9,11 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type ColumnDef } from '@tanstack/react-table';
 import { FolderKanban, Rocket, Sparkles, Target, Wrench } from 'lucide-react';
-import { DataTable } from '@/components/ui/data-table';
+import { DataTable } from '@/components/aui/o-data-table';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { ListAvatar, ListDate } from '@/shared/components/data-list';
 import { buildProjectRowMenu } from '@/shared/context-menu/row-context-menu';
-import type { MenuItem } from '@/components/ui/context-menu';
+import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import {
   HEALTH_VISUALS,
   PRIORITY_VISUALS,

@@ -6,7 +6,7 @@
  */
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Dialog } from '@/components/aui/dialog';
 import { Switch } from '@/components/aui/switch';
 import { Skeleton } from '@/components/aui/skeleton';
 
@@ -126,13 +126,15 @@ export function NotificationSettingsDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-dialog-scroll sm:max-w-xl overflow-y-auto" showCloseButton>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      width={576}
+      title="通知"
+      description="个人通知设置"
+      closeLabel="关闭"
+    >
         <div className="space-y-6">
-          <div>
-            <DialogTitle className="text-lg font-semibold">通知</DialogTitle>
-            <DialogDescription className="sr-only">个人通知设置</DialogDescription>
-          </div>
           {isLoading ? (
             <SkeletonText lines={6} />
           ) : (
@@ -168,7 +170,6 @@ export function NotificationSettingsDialog({
             ))
           )}
         </div>
-      </DialogContent>
     </Dialog>
   );
 }

@@ -21,12 +21,7 @@ import { TextField } from '@/components/aui/text-field';
 import { TextArea } from '@/components/aui/text-area';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { toast } from '@/components/aui/toaster';
 import { SegmentedControl } from '@/components/aui/segmented-control';
 import { useConfirm } from '@/shared/confirm/use-confirm';
@@ -337,48 +332,47 @@ function RoleDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{editing ? t('settings.editRole') : t('settings.addRole')}</DialogTitle>
-          <DialogDescription>{t('settings.rolesDesc')}</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-4">
-          <div className="space-y-1.5">
-            <div className="text-xs text-content-text-secondary">
-              {t('settings.roleName')} *
-            </div>
-            <TextField
-              value={draft.name}
-              onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              placeholder={t('settings.roleNamePlaceholder')}
-              maxLength={50}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <div className="text-xs text-content-text-secondary">
-              {t('settings.roleScope')}
-            </div>
-            <TextArea
-              value={draft.description}
-              onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-              placeholder={t('settings.roleScopePlaceholder')}
-              minRows={2}
-            />
-          </div>
-          <p className="font-mono text-3xs text-content-text-muted">
-            {t('settings.statusKeyDisplay', { key: effectiveKey })}
-          </p>
+    <Dialog open={open} onOpenChange={onOpenChange}
+      width={448}
+      title={editing ? t('settings.editRole') : t('settings.addRole')}
+      description={t('settings.rolesDesc')}
+      footer={
+        <>
+                  <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+                    {t('common.cancel')}
+                  </Button>
+                  <Button type="button" onClick={() => void submit()} disabled={saving || !draft.name.trim()}>
+                    {editing ? t('common.save') : t('common.create')}
+                  </Button>
+        </>
+      }>
+    <div className="flex flex-col gap-4">
+      <div className="space-y-1.5">
+        <div className="text-xs text-content-text-secondary">
+          {t('settings.roleName')} *
         </div>
-        <DialogFooter>
-          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-            {t('common.cancel')}
-          </Button>
-          <Button type="button" onClick={() => void submit()} disabled={saving || !draft.name.trim()}>
-            {editing ? t('common.save') : t('common.create')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+        <TextField
+          value={draft.name}
+          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+          placeholder={t('settings.roleNamePlaceholder')}
+          maxLength={50}
+        />
+      </div>
+      <div className="space-y-1.5">
+        <div className="text-xs text-content-text-secondary">
+          {t('settings.roleScope')}
+        </div>
+        <TextArea
+          value={draft.description}
+          onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+          placeholder={t('settings.roleScopePlaceholder')}
+          minRows={2}
+        />
+      </div>
+      <p className="font-mono text-3xs text-content-text-muted">
+        {t('settings.statusKeyDisplay', { key: effectiveKey })}
+      </p>
+    </div>
     </Dialog>
   );
 }

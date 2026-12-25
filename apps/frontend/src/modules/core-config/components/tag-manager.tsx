@@ -21,12 +21,7 @@ import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { SegmentedControl } from '@/components/aui/segmented-control';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { Sortable } from '@/components/ui/sortable';
 import { ColorPicker } from '@/components/aui/color-picker';
 import { toast } from '@/components/aui/toaster';
@@ -366,70 +361,69 @@ function TagDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{editing ? t('settings.editLabel') : t('settings.addLabel')}</DialogTitle>
-          <DialogDescription>{t('settings.labelFormDesc')}</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-4">
-          <div className="space-y-1.5">
-            <div className="text-xs text-content-text-secondary">
-              {t('settings.labelTypes')}
-            </div>
-            <Select
-              value={draft.resourceType}
-              onChange={(resourceType) => setDraft({ ...draft, resourceType })}
-              disabled={Boolean(editing)}
-              options={TAG_FILTERS.map((type) => ({
-                value: type,
-                label: t(FILTER_I18N_KEY[type]),
-              }))}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <div className="text-xs text-content-text-secondary">
-              {t('settings.labelName')} *
-            </div>
-            <TextField
-              value={draft.name}
-              onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              placeholder={t('settings.labelNamePlaceholder')}
-              maxLength={30}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <div className="text-xs text-content-text-secondary">
-              {t('settings.labelColor')}
-            </div>
-            <ColorPicker
-              value={draft.color}
-              onValueChange={(color) => setDraft({ ...draft, color })}
-              presets={PRESET_SWATCHES}
-              label={t('settings.labelColor')}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <div className="text-xs text-content-text-secondary">
-              {t('settings.labelDesc')}
-            </div>
-            <TextArea
-              value={draft.description}
-              onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-              placeholder={t('settings.labelDescPlaceholder')}
-              minRows={2}
-            />
-          </div>
+    <Dialog open={open} onOpenChange={onOpenChange}
+      width={448}
+      title={editing ? t('settings.editLabel') : t('settings.addLabel')}
+      description={t('settings.labelFormDesc')}
+      footer={
+        <>
+                  <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+                    {t('common.cancel')}
+                  </Button>
+                  <Button type="button" onClick={() => void submit()} disabled={saving || !draft.name.trim()}>
+                    {editing ? t('common.save') : t('common.create')}
+                  </Button>
+        </>
+      }>
+    <div className="flex flex-col gap-4">
+      <div className="space-y-1.5">
+        <div className="text-xs text-content-text-secondary">
+          {t('settings.labelTypes')}
         </div>
-        <DialogFooter>
-          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-            {t('common.cancel')}
-          </Button>
-          <Button type="button" onClick={() => void submit()} disabled={saving || !draft.name.trim()}>
-            {editing ? t('common.save') : t('common.create')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+        <Select
+          value={draft.resourceType}
+          onChange={(resourceType) => setDraft({ ...draft, resourceType })}
+          disabled={Boolean(editing)}
+          options={TAG_FILTERS.map((type) => ({
+            value: type,
+            label: t(FILTER_I18N_KEY[type]),
+          }))}
+        />
+      </div>
+      <div className="space-y-1.5">
+        <div className="text-xs text-content-text-secondary">
+          {t('settings.labelName')} *
+        </div>
+        <TextField
+          value={draft.name}
+          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+          placeholder={t('settings.labelNamePlaceholder')}
+          maxLength={30}
+        />
+      </div>
+      <div className="space-y-1.5">
+        <div className="text-xs text-content-text-secondary">
+          {t('settings.labelColor')}
+        </div>
+        <ColorPicker
+          value={draft.color}
+          onValueChange={(color) => setDraft({ ...draft, color })}
+          presets={PRESET_SWATCHES}
+          label={t('settings.labelColor')}
+        />
+      </div>
+      <div className="space-y-1.5">
+        <div className="text-xs text-content-text-secondary">
+          {t('settings.labelDesc')}
+        </div>
+        <TextArea
+          value={draft.description}
+          onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+          placeholder={t('settings.labelDescPlaceholder')}
+          minRows={2}
+        />
+      </div>
+    </div>
     </Dialog>
   );
 }

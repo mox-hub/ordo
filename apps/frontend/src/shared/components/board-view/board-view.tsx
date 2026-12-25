@@ -44,7 +44,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Plus, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/aui/skeleton';
-import { ContextMenu, type MenuItem } from '@/components/ui/context-menu';
+import { ContextMenu, type ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import { useTranslation } from 'react-i18next';
 
 /** 列主题色（accent 语义色） */

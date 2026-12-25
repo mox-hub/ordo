@@ -132,7 +132,7 @@ describe('ChecklistsSettingsSection', () => {
     // 打开对话框（标题切换为创建态）
     await waitFor(() => expect(screen.getAllByText('settings.checklistsCreate').length).toBeGreaterThan(1));
 
-    const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
+    const dialog = document.querySelector("dialog[open]") as HTMLElement;
     const inputs = Array.from(dialog.querySelectorAll('input')) as HTMLInputElement[];
     const byPlaceholder = (text: string) =>
       inputs.find((i) => i.placeholder === text) as HTMLInputElement;
@@ -157,7 +157,7 @@ describe('ChecklistsSettingsSection', () => {
     renderSection();
 
     fireEvent.click(screen.getByText('settings.checklistsCreate'));
-    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeTruthy());
+    await waitFor(() => expect(document.querySelector("dialog[open]")).toBeTruthy());
 
     fireEvent.click(screen.getByText('common.save'));
     await waitFor(() => expect(createMock).not.toHaveBeenCalled());

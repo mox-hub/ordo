@@ -9,7 +9,7 @@
 import { Archive, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { DataList, ListAvatar, type DataListItem } from '@/shared/components/data-list';
-import type { MenuItem } from '@/components/ui/context-menu';
+import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import { Badge } from '@/components/aui/badge';
 import type { Team } from '../types';
 
@@ -39,19 +39,17 @@ export function TeamList({
   const onItemContextMenu = (team: TeamListItem): MenuItem[] => {
     const items: MenuItem[] = [
       {
-        id: 'view',
         label: t('teams.context.view', '查看详情'),
         icon: <Users className="size-4" />,
-        onClick: () => onTeamClick(team),
+        onSelect: () => onTeamClick(team),
       },
     ];
     if (team.status === 'active' && onArchive) {
       items.push({
-        id: 'archive',
         label: t('teams.archive', '归档'),
         icon: <Archive className="size-4" />,
-        destructive: true,
-        onClick: () => onArchive(team),
+        danger: true,
+        onSelect: () => onArchive(team),
       });
     }
     return items;

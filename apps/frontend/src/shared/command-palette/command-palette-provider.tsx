@@ -8,38 +8,16 @@ import {
   useMemo,
   useRef,
   useState,
-  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react"
 import { useNavigate } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  CornerDownLeftIcon,
-  SearchIcon,
-  type LucideIcon,
-} from "lucide-react"
-import {
-  Command,
-  CommandDialog,
-  CommandDialogPopup,
-  CommandFooter,
-  CommandGroup,
-  CommandGroupLabel,
-  CommandCollection,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandPanel,
-  CommandShortcut,
-} from "@/components/ui/command"
-import { Kbd } from '@/components/aui/kbd'
+import { SearchIcon } from "lucide-react"
+import { CommandMenu, type CommandGroup } from '@/components/aui/command-menu'
+import { Dialog } from '@/components/aui/dialog'
 import { useTranslation } from "@/hooks/useTranslation"
 import { useGlobalHotkey } from "@/shared/hotkeys/use-global-hotkey"
-import { getEffectiveCombo } from "@/shared/hotkeys/hotkey-store"
-import { formatComboForDisplay } from "@/shared/hotkeys/hotkey-utils"
 import { useDebouncedCallback } from "@/shared/hooks/use-debounced-callback"
 import {
   getEntityIcon,
@@ -73,9 +51,6 @@ type PaletteEntry = CommandPaletteItem & {
   iconToneClass?: string
 }
 
-/** Root items 要求的分组形态（value 为分组标识，label 为已翻译标题） */
-type PaletteGroup = { value: string; label: string; items: PaletteEntry[] }
-
 type CommandPaletteContextValue = {
   open: boolean
   setOpen: (open: boolean) => void
@@ -93,8 +68,6 @@ const ENTITY_SEARCH_TYPES: SearchResultType[] = ['task', 'bug', 'document', 'pro
 const ENTITY_SEARCH_LIMIT = 20
 /** 分组渲染顺序：工单优先，其后文档/项目/里程碑/验收 */
 const SEARCH_GROUP_ORDER: SearchResultType[] = ['task', 'bug', 'document', 'project', 'milestone', 'acceptance']
-/** Ctrl+1..9 快速选择：可见条目前 N 项（coss 官方 shortcut 列同思路，改键位直达） */
-const QUICK_SELECT_SLOTS = 9
 /** /search 命中类型 → entity-icons 注册表（单一图标真相源） */
 const SEARCH_HIT_ENTITY: Record<SearchResultType, EntityKind> = {
   task: 'issue',
@@ -213,99 +186,80 @@ export function CommandPaletteProvider({
     [closePalette, navigate]
   )
 
-  // —— accent/大小写不敏感的 contains 过滤（原 base-ui useAutocompleteFilter sensitivity:"base" 同款；
-  // aui combobox 未导出过滤 hook，按其内部 fold 逻辑在消费侧等价实现）——
+  // aui CommandMenu 运行回调：条目 id → 条目 → 跳转/动作 + 收口（ask 兜底行已关）
+  const handleRun = useCallback(
+    (id: string) => {
+      const item = [...searchItems, ...commandItems].find((entry) => entry.id === id)
+      if (item) handleSelect(item)
+    },
+    [commandItems, handleSelect, searchItems]
+  )
+
+  // —— accent/大小写不敏感的 contains（aui CommandMenu 内部 fold 过滤的消费侧镜像，
+  // 仅用于 hasResults 判定（零命中空态），渲染过滤交给 aui 引擎本尊）——
   const contains = useCallback((haystack: string, needle: string): boolean => {
     const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
     return fold(haystack).includes(fold(needle))
   }, [])
-  const filterItem = useCallback(
-    (itemValue: unknown, itemQuery: string): boolean => {
-      const item = itemValue as PaletteEntry
-      // 搜索命中为服务端过滤结果，标题未必包含原文，恒放行
-      if (item.isSearchHit) return true
-      if (!itemQuery.trim()) return true
-      if (contains(item.label, itemQuery)) return true
-      return (item.keywords ?? []).some((keyword) => contains(keyword, itemQuery))
-    },
-    [contains]
-  )
 
-  // 分组：搜索命中置顶，其余按声明顺序；空查询外按引擎同款规则预滤，空组不渲染标题
-  const paletteGroups = useMemo<PaletteGroup[]>(() => {
-    const trimmed = query.trim()
+  // 是否有可见结果：搜索命中恒算（bypassFilter 恒放行），命令按 label/keywords 同款 contains 预判
+  const hasResults = useMemo(() => {
+    if (!query.trim()) return commandItems.length > 0 || searchItems.length > 0
+    if (searchItems.length > 0) return true
+    return commandItems.some(
+      (item) =>
+        contains(item.label, query) || (item.keywords ?? []).some((keyword) => contains(keyword, query)),
+    )
+  }, [commandItems, contains, query, searchItems])
+
+  // aui CommandMenu 分组形态：搜索命中（按实体类型分组）置顶，其余按声明序；
+  // 首组 id 固定 'suggestions' → aui 自动给前 5 条挂 ⌘1–⌘5 快速选择（旧 Ctrl+1..9 的收窄档）
+  const paletteGroups = useMemo<CommandGroup[]>(() => {
+    const groups: CommandGroup[] = []
+    const push = (label: string, entries: PaletteEntry[]) => {
+      if (entries.length === 0) return
+      groups.push({
+        id: groups.length === 0 ? 'suggestions' : label,
+        label,
+        commands: entries.map((item) => {
+          const Icon = item.icon
+          return {
+            id: item.id,
+            label: item.label,
+            keywords: item.keywords?.join(' '),
+            icon: Icon ? (
+              <Icon
+                className={
+                  item.iconColor
+                    ? 'size-4 shrink-0'
+                    : `size-4 shrink-0 ${item.iconToneClass ?? 'text-muted-foreground'}`
+                }
+                style={item.iconColor ? { color: item.iconColor } : undefined}
+              />
+            ) : undefined,
+          }
+        }),
+      })
+    }
+    SEARCH_GROUP_ORDER.forEach((type) => {
+      const label = t(`search.type.${type}`, { defaultValue: String(type) })
+      push(label, searchItems.filter((item) => item.group === label))
+    })
     const bucket = new Map<string, PaletteEntry[]>()
-    for (const item of [...searchItems, ...commandItems]) {
-      if (trimmed && !filterItem(item, query)) continue
+    for (const item of commandItems) {
       const group = item.group ?? t('commandPalette.ungrouped')
       const arr = bucket.get(group) ?? []
       arr.push(item)
       bucket.set(group, arr)
     }
-    return Array.from(bucket.entries()).map(([label, items]) => ({
-      value: label,
-      label,
-      items,
-    }))
-  }, [commandItems, filterItem, query, searchItems, t])
+    for (const [label, items] of bucket) push(label, items)
+    return groups
+  }, [commandItems, searchItems, t])
 
-  // Ctrl+1..9 快速选择：当前可见条目的扁平序（搜索命中 → 各分组声明序）
-  const visibleFlat = useMemo(
-    () => paletteGroups.flatMap((group) => group.items),
-    [paletteGroups]
-  )
-  const quickIndexById = useMemo(() => {
-    const map = new Map<string, number>()
-    visibleFlat.slice(0, QUICK_SELECT_SLOTS).forEach((item, index) => {
-      map.set(item.id, index)
-    })
-    return map
-  }, [visibleFlat])
-  const quickShortcutFor = useCallback(
-    (itemId: string): string | undefined => {
-      const index = quickIndexById.get(itemId)
-      return index === undefined
-        ? undefined
-        : formatComboForDisplay(`mod+${index + 1}`).join(" ")
-    },
-    [quickIndexById]
-  )
+  // 服务端命中的标题未必包含查询词（服务端已筛过）——aui 本地过滤期恒放行
+  const bypassFilter = useCallback((cmd: { id: string }) => cmd.id.startsWith('search-hit-'), [])
 
-  // 键盘 Enter 选中：base-ui autocomplete 高亮项经 onItemHighlighted 记录，选择语义自持
-  const highlightedRef = useRef<PaletteEntry | null>(null)
-  const handleItemHighlighted = useCallback((value: unknown) => {
-    highlightedRef.current = (value as PaletteEntry | undefined) ?? null
-  }, [])
-
-  const handleInputKeyDown = useCallback(
-    (event: ReactKeyboardEvent<HTMLInputElement>) => {
-      // Ctrl/Cmd+1..9：快速选择可见条目
-      if ((event.ctrlKey || event.metaKey) && /^[1-9]$/.test(event.key)) {
-        const target = visibleFlat[Number(event.key) - 1]
-        if (target) {
-          event.preventDefault()
-          handleSelect(target)
-        }
-        return
-      }
-      if (event.key === "Enter") {
-        const highlighted = highlightedRef.current
-        if (highlighted) {
-          event.preventDefault()
-          handleSelect(highlighted)
-          return
-        }
-      }
-    },
-    [handleSelect, query, visibleFlat]
-  )
-
-  const hasResults = paletteGroups.length > 0
   const trimmedQuery = query.trim()
-  const triggerKeys = useMemo(() => {
-    const combo = getEffectiveCombo('command-palette') ?? 'mod+k'
-    return formatComboForDisplay(combo).join(' ')
-  }, [])
 
   const value = useMemo(
     () => ({
@@ -319,147 +273,55 @@ export function CommandPaletteProvider({
   return (
     <CommandPaletteContext.Provider value={value}>
       {children}
-      <CommandDialog
+      {/* aui Dialog 作模态壳（ESC/背板关 + 焦点圈 + 顶层渲染），面板本体 = aui CommandMenu；
+          查询词受控（fork 口）驱动服务端实体搜索，渲染过滤交给 aui 引擎 */}
+      <Dialog
         open={open}
-        onOpenChange={(nextOpen: boolean) => {
-          setOpen(nextOpen)
-          if (!nextOpen) {
-            closePalette()
-          }
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) closePalette()
         }}
+        title={t('commandPalette.title')}
+        closeButton={false}
+        width={640}
       >
-        <CommandDialogPopup aria-label={t('commandPalette.title')}>
-            <Command
-              items={paletteGroups}
-              filter={filterItem}
-              onItemHighlighted={handleItemHighlighted}
-            >
-              <div className="relative flex items-center *:first:flex-1">
-                <CommandInput
-                  onChange={(event) => handleQueryChange(event.target.value)}
-                  onKeyDown={handleInputKeyDown}
-                  placeholder={t('commandPalette.placeholder')}
-                  value={query}
-                  aria-label={t('commandPalette.title')}
-                />
-              </div>
-              <CommandPanel>
-                {/* 空态/搜索提示行绝对定位：不参与流式高度，主体高度由下方定高列表锁定（与 AI 模式等高）。
-                    base-ui AutocompleteEmpty 挂在 List 外不生效，零命中空态由本条件块自持。 */}
-                {trimmedQuery && !searchFetching && !hasResults ? (
-                  <div
-                    className="absolute inset-x-0 top-0 z-10 bg-popover py-12"
-                    data-testid="palette-zero-hits"
-                  >
-                    <div className="wrap-break-word flex flex-col items-center gap-2">
-                      <EmptySearchMedia />
-                      <p>{t('commandPalette.empty')}</p>
-                      <p>
-                        <strong className="font-medium text-foreground">{trimmedQuery}</strong>
-                      </p>
-                    </div>
-                  </div>
-                ) : null}
-                {trimmedQuery && searchFetching ? (
-                  <div
-                    className="absolute inset-x-0 top-0 z-20 bg-popover px-3 py-2 text-xs text-muted-foreground"
-                    data-testid="palette-entity-searching"
-                  >
-                    {t('commandPalette.searching', '搜索中…')}
-                  </div>
-                ) : null}
-                {!trimmedQuery && !searchFetching && searchItems.length === 0 ? (
-                  // 空态提示：说明面板除命令外还支持搜工单/项目（带词无命中由上方 Empty 块接管）
-                  <div
-                    className="absolute inset-x-0 top-0 z-10 bg-popover px-3 py-2 text-xs text-muted-foreground"
-                    data-testid="palette-entity-search-hint"
-                  >
-                    {t('commandPalette.searchHint', '输入以搜索工单/项目')}
-                  </div>
-                ) : null}
-                {/* base-ui ScrollArea 坑：max-h 挂根无效（viewport h-full 在 auto 高度父级失效不可滚），约束须任意变体打 viewport；主体 h-80 定高保证双模切换总高恒定 */}
-                <CommandList scrollAreaClassName="[&_[data-slot=scroll-area-viewport]]:h-80">
-                  {(group: PaletteGroup) => (
-                    <CommandGroup items={group.items} key={group.value}>
-                      <CommandGroupLabel>{group.label}</CommandGroupLabel>
-                      <CommandCollection>
-                        {(item: PaletteEntry) => {
-                          const Icon = item.icon
-                          const quickShortcut = quickShortcutFor(item.id)
-                          return (
-                            <CommandItem
-                              key={item.id}
-                              onClick={() => handleSelect(item)}
-                              value={item}
-                            >
-                              {Icon ? (
-                                <Icon
-                                  className={
-                                    item.iconColor
-                                      ? "size-4 shrink-0"
-                                      : `size-4 shrink-0 ${item.iconToneClass ?? "text-muted-foreground"}`
-                                  }
-                                  style={
-                                    item.iconColor ? { color: item.iconColor } : undefined
-                                  }
-                                />
-                              ) : null}
-                              <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                              {item.shortcut || quickShortcut ? (
-                                <CommandShortcut>{item.shortcut ?? quickShortcut}</CommandShortcut>
-                              ) : null}
-                            </CommandItem>
-                          )
-                        }}
-                      </CommandCollection>
-                    </CommandGroup>
-                  )}
-                </CommandList>
-              </CommandPanel>
-              <CommandFooter>
-                {hasResults ? (
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1">
-                        <Kbd>
-                          <ArrowUpIcon />
-                        </Kbd>
-                        <Kbd>
-                          <ArrowDownIcon />
-                        </Kbd>
-                      </span>
-                      <span>{t('commandPalette.hintNavigate')}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Kbd>
-                        <CornerDownLeftIcon />
-                      </Kbd>
-                      <span>{t('commandPalette.hintSelect')}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Kbd>ESC</Kbd>
-                      <span>{t('commandPalette.hintClose')}</span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1.5">
-                    <Kbd>ESC</Kbd>
-                    <span>{t('commandPalette.hintClose')}</span>
-                  </div>
-                )}
-                <div className="flex items-center gap-1.5">
-                  {/* 组合键拆分展示：triggerKeys 为空格分隔的键位串（如 "⌘ K" / "Ctrl K"）；
-                      aui 无 KbdGroup，用行内 flex 容器等价拼接 */}
-                  <span className="inline-flex items-center gap-1">
-                    {triggerKeys.split(" ").map((part) => (
-                      <Kbd key={part}>{part}</Kbd>
-                    ))}
-                  </span>
-                </div>
-              </CommandFooter>
-            </Command>
-        </CommandDialogPopup>
-      </CommandDialog>
+        {trimmedQuery && searchFetching ? (
+          <div
+            className="px-3 py-2 text-xs text-muted-foreground"
+            data-testid="palette-entity-searching"
+          >
+            {t('commandPalette.searching', '搜索中…')}
+          </div>
+        ) : null}
+        {!trimmedQuery && !searchFetching && searchItems.length === 0 ? (
+          // 空态提示：说明面板除命令外还支持搜工单/项目（带词无命中由下方 Empty 块接管）
+          <div
+            className="px-3 py-2 text-xs text-muted-foreground"
+            data-testid="palette-entity-search-hint"
+          >
+            {t('commandPalette.searchHint', '输入以搜索工单/项目')}
+          </div>
+        ) : null}
+        {trimmedQuery && !searchFetching && !hasResults ? (
+          <div className="flex flex-col items-center gap-2 py-12" data-testid="palette-zero-hits">
+            <EmptySearchMedia />
+            <p>{t('commandPalette.empty')}</p>
+            <p>
+              <strong className="font-medium">{trimmedQuery}</strong>
+            </p>
+          </div>
+        ) : null}
+        <CommandMenu
+          groups={paletteGroups}
+          placeholder={t('commandPalette.placeholder')}
+          query={query}
+          onQueryChange={handleQueryChange}
+          assistantFallback={false}
+          bypassFilter={bypassFilter}
+          onRun={handleRun}
+          onClose={closePalette}
+          autoFocus
+        />
+      </Dialog>
     </CommandPaletteContext.Provider>
   )
 }

@@ -8,11 +8,7 @@ import NiceAvatar, { genConfig } from "react-nice-avatar"
 import { cn } from "@/lib/utils"
 import { Button } from '@/components/aui/button'
 import { TextField } from '@/components/aui/text-field'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Popover } from '@/components/aui/popover'
 
 /*
  * Avatar Picker Field —— 照 coss DatePicker 组合范式升级的弹层头像选择组合件
@@ -117,29 +113,30 @@ function AvatarPickerField({
 
   return (
     <div data-slot="avatar-picker-field" className={cn("flex items-center gap-2", className)}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          render={
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={disabled}
-              title={selectedLabel ?? (value || "选择头像")}
-              data-slot="avatar-picker-trigger"
-              className={cn(
-                "size-10 shrink-0 overflow-hidden rounded-full p-0",
-                !value && "border-dashed text-muted-foreground",
-              )}
-            />
-          }
+      {/* aui Popover 挂在父元素上：trigger 与 Popover 包进同一容器（anchor 默认取父元素） */}
+      <span className="relative inline-flex" data-slot="avatar-picker-anchor">
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={disabled}
+          title={selectedLabel ?? (value || "选择头像")}
+          data-slot="avatar-picker-trigger"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className={cn(
+            "size-10 shrink-0 overflow-hidden rounded-full p-0",
+            !value && "border-dashed text-muted-foreground",
+          )}
         >
           {value ? (
             <AvatarGlyph url={value} label={selectedLabel} />
           ) : (
             <PlusIcon className="size-4" />
           )}
-        </PopoverTrigger>
-        <PopoverContent align="start" sideOffset={4} className="w-64 gap-2 p-3">
+        </Button>
+        <Popover open={open} onClose={() => setOpen(false)} align="start" width={256}>
+          <div className="flex flex-col gap-2 p-3">
           <div className="grid grid-cols-6 gap-1.5">
             {options.map((avatar) => {
               const selected = value === avatar.url
@@ -211,8 +208,9 @@ function AvatarPickerField({
               </span>
             ) : null}
           </div>
-        </PopoverContent>
-      </Popover>
+          </div>
+        </Popover>
+      </span>
       {value && !isBuiltIn ? (
         <span className="truncate font-mono text-xs text-muted-foreground" title={value}>
           {value}

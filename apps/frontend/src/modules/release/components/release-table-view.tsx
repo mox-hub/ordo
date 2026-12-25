@@ -7,7 +7,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type ColumnDef } from '@tanstack/react-table';
-import { DataTable } from '@/components/ui/data-table';
+import { DataTable } from '@/components/aui/o-data-table';
 import { ListChip, ListDate } from '@/shared/components/data-list';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
 import { ReleaseChannelChip, ReleasePlatformBadges } from './release-platform-badges';

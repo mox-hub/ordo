@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowUpIcon, SmileIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '@/components/aui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover } from '@/components/aui/popover';
 import { MemberAvatar } from '@/shared/components/property-panel';
 import { MarkdownEditor } from '@/shared/components/markdown-editor';
 import { EmojiPicker } from '@/shared/components/emoji-picker/emoji-picker';
@@ -92,22 +92,28 @@ export function CommentInput({
           }}
           actions={
             <>
-              <Popover open={emojiOpen} onOpenChange={setEmojiOpen}>
-                <PopoverTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={<HugeiconsIcon icon={SmileIcon} size={16} />}
-                      aria-label={t('activity.comment.emoji')}
-                      title={t('activity.comment.emoji')}
-                    />
-                  }
+              {/* aui Popover 挂在父元素上：trigger 与 Popover 包进同一 inline 容器 */}
+              <span className="relative inline-flex">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<HugeiconsIcon icon={SmileIcon} size={16} />}
+                  aria-label={t('activity.comment.emoji')}
+                  title={t('activity.comment.emoji')}
+                  aria-haspopup="dialog"
+                  aria-expanded={emojiOpen}
+                  onClick={() => setEmojiOpen((o) => !o)}
                 />
-                <PopoverContent align="end" side="top" className="w-75 p-0">
+                <Popover
+                  open={emojiOpen}
+                  onClose={() => setEmojiOpen(false)}
+                  align="end"
+                  side="top"
+                  width={300}
+                >
                   <EmojiPicker onSelect={insertEmoji} />
-                </PopoverContent>
-              </Popover>
+                </Popover>
+              </span>
               <Button
                 size="sm"
                 icon={<HugeiconsIcon icon={ArrowUpIcon} size={16} />}

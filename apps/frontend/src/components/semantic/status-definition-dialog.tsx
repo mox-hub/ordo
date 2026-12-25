@@ -13,12 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { RawButton } from '@/components/raw/raw-button';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
@@ -179,15 +174,36 @@ export function StatusDefinitionDialog({
   const PreviewIcon = STATUS_ICONS[previewKey];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {editing ? t('settings.editStatus') : t('settings.addStatus')}
-          </DialogTitle>
-          <DialogDescription>{t('settings.statusFormDesc')}</DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-4">
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      width={448}
+      title={editing ? t('settings.editStatus') : t('settings.addStatus')}
+      description={t('settings.statusFormDesc')}
+      footer={
+        <>
+          {editing && onDelete ? (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={deleting}
+              className="mr-auto"
+              onClick={() => void onDelete(editing)}
+            >
+              <Trash2 />
+              {t('common.delete')}
+            </Button>
+          ) : null}
+          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+            {t('common.cancel')}
+          </Button>
+          <Button type="button" onClick={() => void submit()} disabled={saving || !draft.name.trim()}>
+            {t('common.save')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
           <div className="space-y-1.5">
             <div className="text-xs text-content-text-secondary">
               {t('settings.statusName')} *
@@ -327,28 +343,7 @@ export function StatusDefinitionDialog({
           <p className="font-mono text-3xs text-content-text-muted">
             {t('settings.statusKeyDisplay', { key: effectiveKey })}
           </p>
-        </div>
-        <DialogFooter>
-          {editing && onDelete ? (
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={deleting}
-              className="mr-auto"
-              onClick={() => void onDelete(editing)}
-            >
-              <Trash2 />
-              {t('common.delete')}
-            </Button>
-          ) : null}
-          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-            {t('common.cancel')}
-          </Button>
-          <Button type="button" onClick={() => void submit()} disabled={saving || !draft.name.trim()}>
-            {t('common.save')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+      </div>
     </Dialog>
   );
 }

@@ -67,7 +67,7 @@ describe('ExecutionTableView（CAP-A-29 扩展切片）', () => {
         runs={runs}
         onRunClick={vi.fn()}
         onRowContextMenu={(run) => [
-          { id: 'cancel', label: '取消执行', destructive: true, onClick: () => onCancel(run.id) },
+          { label: '取消执行', danger: true, onSelect: () => onCancel(run.id) },
         ]}
       />,
     );

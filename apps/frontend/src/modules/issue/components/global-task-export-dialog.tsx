@@ -3,12 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Download } from 'lucide-react';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Task } from '../api/issue-api';
@@ -128,24 +123,38 @@ export function GlobalTaskExportDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onOpenChange(false)}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Download size={16} className="text-accent-blue" />
-            {t('task.export.globalTitle', '导出任务')}
-          </DialogTitle>
-          <DialogDescription>
-            {scopeNote ??
-              t(
-                'task.export.scopeNote',
-                '导出范围：当前筛选结果（{{count}} 条）——与列表当前的搜索、筛选和排序一致，而非全部工单。',
-                { count: tasks.length },
-              )}
-          </DialogDescription>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => !nextOpen && onOpenChange(false)}
+      width={448}
+      title={
+        <span className="flex items-center gap-2">
+          <Download size={16} className="text-accent-blue" />
+          {t('task.export.globalTitle', '导出任务')}
+        </span>
+      }
+      description={
+        <>
+          {scopeNote ??
+            t(
+              'task.export.scopeNote',
+              '导出范围：当前筛选结果（{{count}} 条）——与列表当前的搜索、筛选和排序一致，而非全部工单。',
+              { count: tasks.length },
+            )}
           {pageNote ? <p className="text-xs text-muted-foreground">{pageNote}</p> : null}
-        </DialogHeader>
-
+        </>
+      }
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            {t('common.cancel', '取消')}
+          </Button>
+          <Button onClick={handleExport} disabled={tasks.length === 0}>
+            {t('task.export.confirm', '导出 {{count}} 条', { count: tasks.length })}
+          </Button>
+        </>
+      }
+    >
         <fieldset className="space-y-3">
           <legend className="sr-only">{t('task.export.formatLegend', '导出格式')}</legend>
           <RadioGroup value={format} onValueChange={(v) => setFormat(v as ExportFormat)}>
@@ -159,16 +168,6 @@ export function GlobalTaskExportDialog({
             </label>
           </RadioGroup>
         </fieldset>
-
-        <DialogFooter>
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            {t('common.cancel', '取消')}
-          </Button>
-          <Button onClick={handleExport} disabled={tasks.length === 0}>
-            {t('task.export.confirm', '导出 {{count}} 条', { count: tasks.length })}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
     </Dialog>
   );
 }

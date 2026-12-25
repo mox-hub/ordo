@@ -22,7 +22,7 @@ import { TextField } from '@/components/aui/text-field';
 import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import { Select } from '@/components/aui/select';
 import { TextArea } from '@/components/aui/text-area';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog } from '@/components/aui/dialog';
 import { ScrollArea } from '@/components/aui/scroll-area';
 import type { ProjectType, ProjectVisibility } from '../api/project-api';
 import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame';
@@ -318,11 +318,28 @@ export function ProjectSettingsPage() {
                 </Card>
 
                 {/* 项目主档编辑弹窗（F3.6/J14：分组设置表单迁 Dialog，页面转只读+编辑入口） */}
-                <Dialog open={projectEditOpen} onOpenChange={setProjectEditOpen}>
-                  <DialogContent className="sm:max-w-lg">
-                    <DialogHeader>
-                      <DialogTitle>{t('projectSettings.info.title')}</DialogTitle>
-                    </DialogHeader>
+                <Dialog
+                  open={projectEditOpen}
+                  onOpenChange={setProjectEditOpen}
+                  width={512}
+                  title={t('projectSettings.info.title')}
+                  footer={
+                    <>
+                      <Button variant="ghost" onClick={() => setProjectEditOpen(false)}>
+                        {t('common.cancel')}
+                      </Button>
+                      <Button
+                        onClick={handleSaveProject}
+                        disabled={isSaving}
+                        data-ai-component="project.project-settings.general.save"
+                        data-ai-action="project.project-settings.general.save.click"
+                        data-ai-role="submit"
+                      >
+                        {isSaving ? 'Saving...' : 'Save Changes'}
+                      </Button>
+                    </>
+                  }
+                >
                     <Form {...projectForm}>
                       <div className="space-y-1">
                         <FormField
@@ -420,21 +437,6 @@ export function ProjectSettingsPage() {
                         </div>
                       </div>
                     </Form>
-                    <DialogFooter>
-                      <Button variant="ghost" onClick={() => setProjectEditOpen(false)}>
-                        {t('common.cancel')}
-                      </Button>
-                      <Button
-                        onClick={handleSaveProject}
-                        disabled={isSaving}
-                        data-ai-component="project.project-settings.general.save"
-                        data-ai-action="project.project-settings.general.save.click"
-                        data-ai-role="submit"
-                      >
-                        {isSaving ? 'Saving...' : 'Save Changes'}
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
                 </Dialog>
 
                 <Card>
@@ -522,11 +524,28 @@ export function ProjectSettingsPage() {
                 </Card>
 
                 {/* git/terminal 配置编辑弹窗（F3.6/J14：分组设置表单迁 Dialog） */}
-                <Dialog open={configEditOpen} onOpenChange={setConfigEditOpen}>
-                  <DialogContent className="sm:max-w-lg max-h-dialog-scroll overflow-y-auto">
-                    <DialogHeader>
-                      <DialogTitle>{t('projectSettings.gitConfig.title')}</DialogTitle>
-                    </DialogHeader>
+                <Dialog
+                  open={configEditOpen}
+                  onOpenChange={setConfigEditOpen}
+                  width={512}
+                  title={t('projectSettings.gitConfig.title')}
+                  footer={
+                    <>
+                      <Button variant="ghost" onClick={() => setConfigEditOpen(false)}>
+                        {t('common.cancel')}
+                      </Button>
+                      <Button
+                        onClick={handleSaveConfig}
+                        disabled={isSaving}
+                        data-ai-component="project.project-settings.git.save"
+                        data-ai-action="project.project-settings.git.save.click"
+                        data-ai-role="submit"
+                      >
+                        {isSaving ? t('projectSettings.saving') : t('projectSettings.save')}
+                      </Button>
+                    </>
+                  }
+                >
                     <Form {...configForm}>
                       <div className="space-y-1">
                         <FormField
@@ -652,21 +671,6 @@ export function ProjectSettingsPage() {
                         />
                       </div>
                     </Form>
-                    <DialogFooter>
-                      <Button variant="ghost" onClick={() => setConfigEditOpen(false)}>
-                        {t('common.cancel')}
-                      </Button>
-                      <Button
-                        onClick={handleSaveConfig}
-                        disabled={isSaving}
-                        data-ai-component="project.project-settings.git.save"
-                        data-ai-action="project.project-settings.git.save.click"
-                        data-ai-role="submit"
-                      >
-                        {isSaving ? t('projectSettings.saving') : t('projectSettings.save')}
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
                 </Dialog>
               </div>
             )}

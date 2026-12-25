@@ -46,6 +46,24 @@ class ResizeObserverStub implements ResizeObserver {
 }
 globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver;
 
+// jsdom 无 HTMLDialogElement.showModal/show（批 4 起 aui Dialog 挂载即崩）：
+// 以 open 属性近似（模态层级/焦点圈在 jsdom 无意义，只保证「打开」语义与关闭可见性断言）
+if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.show = function show(this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  // jsdom 的 close() 只在原生实现存在时才移除 open——补齐一致性
+  const nativeClose = HTMLDialogElement.prototype.close;
+  if (!nativeClose) {
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  }
+}
+
 // Setup MSW server
 const server = setupServer(...allHandlers);
 

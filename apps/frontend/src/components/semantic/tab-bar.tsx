@@ -30,7 +30,7 @@ import { useTabs, type Tab } from '@/shared/tabs/tabs-context';
 // 与三个模块 API，为拿一个常量把整链拖进首屏是启动提速批清掉的回退点
 import { OPEN_COMMAND_PALETTE_EVENT } from '@/shared/command-palette/open-command-palette-event';
 import { RoutePreviewTrigger } from '@/shared/route-preview/route-preview-trigger';
-import { ContextMenu, createMenuItems } from '@/components/ui/context-menu';
+import { ContextMenu, type ContextMenuItem } from '@/components/aui/context-menu';
 import { Button } from '@/components/aui/button';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -202,38 +202,38 @@ function TabItem({
   const translatedTitle = tab.titleKey ? t(tab.titleKey) : tab.title;
   const fullTitle = translatedTitle;
 
-  // 右键菜单项（针对当前标签页动态生成）
-  const menuItems = createMenuItems([
+  // 右键菜单项（针对当前标签页动态生成；aui ContextMenuItem：separatorAfter→divider、destructive→danger、onClick→onSelect）
+  const menuItems: ContextMenuItem[] = [
     {
       label: tab.pinned ? t('tabs.unpin') : t('tabs.pin'),
       icon: tab.pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />,
-      onClick: onTogglePin,
-      separatorAfter: true,
+      onSelect: onTogglePin,
+      divider: true,
     },
     {
       label: t('tabs.close'),
       icon: <X className="h-4 w-4" />,
       disabled: !tab.closable || !!tab.pinned,
-      onClick: onClose,
+      onSelect: onClose,
     },
     {
       label: t('tabs.closeOthers'),
       icon: <XCircle className="h-4 w-4" />,
-      onClick: onCloseOthers,
+      onSelect: onCloseOthers,
     },
     {
       label: t('tabs.closeRight'),
       icon: <PanelRightClose className="h-4 w-4" />,
       disabled: !canCloseRight,
-      onClick: onCloseRight,
+      onSelect: onCloseRight,
     },
     {
       label: t('tabs.closeAll'),
       icon: <Ban className="h-4 w-4" />,
-      destructive: true,
-      onClick: onCloseAll,
+      danger: true,
+      onSelect: onCloseAll,
     },
-  ]);
+  ];
 
   return (
     <ContextMenu items={menuItems}>

@@ -9,14 +9,10 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronsUpDown, Settings2 } from 'lucide-react';
+import { ChevronsUpDown, Settings2 } from 'lucide-react';
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+} from '@/components/aui/dropdown-menu';
 import { IssueTypePill } from '@/shared/components/issue-type-pill';
 import { issueTypeIcon } from '@/shared/components/issue-type-icon';
 import { useIssueTypes, useIssueTypeOf } from '../hooks/use-issue-types';
@@ -62,40 +58,37 @@ export function IssueTypeSwitcher({
   };
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        title={t('taskDetail.switchType')}
-        className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
-      >
-        <IssueTypePill meta={current} />
-        <ChevronsUpDown className="size-3 text-muted-foreground" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-auto min-w-44">
-        {selectable.map((ty) => {
+    <DropdownMenu
+      align="start"
+      items={[
+        ...selectable.map((ty) => {
           const Icon = issueTypeIcon(ty.icon);
           const selected = ty.id === current?.id;
-          // Base UI Menu.Item 只有 onClick（Radix 的 onSelect 在此不触发）
-          return (
-            <DropdownMenuItem
-              key={ty.id}
-              className="gap-2"
-              onClick={() => void switchType(ty.id)}
-            >
-              <Icon className="size-3.5 shrink-0" style={{ color: ty.color }} />
-              <span className="flex-1">{ty.name}</span>
-              {selected ? <Check className="size-3.5 text-accent-green" /> : null}
-            </DropdownMenuItem>
-          );
-        })}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="gap-2 text-muted-foreground"
-          onSelect={() => navigate('/app/settings/issue-types')}
+          return {
+            label: ty.name,
+            icon: <Icon className="size-3.5 shrink-0" style={{ color: ty.color }} />,
+            checked: selected || undefined,
+            onSelect: () => void switchType(ty.id),
+          };
+        }),
+        {
+          label: t('taskDetail.manageTypes'),
+          icon: <Settings2 className="size-3.5 shrink-0" />,
+          divider: true,
+          onSelect: () => navigate('/app/settings/issue-types'),
+        },
+      ]}
+      trigger={({ triggerProps }) => (
+        <button
+          type="button"
+          {...triggerProps}
+          title={t('taskDetail.switchType')}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
         >
-          <Settings2 className="size-3.5 shrink-0" />
-          {t('taskDetail.manageTypes')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <IssueTypePill meta={current} />
+          <ChevronsUpDown className="size-3 text-muted-foreground" />
+        </button>
+      )}
+    />
   );
 }

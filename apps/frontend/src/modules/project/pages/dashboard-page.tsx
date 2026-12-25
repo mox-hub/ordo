@@ -20,7 +20,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/aui/badge';
 import { Progress } from '@/components/aui/o-progress';
 import { Button } from '@/components/aui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog } from '@/components/aui/dialog';
 import { AsyncState } from '@/components/semantic/async-state';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { Skeleton } from '@/components/aui/skeleton';
@@ -51,37 +51,39 @@ const RISK_SEVERITY_TONE: Record<DashboardRiskSeverity, 'danger' | 'warning' | '
 function TeamDialog({ data, open, onClose }: { data: DashboardOverview['team']; open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-xl max-h-dialog-scroll overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Users className="size-4" />
-            {t('dashboard.dialog.team')}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 py-2">
-          <div className="grid grid-cols-3 gap-3">
-            <StatTile label={t('dashboard.team.total')} value={data.totalMembers} />
-            <StatTile label={t('dashboard.team.activeTasks')} value={data.activeTasks} />
-            <StatTile label={t('dashboard.team.avgLoad')} value={`${data.avgLoadPct}%`} />
-          </div>
-          <div className="space-y-3">
-            <p className="text-xs font-medium text-muted-foreground">{t('dashboard.team.activity')}</p>
-            {data.members.map((member) => (
-              <div key={member.id} className="flex items-center gap-3 p-3 border border-border rounded-lg">
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{member.name}</p>
-                  <p className="text-xs text-muted-foreground">{member.role}</p>
-                </div>
-                <div className="text-right shrink-0">
-                  <p className="text-xs font-medium">{member.activeTasks} {t('dashboard.team.active')}</p>
-                  <p className="text-xs text-muted-foreground">{member.completedThisWeek} {t('dashboard.team.done')}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+    <Dialog
+      open={open}
+      onOpenChange={onClose}
+      width={576}
+      title={
+        <span className="flex items-center gap-2">
+          <Users className="size-4" />
+          {t('dashboard.dialog.team')}
+        </span>
+      }
+    >
+      <div className="space-y-4">
+        <div className="grid grid-cols-3 gap-3">
+          <StatTile label={t('dashboard.team.total')} value={data.totalMembers} />
+          <StatTile label={t('dashboard.team.activeTasks')} value={data.activeTasks} />
+          <StatTile label={t('dashboard.team.avgLoad')} value={`${data.avgLoadPct}%`} />
         </div>
-      </DialogContent>
+        <div className="space-y-3">
+          <p className="text-xs font-medium text-muted-foreground">{t('dashboard.team.activity')}</p>
+          {data.members.map((member) => (
+            <div key={member.id} className="flex items-center gap-3 p-3 border border-border rounded-lg">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">{member.name}</p>
+                <p className="text-xs text-muted-foreground">{member.role}</p>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="text-xs font-medium">{member.activeTasks} {t('dashboard.team.active')}</p>
+                <p className="text-xs text-muted-foreground">{member.completedThisWeek} {t('dashboard.team.done')}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </Dialog>
   );
 }
@@ -89,20 +91,22 @@ function TeamDialog({ data, open, onClose }: { data: DashboardOverview['team']; 
 function BugsDialog({ data, open, onClose }: { data: DashboardOverview['delivery']; open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-xl max-h-dialog-scroll overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Bug className="size-4" />
-            {t('dashboard.dialog.bugs')}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="grid grid-cols-3 gap-3 py-2">
-          <StatTile label={t('dashboard.bugs.critical')} value={<span className="text-destructive">{data.criticalBugs}</span>} />
-          <StatTile label={t('dashboard.bugs.open')} value={<span className="text-accent-blue">{data.openBugs}</span>} />
-          <StatTile label={t('dashboard.bugs.resolved')} value={<span className="text-accent-green">{data.resolvedBugs}</span>} />
-        </div>
-      </DialogContent>
+    <Dialog
+      open={open}
+      onOpenChange={onClose}
+      width={576}
+      title={
+        <span className="flex items-center gap-2">
+          <Bug className="size-4" />
+          {t('dashboard.dialog.bugs')}
+        </span>
+      }
+    >
+      <div className="grid grid-cols-3 gap-3">
+        <StatTile label={t('dashboard.bugs.critical')} value={<span className="text-destructive">{data.criticalBugs}</span>} />
+        <StatTile label={t('dashboard.bugs.open')} value={<span className="text-accent-blue">{data.openBugs}</span>} />
+        <StatTile label={t('dashboard.bugs.resolved')} value={<span className="text-accent-green">{data.resolvedBugs}</span>} />
+      </div>
     </Dialog>
   );
 }
@@ -110,30 +114,32 @@ function BugsDialog({ data, open, onClose }: { data: DashboardOverview['delivery
 function TasksDialog({ data, open, onClose }: { data: DashboardOverview['delivery']; open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-xl max-h-dialog-scroll overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <CheckSquare className="size-4" />
-            {t('dashboard.dialog.tasks')}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 py-2">
-          <div className="grid grid-cols-2 gap-3">
-            <StatTile label={t('dashboard.tasks.active')} value={data.activeTasks} />
-            <StatTile label={t('dashboard.tasks.total')} value={data.totalTasks} />
-          </div>
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">{t('dashboard.tasks.byPriority')}</p>
-            {data.byPriority.map((item) => (
-              <div key={item.priority} className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground capitalize">{item.priority}</span>
-                <Badge tone="neutral">{item.count}</Badge>
-              </div>
-            ))}
-          </div>
+    <Dialog
+      open={open}
+      onOpenChange={onClose}
+      width={576}
+      title={
+        <span className="flex items-center gap-2">
+          <CheckSquare className="size-4" />
+          {t('dashboard.dialog.tasks')}
+        </span>
+      }
+    >
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          <StatTile label={t('dashboard.tasks.active')} value={data.activeTasks} />
+          <StatTile label={t('dashboard.tasks.total')} value={data.totalTasks} />
         </div>
-      </DialogContent>
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-muted-foreground">{t('dashboard.tasks.byPriority')}</p>
+          {data.byPriority.map((item) => (
+            <div key={item.priority} className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground capitalize">{item.priority}</span>
+              <Badge tone="neutral">{item.count}</Badge>
+            </div>
+          ))}
+        </div>
+      </div>
     </Dialog>
   );
 }
@@ -141,44 +147,46 @@ function TasksDialog({ data, open, onClose }: { data: DashboardOverview['deliver
 function RisksDialog({ data, open, onClose }: { data: DashboardOverview['risks']; open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-xl max-h-dialog-scroll overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="size-4" />
-            {t('dashboard.dialog.risks')}
-          </DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4 py-2">
-          <div className="space-y-3">
-            {data.items.map((risk) => (
-              <div key={risk.id} className="p-3 rounded-lg border border-border bg-muted/30">
-                <div className="flex items-start justify-between mb-2">
-                  <p className="text-sm font-medium flex-1">{risk.title}</p>
-                  <StatusPill tone={RISK_SEVERITY_TONE[risk.severity]} className="ml-2 capitalize">{risk.severity}</StatusPill>
+    <Dialog
+      open={open}
+      onOpenChange={onClose}
+      width={576}
+      title={
+        <span className="flex items-center gap-2">
+          <AlertTriangle className="size-4" />
+          {t('dashboard.dialog.risks')}
+        </span>
+      }
+    >
+      <div className="space-y-4">
+        <div className="space-y-3">
+          {data.items.map((risk) => (
+            <div key={risk.id} className="p-3 rounded-lg border border-border bg-muted/30">
+              <div className="flex items-start justify-between mb-2">
+                <p className="text-sm font-medium flex-1">{risk.title}</p>
+                <StatusPill tone={RISK_SEVERITY_TONE[risk.severity]} className="ml-2 capitalize">{risk.severity}</StatusPill>
+              </div>
+              <div className="space-y-1.5 text-xs">
+                <div className="flex items-start gap-1.5">
+                  <AlertTriangle className="size-3 shrink-0 mt-0.5 opacity-70" />
+                  <p><span className="font-medium">{t('dashboard.risks.impact')}</span> {risk.impact}</p>
                 </div>
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex items-start gap-1.5">
-                    <AlertTriangle className="size-3 shrink-0 mt-0.5 opacity-70" />
-                    <p><span className="font-medium">{t('dashboard.risks.impact')}</span> {risk.impact}</p>
-                  </div>
-                  <div className="flex items-start gap-1.5">
-                    <Shield className="size-3 shrink-0 mt-0.5 opacity-70" />
-                    <p><span className="font-medium">{t('dashboard.risks.mitigation')}</span> {risk.mitigation}</p>
-                  </div>
+                <div className="flex items-start gap-1.5">
+                  <Shield className="size-3 shrink-0 mt-0.5 opacity-70" />
+                  <p><span className="font-medium">{t('dashboard.risks.mitigation')}</span> {risk.mitigation}</p>
                 </div>
               </div>
-            ))}
-          </div>
-          <div className="bg-muted/50 rounded-lg p-3">
-            <p className="text-xs font-medium mb-1.5">{t('dashboard.risks.status')}</p>
-            <Progress value={data.mitigationRatePct} className="h-2 mb-2" />
-            <p className="text-xs text-muted-foreground">
-              {t('dashboard.risks.statusDesc', { rate: data.mitigationRatePct })}
-            </p>
-          </div>
+            </div>
+          ))}
         </div>
-      </DialogContent>
+        <div className="bg-muted/50 rounded-lg p-3">
+          <p className="text-xs font-medium mb-1.5">{t('dashboard.risks.status')}</p>
+          <Progress value={data.mitigationRatePct} className="h-2 mb-2" />
+          <p className="text-xs text-muted-foreground">
+            {t('dashboard.risks.statusDesc', { rate: data.mitigationRatePct })}
+          </p>
+        </div>
+      </div>
     </Dialog>
   );
 }

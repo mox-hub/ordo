@@ -36,23 +36,14 @@ import { useForm, useWatch, type UseFormReturn } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
 import {
   Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { PropsCard, SubTaskCard } from '@/shared/components/property-panel';
 import { Switch } from '@/components/aui/switch';
 import { Alert, AlertDescription } from '@/components/aui/o-alert';
 import {
   AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+} from '@/components/aui/dialog';
 import { useProjectList } from '@/modules/project/hooks/use-project-list';
 import { useCreateProject } from '@/modules/project/hooks/use-project-mutations';
 import { useCreateTask } from '@/modules/issue/hooks/use-project-tasks';
@@ -331,36 +322,22 @@ export function UnifiedCreateDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, activeType, createMore]);
 
-  // ── Sizing classes: 普通态 720px，放大态适度 1040px × 760px（§20.9 窗口二态制）
-  const dialogSizeClass = maximized
-    ? 'w-[min(96vw,1040px)] h-[min(84vh,760px)]'
-    : 'w-[min(96vw,720px)]';
-
   // ── Render ─────────────────────────────────────────────
 
   return (
+    <>
     <Dialog
       open={open}
       onOpenChange={(o) => {
-        // base-ui 自身 Esc/遮罩关闭也走脏检查守卫
+        // aui 受控浮层：Esc/背板关闭也走脏检查守卫——requestClose 拒绝时 open 不变，壳保持展开
         if (!o) requestClose();
       }}
+      // 普通态 720px，放大态适度 1040px（§20.9 窗口二态制；aui 无 full 形态用 width 近似）
+      width={maximized ? 1040 : 720}
+      closeButton={false}
+      title={t(`unifiedCreate.title.${activeType}`)}
+      description={t(`unifiedCreate.descHint.${activeType}`)}
     >
-      <DialogContent
-        className={cn(
-          'overflow-hidden p-0 gap-0 border border-border/70 bg-card/95 backdrop-blur-xl shadow-xs transition-all duration-slow',
-          dialogSizeClass,
-        )}
-        keepDefaultWidth={false}
-        showCloseButton={false}
-        style={maximized ? undefined : { maxHeight: 'calc(100vh - 48px)' }}
-      >
-        <DialogTitle className="sr-only">
-          {t(`unifiedCreate.title.${activeType}`)}
-        </DialogTitle>
-        <DialogDescription className="sr-only">
-          {t(`unifiedCreate.descHint.${activeType}`)}
-        </DialogDescription>
 
         {/* ──────────── Header ──────────── */}
         <div className="flex items-center justify-between px-4 h-11 shrink-0 border-b border-border/50 bg-muted/20">
@@ -523,29 +500,24 @@ export function UnifiedCreateDialog({
             </Button>
           </div>
         </div>
-      </DialogContent>
-
-      {/* 脏表单退出确认（批4：防 Esc/遮罩误触丢草稿；§20.1 浮层串行——AlertDialog 同层叠加） */}
-      <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
-        <AlertDialogContent>
-          <AlertDialogTitle>{t('unifiedCreate.discard.title')}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t('unifiedCreate.discard.desc')}
-          </AlertDialogDescription>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('unifiedCreate.discard.keep')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                setConfirmDiscard(false);
-                handleClose();
-              }}
-            >
-              {t('unifiedCreate.discard.discard')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </Dialog>
+
+    {/* 脏表单退出确认（批4：防 Esc/遮罩误触丢草稿；aui 原生 <dialog> 顶层天然串行叠加） */}
+    <AlertDialog
+      open={confirmDiscard}
+      onOpenChange={setConfirmDiscard}
+      title={t('unifiedCreate.discard.title')}
+      description={t('unifiedCreate.discard.desc')}
+      confirmLabel={t('unifiedCreate.discard.discard')}
+      cancelLabel={t('unifiedCreate.discard.keep')}
+      danger
+      onConfirm={() => {
+        setConfirmDiscard(false);
+        handleClose();
+      }}
+      onCancel={() => setConfirmDiscard(false)}
+    />
+    </>
   );
 }
 

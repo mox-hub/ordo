@@ -4,12 +4,7 @@ import { z } from 'zod';
 
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
@@ -131,14 +126,15 @@ export function InviteCreateDialog({
           if (!next) setCreated(null);
           onOpenChange(next);
         }}
+        width={448}
+        title={t('admin.inviteCreated', '邀请已创建')}
+        description={t('admin.inviteLinkDesc', '复制以下链接发给成员，打开后即可注册。')}
+        footer={
+          <Button onClick={() => { setCreated(null); onOpenChange(false); }}>
+            {t('admin.done', '完成')}
+          </Button>
+        }
       >
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('admin.inviteCreated', '邀请已创建')}</DialogTitle>
-            <DialogDescription>
-              {t('admin.inviteLinkDesc', '复制以下链接发给成员，打开后即可注册。')}
-            </DialogDescription>
-          </DialogHeader>
           <div className="flex gap-2">
             <TextField readOnly value={link} inputClassName="font-mono text-xs" onFocus={(e) => e.target.select()} />
             <Button
@@ -156,12 +152,6 @@ export function InviteCreateDialog({
             })}
             {created?.email ? ` · ${created.email}` : ''}
           </p>
-          <DialogFooter>
-            <Button onClick={() => { setCreated(null); onOpenChange(false); }}>
-              {t('admin.done', '完成')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
       </Dialog>
     </>
   );

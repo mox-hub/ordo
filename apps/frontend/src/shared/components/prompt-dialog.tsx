@@ -1,13 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog } from '@/components/aui/dialog'
 import { TextField as Input } from '@/components/aui/text-field'
 import { Button } from '@/components/aui/button'
 
@@ -85,35 +78,39 @@ export function PromptProvider({ children }: { children: ReactNode }) {
   return (
     <PromptContext.Provider value={contextValue}>
       {children}
-      <Dialog open={!!pending} onOpenChange={(open) => !open && dismiss()}>
-        <DialogContent>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              submit()
-            }}
-          >
-            <DialogHeader>
-              <DialogTitle>{pending?.options.title}</DialogTitle>
-              {pending?.options.description ? (
-                <DialogDescription>{pending.options.description}</DialogDescription>
-              ) : null}
-            </DialogHeader>
-            <Input
-              ref={inputRef}
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              placeholder={pending?.options.placeholder}
-              className="my-2"
-            />
-            <DialogFooter>
-              <Button type="button" variant="secondary" onClick={dismiss}>
-                {pending?.options.cancelText ?? t("common.cancel")}
-              </Button>
-              <Button type="submit">{pending?.options.confirmText ?? t("common.confirm")}</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
+      {/* aui Dialog props 式：title/description/head 内聚，内容=表单（输入 + 页脚钮），footer=动作区 */}
+      <Dialog
+        open={!!pending}
+        onOpenChange={(open) => {
+          if (!open) dismiss()
+        }}
+        // pending 为空时 open=false 不渲染；title 为类型必填占位空串
+        title={pending?.options.title ?? ''}
+        description={pending?.options.description}
+        size="sm"
+        closeButton={false}
+        footer={
+          <>
+            <Button type="button" variant="secondary" onClick={dismiss}>
+              {pending?.options.cancelText ?? t("common.cancel")}
+            </Button>
+            <Button type="submit">{pending?.options.confirmText ?? t("common.confirm")}</Button>
+          </>
+        }
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            submit()
+          }}
+        >
+          <Input
+            ref={inputRef}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder={pending?.options.placeholder}
+          />
+        </form>
       </Dialog>
     </PromptContext.Provider>
   )

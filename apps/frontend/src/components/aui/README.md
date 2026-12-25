@@ -48,6 +48,15 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 - **data-ai-\* 协议标记通道**：aui Select 封闭 props 不透传 → 标记挂包裹 div（contract-bindings-panel、project-settings-page）；TextField 经 rest 落 input 与旧行为一致。
 - **尺寸档迁移**：旧 `h-7/h-8/h-9/h-10` 微调类 → aui `size="sm|md|lg"`（28/32/36px）；真输入样式（font-mono 等）走 `inputClassName`；布局类留 wrapper——此模式为后续批次标准做法。
 
+## 批 4 主线程裁定与登记（双代理配额中断，主线程接手收口）
+
+- **command-menu 受控查询 fork（接线适配，上游重放需保留；代理 B 完成并自登记）**：aui CommandMenu 查询词纯内部自持，命令面板需要查询词驱动 /search 实体搜索（P1-13）——新增可选 `query`/`onQueryChange` 受控形态（未传行为与上游一致）+ `assistantFallback` 开关（缺省 true；Ordo 面板传 false 关「Ask assistant」兜底行）+ `bypassFilter` 免过滤口（服务端已筛过的搜索命中标题未必含查询词，恒放行）。零视觉变化。文件头已注明。
+- **aui Dialog 语义差异⚠（迁移铁律）**：aui Dialog 是**常驻渲染**的原生 `<dialog>`（旧 base-ui 复合件仅 open 时挂 children）——消费组件内部必须自守卫空数据（iteration-detail-dialog `iteration.name` 崩溃实证修复）；无显式 role 属性（隐式 dialog 角色），测试选择器用 `dialog[open]` / `.ui-dlgc__panel`。
+- **jsdom showModal polyfill**：`src/test/setup.ts` 补 `HTMLDialogElement.showModal/show/close`（open 属性近似；模态层级/焦点圈在 jsdom 无意义）——批 4 起 12 个弹窗测试文件依赖。
+- **o-data-table 升 v2**（D6 功能零损失收口）：选择列+悬浮胶囊（selectionActions）、受控/内部排序、manualPagination 服务端分页、maxHeight、行右键菜单（aui ContextMenu 区域包裹 + `items(target)` 按行分发）。
+- **行右键菜单管线**：MenuItem→ContextMenuItem 形状全库统一（id 删/onClick→onSelect/destructive→danger/separatorAfter→divider）；中心 builder `shared/context-menu/row-context-menu.tsx` 已 aui 形状，六个列表/表格文件接齐。
+- **jsdom 附加 stub 惯例**：matchMedia（批 3）、scrollIntoView、pointermove 走廊离场（批 1）、matchMedia `?.` 防护进 aui 件本体 5 处。
+
 ## o- 自建件账
 
 | 件 | 用途 | 批次 | 依据 |
@@ -55,5 +64,5 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 | o-alert | 全局提示（API 对齐原 shadcn 复合式：Alert/AlertTitle/AlertDescription；variant destructive 用色 13 处全量） | 2 已建 | affectui 无对应件；affectui clean 视觉语言 + --aui- token |
 | o-progress | 进度条（API 对齐：<Progress value className/>，默认高 6px=h-1.5；不确定态扫动 + reduced-motion 降级） | 2 已建 | affectui 无纯进度条 |
 | o-color-presets | 16 色共享色板常量（DEFAULT_SWATCHES 平移） | 3 已建 | aui ColorPicker 无缺省色板 |
-| o-radio / o-slider | 单选 / 滑杆 | 待建（批 3 实测全仓零消费——可能直接退役，收口批裁决） | affectui 无对应件 |
-| （批 5）o-data-table | TanStack 内核重皮（D6） | 待建 | 功能零损失裁决 |
+| o-data-table | TanStack 内核重皮 v2（D6）：全消费面 API（选择胶囊/排序/服务端分页/maxHeight/行右键菜单） | 4 已建 | aui data-table 是可编辑电子表格语义不适用；功能零损失裁决 |
+| o-radio / o-slider | 单选 / 滑杆 | 不建（批 3 实测全仓零消费，YAGNI；收口批复核） | affectui 无对应件 |

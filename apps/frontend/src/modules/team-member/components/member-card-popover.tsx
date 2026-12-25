@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover } from '@/components/aui/popover';
 import { MemberAvatar } from './member-avatar';
 import { TrustLevelBadge } from './trust-level-badge';
 import {
@@ -370,34 +370,39 @@ export function MemberCardPopover({
     </div>
   );
 
+  // aui Popover 纯受控：本地开合态 + 触发钮点击开启（外点/ESC/焦点离场由 aui 自管）
+  const [cardOpen, setCardOpen] = useState(false);
+
   return (
-    <Popover>
-      <PopoverTrigger>
+    <span className={className ?? 'inline-flex'}>
+      <span
+        role="button"
+        tabIndex={0}
+        aria-haspopup="dialog"
+        aria-expanded={cardOpen}
+        aria-label="Member card"
+        className="inline-flex cursor-pointer items-center"
+        onClick={() => setCardOpen(true)}
+      >
         {trigger || children || (
-          <button
-            type="button"
-            className="inline-flex items-center"
-            aria-label="Member card"
-          >
-            <MemberAvatar
-              member={
-                card
-                  ? {
-                      type: card.type,
-                      displayName: card.displayName,
-                      handle: card.handle,
-                      avatarUrl: card.avatarUrl,
-                      isOnline: card.isOnline,
-                    }
-                  : undefined
-              }
-            />
-          </button>
+          <MemberAvatar
+            member={
+              card
+                ? {
+                    type: card.type,
+                    displayName: card.displayName,
+                    handle: card.handle,
+                    avatarUrl: card.avatarUrl,
+                    isOnline: card.isOnline,
+                  }
+                : undefined
+            }
+          />
         )}
-      </PopoverTrigger>
-      <PopoverContent side={side} align={align} className="p-0">
+      </span>
+      <Popover open={cardOpen} onClose={() => setCardOpen(false)} side={side} align={align} focusOnOpen={false}>
         {content}
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </span>
   );
 }

@@ -25,7 +25,7 @@ import {
   Circle as CircleIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ContextMenu, type MenuItem } from '@/components/ui/context-menu';
+import { ContextMenu, type ContextMenuItem } from '@/components/aui/context-menu';
 import { EmptyState } from '@/shared/components/empty-state';
 import { Skeleton } from '@/components/aui/skeleton';
 import { MemberAvatar } from '@/modules/team-member/components/member-avatar';
@@ -93,7 +93,7 @@ export interface DataListProps<T extends DataListItem> {
   renderChildren?: (item: T) => T[];
   onItemClick?: (item: T) => void;
   /** 行右键菜单：返回该行要展示的菜单项（统一右键菜单入口，所有列表页复用） */
-  onItemContextMenu?: (item: T) => MenuItem[] | undefined;
+  onItemContextMenu?: (item: T) => ContextMenuItem[] | undefined;
 
   // ---- Grouping（提供 groupBy 即启用分组模式） ----
   groupBy?: (item: T) => string;
@@ -288,7 +288,7 @@ interface RowProps<T extends DataListItem> {
   renderTrailing?: (item: T) => ReactNode;
   renderChildren?: (item: T) => T[];
   onItemClick?: (item: T) => void;
-  onItemContextMenu?: (item: T) => MenuItem[] | undefined;
+  onItemContextMenu?: (item: T) => ContextMenuItem[] | undefined;
   indent?: boolean;
   /** 子行链中的最后一行：树线竖线止于行中点（└ 形），非末行贯穿全行（├ 形） */
   isLastChild?: boolean;
@@ -355,11 +355,11 @@ function RowImpl<T extends DataListItem>({
     </div>
   );
 
-  // §21.3 渲染期开销：菜单数组走 getItems 惰性口，右键打开的事件期才构建（禁止 render 期逐行重建）
+  // §21.3 渲染期开销：菜单数组走惰性函数口，右键打开的事件期才构建（禁止 render 期逐行重建）
   return (
     <>
       {onItemContextMenu ? (
-        <ContextMenu getItems={() => onItemContextMenu(item) ?? []}>
+        <ContextMenu items={() => onItemContextMenu(item) ?? []} aria-label="操作菜单">
           {rowContent}
         </ContextMenu>
       ) : (

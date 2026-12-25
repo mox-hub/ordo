@@ -21,7 +21,6 @@ import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
 import { DataList, DataListSkeleton, ListChip, ListDate, ListText } from '@/shared/components/data-list';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { EmptyState } from '@/shared/components/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { toast } from '@/components/aui/toaster';

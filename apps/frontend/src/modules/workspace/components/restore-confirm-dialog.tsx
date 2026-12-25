@@ -9,14 +9,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TriangleAlert } from 'lucide-react';
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog } from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
 import { useRestoreWorkspaceBackup } from '../hooks/use-workspace-backups';
@@ -61,18 +54,42 @@ export function RestoreConfirmDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-destructive">
-            <TriangleAlert className="h-4 w-4" />
-            {t('workspace.backups.restoreDialogTitle')}
-          </DialogTitle>
-          <DialogDescription>
-            {t('workspace.backups.restoreDialogDesc')}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      width={448}
+      title={
+        <span className="flex items-center gap-2 text-destructive">
+          <TriangleAlert className="h-4 w-4" />
+          {t('workspace.backups.restoreDialogTitle')}
+        </span>
+      }
+      description={t('workspace.backups.restoreDialogDesc')}
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onOpenChange(false)}
+          >
+            {t('common.cancel')}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            disabled={!canConfirm || restore.isPending}
+            onClick={handleRestore}
+          >
+            {restore.isPending
+              ? t('workspace.backups.restoring')
+              : t('workspace.backups.restoreConfirmButton')}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-3">
           <div className="rounded-md bg-muted/60 p-3 text-sm">
             <div className="flex justify-between gap-2">
               <span className="text-muted-foreground">
@@ -107,29 +124,7 @@ export function RestoreConfirmDialog({
               {t('workspace.backups.restoreAutoBackupHint')}
             </p>
           </div>
-        </div>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => onOpenChange(false)}
-          >
-            {t('common.cancel')}
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            disabled={!canConfirm || restore.isPending}
-            onClick={handleRestore}
-          >
-            {restore.isPending
-              ? t('workspace.backups.restoring')
-              : t('workspace.backups.restoreConfirmButton')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+      </div>
     </Dialog>
   );
 }

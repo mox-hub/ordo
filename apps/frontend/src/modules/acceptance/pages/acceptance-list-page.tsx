@@ -21,7 +21,7 @@ import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
 import { Badge } from '@/components/aui/badge';
 import { Progress } from '@/components/aui/o-progress';
 import { Skeleton } from '@/components/aui/skeleton';
-import { DataTable, type ColumnDef } from '@/components/ui/data-table';
+import { DataTable, type ColumnDef } from '@/components/aui/o-data-table';
 import {
   CheckCircle2,
   XCircle,

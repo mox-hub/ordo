@@ -9,7 +9,9 @@
 import { useMemo } from 'react';
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import {
+ Dialog,
+} from '@/components/aui/dialog';
 import { useTranslation } from '@/hooks/useTranslation';
 import healthHairlineHtml from './lupi/health-hairline.html?raw';
 import deliveryPairedRungsHtml from './lupi/delivery-paired-rungs.html?raw';
@@ -59,27 +61,35 @@ export function LupiChartDialog({
   const srcDoc = useMemo(() => buildLupiSrcDoc(kind, payload), [kind, payload]);
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent size="full">
-        <header className="flex items-center justify-between border-b border-border px-6 py-3">
-          <DialogTitle>{t('dashboard.panel.lupiTitle')}</DialogTitle>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => !next && onClose()}
+      width="92vw"
+      closeLabel={t('common.close', '关闭')}
+      title={
+        <span className="flex items-center justify-between gap-3">
+          {t('dashboard.panel.lupiTitle')}
           <Badge tone="neutral">{t('dashboard.panel.lupiSource')}</Badge>
-        </header>
-        <div className="min-h-0 flex-1 px-6 py-4">
-          <iframe
-            title={t('dashboard.panel.lupiTitle')}
-            srcDoc={srcDoc}
-            sandbox="allow-scripts"
-            className="h-full w-full rounded-xl bg-card ring-1 ring-border/50"
-          />
-        </div>
-        <footer className="flex items-center justify-between border-t border-border px-6 py-3">
+        </span>
+      }
+      footer={
+        <>
           <p className="text-xs text-muted-foreground">{t('dashboard.panel.lupiReplayHint')}</p>
           <Button variant="secondary" size="sm" disabled title={t('dashboard.panel.lupiComingSoon')}>
             {t('dashboard.panel.lupiExport')}
           </Button>
-        </footer>
-      </DialogContent>
+        </>
+      }
+    >
+        <div className="min-h-0">
+          {/* 迁移注记：旧 size="full" 全屏 → aui width=92vw；iframe 高度改 70vh（aui body 自滚动） */}
+          <iframe
+            title={t('dashboard.panel.lupiTitle')}
+            srcDoc={srcDoc}
+            sandbox="allow-scripts"
+            className="h-[70vh] w-full rounded-xl bg-card ring-1 ring-border/50"
+          />
+        </div>
     </Dialog>
   );
 }

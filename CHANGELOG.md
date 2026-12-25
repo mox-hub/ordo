@@ -21,6 +21,14 @@ tags: "changelog,release"
 
 ## Unreleased
 
+### affectui 重构批 4：浮层与菜单族替换（2026-12-26，risky 批，主线程接手收口）
+
+- **浮层族全量换芯**（83 文件）：Dialog/AlertDialog/Popover/DropdownMenu/ContextMenu/CommandMenu 复合式→aui 单组件 props 式；sheet/drawer→Dialog 形态；menu/menubar 归并 dropdown-menu/context-menu（test_evidence：tsc -b 零错、全量前端 874 用例、八门禁绿）
+- **o-data-table v2**（D6）：选择列+悬浮胶囊/受控与内部排序/manualPagination 服务端分页/maxHeight/行右键菜单（aui ContextMenu 区域包裹按行分发）——旧件全消费面对齐，aui 电子表格版继续不采用
+- **行右键菜单管线统一**：MenuItem→ContextMenuItem 形状（onSelect/danger/divider），中心 builder + 六列表/表格文件接齐；command-menu 受控查询 fork（query/onQueryChange/assistantFallback/bypassFilter，代理自登记）
+- **迁移铁律登记**：aui Dialog 常驻渲染（消费组件须自守卫空数据，iteration-detail-dialog 实证修复）；jsdom showModal polyfill 入 test setup（12 弹窗测试文件依赖）
+- **执行中断说明**：本批双代理中途撞账号 5h 用量上限，主线程接手收口（15 类错误逐个归零 + 38 例测试适配三轮收敛）
+
 ### affectui 重构批 3：输入件族替换（2026-12-26，risky 批）
 
 - **输入控件全量换芯**（89 文件）：input→TextField 35 文件、SelectField/复合 Select → aui Select options 式 24 场景、Checkbox/Switch `onCheckedChange`→原生 `onChange` 21 处、field→form-field 复合重写 10 处、ui/label 退役 19 处（并入 aui label 槽或裸 label htmlFor）（test_evidence：tsc -b 零错、全量前端测试、八门禁绿）

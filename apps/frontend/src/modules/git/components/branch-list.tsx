@@ -7,11 +7,7 @@ import { Checkbox } from '@/components/aui/checkbox';
 import { Spinner } from '@/components/aui/spinner';
 import {
   Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { toast } from '@/components/aui/toaster';
 import {
@@ -209,46 +205,44 @@ export function BranchList({ repoId }: BranchListProps) {
       </div>
 
       {/* 创建分支对话框 */}
-      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('git.branches.createNewBranch')}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="new-branch-name">{t('git.branches.branchName')}</label>
-              <TextField
-                id="new-branch-name"
-                value={newBranchName}
-                onChange={(e) => setNewBranchName(e.target.value)}
-                placeholder="feature-branch-name"
-                autoFocus
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="new-branch-from">{t('git.branches.createFrom')}</label>
-              <TextField
-                id="new-branch-from"
-                value={createFrom}
-                onChange={(e) => setCreateFrom(e.target.value)}
-                placeholder="main, develop, or commit hash"
-              />
-            </div>
-            <Checkbox
-              checked={createCheckout}
-              onChange={(e) => setCreateCheckout(e.target.checked)}
-              label={t('git.branches.checkoutAfterCreate')}
-            />
-          </div>
-          <DialogFooter>
-            <Button variant="secondary" size="sm" onClick={() => setShowCreateDialog(false)}>
-              {t('git.branches.cancel')}
-            </Button>
-            <Button size="sm" onClick={handleCreateBranch} disabled={!newBranchName.trim() || createBranch.isPending}>
-              {createBranch.isPending ? <Spinner size={16} /> : t('git.branches.create')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
+      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}
+        title={t('git.branches.createNewBranch')}
+        footer={
+          <>
+                      <Button variant="secondary" size="sm" onClick={() => setShowCreateDialog(false)}>
+                        {t('git.branches.cancel')}
+                      </Button>
+                      <Button size="sm" onClick={handleCreateBranch} disabled={!newBranchName.trim() || createBranch.isPending}>
+                        {createBranch.isPending ? <Spinner size={16} /> : t('git.branches.create')}
+                      </Button>
+          </>
+        }>
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        <label htmlFor="new-branch-name">{t('git.branches.branchName')}</label>
+        <TextField
+          id="new-branch-name"
+          value={newBranchName}
+          onChange={(e) => setNewBranchName(e.target.value)}
+          placeholder="feature-branch-name"
+          autoFocus
+        />
+      </div>
+      <div className="space-y-1.5">
+        <label htmlFor="new-branch-from">{t('git.branches.createFrom')}</label>
+        <TextField
+          id="new-branch-from"
+          value={createFrom}
+          onChange={(e) => setCreateFrom(e.target.value)}
+          placeholder="main, develop, or commit hash"
+        />
+      </div>
+      <Checkbox
+        checked={createCheckout}
+        onChange={(e) => setCreateCheckout(e.target.checked)}
+        label={t('git.branches.checkoutAfterCreate')}
+      />
+    </div>
       </Dialog>
     </div>
   );

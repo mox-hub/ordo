@@ -8,10 +8,10 @@ import { useMemo, useState } from 'react';
 import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { type ColumnDef } from '@tanstack/react-table';
-import { DataTable } from '@/components/ui/data-table';
+import { DataTable } from '@/components/aui/o-data-table';
 import { Badge } from '@/components/aui/badge';
 import { ListAvatar } from '@/shared/components/data-list';
-import type { MenuItem } from '@/components/ui/context-menu';
+import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import type { DataListItem } from '@/shared/components/data-list';
 import type { Team } from '../types';
 
@@ -40,17 +40,15 @@ export function TeamTableView({
   const onRowContextMenu = (team: TeamTableRow): MenuItem[] => {
     const items: MenuItem[] = [
       {
-        id: 'view',
         label: t('teams.context.view', '查看详情'),
-        onClick: () => onTeamClick(team),
+        onSelect: () => onTeamClick(team),
       },
     ];
     if (team.status === 'active' && onArchive) {
       items.push({
-        id: 'archive',
         label: t('teams.archive', '归档'),
-        destructive: true,
-        onClick: () => onArchive(team),
+        danger: true,
+        onSelect: () => onArchive(team),
       });
     }
     return items;

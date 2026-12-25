@@ -18,12 +18,7 @@ import { MailIcon, MailOpenIcon, Clock01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/aui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu } from '@/components/aui/dropdown-menu';
 import { useTranslation } from 'react-i18next';
 import { AiVerdictPill } from '@/components/semantic/ai-verdict-pill';
 import type { ActionableInboxItem, ActionTone } from '../types/inbox';
@@ -259,34 +254,28 @@ export function InboxItemRow({
 
         {/* 稍后处理（Snooze） */}
         {!item.isCleared && (
-          <DropdownMenu open={snoozeMenuOpen} onOpenChange={setSnoozeMenuOpen}>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon={<HugeiconsIcon icon={Clock01Icon} size={14} />}
-                  className="rounded-md bg-background/90 shadow-xs hover:bg-muted"
-                  title="稍后提醒"
-                  aria-label="稍后提醒"
-                />
-              }
-            />
-            <DropdownMenuContent align="end" className="w-36">
-              <DropdownMenuItem onClick={() => onSnooze(item.id, 60 * 60 * 1000)}>
-                <Clock className="mr-2 size-3.5" />
-                1 小时后
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onSnooze(item.id, 3 * 60 * 60 * 1000)}>
-                <Clock className="mr-2 size-3.5" />
-                3 小时后
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onSnooze(item.id, 24 * 60 * 60 * 1000)}>
-                <Clock className="mr-2 size-3.5" />
-                明天上午
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <DropdownMenu
+            open={snoozeMenuOpen}
+            onOpenChange={setSnoozeMenuOpen}
+            align="end"
+            width={144}
+            items={[
+              { label: '1 小时后', icon: <Clock className="size-3.5" />, onSelect: () => onSnooze(item.id, 60 * 60 * 1000) },
+              { label: '3 小时后', icon: <Clock className="size-3.5" />, onSelect: () => onSnooze(item.id, 3 * 60 * 60 * 1000) },
+              { label: '明天上午', icon: <Clock className="size-3.5" />, onSelect: () => onSnooze(item.id, 24 * 60 * 60 * 1000) },
+            ]}
+            trigger={({ triggerProps }) => (
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<HugeiconsIcon icon={Clock01Icon} size={14} />}
+                className="rounded-md bg-background/90 shadow-xs hover:bg-muted"
+                title="稍后提醒"
+                aria-label="稍后提醒"
+                {...triggerProps}
+              />
+            )}
+          />
         )}
 
         {/* 清理 / 恢复 */}

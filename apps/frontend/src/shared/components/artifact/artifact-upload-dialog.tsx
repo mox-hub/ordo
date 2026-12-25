@@ -1,12 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { CheckCircle2, FileUp, TriangleAlert, Upload } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog } from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { FileTypeIcon } from '@/components/semantic/file-type-icon';
 import { useUploadArtifacts } from '@/modules/artifact/hooks/use-artifacts';
@@ -80,14 +74,28 @@ export function ArtifactUploadDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={resetAndClose}>
-      <DialogContent size="default" className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('artifact.upload.title', '上传产物')}</DialogTitle>
-          <DialogDescription>
-            {t('artifact.upload.description', '支持多选与拖拽；单文件上限 50MB。')}
-          </DialogDescription>
-        </DialogHeader>
+    <Dialog
+      open={open}
+      onOpenChange={resetAndClose}
+      width={512}
+      title={t('artifact.upload.title', '上传产物')}
+      description={t('artifact.upload.description', '支持多选与拖拽；单文件上限 50MB。')}
+      footer={
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" size="sm" onClick={() => resetAndClose(false)}>
+            {items.some((i) => i.state === 'error')
+              ? t('common.close', '关闭')
+              : t('common.done', '完成')}
+          </Button>
+          {items.length > 0 && (
+            <Button size="sm" onClick={() => inputRef.current?.click()}>
+              <Upload className="size-4" />
+              {t('artifact.upload.more', '继续添加')}
+            </Button>
+          )}
+        </div>
+      }
+    >
 
         <div
           role="button"
@@ -160,20 +168,6 @@ export function ArtifactUploadDialog({
           </ul>
         )}
 
-        <div className="flex justify-end gap-2">
-          <Button variant="secondary" size="sm" onClick={() => resetAndClose(false)}>
-            {items.some((i) => i.state === 'error')
-              ? t('common.close', '关闭')
-              : t('common.done', '完成')}
-          </Button>
-          {items.length > 0 && (
-            <Button size="sm" onClick={() => inputRef.current?.click()}>
-              <Upload className="size-4" />
-              {t('artifact.upload.more', '继续添加')}
-            </Button>
-          )}
-        </div>
-      </DialogContent>
     </Dialog>
   );
 }

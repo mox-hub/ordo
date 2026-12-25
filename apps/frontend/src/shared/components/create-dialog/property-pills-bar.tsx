@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CapsuleSelect, DateCapsuleField } from '@/shared/components/property-panel';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover } from '@/components/aui/popover';
 import type { Member } from '@/modules/team-member/types';
 import type { BugSeverity, TaskPriority } from '@/modules/issue/api/issue-api';
 import type { CreateType } from './unified-create-dialog';
@@ -192,20 +192,19 @@ export function PropertyPillsBar({
           </div>
         )}
 
-        {/* 更多属性 Popover */}
-        <Popover open={moreOpen} onOpenChange={setMoreOpen}>
-          <PopoverTrigger
-            render={
-              <button
-                type="button"
-                className="inline-flex items-center justify-center size-6 rounded-md border border-border/70 bg-background/60 text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
-                title={t('unifiedCreate.moreProperties', { defaultValue: '更多属性' })}
-              >
-                <MoreHorizontal className="size-3.5" />
-              </button>
-            }
-          />
-          <PopoverContent align="start" className="w-56 p-1.5 shadow-xs border border-border/70 bg-popover/95 text-xs">
+        {/* 更多属性 Popover（aui 受控 + 锚点=包裹层） */}
+        <span className="inline-flex">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((v) => !v)}
+            className="inline-flex items-center justify-center size-6 rounded-md border border-border/70 bg-background/60 text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+            title={t('unifiedCreate.moreProperties', { defaultValue: '更多属性' })}
+          >
+            <MoreHorizontal className="size-3.5" />
+          </button>
+          <Popover open={moreOpen} onClose={() => setMoreOpen(false)} align="start" width={224}>
             <div className="flex flex-col gap-1">
               {onOpenAcceptance && (
                 <button
@@ -225,8 +224,8 @@ export function PropertyPillsBar({
                 </button>
               )}
             </div>
-          </PopoverContent>
-        </Popover>
+          </Popover>
+        </span>
       </div>
     );
   }

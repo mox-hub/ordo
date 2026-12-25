@@ -3,12 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
 import { toast } from '@/components/aui/toaster';
@@ -64,41 +59,39 @@ export function UserEditDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('admin.editUser', '编辑账号')}</DialogTitle>
-          <DialogDescription>
-            @{user?.username} · {t('admin.usernameImmutable', '登录名不可修改')}
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium">{t('admin.displayName', '姓名')} *</label>
-            <TextField
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              required
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium">{t('admin.email', '邮箱')}</label>
-            <TextField
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
-              {t('common.cancel', '取消')}
-            </Button>
-            <Button type="submit" size="sm" disabled={updateUser.isPending || !displayName.trim()}>
-              {updateUser.isPending ? '…' : t('common.save', '保存')}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
+    <Dialog open={open} onOpenChange={onOpenChange}
+      width={448}
+      title={t('admin.editUser', '编辑账号')}
+      description={<>@{user?.username} · {t('admin.usernameImmutable', '登录名不可修改')}</>}
+      footer={
+        <>
+          <Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
+            {t('common.cancel', '取消')}
+          </Button>
+          {/* form 属性关联表单：aui footer 位于 form 外，靠原生 form 关联保持 submit 语义 */}
+          <Button type="submit" size="sm" form="user-edit-form" disabled={updateUser.isPending || !displayName.trim()}>
+            {updateUser.isPending ? '…' : t('common.save', '保存')}
+          </Button>
+        </>
+      }>
+    <form id="user-edit-form" onSubmit={handleSubmit} className="space-y-4">
+      <div className="space-y-1.5">
+        <label className="text-xs font-medium">{t('admin.displayName', '姓名')} *</label>
+        <TextField
+          value={displayName}
+          onChange={(e) => setDisplayName(e.target.value)}
+          required
+        />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-xs font-medium">{t('admin.email', '邮箱')}</label>
+        <TextField
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </div>
+    </form>
     </Dialog>
   );
 }

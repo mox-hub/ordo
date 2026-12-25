@@ -32,6 +32,9 @@ const ALIAS = new Map([
   ['autocomplete', 'combobox'],
   ['select-field', 'select'],
   ['field', 'form-field'],
+  ['alert-dialog', 'dialog'],
+  ['command', 'command-menu'],
+  ['data-table', 'o-data-table'],
 ]);
 
 // 用法：node scripts/aui-codemod.mjs [--only button,badge,...] <files...> | --stdin

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { SmilePlusIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Button } from '@/components/aui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover } from '@/components/aui/popover';
 import { cn } from '@/lib/utils';
 import { EmojiPicker } from '@/shared/components/emoji-picker/emoji-picker';
 import type { ActivityItem, ActivityReactionGroup } from '../api/activity-api';
@@ -43,23 +43,28 @@ export function ReactionBar({
           onToggle={() => toggle(group.emoji)}
         />
       ))}
-      <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-        <PopoverTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="sm"
-              icon={<HugeiconsIcon icon={SmilePlusIcon} size={14} />}
-              aria-label={t('activity.reaction.add')}
-              title={t('activity.reaction.add')}
-              className={cn(!hasReactions && 'opacity-0 transition-opacity group-hover/comment:opacity-100', hasReactions && 'opacity-100')}
-            />
-          }
+      {/* aui Popover 挂在父元素上：trigger 与 Popover 包进同一 inline 容器 */}
+      <span className="relative inline-flex">
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={<HugeiconsIcon icon={SmilePlusIcon} size={14} />}
+          aria-label={t('activity.reaction.add')}
+          title={t('activity.reaction.add')}
+          aria-haspopup="dialog"
+          aria-expanded={pickerOpen}
+          onClick={() => setPickerOpen((o) => !o)}
+          className={cn(!hasReactions && 'opacity-0 transition-opacity group-hover/comment:opacity-100', hasReactions && 'opacity-100')}
         />
-        <PopoverContent align="start" className="w-75 p-0">
+        <Popover
+          open={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          align="start"
+          width={300}
+        >
           <EmojiPicker onSelect={toggle} />
-        </PopoverContent>
-      </Popover>
+        </Popover>
+      </span>
     </div>
   );
 }

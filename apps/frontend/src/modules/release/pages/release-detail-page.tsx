@@ -32,13 +32,7 @@ import { Button } from '@/components/aui/button';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from '@/components/aui/badge';
 import { Skeleton } from '@/components/aui/skeleton';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog } from '@/components/aui/dialog';
 import {
   Stepper,
   StepperIndicator,
@@ -806,30 +800,26 @@ function ChangelogPreviewDialog({
   });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-dialog-scroll overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle className="text-sm">
-            {t("release.detail.changelogTitle")}
-          </DialogTitle>
-          <DialogDescription className="text-2xs">
-            {t("release.detail.changelogHint")}
-          </DialogDescription>
-        </DialogHeader>
-        {preview.isLoading ? (
-          <p className="py-6 text-center text-xs text-content-text-muted">
-            {t("release.detail.loading")}
-          </p>
-        ) : preview.isError ? (
-          <p className="py-6 text-center text-xs text-accent-red">
-            {t("release.detail.changelogLoadFailed")}
-          </p>
-        ) : (
-          <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-3 font-mono text-2xs leading-relaxed text-content-text">
-            {preview.data?.content}
-          </pre>
-        )}
-      </DialogContent>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      width={672}
+      title={t("release.detail.changelogTitle")}
+      description={t("release.detail.changelogHint")}
+    >
+      {preview.isLoading ? (
+        <p className="py-6 text-center text-xs text-content-text-muted">
+          {t("release.detail.loading")}
+        </p>
+      ) : preview.isError ? (
+        <p className="py-6 text-center text-xs text-accent-red">
+          {t("release.detail.changelogLoadFailed")}
+        </p>
+      ) : (
+        <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-3 font-mono text-2xs leading-relaxed text-content-text">
+          {preview.data?.content}
+        </pre>
+      )}
     </Dialog>
   );
 }
@@ -868,27 +858,29 @@ function MarkDeployedRow({ releaseId }: { releaseId: string }) {
           {t("release.detail.markDeployed")}
         </button>
       </div>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t("release.detail.markDeployedTitle")}</DialogTitle>
-            <DialogDescription>{t("release.detail.markDeployedDesc")}</DialogDescription>
-          </DialogHeader>
-          <Textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder={t("release.detail.deployNotePlaceholder")}
-            minRows={3}
-          />
-          <div className="flex justify-end gap-2">
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        width={448}
+        title={t("release.detail.markDeployedTitle")}
+        description={t("release.detail.markDeployedDesc")}
+        footer={
+          <>
             <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
               {t("common.cancel")}
             </Button>
             <Button size="sm" disabled={markDeployed.isPending} onClick={() => void submit()}>
               {markDeployed.isPending ? t("common.saving") : t("release.detail.markDeployedConfirm")}
             </Button>
-          </div>
-        </DialogContent>
+          </>
+        }
+      >
+        <Textarea
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder={t("release.detail.deployNotePlaceholder")}
+          minRows={3}
+        />
       </Dialog>
     </>
   );

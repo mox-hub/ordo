@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { List, Package, Plus, TableProperties } from 'lucide-react';
-import type { ColumnDef } from '@/components/ui/data-table';
+import type { ColumnDef } from '@/components/aui/o-data-table';
 import { PageShell } from '@/components/semantic/page-shell';
 import { ToolbarRow } from '@/components/semantic/toolbar-row';
 import {
@@ -10,7 +10,7 @@ import {
   ListDate,
   ListText,
 } from '@/shared/components/data-list';
-import { DataTable } from '@/components/ui/data-table';
+import { DataTable } from '@/components/aui/o-data-table';
 import { Button } from '@/components/aui/button';
 import { FileTypeIcon } from '@/components/semantic/file-type-icon';
 import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';

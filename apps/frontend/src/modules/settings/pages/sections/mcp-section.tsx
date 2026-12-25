@@ -14,7 +14,7 @@ import { Badge } from '@/components/aui/badge';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { Skeleton } from '@/components/aui/skeleton';
 import { TextField as Input } from '@/components/aui/text-field';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog } from '@/components/aui/dialog';
 import { SegmentedControl } from '@/components/aui/segmented-control';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SettingsHeader } from '@/components/semantic/settings-header';
@@ -204,13 +204,23 @@ function McpServerDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{server ? t('aiHub.editServerTitle') : t('aiHub.addServerTitle')}</DialogTitle>
-          <DialogDescription>{t('aiHub.mcpDialogDesc')}</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4">
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      width={448}
+      title={server ? t('aiHub.editServerTitle') : t('aiHub.addServerTitle')}
+      description={t('aiHub.mcpDialogDesc')}
+      footer={
+        <>
+          <Button variant="secondary" size="sm" onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
+          <Button size="sm" onClick={handleSubmit} disabled={!valid || pending} className="gap-1.5">
+            {pending ? <Spinner className="size-3.5 text-inherit" /> : null}
+            {server ? t('aiHub.saveProbe') : t('aiHub.addProbe')}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-foreground">{t('aiHub.mcpFieldName')}</label>
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="filesystem" />
@@ -245,15 +255,7 @@ function McpServerDialog({
               <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://mcp.example.com/mcp" className="font-mono" />
             </div>
           )}
-        </div>
-        <DialogFooter>
-          <Button variant="secondary" size="sm" onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
-          <Button size="sm" onClick={handleSubmit} disabled={!valid || pending} className="gap-1.5">
-            {pending ? <Spinner className="size-3.5 text-inherit" /> : null}
-            {server ? t('aiHub.saveProbe') : t('aiHub.addProbe')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+      </div>
     </Dialog>
   );
 }

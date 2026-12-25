@@ -1,14 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+import { AlertDialog } from '@/components/aui/dialog'
 
 type ConfirmOptions = {
   title?: string
@@ -77,25 +68,20 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   return (
     <ConfirmContext.Provider value={value}>
       {children}
-      <AlertDialog open={!!pending} onOpenChange={(open) => !open && resolvePending(false)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{pending?.options.title}</AlertDialogTitle>
-            <AlertDialogDescription>{pending?.options.description}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => resolvePending(false)}>
-              {pending?.options.cancelText}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => resolvePending(true)}
-              variant={pending?.options.variant === "destructive" ? "destructive" : "default"}
-            >
-              {pending?.options.confirmText}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* aui AlertDialog：props 式（安全钮=取消获焦、confirm 支持 Promise busy、无背板点关）。
+          resolve/出队单通道收口在 onConfirm/onCancel（ESC 与取消钮都走 onCancel）；
+          不传 onOpenChange——aui 受控 setOpen 也会回调它，双通道会双重出队吞掉排队中的下一问。 */}
+      <AlertDialog
+        open={!!pending}
+        // pending 为空时 open=false 不渲染；title 为类型必填占位空串
+        title={pending?.options.title ?? ''}
+        description={pending?.options.description}
+        confirmLabel={pending?.options.confirmText}
+        cancelLabel={pending?.options.cancelText}
+        danger={pending?.options.variant === "destructive"}
+        onConfirm={() => resolvePending(true)}
+        onCancel={() => resolvePending(false)}
+      />
     </ConfirmContext.Provider>
   )
 }

@@ -26,14 +26,6 @@ import {
   useWorkflowEvents,
   useWorkflows,
 } from '../hooks/use-workflows';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { useWorkflowDraft } from '../hooks/use-workflow-draft';
 import { WorkflowTriggerDialog } from '../components/workflow-trigger-dialog';
 import { CreateWorkflowDialog } from '../components/create-workflow-dialog';

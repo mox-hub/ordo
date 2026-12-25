@@ -1,4 +1,6 @@
 // affectui 拷贝件（来源 D:/workspace/affectui/components @ 快照 32459ff，2026-12-25 批 2~5 物料；分叉改动登记见 ../aui/README.md）
+// Ordo 分叉（2026-12-26 批 4 命令面板接线）：新增受控 query/onQueryChange（宿主驱动服务端实体搜索）
+// 与 assistantFallback 开关（关「Ask assistant」兜底行）；零视觉变化，未传 props 行为与上游一致。
 "use client";
 
 import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react";
@@ -40,6 +42,15 @@ export type CommandMenuProps = {
   /** Focus the field when the menu appears */
   autoFocus?: boolean;
   className?: string;
+  /* ---- Ordo fork（2026-12-26 批 4，登记见 ../aui/README.md；上游重放需保留）---- */
+  /** 受控查询词：宿主（命令面板）需要查询词驱动服务端实体搜索；缺省保持内部自持 */
+  query?: string;
+  /** 查询词变化（每键触发）；与内部 setQuery 并行，未传时仅内部自持 */
+  onQueryChange?: (query: string) => void;
+  /** 关闭「Ask assistant about …」兜底行（affectui 自带语义，Ordo 面板无 AI 兜底） */
+  assistantFallback?: boolean;
+  /** 免过滤条目口：命中返回 true 的命令在本地过滤期恒放行（服务端已筛过的搜索命中标题未必含查询词） */
+  bypassFilter?: (cmd: Command) => boolean;
 };
 
 /* ---------- Icons ---------- */
@@ -369,13 +380,23 @@ export function CommandMenu({
   onClose,
   autoFocus,
   className,
+  query: queryProp,
+  onQueryChange,
+  assistantFallback = true,
+  bypassFilter,
 }: CommandMenuProps) {
   const id = "ui-cmc" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const input = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [listHeight, setListHeight] = useState(0);
-  const [query, setQuery] = useState("");
+  const [ownQuery, setOwnQuery] = useState("");
+  // 受控 query 时以宿主为准；setQuery 双写（内部 + 回调），键盘清词语义不变
+  const query = queryProp ?? ownQuery;
+  const setQuery = (next: string) => {
+    setOwnQuery(next);
+    onQueryChange?.(next);
+  };
   const [active, setActive] = useState<string | null>(null);
   const [ran, setRan] = useState<{ id: string; label: string } | null>(null);
   const [pill, setPill] = useState<{ y: number; h: number } | null>(null);
@@ -406,13 +427,13 @@ export function CommandMenu({
       .map((g) => ({
         ...g,
         commands: g.commands
-          .filter((c) => !needle || c.text.includes(needle))
+          .filter((c) => !needle || bypassFilter?.(c.row) || c.text.includes(needle))
           // ⌘1–⌘5 go to the first five suggestions shown – none beyond, since ⌘6 does nothing
           .map((c, i) => (g.id === "suggestions" && i < 5 ? { ...c.row, n: i + 1 } : c.row)),
       }))
       .filter((g) => g.commands.length);
     // With text typed, the first row always offers to ask the assistant about it
-    if (needle) result.unshift({ key: "ask", id: "ask-about", label: "Assistant", commands: [{ key: "ask", n: 0, id: "ask-about", label: `Ask assistant about “${q}”`, logo: <SparkTile /> }] });
+    if (needle && assistantFallback) result.unshift({ key: "ask", id: "ask-about", label: "Assistant", commands: [{ key: "ask", n: 0, id: "ask-about", label: `Ask assistant about “${q}”`, logo: <SparkTile /> }] });
     return result;
   }, [all, q]);
   const order = useMemo(() => shown.flatMap((g) => g.commands), [shown]);

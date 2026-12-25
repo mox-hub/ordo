@@ -4,12 +4,7 @@ import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { Skeleton } from '@/components/aui/skeleton';
 
 import { EmptyState } from '@/shared/components/empty-state';
@@ -85,105 +80,108 @@ export function IterationDetailDialog({
     : null;
   const tone = status ? ITERATION_STATUS_TONE[status] : null;
 
+  // aui Dialog 常驻渲染（旧 base-ui 仅 open 时挂 children）——无迭代时必须自守卫，
+  // 否则 title 槽的 iteration.name 直接崩（批 4 迁移回归修复）
+  if (!iteration || !tone) return null;
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        {iteration && tone ? (
-          <>
-            <DialogHeader>
-              <DialogTitle className="flex flex-wrap items-center gap-2">
-                <CalendarRange className="h-5 w-5 shrink-0 text-accent-purple" />
-                <span className="min-w-0 break-all">{iteration.name}</span>
-                <Badge className={tone.badgeClass}>{t(tone.labelKey)}</Badge>
-              </DialogTitle>
-              <DialogDescription>
-                {t(
-                  'project.milestonesPage.iterationDetailDesc',
-                  '迭代内工单按 iterationId 关联，可编辑名称与起止日期。',
-                )}
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-4 rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarRange size={12} />
-                  {formatDate(iteration.startDate)} → {formatDate(iteration.endDate)}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <ListTodo size={12} />
-                  {t('project.milestonesPage.taskCount', {
-                    count: iteration._count?.issues ?? issues.length,
-                  })}
-                </span>
-              </div>
-
-              <div
-                className="max-h-64 space-y-1.5 overflow-y-auto"
-                data-ai-component="project.project-milestones.iteration-detail.issues"
-                data-ai-role="content"
-              >
-                {isLoading ? (
-                  <SkeletonList count={3} />
-                ) : issues.length === 0 ? (
-                  <EmptyState
-                    variant="card"
-                    title={t('project.milestonesPage.iterationEmptyIssues', '这个迭代还没有工单')}
-                    description={t(
-                      'project.milestonesPage.iterationEmptyIssuesDesc',
-                      '在任务工作台把工单的迭代字段设为本迭代',
-                    )}
-                    className="min-h-0 border-0 py-6"
-                  />
-                ) : (
-                  issues.map((issue) => (
-                    <div
-                      key={issue.id}
-                      className="flex items-center gap-2 rounded-md border bg-card px-2.5 py-1.5 text-xs"
-                    >
-                      <span className="min-w-0 flex-1 truncate text-foreground">
-                        {issue.title}
-                      </span>
-                      <Badge
-                        className={cn(
-                          'shrink-0 text-3xs',
-                          ISSUE_STATUS_BADGE[issue.status] ??
-                            ISSUE_STATUS_BADGE.todo,
-                        )}
+    <Dialog open={open} onOpenChange={onOpenChange}
+      width={512}
+      title={
+        <span className="flex items-center gap-2">
+          <CalendarRange className="h-5 w-5 shrink-0 text-accent-purple" />
+          <span className="min-w-0 break-all">{iteration.name}</span>
+          <Badge className={tone.badgeClass}>{t(tone.labelKey)}</Badge>
+        </span>
+      }
+      description={t(
+        'project.milestonesPage.iterationDetailDesc',
+        '迭代内工单按 iterationId 关联，可编辑名称与起止日期。',
+      )}
+      footer={
+        <>
+                      {onEdit && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          onClick={() => onEdit(iteration)}
+                          data-ai-component="project.project-milestones.iteration-detail.edit"
+                          data-ai-action="project.project-milestones.iteration-detail.edit.click"
+                          data-ai-role="jump"
+                        >
+                          <Pencil className="mr-1 size-3.5" />
+                          {t('project.milestonesPage.editIteration', '编辑迭代')}
+                        </Button>
+                      )}
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => onOpenChange(false)}
                       >
-                        {issue.status}
-                      </Badge>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
+                        {t('common.close', '关闭')}
+                      </Button>
+        </>
+      }>
+    {iteration && tone ? (
+      <>
 
-            <DialogFooter>
-              {onEdit && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => onEdit(iteration)}
-                  data-ai-component="project.project-milestones.iteration-detail.edit"
-                  data-ai-action="project.project-milestones.iteration-detail.edit.click"
-                  data-ai-role="jump"
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-4 rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarRange size={12} />
+              {formatDate(iteration.startDate)} → {formatDate(iteration.endDate)}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <ListTodo size={12} />
+              {t('project.milestonesPage.taskCount', {
+                count: iteration._count?.issues ?? issues.length,
+              })}
+            </span>
+          </div>
+
+          <div
+            className="max-h-64 space-y-1.5 overflow-y-auto"
+            data-ai-component="project.project-milestones.iteration-detail.issues"
+            data-ai-role="content"
+          >
+            {isLoading ? (
+              <SkeletonList count={3} />
+            ) : issues.length === 0 ? (
+              <EmptyState
+                variant="card"
+                title={t('project.milestonesPage.iterationEmptyIssues', '这个迭代还没有工单')}
+                description={t(
+                  'project.milestonesPage.iterationEmptyIssuesDesc',
+                  '在任务工作台把工单的迭代字段设为本迭代',
+                )}
+                className="min-h-0 border-0 py-6"
+              />
+            ) : (
+              issues.map((issue) => (
+                <div
+                  key={issue.id}
+                  className="flex items-center gap-2 rounded-md border bg-card px-2.5 py-1.5 text-xs"
                 >
-                  <Pencil className="mr-1 size-3.5" />
-                  {t('project.milestonesPage.editIteration', '编辑迭代')}
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => onOpenChange(false)}
-              >
-                {t('common.close', '关闭')}
-              </Button>
-            </DialogFooter>
-          </>
-        ) : null}
-      </DialogContent>
+                  <span className="min-w-0 flex-1 truncate text-foreground">
+                    {issue.title}
+                  </span>
+                  <Badge
+                    className={cn(
+                      'shrink-0 text-3xs',
+                      ISSUE_STATUS_BADGE[issue.status] ??
+                        ISSUE_STATUS_BADGE.todo,
+                    )}
+                  >
+                    {issue.status}
+                  </Badge>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+      </>
+    ) : null}
     </Dialog>
   );
 }

@@ -17,12 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { SectionCard } from '@/components/semantic/section-card';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { Button } from '@/components/aui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog } from '@/components/aui/dialog';
 import { TextField as Input } from '@/components/aui/text-field';
 import { Select } from '@/components/aui/select';
 import { Label } from '@/components/ui/label';
@@ -252,48 +247,46 @@ export function AccessTokensSettingsSection() {
           setCreateOpen(open);
           if (!open) setCreatedToken(null);
         }}
+        title={t('settings.tokenCreate')}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setCreateOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              disabled={!name.trim() || createToken.isPending}
+              onClick={() => createToken.mutate()}
+            >
+              {t('settings.tokenCreateSubmit')}
+            </Button>
+          </>
+        }
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('settings.tokenCreate')}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="token-name">{t('settings.tokenNameLabel')}</Label>
-              <Input
-                id="token-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t('settings.tokenNamePlaceholder')}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="token-expiry">{t('settings.tokenExpiryLabel')}</Label>
-              <Select
-                id="token-expiry"
-                value={expiry}
-                onChange={(v) => setExpiry(v)}
-                options={EXPIRY_OPTIONS.map((option) => ({
-                  value: option.value,
-                  label: option.days === 0
-                    ? t('settings.tokenExpiryNever')
-                    : t('settings.tokenExpiryDays', { days: option.days }),
-                }))}
-              />
-            </div>
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setCreateOpen(false)}>
-                {t('common.cancel')}
-              </Button>
-              <Button
-                disabled={!name.trim() || createToken.isPending}
-                onClick={() => createToken.mutate()}
-              >
-                {t('settings.tokenCreateSubmit')}
-              </Button>
-            </div>
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="token-name">{t('settings.tokenNameLabel')}</Label>
+            <Input
+              id="token-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t('settings.tokenNamePlaceholder')}
+            />
           </div>
-        </DialogContent>
+          <div className="space-y-1.5">
+            <Label htmlFor="token-expiry">{t('settings.tokenExpiryLabel')}</Label>
+            <Select
+              id="token-expiry"
+              value={expiry}
+              onChange={(v) => setExpiry(v)}
+              options={EXPIRY_OPTIONS.map((option) => ({
+                value: option.value,
+                label: option.days === 0
+                  ? t('settings.tokenExpiryNever')
+                  : t('settings.tokenExpiryDays', { days: option.days }),
+              }))}
+            />
+          </div>
+        </div>
       </Dialog>
 
       <Dialog
@@ -301,33 +294,31 @@ export function AccessTokensSettingsSection() {
         onOpenChange={(open) => {
           if (!open) setCreatedToken(null);
         }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('settings.tokenCreatedTitle')}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <Alert variant="destructive">{t('settings.tokenCreatedWarn')}</Alert>
-            <div className="flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded-sm bg-content-bg-secondary px-2 py-1.5 font-mono text-xs">
-                {createdToken}
-              </code>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => copyToClipboard(createdToken ?? '')}
-              >
-                {isCopied ? <Check /> : <Copy />}
-                {isCopied ? t('settings.tokenCopied') : t('settings.tokenCopy')}
-              </Button>
-            </div>
-            <div className="flex justify-end">
-              <Button onClick={() => setCreatedToken(null)}>
-                {t('common.confirm')}
-              </Button>
-            </div>
+        title={t('settings.tokenCreatedTitle')}
+        footer={
+          <div className="flex justify-end">
+            <Button onClick={() => setCreatedToken(null)}>
+              {t('common.confirm')}
+            </Button>
           </div>
-        </DialogContent>
+        }
+      >
+        <div className="space-y-4">
+          <Alert variant="destructive">{t('settings.tokenCreatedWarn')}</Alert>
+          <div className="flex items-center gap-2">
+            <code className="min-w-0 flex-1 truncate rounded-sm bg-content-bg-secondary px-2 py-1.5 font-mono text-xs">
+              {createdToken}
+            </code>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => copyToClipboard(createdToken ?? '')}
+            >
+              {isCopied ? <Check /> : <Copy />}
+              {isCopied ? t('settings.tokenCopied') : t('settings.tokenCopy')}
+            </Button>
+          </div>
+        </div>
       </Dialog>
     </PageShell>
   );

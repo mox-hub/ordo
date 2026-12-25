@@ -36,13 +36,24 @@ vi.mock('@/modules/search/api/search-api', () => ({
 
 const searchMock = vi.mocked(searchApi.search);
 
-// jsdom 未实现 scrollIntoView（列表滚动定位）与 Web Animations API
-// （base-ui ScrollArea viewport 淡入动画调 getAnimations），补空实现
+// jsdom 未实现 scrollIntoView（列表滚动定位）与 Web Animations API，补空实现；
+// aui Dialog 走原生 <dialog>.showModal()——jsdom 23 无 dialog 系方法，补最小 stub
+// （open 翻转即可，aui 依赖的 cancel/close 事件路径在本文件用例不触及）
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();
   Element.prototype.getAnimations = vi.fn(
     () => [],
   ) as unknown as typeof Element.prototype.getAnimations;
+  const dlg = HTMLDialogElement.prototype as unknown as Record<string, unknown>;
+  dlg.showModal ??= function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  dlg.show ??= function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  dlg.close ??= function (this: HTMLDialogElement) {
+    this.removeAttribute('open');
+  };
 });
 
 /** 复刻 shell-layout 的映射逻辑：i18n key → 已翻译 label；entity/icon → 图标组件 */
@@ -108,6 +119,20 @@ async function openPaletteReal() {
     window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT));
   });
   return screen.findByPlaceholderText('commandPalette.placeholder');
+}
+
+/** aui CommandMenu 的 Highlight 会把命中子串拆进 <mark>，整名断言按 ui-cmc__name 容器 textContent 匹配 */
+function commandRow(text: string): HTMLElement {
+  return screen.getByText(
+    (_content, element) =>
+      element?.classList.contains('ui-cmc__name') === true && element.textContent === text,
+  ) as HTMLElement;
+}
+function queryCommandRow(text: string): HTMLElement | null {
+  return screen.queryByText(
+    (_content, element) =>
+      element?.classList.contains('ui-cmc__name') === true && element.textContent === text,
+  ) as HTMLElement | null;
 }
 
 describe('command palette registry (commands.ts)', () => {
@@ -344,15 +369,15 @@ describe('命令面板实体搜索（P1-13：工单/项目接入 /search）', ()
 
     // 防抖 300ms 后请求并渲染（真实计时器 + waitFor 轮询）
     await waitFor(
-      () => expect(screen.getByText('Ordo 主项目')).toBeTruthy(),
+      () => expect(commandRow('Ordo 主项目')).toBeTruthy(),
       { timeout: 2000 },
     );
     // 按实体类型分组（mock t 缺键回退 defaultValue）：任务组 + 项目组
     expect(screen.getByText('task')).toBeTruthy();
     expect(screen.getByText('project')).toBeTruthy();
-    expect(screen.getByText('登录页崩溃')).toBeTruthy();
+    expect(commandRow('登录页崩溃')).toBeTruthy();
 
-    fireEvent.click(screen.getByText('Ordo 主项目'));
+    fireEvent.click(commandRow('Ordo 主项目'));
     expect(screen.getByTestId('location-probe').textContent).toBe(
       '/app/projects/project-1',
     );
@@ -391,10 +416,8 @@ describe('coss p-command 引擎行为（base-ui autocomplete 替换 cmdk 后）'
     const input = await openPaletteReal();
     fireEvent.change(input, { target: { value: 'acceptance' } });
 
-    await waitFor(() =>
-      expect(screen.getByText('shell.openAcceptance')).toBeTruthy(),
-    );
-    expect(screen.queryByText('shell.openProjects')).toBeNull();
+    await waitFor(() => expect(commandRow('shell.openAcceptance')).toBeTruthy());
+    expect(queryCommandRow('shell.openProjects')).toBeNull();
   });
 
   it('Enter 选中高亮项跳转对应路由并关闭面板', async () => {
@@ -403,10 +426,10 @@ describe('coss p-command 引擎行为（base-ui autocomplete 替换 cmdk 后）'
     const input = await openPaletteReal();
     fireEvent.change(input, { target: { value: 'acceptance' } });
 
-    // 等 base-ui autoHighlight 把首条置为高亮（data-highlighted）再回车
+    // 等 aui CommandMenu 把首条置为当前行（aria-selected）再回车
     await waitFor(() => {
-      const item = screen.getByText('shell.openAcceptance').closest('[data-slot=command-item]');
-      expect(item?.hasAttribute('data-highlighted')).toBe(true);
+      const item = commandRow('shell.openAcceptance').closest('[role=option]');
+      expect(item?.getAttribute('aria-selected')).toBe('true');
     });
     fireEvent.keyDown(input, { key: 'Enter' });
 

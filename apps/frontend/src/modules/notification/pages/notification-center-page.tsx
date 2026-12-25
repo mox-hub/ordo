@@ -25,12 +25,7 @@ import { Skeleton } from '@/components/aui/skeleton';
 
 import { AsyncState } from '@/components/semantic/async-state';
 import { TextField } from '@/components/aui/text-field';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu } from '@/components/aui/dropdown-menu';
 import {
   Sheet,
   SheetContent,
@@ -70,6 +65,7 @@ export function NotificationCenterPage() {
     setActiveTab,
     searchQuery,
     setSearchQuery,
+    typeFilter,
     setTypeFilter,
     items,
     counts,
@@ -196,34 +192,27 @@ export function NotificationCenterPage() {
           {/* 2. 工具栏（搜索、筛选、一键清理、全部已读） */}
           <div className="flex items-center justify-between gap-2 border-b border-border/80 px-3 py-2 bg-muted/20">
             <div className="flex items-center gap-1.5 flex-1 min-w-0">
-              {/* 筛选菜单 */}
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={<HugeiconsIcon icon={FilterIcon} size={14} />}
-                      className="shrink-0 text-muted-foreground"
-                      aria-label="筛选通知类型"
-                    />
-                  }
-                />
-                <DropdownMenuContent align="start" className="w-36 text-xs">
-                  <DropdownMenuItem onClick={() => setTypeFilter('all')}>
-                    全部类型
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTypeFilter('decision')}>
-                    仅决策待办
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTypeFilter('agent')}>
-                    仅 AI 同事
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTypeFilter('issue')}>
-                    仅工单任务
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              {/* 筛选菜单（aui DropdownMenu：trigger 渲染函数 + items 数组，radio 勾选态） */}
+              <DropdownMenu
+                align="start"
+                trigger={({ triggerProps, open }) => (
+                  <Button
+                    {...triggerProps}
+                    variant="ghost"
+                    size="sm"
+                    icon={<HugeiconsIcon icon={FilterIcon} size={14} />}
+                    className="shrink-0 text-muted-foreground"
+                    aria-expanded={open}
+                    aria-label="筛选通知类型"
+                  />
+                )}
+                items={[
+                  { label: '全部类型', checked: typeFilter === 'all', onSelect: () => setTypeFilter('all') },
+                  { label: '仅决策待办', checked: typeFilter === 'decision', onSelect: () => setTypeFilter('decision') },
+                  { label: '仅 AI 同事', checked: typeFilter === 'agent', onSelect: () => setTypeFilter('agent') },
+                  { label: '仅工单任务', checked: typeFilter === 'issue', onSelect: () => setTypeFilter('issue') },
+                ]}
+              />
 
               {/* 搜索框：图标走 aui TextField 的 prefix 槽（旧实现是 absolute 覆盖裸 input） */}
               <TextField

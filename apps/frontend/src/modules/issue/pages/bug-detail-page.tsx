@@ -31,9 +31,8 @@ import { DetailPageFrame } from '@/components/semantic/detail-page-frame';
 import { SidebarButtonGroup, SidebarButton } from '@/components/semantic/right-sidebar';
 import { Button } from '@/components/aui/button';
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter,
-  DialogHeader, DialogTitle,
-} from '@/components/ui/dialog';
+  Dialog,
+} from '@/components/aui/dialog';
 import {
   CapsuleSelect, DateCapsuleField,
   PropertyRow, PropsCard, MemberAvatar,
@@ -500,19 +499,17 @@ export function BugDetailPage() {
       />
 
       {/* Delete dialog */}
-      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('bugDetail.deleteTitle')}</DialogTitle>
-            <DialogDescription>{t('bugDetail.deleteConfirm', { title: bug.title })}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="secondary" onClick={() => setShowDeleteDialog(false)}>{t('common.cancel')}</Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={deleteTask.isPending}>
-              {deleteTask.isPending ? <Spinner className="size-3 text-inherit" /> : t('common.delete')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}
+        title={t('bugDetail.deleteTitle')}
+        description={t('bugDetail.deleteConfirm', { title: bug.title })}
+        footer={
+          <>
+                      <Button variant="secondary" onClick={() => setShowDeleteDialog(false)}>{t('common.cancel')}</Button>
+                      <Button variant="destructive" onClick={handleDelete} disabled={deleteTask.isPending}>
+                        {deleteTask.isPending ? <Spinner className="size-3 text-inherit" /> : t('common.delete')}
+                      </Button>
+          </>
+        }>
       </Dialog>
     </>
   );

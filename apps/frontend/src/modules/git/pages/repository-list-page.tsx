@@ -40,7 +40,7 @@ import { EmptyState } from '@/shared/components/empty-state';
 import { Spinner } from '@/components/aui/spinner';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { Button } from '@/components/aui/button';
-import type { MenuItem } from '@/components/ui/context-menu';
+import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
 import { toast } from '@/components/aui/toaster';
@@ -178,24 +178,21 @@ export function RepositoryListPage() {
 
   const rowMenu = (repo: Repository): MenuItem[] => [
     {
-      id: 'refresh',
       label: t('common.refresh'),
       icon: <RefreshCw className="size-3.5" />,
-      onClick: () => handleRefresh(repo),
+      onSelect: () => handleRefresh(repo),
     },
     {
-      id: 'settings',
       label: t('git.menu.settings'),
       icon: <Settings className="size-3.5" />,
-      onClick: () => navigate(`/app/repositories/${repo.id}/settings`),
+      onSelect: () => navigate(`/app/repositories/${repo.id}/settings`),
     },
     {
-      id: 'delete',
       label: t('common.delete'),
       icon: <Trash2 className="size-3.5" />,
-      destructive: true,
-      separatorAfter: true,
-      onClick: () => handleDelete(repo),
+      danger: true,
+      divider: true,
+      onSelect: () => handleDelete(repo),
     },
   ];
 

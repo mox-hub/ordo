@@ -21,12 +21,7 @@ import { Badge } from '@/components/aui/badge';
 import { TextArea as Textarea } from '@/components/aui/text-area';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from '@/components/ui/menu';
 import { AsyncState } from '@/components/semantic/async-state';
 import {
@@ -316,15 +311,24 @@ function CreateTypeDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('settings.issueTypesCreateTitle', '创建任务类型')}</DialogTitle>
-          <DialogDescription>
-            {t('settings.issueTypesCreateDesc', '为空间新增一种任务类型，可在详情中继续配置字段与状态。')}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4">
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      width={448}
+      title={t('settings.issueTypesCreateTitle', '创建任务类型')}
+      description={t('settings.issueTypesCreateDesc', '为空间新增一种任务类型，可在详情中继续配置字段与状态。')}
+      footer={
+        <>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            {t('common.cancel')}
+          </Button>
+          <Button onClick={() => void submit()} disabled={createType.isPending}>
+            {t('common.save')}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs text-content-text-secondary">{t('settings.issueTypeKeyLabel', '键（小写 slug）')}</label>
             <Input
@@ -364,16 +368,7 @@ function CreateTypeDialog({
               onValueChange={(color) => setDraft({ ...draft, color })}
             />
           </div>
-        </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            {t('common.cancel')}
-          </Button>
-          <Button onClick={() => void submit()} disabled={createType.isPending}>
-            {t('common.save')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+      </div>
     </Dialog>
   );
 }

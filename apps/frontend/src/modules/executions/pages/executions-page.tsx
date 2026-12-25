@@ -35,7 +35,7 @@ import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { PageShell } from '@/components/semantic/page-shell';
 import { Button } from '@/components/aui/button';
 import { DataList, ListText } from '@/shared/components/data-list';
-import type { MenuItem } from '@/components/ui/context-menu';
+import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import { EmptyState } from '@/shared/components/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
@@ -205,25 +205,23 @@ export function ExecutionsPage() {
 
   const rowMenuItems = (run: ExecutionRunRecord): MenuItem[] => {
     const items: MenuItem[] = [
-      { id: 'detail', label: t('runDetails.viewDetail'), icon: <FileText className="size-3.5" />, onClick: () => setDetailRunId(run.id) },
-      { id: 'overview', label: t('runDetails.card.title'), icon: <ExternalLink className="size-3.5" />, onClick: () => setOverviewRun(run) },
+      { label: t('runDetails.viewDetail'), icon: <FileText className="size-3.5" />, onSelect: () => setDetailRunId(run.id) },
+      { label: t('runDetails.card.title'), icon: <ExternalLink className="size-3.5" />, onSelect: () => setOverviewRun(run) },
     ];
     if (run.acceptanceId) {
       items.push({
-        id: 'acceptance',
         label: t('execution.row.viewAcceptance'),
         icon: <Target className="size-3.5" />,
-        onClick: () => navigate(`/app/acceptance/${run.acceptanceId}`),
+        onSelect: () => navigate(`/app/acceptance/${run.acceptanceId}`),
       });
     }
     if (!isTerminalRunStatus(run.status)) {
       items.push({
-        id: 'cancel',
         label: t('execution.row.cancel'),
         icon: <Ban className="size-3.5" />,
-        destructive: true,
-        separatorAfter: true,
-        onClick: () => executionApi.cancel(run.id),
+        danger: true,
+        divider: true,
+        onSelect: () => executionApi.cancel(run.id),
       });
     }
     return items;

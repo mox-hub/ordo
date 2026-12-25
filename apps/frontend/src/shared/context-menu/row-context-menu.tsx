@@ -22,11 +22,10 @@ import {
   Pencil,
   Briefcase,
   Calendar,
-  Check,
   User,
   Tag as TagIcon,
 } from 'lucide-react';
-import type { MenuItem } from '@/components/ui/context-menu';
+import type { ContextMenuItem } from '@/components/aui/context-menu';
 import { cn } from '@/lib/utils';
 import type { Task, TaskPriority, BugSeverity, UpdateTaskRequest } from '@/modules/issue/api/issue-api';
 import type { Project, UpdateProjectRequest } from '@/modules/project/api/project-api';
@@ -133,10 +132,8 @@ export interface TaskRowMenuOptions {
   tags?: TagMenuOption[];
 }
 
-/** 二级菜单选中态对勾（靠右展示） */
-function trail(cond: boolean): React.ReactNode {
-  return cond ? <Check className="h-4 w-4 text-muted-foreground" /> : undefined;
-}
+/** 二级菜单选中态：aui ContextMenuItem.checked 自带对勾渲染（替代旧 trailing <Check/>） */
+
 
 // 负责人头像色板：语义 accent token（§5.1/§5.3「分类」用例），与
 // modules/issue/components/task-rows.tsx 的 AVATAR_PALETTE 同法（读 CSS 变量而非字面量）
@@ -172,13 +169,15 @@ function AssignMenuAvatar({ name, handle }: { name?: string; handle?: string }) 
   );
 }
 
-/** 子菜单搜索框启用阈值：候选超过一屏（约 8 行）才值得过滤输入 */
-const SUBMENU_SEARCH_THRESHOLD = 8;
-
 /**
  * 构建统一的任务 / Bug 行右键菜单。
+ *
+ * aui ContextMenuItem 模型映射：children→submenu、trailing→checked（对勾由 aui 自渲染）、
+ * destructive→danger、onClick→onSelect、separatorAfter→后一项 divider。
+ * 能力缺口登记（2026-12-26 批 4）：aui 子菜单无内置搜索框——旧 searchable 子菜单
+ * （负责人/标签候选 ≥8 时）降级为普通子菜单，靠 aui 键入字母 type-ahead 跳转兜底。
  */
-export function buildTaskRowMenu(opts: TaskRowMenuOptions): MenuItem[] {
+export function buildTaskRowMenu(opts: TaskRowMenuOptions): ContextMenuItem[] {
   const { task } = opts;
   const linkPath = opts.linkPath ?? `/app/issues/${task.id}`;
   const assignees = opts.assignees ?? [];
@@ -187,84 +186,73 @@ export function buildTaskRowMenu(opts: TaskRowMenuOptions): MenuItem[] {
   const currentAssigneeId = task.assignee?.id;
   const hasAssignee = !!currentAssigneeId || !!task.aiAgentId;
 
-  // —— 元数据字段全部提升到一级菜单（每个字段的取值选项作为其二级菜单，对勾靠右） ——
+  // —— 元数据字段全部提升到一级菜单（每个字段的取值选项作为其二级菜单，选中打勾） ——
   const statusCfg = STATUS_CONFIG[task.status] ?? STATUS_CONFIG.todo;
-  const statusMeta: MenuItem = {
-    id: 'meta-status',
+  const statusMeta: ContextMenuItem = {
     label: '状态',
     icon: <statusCfg.Icon className={cn('h-4 w-4', statusCfg.color)} />,
-    children: Object.entries(STATUS_CONFIG).map(([value, cfg]) => ({
-      id: `st-${value}`,
+    submenu: Object.entries(STATUS_CONFIG).map(([value, cfg]) => ({
       label: cfg.label,
       icon: <cfg.Icon className={cn('h-4 w-4', cfg.color)} />,
-      trailing: trail(task.status === value),
-      onClick: () => opts.onUpdate?.({ status: value }),
+      checked: task.status === value,
+      onSelect: () => opts.onUpdate?.({ status: value }),
     })),
   };
 
   const priorityCfg = PRIORITY_CONFIG[task.priority] ?? PRIORITY_CONFIG.medium;
-  const priorityMeta: MenuItem = {
-    id: 'meta-priority',
+  const priorityMeta: ContextMenuItem = {
     label: '优先级',
     icon: <priorityCfg.Icon className={cn('h-4 w-4', priorityCfg.color)} />,
-    children: Object.entries(PRIORITY_CONFIG).map(([value, cfg]) => ({
-      id: `pri-${value}`,
+    submenu: Object.entries(PRIORITY_CONFIG).map(([value, cfg]) => ({
       label: cfg.label,
       icon: <cfg.Icon className={cn('h-4 w-4', cfg.color)} />,
-      trailing: trail(task.priority === value),
-      onClick: () => opts.onUpdate?.({ priority: value as TaskPriority }),
+      checked: task.priority === value,
+      onSelect: () => opts.onUpdate?.({ priority: value as TaskPriority }),
     })),
   };
 
-  const metadataItems: MenuItem[] = [statusMeta, priorityMeta];
+  const metadataItems: ContextMenuItem[] = [statusMeta, priorityMeta];
 
   if (task.type === 'bug') {
     const sevCfg = SEVERITY_CONFIG[(task.severity ?? 'medium') as BugSeverity];
     metadataItems.push({
-      id: 'meta-severity',
       label: '严重度',
       icon: <span className="inline-block size-2.5 shrink-0 rounded-full" style={{ backgroundColor: sevCfg.color }} />,
-      children: Object.entries(SEVERITY_CONFIG).map(([value, cfg]) => ({
-        id: `sev-${value}`,
+      submenu: Object.entries(SEVERITY_CONFIG).map(([value, cfg]) => ({
         label: cfg.label,
         // 严重度以彩色标签（色块）渲染
         icon: <span className="inline-block size-3 shrink-0 rounded-full ring-1 ring-border/40" style={{ backgroundColor: cfg.color }} />,
-        trailing: trail(task.severity === value),
-        onClick: () => opts.onUpdate?.({ severity: value as BugSeverity }),
+        checked: task.severity === value,
+        onSelect: () => opts.onUpdate?.({ severity: value as BugSeverity }),
       })),
     });
   }
 
-  // —— 负责人（真实成员数据；候选多时二级菜单内置搜索） ——
+  // —— 负责人（真实成员数据） ——
   const currentAssignee = assignees.find((m) => m.id === currentAssigneeId);
   metadataItems.push({
-    id: 'meta-assignee',
     label: '负责人',
-    searchable: assignees.length >= SUBMENU_SEARCH_THRESHOLD,
     icon: currentAssignee ? (
       <AssignMenuAvatar name={currentAssignee.displayName} handle={currentAssignee.handle ?? currentAssignee.displayName} />
     ) : (
       <User className="h-4 w-4 text-muted-foreground" />
     ),
-    children: [
+    submenu: [
       {
-        id: 'assignee-none',
         label: '未分配',
         icon: <User className="h-4 w-4 text-muted-foreground" />,
-        trailing: trail(!hasAssignee),
-        onClick: () =>
+        checked: !hasAssignee,
+        onSelect: () =>
           opts.onAssignMember
             ? opts.onAssignMember(null)
             : opts.onUpdate?.({ assigneeId: '', assigneeType: 'user' }),
       },
       ...assignees.map((m) => ({
-        id: `assignee-${m.id}`,
         label: m.displayName,
-        searchText: `${m.displayName} ${m.handle ?? ''}`,
         icon: <AssignMenuAvatar name={m.displayName} handle={m.handle ?? m.displayName} />,
         // 对勾匹配用 User 口径（Task.assigneeId 外键是 User.id）
-        trailing: trail(!!currentAssigneeId && currentAssigneeId === (m.userId ?? m.id)),
-        onClick: () =>
+        checked: !!currentAssigneeId && currentAssigneeId === (m.userId ?? m.id),
+        onSelect: () =>
           opts.onAssignMember
             ? opts.onAssignMember(m.id)
             : opts.onUpdate?.({ assigneeId: m.id, assigneeType: 'user' }),
@@ -272,21 +260,17 @@ export function buildTaskRowMenu(opts: TaskRowMenuOptions): MenuItem[] {
     ],
   });
 
-  // —— 标签（真实数据，切换式；候选多时二级菜单内置搜索） ——
+  // —— 标签（真实数据，切换式） ——
   metadataItems.push({
-    id: 'meta-tags',
     label: '标签',
-    searchable: tagOptions.length >= SUBMENU_SEARCH_THRESHOLD,
     icon: <TagIcon className="h-4 w-4 text-muted-foreground" />,
-    children: tagOptions.map((tg) => {
+    submenu: tagOptions.map((tg) => {
       const active = currentTagIds.has(tg.id);
       return {
-        id: `tag-${tg.id}`,
         label: tg.name,
-        searchText: tg.name,
         icon: <span className="inline-block size-3 shrink-0 rounded-sm ring-1 ring-border/40" style={{ backgroundColor: tg.color || FALLBACK_COLOR }} />,
-        trailing: trail(active),
-        onClick: () => {
+        checked: active,
+        onSelect: () => {
           const next = new Set(currentTagIds);
           if (next.has(tg.id)) next.delete(tg.id);
           else next.add(tg.id);
@@ -296,37 +280,31 @@ export function buildTaskRowMenu(opts: TaskRowMenuOptions): MenuItem[] {
     }),
   });
 
-  // 元数据组与后续操作组之间插入分隔线
-  metadataItems[metadataItems.length - 1].separatorAfter = true;
-
   return [
     ...metadataItems,
     {
-      id: 'pin',
       label: opts.pinned ? '取消固定' : '固定',
       icon: opts.pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />,
-      onClick: () => opts.onTogglePin?.(),
-      separatorAfter: true,
+      divider: true,
+      onSelect: () => opts.onTogglePin?.(),
     },
     {
-      id: 'copy-link',
       label: '复制链接',
       icon: <Link2 className="h-4 w-4" />,
-      onClick: () => copyText(`${window.location.origin}${linkPath}`),
+      divider: true,
+      onSelect: () => copyText(`${window.location.origin}${linkPath}`),
     },
     {
-      id: 'create-child',
       label: '创建子任务',
       icon: <FolderPlus className="h-4 w-4" />,
-      onClick: () => opts.onCreateChild?.(),
+      onSelect: () => opts.onCreateChild?.(),
     },
     {
-      id: 'create-parent',
       label: '创建父任务',
       icon: <FolderTree className="h-4 w-4" />,
-      onClick: () => opts.onCreateParent?.(),
+      onSelect: () => opts.onCreateParent?.(),
     },
-    { id: 'delete', label: '删除任务', icon: <Trash2 className="h-4 w-4" />, destructive: true, onClick: () => opts.onDelete?.() },
+    { label: '删除任务', icon: <Trash2 className="h-4 w-4" />, danger: true, onSelect: () => opts.onDelete?.() },
   ];
 }
 
@@ -350,50 +328,47 @@ export interface ProjectRowMenuOptions {
 
 /** 枚举字段子菜单：当前值打勾，点选即调 onUpdate */
 function projectEnumMeta(
-  id: string,
   label: string,
   visuals: Record<string, StatusVisual>,
   order: string[],
   current: string | null | undefined,
   t: (key: string) => string,
   onPick: (value: string) => void,
-): MenuItem {
+): ContextMenuItem {
   const currentCfg = current ? visuals[current] : undefined;
   const CurrentIcon = currentCfg?.icon;
   return {
-    id,
     label,
     icon: CurrentIcon ? (
       <CurrentIcon className={cn('h-4 w-4', currentCfg ? TONE_TEXT_CLASS[currentCfg.tone] : undefined)} />
     ) : (
       <Pencil className="h-4 w-4" />
     ),
-    children: order
+    submenu: order
       .filter((value) => visuals[value])
       .map((value) => {
         const v = visuals[value];
         return {
-          id: `${id}-${value}`,
           label: t(v.labelKey),
           icon: <v.icon className={cn('h-4 w-4', TONE_TEXT_CLASS[v.tone])} />,
-          trailing: current === value ? <Check className="h-3.5 w-3.5" /> : undefined,
-          onClick: () => onPick(value),
+          checked: current === value,
+          onSelect: () => onPick(value),
         };
       }),
   };
 }
 
 /**
- * 构建统一的项目行右键菜单（任务同款：枚举元数据二级子菜单直改 + 编辑基本信息 + 固定 + 复制链接 + 删除）。
+ * 构建统一的项目行右键菜单（任务同款：枚举元数据二级子菜单直改 + 固定 + 复制链接 + 删除）。
+ * 模型映射与能力缺口同 buildTaskRowMenu（searchable 降级见上）。
  */
-export function buildProjectRowMenu(opts: ProjectRowMenuOptions): MenuItem[] {
+export function buildProjectRowMenu(opts: ProjectRowMenuOptions): ContextMenuItem[] {
   const t = opts.t ?? ((key: string) => key);
   const project = opts.project;
   const onUpdate = (data: UpdateProjectRequest) => opts.onUpdate?.(data);
 
-  const metadataItems: MenuItem[] = [
+  const metadataItems: ContextMenuItem[] = [
     projectEnumMeta(
-      'meta-status',
       '状态',
       PROJECT_STATUS_VISUALS,
       ['active', 'archived'],
@@ -402,7 +377,6 @@ export function buildProjectRowMenu(opts: ProjectRowMenuOptions): MenuItem[] {
       (value) => onUpdate({ status: value as UpdateProjectRequest['status'] }),
     ),
     projectEnumMeta(
-      'meta-workflow',
       '工作流状态',
       PROJECT_WORKFLOW_VISUALS,
       ['backlog', 'planned', 'in_progress', 'completed', 'canceled'],
@@ -411,7 +385,6 @@ export function buildProjectRowMenu(opts: ProjectRowMenuOptions): MenuItem[] {
       (value) => onUpdate({ workflowStatus: value as UpdateProjectRequest['workflowStatus'] }),
     ),
     projectEnumMeta(
-      'meta-priority',
       '优先级',
       PRIORITY_VISUALS,
       ['low', 'medium', 'high', 'urgent'],
@@ -420,7 +393,6 @@ export function buildProjectRowMenu(opts: ProjectRowMenuOptions): MenuItem[] {
       (value) => onUpdate({ priority: value as UpdateProjectRequest['priority'] }),
     ),
     projectEnumMeta(
-      'meta-health',
       '健康度',
       HEALTH_VISUALS,
       ['on_track', 'at_risk', 'off_track'],
@@ -429,7 +401,6 @@ export function buildProjectRowMenu(opts: ProjectRowMenuOptions): MenuItem[] {
       (value) => onUpdate({ healthStatus: value as UpdateProjectRequest['healthStatus'] }),
     ),
     projectEnumMeta(
-      'meta-risk',
       '风险',
       RISK_VISUALS,
       ['low', 'medium', 'high', 'critical'],
@@ -447,9 +418,7 @@ export function buildProjectRowMenu(opts: ProjectRowMenuOptions): MenuItem[] {
   const currentOwnerId = project?.ownerId;
   const currentOwner = owners.find((m) => m.userId === currentOwnerId);
   metadataItems.push({
-    id: 'meta-owner',
     label: '负责人',
-    searchable: owners.length >= SUBMENU_SEARCH_THRESHOLD,
     icon: currentOwner ? (
       <AssignMenuAvatar
         name={currentOwner.displayName}
@@ -458,23 +427,20 @@ export function buildProjectRowMenu(opts: ProjectRowMenuOptions): MenuItem[] {
     ) : (
       <User className="h-4 w-4 text-muted-foreground" />
     ),
-    children: [
+    submenu: [
       {
-        id: 'owner-none',
         label: '未分配',
         icon: <User className="h-4 w-4 text-muted-foreground" />,
-        trailing: !currentOwnerId ? <Check className="h-3.5 w-3.5" /> : undefined,
-        onClick: () => onUpdate({ ownerId: null }),
+        checked: !currentOwnerId,
+        onSelect: () => onUpdate({ ownerId: null }),
       },
       ...owners.map((m) => ({
-        id: `owner-${m.id}`,
         label: m.displayName,
-        searchText: `${m.displayName} ${m.handle ?? ''}`,
         icon: (
           <AssignMenuAvatar name={m.displayName} handle={m.handle ?? m.displayName} />
         ),
-        trailing: currentOwnerId === m.userId ? <Check className="h-3.5 w-3.5" /> : undefined,
-        onClick: () => onUpdate({ ownerId: m.userId ?? null }),
+        checked: currentOwnerId === m.userId,
+        onSelect: () => onUpdate({ ownerId: m.userId ?? null }),
       })),
     ],
   });
@@ -487,36 +453,30 @@ export function buildProjectRowMenu(opts: ProjectRowMenuOptions): MenuItem[] {
   };
   const today = toLocalDate(0);
   metadataItems.push({
-    id: 'meta-schedule',
     label: '排期',
     icon: <Calendar className="h-4 w-4 text-muted-foreground" />,
-    children: [
+    submenu: [
       {
-        id: 'schedule-start-today',
         label: '开始日期设为今天',
-        trailing: (project?.startDate ?? '').startsWith(today) ? <Check className="h-3.5 w-3.5" /> : undefined,
-        onClick: () => onUpdate({ startDate: today }),
+        checked: (project?.startDate ?? '').startsWith(today),
+        onSelect: () => onUpdate({ startDate: today }),
       },
       {
-        id: 'schedule-target-today',
         label: '截止日期设为今天',
-        trailing: (project?.targetDate ?? '').startsWith(today) ? <Check className="h-3.5 w-3.5" /> : undefined,
-        onClick: () => onUpdate({ targetDate: today }),
+        checked: (project?.targetDate ?? '').startsWith(today),
+        onSelect: () => onUpdate({ targetDate: today }),
       },
       {
-        id: 'schedule-target-week',
         label: '截止日期设为一周后',
-        onClick: () => onUpdate({ targetDate: toLocalDate(7) }),
+        onSelect: () => onUpdate({ targetDate: toLocalDate(7) }),
       },
       {
-        id: 'schedule-target-month',
         label: '截止日期设为一个月后',
-        onClick: () => onUpdate({ targetDate: toLocalDate(30) }),
+        onSelect: () => onUpdate({ targetDate: toLocalDate(30) }),
       },
       {
-        id: 'schedule-clear',
         label: '清除排期',
-        onClick: () => onUpdate({ startDate: null, targetDate: null }),
+        onSelect: () => onUpdate({ startDate: null, targetDate: null }),
       },
     ],
   });
@@ -524,18 +484,17 @@ export function buildProjectRowMenu(opts: ProjectRowMenuOptions): MenuItem[] {
   return [
     ...metadataItems,
     {
-      id: 'pin',
       label: opts.pinned ? '取消固定' : '固定',
       icon: opts.pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />,
-      onClick: () => opts.onTogglePin?.(),
-      separatorAfter: true,
+      divider: true,
+      onSelect: () => opts.onTogglePin?.(),
     },
     {
-      id: 'copy-link',
       label: '复制链接',
       icon: <Briefcase className="h-4 w-4" />,
-      onClick: () => copyText(`${window.location.origin}${opts.linkPath}`),
+      divider: true,
+      onSelect: () => copyText(`${window.location.origin}${opts.linkPath}`),
     },
-    { id: 'delete', label: '删除项目', icon: <Trash2 className="h-4 w-4" />, destructive: true, onClick: () => opts.onDelete?.() },
+    { label: '删除项目', icon: <Trash2 className="h-4 w-4" />, danger: true, onSelect: () => opts.onDelete?.() },
   ];
 }

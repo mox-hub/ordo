@@ -32,9 +32,7 @@ import { cn } from '@/lib/utils';
 import { SidebarPanel } from '@/components/semantic/sidebar-panel';
 import {
   Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+} from '@/components/aui/popover';
 import { DatePicker } from '@/components/aui/date-picker';
 import { MemberAvatar as StandardMemberAvatar } from '@/modules/team-member/components/member-avatar';
 
@@ -202,26 +200,31 @@ export function CapsuleSelect({
   const current = options.find((o) => o.value === value);
   const [open, setOpen] = useState(false);
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={
-        <button
-          type="button"
-          className={cn(
-            'inline-flex items-center gap-1.5 max-w-32.5 h-6 px-2 rounded-md border border-border/80 bg-background/60 text-xs font-medium text-muted-foreground whitespace-nowrap transition-colors hover:bg-accent hover:text-foreground hover:border-border',
-            active && 'bg-accent border-border text-foreground',
-          )}
-        >
-          {current?.icon}
-          <span className="overflow-hidden text-ellipsis max-w-22.5 truncate">
-            {current?.label ?? placeholder}
-          </span>
-          <ChevronDown className="size-3 opacity-50 shrink-0" />
-        </button>
-      } />
-      <PopoverContent
+    // aui Popover：受控 + 锚点=包裹层；点选后关闭
+    <span className="inline-flex">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={cn(
+          'inline-flex items-center gap-1.5 max-w-32.5 h-6 px-2 rounded-md border border-border/80 bg-background/60 text-xs font-medium text-muted-foreground whitespace-nowrap transition-colors hover:bg-accent hover:text-foreground hover:border-border',
+          active && 'bg-accent border-border text-foreground',
+        )}
+      >
+        {current?.icon}
+        <span className="overflow-hidden text-ellipsis max-w-22.5 truncate">
+          {current?.label ?? placeholder}
+        </span>
+        <ChevronDown className="size-3 opacity-50 shrink-0" />
+      </button>
+      <Popover
+        open={open}
+        onClose={() => setOpen(false)}
         align="end"
-        sideOffset={4}
-        className={cn('w-50 p-1 max-h-65 overflow-y-auto', contentClassName)}
+        offset={4}
+        width={200}
+        className={contentClassName}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col">
@@ -251,8 +254,8 @@ export function CapsuleSelect({
             </button>
           ))}
         </div>
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </span>
   );
 }
 

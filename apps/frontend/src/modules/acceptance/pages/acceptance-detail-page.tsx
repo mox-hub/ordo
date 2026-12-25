@@ -56,12 +56,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/aui/skeleton';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { toast } from '@/components/aui/toaster';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
@@ -1157,19 +1152,10 @@ export function AcceptanceDetailPage() {
             setRejectReason('');
           }
         }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('acceptanceDetail.actions.rejectTitle')}</DialogTitle>
-            <DialogDescription>{t('acceptanceDetail.actions.rejectDesc')}</DialogDescription>
-          </DialogHeader>
-          <textarea
-            value={rejectReason}
-            onChange={(e) => setRejectReason(e.target.value)}
-            placeholder={t('acceptanceDetail.actions.rejectPlaceholder')}
-            className="min-h-25 w-full rounded-md border border-border bg-background p-2 text-sm outline-hidden focus:ring-1 focus:ring-primary"
-          />
-          <DialogFooter>
+        title={t('acceptanceDetail.actions.rejectTitle')}
+        description={t('acceptanceDetail.actions.rejectDesc')}
+        footer={
+          <>
             <Button
               variant="secondary"
               onClick={() => {
@@ -1186,8 +1172,15 @@ export function AcceptanceDetailPage() {
             >
               {t('acceptanceDetail.actions.rejectConfirm')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
+          </>
+        }
+      >
+          <textarea
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder={t('acceptanceDetail.actions.rejectPlaceholder')}
+            className="min-h-25 w-full rounded-md border border-border bg-background p-2 text-sm outline-hidden focus:ring-1 focus:ring-primary"
+          />
       </Dialog>
 
       {/* 豁免弹窗 */}
@@ -1199,19 +1192,10 @@ export function AcceptanceDetailPage() {
             setWaiveReason('');
           }
         }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('acceptanceDetail.actions.waiveTitle')}</DialogTitle>
-            <DialogDescription>{t('acceptanceDetail.actions.waiveDesc')}</DialogDescription>
-          </DialogHeader>
-          <textarea
-            value={waiveReason}
-            onChange={(e) => setWaiveReason(e.target.value)}
-            placeholder={t('acceptanceDetail.actions.waivePlaceholder')}
-            className="min-h-25 w-full rounded-md border border-border bg-background p-2 text-sm outline-hidden focus:ring-1 focus:ring-primary"
-          />
-          <DialogFooter>
+        title={t('acceptanceDetail.actions.waiveTitle')}
+        description={t('acceptanceDetail.actions.waiveDesc')}
+        footer={
+          <>
             <Button
               variant="secondary"
               onClick={() => {
@@ -1227,8 +1211,15 @@ export function AcceptanceDetailPage() {
             >
               {t('acceptanceDetail.actions.waiveConfirm')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
+          </>
+        }
+      >
+          <textarea
+            value={waiveReason}
+            onChange={(e) => setWaiveReason(e.target.value)}
+            placeholder={t('acceptanceDetail.actions.waivePlaceholder')}
+            className="min-h-25 w-full rounded-md border border-border bg-background p-2 text-sm outline-hidden focus:ring-1 focus:ring-primary"
+          />
       </Dialog>
     </PageShell>
   );

@@ -131,14 +131,15 @@ describe('UnifiedCreateDialog 手动面板（CAP-A-18）', () => {
     expect(screen.queryByText('unifiedCreate.discard.title')).not.toBeInTheDocument();
   });
 
-  it('适度放大宽高适配（拒绝全屏，居中呼吸档 1040px × 760px）', () => {
+  it('适度放大宽高适配（批 4 aui Dialog：宽度档走 --ui-dlgc-w 变量 720→1040）', () => {
     setup();
-    const dialog = document.querySelector('[role="dialog"]') as HTMLElement;
-    expect(dialog.className).not.toContain('w-[min(96vw,1040px)]');
+    // aui Dialog：原生 <dialog> 挂 ui-dlgc，宽度档变量在内层面板 .ui-dlgc__panel 的 --ui-dlgc-w
+    const dialog = document.querySelector('dialog[open] .ui-dlgc__panel') as HTMLElement;
+    const w = () => dialog.style.getPropertyValue('--ui-dlgc-w');
+    expect(w()).toBe('720px');
     fireEvent.click(screen.getByTitle('unifiedCreate.iconTips.maximize'));
-    expect(dialog.className).toContain('w-[min(96vw,1040px)]');
-    expect(dialog.className).toContain('h-[min(84vh,760px)]');
-    // 明确断言不使用 95vw / 95vh 粗暴全屏类
+    expect(w()).toBe('1040px');
+    // 高度档由 aui size 档约束（拒绝 95vw/95vh 粗暴全屏，aui 面板无此类）
     expect(dialog.className).not.toContain('w-dialog');
     expect(dialog.className).not.toContain('h-dialog-screen');
   });

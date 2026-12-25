@@ -16,7 +16,9 @@ import {
   RefreshCcw,
 } from 'lucide-react';
 import { Spinner } from '@/components/aui/spinner';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+ Dialog,
+} from '@/components/aui/dialog';
 import { useGithubPulls, useCreatePull } from '../hooks/use-github';
 import type { GitHubPullRequest as Pr } from '../api/github-api';
 import { cn } from '@/lib/utils';
@@ -156,86 +158,85 @@ export function GithubPanel({
     </Card>
 
     {/* 新建 PR 弹窗（F3.6 表单容器铁律：实体表单走模态 Dialog） */}
-    <Dialog open={showCreate} onOpenChange={setShowCreate}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>新建 PR</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-3">
-          <div className="space-y-1">
-            <label className="text-xs">PR 标题</label>
-            <TextField
-              value={createInput.title}
-              onChange={(e) => setCreateInput((s) => ({ ...s, title: e.target.value }))}
-              placeholder="feat(scope): ..."
+    <Dialog open={showCreate} onOpenChange={setShowCreate}
+      width={512}
+      title="新建 PR"
+      footer={
+        <>
+                    <Button size="sm" variant="ghost" onClick={() => setShowCreate(false)}>
+                      取消
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={async () => {
+                        const [owner, repoName] = repo.split('/');
+                        await createMut.mutateAsync({
+                          owner,
+                          repo: repoName,
+                          title: createInput.title,
+                          head: createInput.head,
+                          base: createInput.base,
+                          body: createInput.body || undefined,
+                        });
+                        setShowCreate(false);
+                        refetch();
+                      }}
+                      disabled={
+                        createMut.isPending ||
+                        !createInput.title ||
+                        !createInput.head ||
+                        !createInput.base
+                      }
+                    >
+                      {createMut.isPending ? (
+                        <Spinner className="h-3 w-3 mr-1 text-inherit" />
+                      ) : (
+                        <GitPullRequest className="h-3 w-3 mr-1" />
+                      )}
+                      提交
+                    </Button>
+        </>
+      }>
+    <div className="space-y-3">
+      <div className="space-y-1">
+        <label className="text-xs">PR 标题</label>
+        <TextField
+          value={createInput.title}
+          onChange={(e) => setCreateInput((s) => ({ ...s, title: e.target.value }))}
+          placeholder="feat(scope): ..."
 
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div className="space-y-1">
-              <label className="text-xs">Head 分支</label>
-              <TextField
-                value={createInput.head}
-                onChange={(e) => setCreateInput((s) => ({ ...s, head: e.target.value }))}
-                placeholder="feat/xxx"
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-1">
+          <label className="text-xs">Head 分支</label>
+          <TextField
+            value={createInput.head}
+            onChange={(e) => setCreateInput((s) => ({ ...s, head: e.target.value }))}
+            placeholder="feat/xxx"
 
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-xs">Base 分支</label>
-              <TextField
-                value={createInput.base}
-                onChange={(e) => setCreateInput((s) => ({ ...s, base: e.target.value }))}
-                placeholder="main"
-
-              />
-            </div>
-          </div>
-          <div className="space-y-1">
-            <label className="text-xs">描述（可选）</label>
-            <TextField
-              value={createInput.body}
-              onChange={(e) => setCreateInput((s) => ({ ...s, body: e.target.value }))}
-              placeholder="关联任务：..."
-
-            />
-          </div>
-          <DialogFooter>
-            <Button size="sm" variant="ghost" onClick={() => setShowCreate(false)}>
-              取消
-            </Button>
-            <Button
-              size="sm"
-              onClick={async () => {
-                const [owner, repoName] = repo.split('/');
-                await createMut.mutateAsync({
-                  owner,
-                  repo: repoName,
-                  title: createInput.title,
-                  head: createInput.head,
-                  base: createInput.base,
-                  body: createInput.body || undefined,
-                });
-                setShowCreate(false);
-                refetch();
-              }}
-              disabled={
-                createMut.isPending ||
-                !createInput.title ||
-                !createInput.head ||
-                !createInput.base
-              }
-            >
-              {createMut.isPending ? (
-                <Spinner className="h-3 w-3 mr-1 text-inherit" />
-              ) : (
-                <GitPullRequest className="h-3 w-3 mr-1" />
-              )}
-              提交
-            </Button>
-          </DialogFooter>
+          />
         </div>
-      </DialogContent>
+        <div className="space-y-1">
+          <label className="text-xs">Base 分支</label>
+          <TextField
+            value={createInput.base}
+            onChange={(e) => setCreateInput((s) => ({ ...s, base: e.target.value }))}
+            placeholder="main"
+
+          />
+        </div>
+      </div>
+      <div className="space-y-1">
+        <label className="text-xs">描述（可选）</label>
+        <TextField
+          value={createInput.body}
+          onChange={(e) => setCreateInput((s) => ({ ...s, body: e.target.value }))}
+          placeholder="关联任务：..."
+
+        />
+      </div>
+    </div>
     </Dialog>
     </>
   );
@@ -400,11 +401,46 @@ export function GithubPanelEmbedded({
       )}
 
       {/* 新建 PR 弹窗（F3.6 表单容器铁律） */}
-      <Dialog open={showCreate} onOpenChange={setShowCreate}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t('github.panel.newPr')}</DialogTitle>
-          </DialogHeader>
+      <Dialog open={showCreate} onOpenChange={setShowCreate}
+        width={512}
+        title={t('github.panel.newPr')}
+        footer={
+          <>
+            <Button size="sm" variant="ghost" onClick={() => setShowCreate(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              size="sm"
+              onClick={async () => {
+                const [owner, repoName] = repo.split('/');
+                await createMut.mutateAsync({
+                  owner,
+                  repo: repoName,
+                  title: createInput.title,
+                  head: createInput.head,
+                  base: createInput.base,
+                  body: createInput.body || undefined,
+                });
+                setShowCreate(false);
+                refetch();
+              }}
+              disabled={
+                createMut.isPending ||
+                !createInput.title ||
+                !createInput.head ||
+                !createInput.base
+              }
+            >
+              {createMut.isPending ? (
+                <Spinner className="mr-1 size-3 text-inherit" />
+              ) : (
+                <GitPullRequest className="mr-1 size-3" />
+              )}
+              {t('github.panel.submit')}
+            </Button>
+          </>
+        }
+      >
           <div className="space-y-3">
             <div className="space-y-1">
               <label className="text-xs">{t('github.panel.prTitleLabel')}</label>
@@ -444,42 +480,7 @@ export function GithubPanelEmbedded({
 
               />
             </div>
-            <DialogFooter>
-              <Button size="sm" variant="ghost" onClick={() => setShowCreate(false)}>
-                {t('common.cancel')}
-              </Button>
-              <Button
-                size="sm"
-                onClick={async () => {
-                  const [owner, repoName] = repo.split('/');
-                  await createMut.mutateAsync({
-                    owner,
-                    repo: repoName,
-                    title: createInput.title,
-                    head: createInput.head,
-                    base: createInput.base,
-                    body: createInput.body || undefined,
-                  });
-                  setShowCreate(false);
-                  refetch();
-                }}
-                disabled={
-                  createMut.isPending ||
-                  !createInput.title ||
-                  !createInput.head ||
-                  !createInput.base
-                }
-              >
-                {createMut.isPending ? (
-                  <Spinner className="mr-1 size-3 text-inherit" />
-                ) : (
-                  <GitPullRequest className="mr-1 size-3" />
-                )}
-                {t('github.panel.submit')}
-              </Button>
-            </DialogFooter>
           </div>
-        </DialogContent>
       </Dialog>
     </div>
   );

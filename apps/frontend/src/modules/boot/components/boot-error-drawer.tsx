@@ -1,15 +1,10 @@
 import { useState } from 'react';
 import { EmptyState } from '@/shared/components/empty-state';
-import { Clipboard, ClipboardCheck, FileWarning } from 'lucide-react';
+import { Clipboard, ClipboardCheck } from 'lucide-react';
 import { toast } from '@/components/aui/toaster';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { copyToClipboard } from '../lib/log-formatter';
 import type { BootErrorEntry } from '../types';
@@ -38,18 +33,34 @@ export function BootErrorDrawer({ open, onOpenChange, errors, onCopy }: BootErro
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <div className="flex items-center gap-2">
-            <FileWarning className="h-5 w-5 text-destructive" />
-            <DialogTitle>启动日志（{errors.length}）</DialogTitle>
-          </div>
-          <DialogDescription>
-            点击右下角「复制日志」可将完整日志（含时间戳与堆栈）写入剪贴板，方便贴到反馈渠道。
-          </DialogDescription>
-        </DialogHeader>
-
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      width={672}
+      title={<>启动日志（{errors.length}）</>}
+      description="点击右下角「复制日志」可将完整日志（含时间戳与堆栈）写入剪贴板，方便贴到反馈渠道。"
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            关闭
+          </Button>
+          <Button onClick={handleCopy} disabled={errors.length === 0}>
+            {copied ? (
+              <>
+                <ClipboardCheck className="mr-2 h-4 w-4" />
+                已复制
+              </>
+            ) : (
+              <>
+                <Clipboard className="mr-2 h-4 w-4" />
+                复制日志
+              </>
+            )}
+          </Button>
+        </>
+      }
+    >
+      {/* 迁移注记：旧 DialogHeader 内 FileWarning 图标未平移，视觉走查批回看 */}
         <div className="max-h-90 overflow-auto rounded-md border border-border/60 bg-muted/30 p-3">
           {errors.length === 0 ? (
             <EmptyState title="暂无错误" />
@@ -67,26 +78,6 @@ export function BootErrorDrawer({ open, onOpenChange, errors, onCopy }: BootErro
             </pre>
           )}
         </div>
-
-        <DialogFooter className="gap-2">
-          <Button variant="secondary" onClick={() => onOpenChange(false)}>
-            关闭
-          </Button>
-          <Button onClick={handleCopy} disabled={errors.length === 0}>
-            {copied ? (
-              <>
-                <ClipboardCheck className="mr-2 h-4 w-4" />
-                已复制
-              </>
-            ) : (
-              <>
-                <Clipboard className="mr-2 h-4 w-4" />
-                复制日志
-              </>
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
     </Dialog>
   );
 }

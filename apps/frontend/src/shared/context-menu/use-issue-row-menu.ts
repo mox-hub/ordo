@@ -16,7 +16,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import type { MenuItem } from '@/components/ui/context-menu';
+import type { ContextMenuItem } from '@/components/aui/context-menu';
 import {
   useCreateSubTask,
   useCreateTask,
@@ -44,7 +44,7 @@ export interface UseIssueRowMenuOptions {
 
 export function useIssueRowMenu(
   options: UseIssueRowMenuOptions = {},
-): (task: Task) => MenuItem[] {
+): (task: Task) => ContextMenuItem[] {
   const { kind = 'task', entityName = '任务' } = options;
   const { t } = useTranslation();
 
@@ -78,7 +78,7 @@ export function useIssueRowMenu(
     togglePinnedIssueId(id);
   };
 
-  return (task: Task): MenuItem[] =>
+  return (task: Task): ContextMenuItem[] =>
     buildTaskRowMenu({
       task,
       linkPath: kind === 'bug' ? `/app/bugs/${task.id}` : `/app/issues/${task.id}`,

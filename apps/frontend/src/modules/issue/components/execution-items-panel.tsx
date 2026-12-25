@@ -15,10 +15,7 @@ import { TextField } from '@/components/aui/text-field';
 import { Select } from '@/components/aui/select';
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from '@/components/aui/dropdown-menu';
 import { Spinner } from '@/components/aui/spinner';
 import { toast } from '@/components/aui/toaster';
 import { EmptyState } from '@/shared/components/empty-state';
@@ -152,22 +149,25 @@ function ExecutionItemRow({ execution, subjectName, disabled, onTransition, onVi
           </button>
         )}
         {secondary.length > 0 && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
-              title={t('taskDetail.execActionMore')}
-              disabled={disabled}
-            >
-              <MoreHorizontal className="size-3.5" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {secondary.map((next) => (
-                <DropdownMenuItem key={next} onClick={() => onTransition(execution, next)}>
-                  {t(TRANSITION_LABEL_KEY[next])}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <DropdownMenu
+            align="end"
+            aria-label={t('taskDetail.execActionMore')}
+            items={secondary.map((next) => ({
+              label: t(TRANSITION_LABEL_KEY[next]),
+              onSelect: () => onTransition(execution, next),
+            }))}
+            trigger={({ triggerProps }) => (
+              <button
+                type="button"
+                {...triggerProps}
+                className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+                title={t('taskDetail.execActionMore')}
+                disabled={disabled}
+              >
+                <MoreHorizontal className="size-3.5" />
+              </button>
+            )}
+          />
         )}
       </div>
       <div className="mt-1 flex items-center gap-2 pl-6 text-2xs text-muted-foreground">

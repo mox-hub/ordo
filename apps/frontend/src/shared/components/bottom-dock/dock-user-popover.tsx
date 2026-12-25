@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Layers, Check, Plus, ArrowUpRight, LogOut, Settings, Database } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover } from '@/components/aui/popover';
 import { useAppStore } from '@/infrastructure/store/app-store';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import { MemberAvatar } from '@/modules/team-member/components/member-avatar';
@@ -56,55 +56,45 @@ export function DockUserPopover() {
   );
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      {/*
-        用 base-ui 的 `render` 自定义触发元素，**不能**用 Radix 的 `asChild`：
-        base-ui 不认 asChild，会把它透传到 DOM 并另外渲染一个自带 <button>，
-        结果就是「button 套 button」的非法结构（TS 也一直报 asChild 不存在）。
-      */}
-      <PopoverTrigger
-        render={
-          <button
-            type="button"
-            aria-label="账号与工作区菜单"
-            className={cn(
-              'group flex items-center gap-2 py-1 pl-1 pr-2.5 rounded-full transition-all duration-normal',
-              'hover:bg-accent/70 text-foreground active:scale-95',
-              open && 'bg-accent/80 shadow-xs',
-            )}
-          >
-            <div className="relative">
-              <MemberAvatar
-                member={selfMember}
-                size="sm"
-                showBadge={false}
-                fallbackInitials={initialLetter}
-              />
-              {/* 在线指示绿点 */}
-              <span
-                className="absolute -bottom-0.5 -right-0.5 size-2 rounded-full bg-accent-green ring-2 ring-popover"
-                aria-hidden="true"
-              />
-            </div>
-
-            <div className="flex flex-col text-left">
-              <span className="text-xs font-semibold text-foreground max-w-24 truncate leading-tight">
-                {currentWorkspace?.name ?? '默认空间'}
-              </span>
-              <span className="text-3xs text-content-text-muted leading-tight">
-                工作区路由
-              </span>
-            </div>
-          </button>
-        }
-      />
-
-      <PopoverContent
-        side="top"
-        align="start"
-        sideOffset={14}
-        className="w-72 p-2 overflow-hidden shadow-xs rounded-xl border-border/80 bg-popover/95 backdrop-blur-2xl"
+    // aui Popover：受控 + 锚点=包裹层（side top / 14px 间距沿旧值）
+    <span className="inline-flex">
+      <button
+        type="button"
+        aria-label="账号与工作区菜单"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className={cn(
+          'group flex items-center gap-2 py-1 pl-1 pr-2.5 rounded-full transition-all duration-normal',
+          'hover:bg-accent/70 text-foreground active:scale-95',
+          open && 'bg-accent/80 shadow-xs',
+        )}
       >
+        <div className="relative">
+          <MemberAvatar
+            member={selfMember}
+            size="sm"
+            showBadge={false}
+            fallbackInitials={initialLetter}
+          />
+          {/* 在线指示绿点 */}
+          <span
+            className="absolute -bottom-0.5 -right-0.5 size-2 rounded-full bg-accent-green ring-2 ring-popover"
+            aria-hidden="true"
+          />
+        </div>
+
+        <div className="flex flex-col text-left">
+          <span className="text-xs font-semibold text-foreground max-w-24 truncate leading-tight">
+            {currentWorkspace?.name ?? '默认空间'}
+          </span>
+          <span className="text-3xs text-content-text-muted leading-tight">
+            工作区路由
+          </span>
+        </div>
+      </button>
+
+      <Popover open={open} onClose={() => setOpen(false)} side="top" align="start" offset={14} width={288}>
         {/* 1. 一体化紧凑身份条：头像 + 姓名/角色 + 快捷设置与登出 */}
         <div className="flex items-center gap-2.5 rounded-xl bg-accent/40 px-3 py-2 border border-border/40">
           <MemberAvatar
@@ -233,7 +223,7 @@ export function DockUserPopover() {
             <ArrowUpRight className="size-3.5 text-content-text-muted" />
           </button>
         </div>
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </span>
   );
 }

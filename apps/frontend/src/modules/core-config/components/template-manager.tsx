@@ -8,7 +8,9 @@ import { Select } from '@/components/aui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SegmentedControl } from '@/components/aui/segmented-control';
 import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+ Dialog,
+} from '@/components/aui/dialog';
 import { PageShell, PageBody } from '@/components/semantic/page-shell';
 import { nodeToText } from '@/components/semantic/page-header';
 import { SettingsHeader } from '@/components/semantic/settings-header';
@@ -266,80 +268,79 @@ export function TemplateManager() {
                 </div>
 
                 {/* 项目模板新建/编辑两用弹窗（F3.6 表单容器铁律：实体表单走模态 Dialog） */}
-                <Dialog open={isProjectFormOpen} onOpenChange={(open) => { if (!open) handleProjectCancel(); }}>
-                  <DialogContent className="sm:max-w-lg">
-                    <DialogHeader>
-                      <DialogTitle>
-                        {editingProjectId ? t('common.edit') : t('settings.templateManagerAddProject')}
-                      </DialogTitle>
-                    </DialogHeader>
-                    <Form {...projectForm}>
-                      <form onSubmit={handleProjectSubmit} className="space-y-4">
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                          <FormField
-                            control={projectForm.control}
-                            name="name"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>{t('settings.templateManagerFormNameLabel')}</FormLabel>
-                                <TextField
-                                  value={field.value}
-                                  onChange={(e) => field.onChange(e.target.value)}
-                                  placeholder={t('settings.templateManagerFormNameProjectPlaceholder')}
-                                  required
-                                />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={projectForm.control}
-                            name="baseProjectType"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>{t('settings.templateManagerFormTypeLabel')}</FormLabel>
-                                <Select
-                                  value={field.value}
-                                  onChange={(v) => field.onChange(v)}
-                                  className="w-full"
-                                  options={PROJECT_TYPES.map((type) => ({
-                                    value: type,
-                                    label: t(projectTypeKey(type)),
-                                  }))}
-                                />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                        <FormField
-                          control={projectForm.control}
-                          name="description"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>{t('settings.templateManagerFormDescriptionLabel')}</FormLabel>
-                              <TextField
-                                value={field.value}
-                                onChange={(e) => field.onChange(e.target.value)}
-                                placeholder={t('settings.templateManagerFormDescriptionPlaceholder')}
-                              />
-                            </FormItem>
-                          )}
-                        />
-                        <DialogFooter>
-                          <Button type="button" variant="ghost" onClick={handleProjectCancel}>
-                            {t('common.cancel')}
-                          </Button>
-                          <Button
-                            type="submit"
-                            disabled={createProjectTemplate.isPending || updateProjectTemplate.isPending}
-                          >
-                            {editingProjectId
-                              ? t('settings.templateManagerSubmitUpdate')
-                              : t('settings.templateManagerSubmitCreate')}
-                          </Button>
-                        </DialogFooter>
-                      </form>
-                    </Form>
-                  </DialogContent>
+                <Dialog open={isProjectFormOpen} onOpenChange={(open) => { if (!open) handleProjectCancel(); }}
+                  width={512}
+                  title={editingProjectId ? t('common.edit') : t('settings.templateManagerAddProject')}
+                  footer={
+                    <>
+                      <Button type="button" variant="ghost" onClick={handleProjectCancel}>
+                        {t('common.cancel')}
+                      </Button>
+                      {/* form 属性关联表单：aui footer 位于 form 外，靠原生 form 关联保持 submit 语义 */}
+                      <Button
+                        type="submit"
+                        form="template-project-form"
+                        disabled={createProjectTemplate.isPending || updateProjectTemplate.isPending}
+                      >
+                        {editingProjectId
+                          ? t('settings.templateManagerSubmitUpdate')
+                          : t('settings.templateManagerSubmitCreate')}
+                      </Button>
+                    </>
+                  }>
+    <Form {...projectForm}>
+      <form id="template-project-form" onSubmit={handleProjectSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <FormField
+            control={projectForm.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('settings.templateManagerFormNameLabel')}</FormLabel>
+                <TextField
+                  value={field.value}
+                  onChange={(e) => field.onChange(e.target.value)}
+                  placeholder={t('settings.templateManagerFormNameProjectPlaceholder')}
+                  required
+                />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={projectForm.control}
+            name="baseProjectType"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('settings.templateManagerFormTypeLabel')}</FormLabel>
+                <Select
+                  value={field.value}
+                  onChange={(v) => field.onChange(v)}
+                  className="w-full"
+                  options={PROJECT_TYPES.map((type) => ({
+                    value: type,
+                    label: t(projectTypeKey(type)),
+                  }))}
+                />
+              </FormItem>
+            )}
+          />
+        </div>
+        <FormField
+          control={projectForm.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t('settings.templateManagerFormDescriptionLabel')}</FormLabel>
+              <TextField
+                value={field.value}
+                onChange={(e) => field.onChange(e.target.value)}
+                placeholder={t('settings.templateManagerFormDescriptionPlaceholder')}
+              />
+            </FormItem>
+          )}
+        />
+      </form>
+    </Form>
                 </Dialog>
 
                 {loadingProjectTemplates ? (
@@ -411,15 +412,28 @@ export function TemplateManager() {
                 )}
 
                 {/* 任务模板新建/编辑两用弹窗（F3.6 表单容器铁律） */}
-                <Dialog open={isTaskFormOpen} onOpenChange={(open) => { if (!open) handleTaskCancel(); }}>
-                  <DialogContent className="sm:max-w-lg">
-                    <DialogHeader>
-                      <DialogTitle>
-                        {editingTaskId ? t('common.edit') : t('settings.templateManagerAddTask')}
-                      </DialogTitle>
-                    </DialogHeader>
+                <Dialog open={isTaskFormOpen} onOpenChange={(open) => { if (!open) handleTaskCancel(); }}
+                  width={512}
+                  title={editingTaskId ? t('common.edit') : t('settings.templateManagerAddTask')}
+                  footer={
+                    <>
+                      <Button type="button" variant="ghost" onClick={handleTaskCancel}>
+                        {t('common.cancel')}
+                      </Button>
+                      {/* form 属性关联表单：aui footer 位于 form 外，靠原生 form 关联保持 submit 语义 */}
+                      <Button
+                        type="submit"
+                        form="template-task-form"
+                        disabled={createTaskTemplate.isPending || updateTaskTemplate.isPending}
+                      >
+                        {editingTaskId
+                          ? t('settings.templateManagerSubmitUpdate')
+                          : t('settings.templateManagerSubmitCreate')}
+                      </Button>
+                    </>
+                  }>
                     <Form {...taskForm}>
-                      <form onSubmit={handleTaskSubmit} className="space-y-4">
+                      <form id="template-task-form" onSubmit={handleTaskSubmit} className="space-y-4">
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                           <FormField
                             control={taskForm.control}
@@ -469,22 +483,8 @@ export function TemplateManager() {
                             </FormItem>
                           )}
                         />
-                        <DialogFooter>
-                          <Button type="button" variant="ghost" onClick={handleTaskCancel}>
-                            {t('common.cancel')}
-                          </Button>
-                          <Button
-                            type="submit"
-                            disabled={createTaskTemplate.isPending || updateTaskTemplate.isPending}
-                          >
-                            {editingTaskId
-                              ? t('settings.templateManagerSubmitUpdate')
-                              : t('settings.templateManagerSubmitCreate')}
-                          </Button>
-                        </DialogFooter>
                       </form>
                     </Form>
-                  </DialogContent>
                 </Dialog>
 
                 {!loadingTaskTemplates && taskTemplates.length > 0 && (

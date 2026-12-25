@@ -20,7 +20,7 @@ import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { Pagination } from '@/components/aui/pagination';
 import { buildFilterStateFromQuery, buildQueryFromFilterState } from '@/shared/filters/adapters';
 import type { FilterState } from '@/shared/filters/types';
-import type { MenuItem } from '@/components/ui/context-menu';
+import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import { buildProjectRowMenu } from '@/shared/context-menu/row-context-menu';
 import { useMembers } from '@/modules/team-member/hooks';
 import type { Project } from '../api/project-api';

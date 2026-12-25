@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type ColumnDef, type OnChangeFn, type SortingState } from '@tanstack/react-table';
-import { DataTable } from '@/components/ui/data-table';
+import { DataTable } from '@/components/aui/o-data-table';
 import { TASK_STATUS_VISUALS, TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
 import { ListAvatar, ListDate } from '@/shared/components/data-list';

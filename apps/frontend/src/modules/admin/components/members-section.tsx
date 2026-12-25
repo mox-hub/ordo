@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DataTableShell } from '@/components/semantic/data-table-shell';
-import { Menu, MenuTrigger, MenuPopup, MenuItem } from '@/components/ui/menu';
+import { DropdownMenu } from '@/components/aui/dropdown-menu';
 import { AsyncState } from '@/components/semantic/async-state';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { toast } from '@/components/aui/toaster';
@@ -161,47 +161,54 @@ export function MembersSection({
                     {m.shortId}
                   </TableCell>
                   <TableCell>
-                    <Menu>
-                      <MenuTrigger
-                        render={
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            icon={<HugeiconsIcon icon={MoreHorizontalIcon} size={14} />}
-                            aria-label="更多操作"
-                          />
-                        }
-                      />
-                      <MenuPopup align="end">
-                        <MenuItem onClick={() => setEditing(m)}>
-                          <Pencil className="size-3.5" />
-                          {t('admin.editMember', '编辑成员')}
-                        </MenuItem>
-                        {m.status === 'active' && !isSystemAssistantMember(m) ? (
-                          <MenuItem onClick={() => handleDeactivate(m)}>
-                            <Ban className="size-3.5" />
-                            {t('admin.deactivateMember', '停用成员')}
-                          </MenuItem>
-                        ) : null}
-                        {isSystemAssistantMember(m) ? (
-                          <MenuItem disabled>
-                            <Bot className="size-3.5" />
-                            {t('members.systemAssistantProtected', '系统内置 AI 助理：可修改信息，不可删除或停用')}
-                          </MenuItem>
-                        ) : (
-                        <MenuItem
-                          variant="destructive"
-                          disabled={Boolean(m.userId)}
-                          onClick={() => handleDelete(m)}
-                        >
-                          <Trash2 className="size-3.5" />
-                          {m.userId
-                            ? t('admin.deleteBlocked', '已绑定账号，无法删除')
-                            : t('admin.deleteMember', '删除成员')}
-                        </MenuItem>
-                        )}
-                      </MenuPopup>
-                    </Menu>
+                    <DropdownMenu
+                      align="end"
+                      aria-label="更多操作"
+                      items={[
+                        {
+                          label: t('admin.editMember', '编辑成员'),
+                          icon: <Pencil className="size-3.5" />,
+                          onSelect: () => setEditing(m),
+                        },
+                        ...(m.status === 'active' && !isSystemAssistantMember(m)
+                          ? [
+                              {
+                                label: t('admin.deactivateMember', '停用成员'),
+                                icon: <Ban className="size-3.5" />,
+                                onSelect: () => handleDeactivate(m),
+                              },
+                            ]
+                          : []),
+                        ...(isSystemAssistantMember(m)
+                          ? [
+                              {
+                                label: t('members.systemAssistantProtected', '系统内置 AI 助理：可修改信息，不可删除或停用'),
+                                icon: <Bot className="size-3.5" />,
+                                disabled: true,
+                              },
+                            ]
+                          : [
+                              {
+                                label: m.userId
+                                  ? t('admin.deleteBlocked', '已绑定账号，无法删除')
+                                  : t('admin.deleteMember', '删除成员'),
+                                icon: <Trash2 className="size-3.5" />,
+                                danger: true,
+                                disabled: Boolean(m.userId),
+                                onSelect: () => handleDelete(m),
+                              },
+                            ]),
+                      ]}
+                      trigger={({ triggerProps }) => (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          icon={<HugeiconsIcon icon={MoreHorizontalIcon} size={14} />}
+                          aria-label="更多操作"
+                          {...triggerProps}
+                        />
+                      )}
+                    />
                   </TableCell>
                 </TableRow>
               ))}

@@ -25,9 +25,8 @@ import { Spinner } from '@/components/aui/spinner';
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter,
-  DialogHeader, DialogTitle,
-} from '@/components/ui/dialog';
+  Dialog,
+} from '@/components/aui/dialog';
 import { toast } from '@/components/aui/toaster';
 import { acceptanceApi, isActiveAcceptance, extractFailures, type Acceptance, type CompletionType, type AcceptanceFailure } from '@/modules/acceptance/api/acceptance-api';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
@@ -392,27 +391,25 @@ export function CompletionReview({ issueId, acceptances }: CompletionReviewProps
       </div>
 
       {/* 接收聚合校验失败清单 */}
-      <Dialog open={!!acceptFailures} onOpenChange={(o) => !o && setAcceptFailures(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('acceptanceDetail.actions.blockedTitle')}</DialogTitle>
-          </DialogHeader>
-          <ul className="space-y-1.5 py-1">
-            {acceptFailures?.map((f, i) => (
-              <li key={i} className="text-sm">
-                <span className="mr-1.5 font-mono text-3xs text-muted-foreground">
-                  [{f.check}]
-                </span>
-                {f.reason}
-              </li>
-            ))}
-          </ul>
-          <DialogFooter>
+      <Dialog open={!!acceptFailures} onOpenChange={(o) => !o && setAcceptFailures(null)}
+        title={t('acceptanceDetail.actions.blockedTitle')}
+        footer={
+          <>
             <Button variant="secondary" onClick={() => setAcceptFailures(null)}>
               {t('common.close')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
+          </>
+        }>
+    <ul className="space-y-1.5 py-1">
+      {acceptFailures?.map((f, i) => (
+        <li key={i} className="text-sm">
+          <span className="mr-1.5 font-mono text-3xs text-muted-foreground">
+            [{f.check}]
+          </span>
+          {f.reason}
+        </li>
+      ))}
+    </ul>
       </Dialog>
 
       {/* Reject Dialog */}
@@ -424,21 +421,10 @@ export function CompletionReview({ issueId, acceptances }: CompletionReviewProps
             setReason('');
           }
         }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('acceptanceDetail.actions.rejectTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('acceptanceDetail.actions.rejectDesc')}
-            </DialogDescription>
-          </DialogHeader>
-          <textarea
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder={t('acceptanceDetail.actions.rejectPlaceholder')}
-            className="w-full min-h-25 rounded-md border border-border bg-background p-2 text-sm outline-hidden focus:ring-1 focus:ring-accent-purple"
-          />
-          <DialogFooter>
+        title={t('acceptanceDetail.actions.rejectTitle')}
+        description={t('acceptanceDetail.actions.rejectDesc')}
+        footer={
+          <>
             <Button variant="secondary" onClick={() => { setRejectingId(null); setReason(''); }}>
               {t('common.cancel')}
             </Button>
@@ -452,8 +438,15 @@ export function CompletionReview({ issueId, acceptances }: CompletionReviewProps
               {rejectMutation.isPending ? <Spinner className="size-3.5 mr-1 text-inherit" /> : null}
               {t('acceptanceDetail.actions.rejectConfirm')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
+          </>
+        }
+      >
+          <textarea
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder={t('acceptanceDetail.actions.rejectPlaceholder')}
+            className="w-full min-h-25 rounded-md border border-border bg-background p-2 text-sm outline-hidden focus:ring-1 focus:ring-accent-purple"
+          />
       </Dialog>
 
       {/* 新一轮验收契约 */}

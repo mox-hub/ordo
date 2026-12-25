@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Search, X } from 'lucide-react';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover } from '@/components/aui/popover';
 import { SectionCard } from '@/components/semantic/section-card';
 import { EmptyState } from '@/shared/components/empty-state';
 import { toast } from '@/hooks/use-toast';
@@ -79,16 +79,20 @@ export function ProjectTeamBindings({ projectId }: { projectId: string }) {
       title={t('project.team.bindings.title')}
       description={t('project.team.bindings.desc')}
       actions={
-        <Popover open={addOpen} onOpenChange={setAddOpen}>
-          <PopoverTrigger
-            render={
-              <Button variant="secondary" size="sm" className="h-7 text-xs">
-                <Plus className="size-3.5" />
-                {t('project.team.bindings.add')}
-              </Button>
-            }
-          />
-          <PopoverContent align="end" className="w-64 p-2">
+        /* aui Popover：受控 + 锚点取父元素（触发钮与浮层同包裹层） */
+        <span className="inline-flex">
+          <Button
+            variant="secondary"
+            size="sm"
+            className="h-7 text-xs"
+            aria-haspopup="dialog"
+            aria-expanded={addOpen}
+            onClick={() => setAddOpen(true)}
+          >
+            <Plus className="size-3.5" />
+            {t('project.team.bindings.add')}
+          </Button>
+          <Popover open={addOpen} onClose={() => setAddOpen(false)} align="end" width={256}>
             {/* 搜索图标走 aui TextField 的 prefix 槽（旧实现是 absolute 覆盖裸 input） */}
             <TextField
               autoFocus
@@ -124,8 +128,8 @@ export function ProjectTeamBindings({ projectId }: { projectId: string }) {
                 ))
               )}
             </div>
-          </PopoverContent>
-        </Popover>
+          </Popover>
+        </span>
       }
     >
       {isLoading ? (

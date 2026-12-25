@@ -4,12 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { SlidersHorizontal } from 'lucide-react';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { Spinner } from '@/components/aui/spinner';
 import { toast } from '@/components/aui/toaster';
@@ -146,21 +141,34 @@ export function BatchUpdateIssuesDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && resetAndClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <SlidersHorizontal size={16} className="text-accent-blue" />
-            {t('task.batchUpdate.title', '批量修改 {{count}} 条工单', { count: issues.length })}
-          </DialogTitle>
-          <DialogDescription>
-            {t(
-              'task.batchUpdate.desc',
-              '选择要修改的字段，留空的字段保持不变；修改将逐条应用到选中工单。',
-            )}
-          </DialogDescription>
-        </DialogHeader>
-
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => !nextOpen && resetAndClose()}
+      width={448}
+      title={
+        <span className="flex items-center gap-2">
+          <SlidersHorizontal size={16} className="text-accent-blue" />
+          {t('task.batchUpdate.title', '批量修改 {{count}} 条工单', { count: issues.length })}
+        </span>
+      }
+      description={t(
+        'task.batchUpdate.desc',
+        '选择要修改的字段，留空的字段保持不变；修改将逐条应用到选中工单。',
+      )}
+      footer={
+        <>
+          <Button variant="secondary" onClick={resetAndClose} disabled={pending}>
+            {t('common.cancel', '取消')}
+          </Button>
+          <Button onClick={handleApply} disabled={!hasChanges || pending}>
+            {pending ? <Spinner className="size-4" /> : null}
+            {pending
+              ? t('task.batchUpdate.applying', '更新中…')
+              : t('task.batchUpdate.apply', '应用到 {{count}} 条', { count: issues.length })}
+          </Button>
+        </>
+      }
+    >
         <div className="space-y-3">
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-muted-foreground" htmlFor="batch-update-status">
@@ -219,19 +227,6 @@ export function BatchUpdateIssuesDialog({
             </select>
           </div>
         </div>
-
-        <DialogFooter>
-          <Button variant="secondary" onClick={resetAndClose} disabled={pending}>
-            {t('common.cancel', '取消')}
-          </Button>
-          <Button onClick={handleApply} disabled={!hasChanges || pending}>
-            {pending ? <Spinner className="size-4" /> : null}
-            {pending
-              ? t('task.batchUpdate.applying', '更新中…')
-              : t('task.batchUpdate.apply', '应用到 {{count}} 条', { count: issues.length })}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
     </Dialog>
   );
 }

@@ -9,7 +9,7 @@ import { TextField, TextField as Input } from '@/components/aui/text-field';
 import { FormField } from '@/components/aui/form-field';
 import { Select } from '@/components/aui/select';
 import { AvatarPickerField } from '@/components/ui/avatar-picker-field';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog } from '@/components/aui/dialog';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SettingsHeader } from '@/components/semantic/settings-header';
 import { nodeToText } from '@/components/semantic/page-header';
@@ -161,11 +161,22 @@ export function ProfileSettingsSection() {
       </Card>
 
       {/* 资料编辑弹窗（F3.6/J14：带显式保存的常驻设置表单迁 Dialog，页面转只读+编辑入口） */}
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t('settings.profileBasic')}</DialogTitle>
-          </DialogHeader>
+      <Dialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        width={512}
+        title={t('settings.profileBasic')}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setEditOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button onClick={() => void handleSave()} disabled={saving || isLoading}>
+              {saving ? t('settings.saving') : t('settings.saveChanges')}
+            </Button>
+          </>
+        }
+      >
           <div className="space-y-4">
             <FormField label={t('settings.profileAvatar')}>
               <AvatarPickerField
@@ -204,15 +215,6 @@ export function ProfileSettingsSection() {
               />
             </FormField>
           </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setEditOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button onClick={() => void handleSave()} disabled={saving || isLoading}>
-              {saving ? t('settings.saving') : t('settings.saveChanges')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
       </Dialog>
 
       <PasswordCard />
@@ -288,12 +290,20 @@ function PasswordCard() {
           if (!open) closeDialog();
           else setEditOpen(true);
         }}
+        width={448}
+        title={t('settings.profilePassword')}
+        footer={
+          <>
+            <Button type="button" variant="ghost" onClick={closeDialog}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" form="password-change-form" disabled={submitting}>
+              {submitting ? '…' : t('settings.profilePasswordSubmit')}
+            </Button>
+          </>
+        }
       >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('settings.profilePassword')}</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form id="password-change-form" onSubmit={handleSubmit} className="space-y-4">
             <FormField label={t('settings.profileCurrentPassword')}>
               <TextField
                 type="password"
@@ -326,16 +336,7 @@ function PasswordCard() {
                 autoComplete="new-password"
               />
             </FormField>
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={closeDialog}>
-                {t('common.cancel')}
-              </Button>
-              <Button type="submit" disabled={submitting}>
-                {submitting ? '…' : t('settings.profilePasswordSubmit')}
-              </Button>
-            </DialogFooter>
           </form>
-        </DialogContent>
       </Dialog>
     </>
   );

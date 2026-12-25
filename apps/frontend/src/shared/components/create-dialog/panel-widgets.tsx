@@ -4,6 +4,7 @@
  * 由注册表给出），消灭原五路 switch。
  */
 import * as React from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { UseFormReturn } from 'react-hook-form';
 import {
@@ -15,7 +16,7 @@ import {
   Flag,
   Sparkles,
 } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover } from '@/components/aui/popover';
 import { TextArea as Textarea } from '@/components/aui/text-area';
 import { AutoSizeTextarea } from '@/shared/components/property-panel';
 import { MarkdownView } from '@/shared/components/markdown-view';
@@ -148,20 +149,24 @@ export function TypeSelector({
 }) {
   const { t } = useTranslation();
   const meta = typeKinds[activeType];
+  const [typeOpen, setTypeOpen] = useState(false);
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <button className="inline-flex items-center gap-1.5 px-1.5 py-1 rounded-md text-xs text-muted-foreground hover:bg-accent hover:text-foreground transition-colors" />
-        }
+    // aui Popover：受控 + 锚点=包裹层
+    <span className="inline-flex">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={typeOpen}
+        onClick={() => setTypeOpen((v) => !v)}
+        className="inline-flex items-center gap-1.5 px-1.5 py-1 rounded-md text-xs text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
       >
         {meta.kind
           ? <EntityIcon entity={meta.kind as never} size="sm" />
           : <Sparkles className="size-3.5 text-accent-purple" />}
         <span>{t(`unifiedCreate.labels.${activeType}`)}</span>
         <ChevronDown className="size-3 opacity-50" />
-      </PopoverTrigger>
-      <PopoverContent align="start" className="p-1 w-44">
+      </button>
+      <Popover open={typeOpen} onClose={() => setTypeOpen(false)} align="start" width={176}>
         <div className="flex flex-col gap-0.5">
           {typeOrder.map((ty, i) => {
             const M = typeKinds[ty];
@@ -185,8 +190,8 @@ export function TypeSelector({
             );
           })}
         </div>
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </span>
   );
 }
 
@@ -205,17 +210,41 @@ export function ProjectBreadcrumbSelector({
   if (projectList.length === 0) return null;
   return (
     <>
-      <Popover>
-        <PopoverTrigger
-          render={
-            <button className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-xs text-muted-foreground hover:bg-accent hover:text-foreground transition-colors max-w-36 truncate" />
-          }
-        >
-          <Flag className="size-3 text-muted-foreground shrink-0" />
-          <span className="truncate">{current?.name || t('unifiedCreate.linear.selectProject')}</span>
-          <ChevronDown className="size-2.5 opacity-50 shrink-0" />
-        </PopoverTrigger>
-        <PopoverContent align="start" className="p-1 w-52 max-h-60 overflow-y-auto">
+      <ProjectSelectorPopover projectId={projectId} current={current} projectList={projectList} onSelect={onSelect} t={t} />
+      <ChevronRight className="size-3 opacity-40 shrink-0" />
+    </>
+  );
+}
+
+/** 项目选择器浮层（aui Popover 受控形态独立组件，避免宿主混入开合态） */
+function ProjectSelectorPopover({
+  projectId,
+  current,
+  projectList,
+  onSelect,
+  t,
+}: {
+  projectId: string;
+  current?: { id: string; name: string };
+  projectList: Array<{ id: string; name: string }>;
+  onSelect: (pid: string) => void;
+  t: (key: string) => string;
+}) {
+  const [projOpen, setProjOpen] = useState(false);
+  return (
+    <span className="inline-flex">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={projOpen}
+        onClick={() => setProjOpen((v) => !v)}
+        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-xs text-muted-foreground hover:bg-accent hover:text-foreground transition-colors max-w-36 truncate"
+      >
+        <Flag className="size-3 text-muted-foreground shrink-0" />
+        <span className="truncate">{current?.name || t('unifiedCreate.linear.selectProject')}</span>
+        <ChevronDown className="size-2.5 opacity-50 shrink-0" />
+      </button>
+      <Popover open={projOpen} onClose={() => setProjOpen(false)} align="start" width={208}>
           <div className="flex flex-col gap-0.5">
             {projectList.map((p) => (
               <button
@@ -232,9 +261,7 @@ export function ProjectBreadcrumbSelector({
               </button>
             ))}
           </div>
-        </PopoverContent>
       </Popover>
-      <ChevronRight className="size-3 opacity-40 shrink-0" />
-    </>
+    </span>
   );
 }

@@ -8,12 +8,7 @@ import { Badge } from '@/components/aui/badge';
 import { Select } from '@/components/aui/select';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { PageShell } from '@/components/semantic/page-shell';
 import { SettingsHeader } from '@/components/semantic/settings-header';
 import { nodeToText } from '@/components/semantic/page-header';
@@ -289,14 +284,27 @@ function ChecklistsCard() {
         </section>
       </CardContent>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-dialog-scroll overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
-              {editingId ? t('settings.checklistsEdit') : t('settings.checklistsCreate')}
-            </DialogTitle>
-            <DialogDescription>{t('settings.checklistsDialogDesc')}</DialogDescription>
-          </DialogHeader>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        width={512}
+        title={editingId ? t('settings.checklistsEdit') : t('settings.checklistsCreate')}
+        description={t('settings.checklistsDialogDesc')}
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setDialogOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              size="sm"
+              onClick={handleSave}
+              disabled={createChecklist.isPending || updateChecklist.isPending}
+            >
+              {t('common.save')}
+            </Button>
+          </>
+        }
+      >
           <div className="space-y-4">
             <div className="space-y-1.5">
               <label className="text-xs font-medium">{t('settings.checklistsName')}</label>
@@ -401,19 +409,6 @@ function ChecklistsCard() {
               </div>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="secondary" size="sm" onClick={() => setDialogOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              size="sm"
-              onClick={handleSave}
-              disabled={createChecklist.isPending || updateChecklist.isPending}
-            >
-              {t('common.save')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
       </Dialog>
     </Card>
   );

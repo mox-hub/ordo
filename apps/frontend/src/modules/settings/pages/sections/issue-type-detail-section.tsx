@@ -31,12 +31,7 @@ import { Select } from '@/components/aui/select';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { AsyncState } from '@/components/semantic/async-state';
 import { useIssueTypes, useUpdateIssueType } from '@/modules/issue/hooks/use-issue-types';
 import type {
@@ -498,15 +493,26 @@ function FieldDialog({
   };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>
-            {isNew ? t('settings.addField', '添加自定义字段') : t('settings.editField', '编辑自定义字段')}
-          </DialogTitle>
-          <DialogDescription>{t('settings.fieldDialogDesc', '此类型任务需要记录的字段。')}</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4">
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onCancel();
+      }}
+      width={448}
+      title={isNew ? t('settings.addField', '添加自定义字段') : t('settings.editField', '编辑自定义字段')}
+      description={t('settings.fieldDialogDesc', '此类型任务需要记录的字段。')}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onCancel}>
+            {t('common.cancel')}
+          </Button>
+          <Button onClick={submit} disabled={saving}>
+            {t('common.save')}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs text-content-text-secondary">{t('settings.issueTypeNameLabel', '名称')}</label>
             <Input
@@ -602,16 +608,7 @@ function FieldDialog({
             label={t('settings.issueTypesFieldRequired', '必填')}
           />
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
-        </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={onCancel}>
-            {t('common.cancel')}
-          </Button>
-          <Button onClick={submit} disabled={saving}>
-            {t('common.save')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+      </div>
     </Dialog>
   );
 }

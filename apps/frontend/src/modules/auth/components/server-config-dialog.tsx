@@ -1,16 +1,11 @@
 import { useState, useEffect } from 'react';
 import {
   Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
 import { Spinner } from '@/components/aui/spinner';
-import { Server, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+import { CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 
 interface ServerConfigDialogProps {
   open: boolean;
@@ -83,23 +78,54 @@ export function ServerConfigDialog({ open, onOpenChange }: ServerConfigDialogPro
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Server className="size-4" />
-            </div>
-            <div>
-              <DialogTitle className="text-base font-semibold">服务接入与端点配置</DialogTitle>
-              <DialogDescription className="text-xs">
-                配置 Ordo 后端 API 服务地址（适用于私有部署、多工作区或本地多端口开发）
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      width={448}
+      title="服务接入与端点配置"
+      description="配置 Ordo 后端 API 服务地址（适用于私有部署、多工作区或本地多端口开发）"
+      footer={
+        <div className="flex w-full items-center justify-between">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleReset}
+            className="text-xs text-muted-foreground"
+          >
+            恢复默认
+          </Button>
 
-        <div className="space-y-4 py-2">
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={handleTest}
+              disabled={testing || !url.trim()}
+              className="text-xs"
+            >
+              {testing ? (
+                <>
+                  <Spinner className="mr-1 size-3 text-inherit" />
+                  测试中
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="mr-1 size-3" />
+                  测试连通
+                </>
+              )}
+            </Button>
+            <Button type="button" size="sm" onClick={handleSave} className="text-xs">
+              保存并应用
+            </Button>
+          </div>
+        </div>
+      }
+    >
+      {/* 旧 DialogHeader 内的 Server 图标未平移（aui title 为纯文本区），视觉走查批回看 */}
+      <div className="space-y-4 py-2">
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-foreground" htmlFor="api-url-input">
               后端服务基础 URL (API Base URL)
@@ -163,45 +189,6 @@ export function ServerConfigDialog({ open, onOpenChange }: ServerConfigDialogPro
             </div>
           )}
         </div>
-
-        <DialogFooter className="flex items-center justify-between sm:justify-between">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleReset}
-            className="text-xs text-muted-foreground"
-          >
-            恢复默认
-          </Button>
-
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={handleTest}
-              disabled={testing || !url.trim()}
-              className="text-xs"
-            >
-              {testing ? (
-                <>
-                  <Spinner className="mr-1 size-3 text-inherit" />
-                  测试中
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="mr-1 size-3" />
-                  测试连通
-                </>
-              )}
-            </Button>
-            <Button type="button" size="sm" onClick={handleSave} className="text-xs">
-              保存并应用
-            </Button>
-          </div>
-        </DialogFooter>
-      </DialogContent>
     </Dialog>
   );
 }

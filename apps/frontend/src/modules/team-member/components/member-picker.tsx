@@ -1,7 +1,7 @@
 import { useRef, useState, useMemo } from 'react';
 import { TextField as Input } from '@/components/aui/text-field';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover } from '@/components/aui/popover';
 import { MemberAvatar } from './member-avatar';
 import { MemberChip } from './member-chip';
 import { ChevronDown, Search, Check } from 'lucide-react';
@@ -84,46 +84,50 @@ export function MemberPicker({
 
   return (
     <div className={cn('relative', className)}>
-      <Popover
-        open={open}
-        onOpenChange={(next) => {
+      {/* aui Popover：受控 + 锚点=外层 relative 容器（触发钮点击开合，外点/ESC 关闭由 aui 自管） */}
+      <button
+        type="button"
+        ref={triggerRef}
+        disabled={disabled}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => {
+          const next = !open;
           setOpen(next);
           if (next) setTriggerWidth(triggerRef.current?.offsetWidth ?? 0);
-          if (!next) setQuery('');
+          else setQuery('');
         }}
+        className={cn(
+          'w-full min-h-9 flex flex-wrap items-center gap-1 px-2 py-1.5 rounded-md border border-input bg-background text-sm',
+          'hover:bg-muted/30 focus:outline-hidden focus:ring-2 focus:ring-ring',
+          disabled && 'opacity-50 cursor-not-allowed',
+        )}
       >
-        <PopoverTrigger>
-          <button
-            type="button"
-            ref={triggerRef}
-            disabled={disabled}
-            className={cn(
-              'w-full min-h-9 flex flex-wrap items-center gap-1 px-2 py-1.5 rounded-md border border-input bg-background text-sm',
-              'hover:bg-muted/30 focus:outline-hidden focus:ring-2 focus:ring-ring',
-              disabled && 'opacity-50 cursor-not-allowed',
-            )}
-          >
-            {selectedMembers.length === 0 ? (
-              <span className="text-muted-foreground px-1">{placeholder}</span>
-            ) : (
-              selectedMembers.map((m) => (
-                <MemberChip
-                  key={m.id}
-                  member={m}
-                  size="sm"
-                  removable={!disabled}
-                  onRemove={() => toggle(m.id)}
-                />
-              ))
-            )}
-            <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground shrink-0" />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent
-          className="min-w-70 p-0"
-          style={triggerWidth ? { width: triggerWidth } : undefined}
-          align="start"
-        >
+        {selectedMembers.length === 0 ? (
+          <span className="text-muted-foreground px-1">{placeholder}</span>
+        ) : (
+          selectedMembers.map((m) => (
+            <MemberChip
+              key={m.id}
+              member={m}
+              size="sm"
+              removable={!disabled}
+              onRemove={() => toggle(m.id)}
+            />
+          ))
+        )}
+        <ChevronDown className="ml-auto h-4 w-4 text-muted-foreground shrink-0" />
+      </button>
+      <Popover
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          setQuery('');
+        }}
+        align="start"
+        width={triggerWidth || 280}
+        focusOnOpen={false}
+      >
           <div className="p-2 border-b border-border space-y-2">
             <div className="relative">
               <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
@@ -197,7 +201,6 @@ export function MemberPicker({
               })
             )}
           </div>
-        </PopoverContent>
       </Popover>
     </div>
   );

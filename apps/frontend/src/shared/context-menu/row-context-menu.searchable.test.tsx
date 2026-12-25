@@ -1,12 +1,13 @@
 /**
- * 行右键菜单 searchable 子菜单测试：
- * - 构建器层：候选 ≥ 8 时 标签/负责人 子菜单带 searchable，候选项带 searchText
- * - 渲染层：searchable 子菜单出现过滤输入框，输入即时过滤候选项
+ * 行右键菜单子菜单测试（aui ContextMenu 模型，2026-12-26 批 4 重写）：
+ * - 构建器层：标签/负责人 元数据项以 submenu 携带候选项，当前值映射为 checked（替代旧 searchable/searchText；
+ *   aui 子菜单无内置搜索框为已登记能力缺口，键入字母 type-ahead 兜底）
+ * - 渲染层：右键打开菜单，子菜单展开后候选渲染，点选候选项触发 onSelect 并收口
  */
 import { describe, expect, it, vi, beforeAll } from 'vitest';
 import { render, fireEvent, screen } from '@testing-library/react';
 import { buildTaskRowMenu, type TaskRowMenuOptions } from './row-context-menu';
-import { ContextMenu } from '@/components/ui/context-menu';
+import { ContextMenu } from '@/components/aui/context-menu';
 import type { Task } from '@/modules/issue/api/issue-api';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -14,14 +15,14 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, fallback?: unknown) => (typeof fallback === 'string' ? fallback : key) }),
 }));
 
-function makeTask(): Task {
+function makeTask(issueTagIds: string[] = []): Task {
   return {
     id: 't1',
     title: '示例任务',
     status: 'todo',
     priority: 'medium',
     type: 'task',
-    issueTags: [],
+    issueTags: issueTagIds.map((id) => ({ tag: { id } })),
   } as unknown as Task;
 }
 
@@ -32,39 +33,44 @@ function makeOpts(over: Partial<TaskRowMenuOptions> = {}): TaskRowMenuOptions {
   };
 }
 
-describe('buildTaskRowMenu searchable 标志', () => {
-  it('标签候选 < 8 不启用搜索', () => {
-    const menu = buildTaskRowMenu(makeOpts({ tags: [{ id: 'g1', name: 'gui' }] }));
-    const tags = menu.find((item) => item.id === 'meta-tags');
-    expect(tags?.searchable).toBeFalsy();
+describe('buildTaskRowMenu 子菜单模型（aui ContextMenuItem）', () => {
+  it('标签元数据项以 submenu 携带候选，选中项 checked=true', () => {
+    const tags = [
+      { id: 'g1', name: 'gui' },
+      { id: 'g2', name: 'api' },
+    ];
+    const menu = buildTaskRowMenu(makeOpts({ task: makeTask(['g1']), tags }));
+    const tagsMenu = menu.find((item) => item.label === '标签');
+    expect(tagsMenu?.submenu).toBeTruthy();
+    expect(tagsMenu?.submenu?.find((it) => it.label === 'gui')?.checked).toBe(true);
+    expect(tagsMenu?.submenu?.find((it) => it.label === 'api')?.checked).toBe(false);
   });
 
-  it('标签候选 ≥ 8 启用搜索且候选带 searchText', () => {
-    const tags = Array.from({ length: 10 }, (_, i) => ({ id: `g${i}`, name: `标签${i}` }));
-    const menu = buildTaskRowMenu(makeOpts({ tags }));
-    const tagsMenu = menu.find((item) => item.id === 'meta-tags');
-    expect(tagsMenu?.searchable).toBe(true);
-    expect(tagsMenu?.children?.[0]?.searchText).toBe('标签0');
-  });
-
-  it('负责人候选 ≥ 8 启用搜索', () => {
+  it('负责人候选全量进子菜单（旧 searchable 阈值语义已退役，候选不再被搜索框截断）', () => {
     const assignees = Array.from({ length: 9 }, (_, i) => ({
       id: `m${i}`,
       displayName: `成员${i}`,
       userId: `u${i}`,
     }));
     const menu = buildTaskRowMenu(makeOpts({ assignees }));
-    const assigneeMenu = menu.find((item) => item.id === 'meta-assignee');
-    expect(assigneeMenu?.searchable).toBe(true);
+    const assigneeMenu = menu.find((item) => item.label === '负责人');
+    // 9 候选 + 「未分配」
+    expect(assigneeMenu?.submenu?.length).toBe(assignees.length + 1);
+    expect(assigneeMenu?.submenu?.every((it) => typeof it.onSelect === 'function')).toBe(true);
+  });
+
+  it('分隔线语义平移：元数据组后与固定项后各一条（divider 挂在后一项上）', () => {
+    const menu = buildTaskRowMenu(makeOpts({}));
+    expect(menu.find((item) => item.label === '固定')?.divider).toBe(true);
+    expect(menu.find((item) => item.label === '复制链接')?.divider).toBe(true);
+    expect(menu.find((item) => item.label === '删除任务')?.danger).toBe(true);
   });
 });
 
-describe('ContextMenu searchable 子菜单渲染', () => {
+describe('ContextMenu 子菜单渲染与点选（aui）', () => {
   beforeAll(() => {
-    // jsdom 缺 getAnimations（base-ui 弹层淡入动画）
-    Element.prototype.getAnimations = vi.fn(() => []) as never;
     if (!globalThis.PointerEvent) {
-      // minimal PointerEvent polyfill：base-ui 弹层指针事件依赖
+      // minimal PointerEvent polyfill：弹层指针事件依赖
       class PointerEventPolyfill extends MouseEvent {
         constructor(type: string, params: PointerEventInit = {}) {
           super(type, params);
@@ -76,43 +82,35 @@ describe('ContextMenu searchable 子菜单渲染', () => {
 
   const tags = Array.from({ length: 10 }, (_, i) => ({ id: `g${i}`, name: `标签${i}` }));
 
-  function renderMenu() {
-    const menu = buildTaskRowMenu(makeOpts({ tags }));
+  function renderMenu(onUpdate: TaskRowMenuOptions['onUpdate']) {
+    const menu = buildTaskRowMenu(makeOpts({ tags, onUpdate }));
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     return render(
       <QueryClientProvider client={queryClient}>
-        <ContextMenu items={menu}>
+        <ContextMenu items={menu} aria-label="操作菜单">
           <div data-testid="row">行内容</div>
         </ContextMenu>
       </QueryClientProvider>,
     );
   }
 
-  it('右键打开菜单，searchable 子菜单有过滤框且输入即过滤', async () => {
-    renderMenu();
+  it('右键打开菜单，键盘展开标签子菜单后候选全量渲染，点选触发 onSelect', async () => {
+    const onUpdate = vi.fn();
+    renderMenu(onUpdate);
     fireEvent.contextMenu(screen.getByTestId('row'));
     // 一级菜单：标签子菜单触发项可见
     const tagsTrigger = await screen.findByText('标签');
     expect(tagsTrigger).toBeTruthy();
-    // 悬停展开二级菜单：base-ui SubmenuTrigger 对 pointermove 响应（pointerenter 不触发）
-    fireEvent.pointerMove(tagsTrigger);
-    let input: HTMLElement | null = null;
-    try {
-      input = await screen.findByPlaceholderText('搜索', {}, { timeout: 1000 });
-    } catch {
-      // 兜底：键盘展开（focus + ArrowRight）
-      (tagsTrigger as HTMLElement).focus();
-      fireEvent.keyDown(tagsTrigger, { key: 'ArrowRight' });
-      input = await screen.findByPlaceholderText('搜索');
-    }
-    // 全量候选渲染
-    expect(screen.getByText('标签0')).toBeTruthy();
-    // 输入过滤：9 被 10 共享包含，改用独占词断言
-    fireEvent.change(input, { target: { value: '标签3' } });
-    expect(screen.getByText('标签3')).toBeTruthy();
-    expect(screen.queryByText('标签0')).toBeNull();
-    // 无命中空态
-    fireEvent.change(input, { target: { value: 'zzz' } });
-    expect(screen.getByText('无匹配')).toBeTruthy();
+    // 键盘展开子菜单：焦点落到触发行（menuitem div）+ ArrowRight（aui MenuLevel 键盘语义）
+    const triggerRow = tagsTrigger.closest('[role="menuitem"]') as HTMLElement;
+    expect(triggerRow?.getAttribute('aria-haspopup')).toBe('menu');
+    triggerRow.focus();
+    fireEvent.keyDown(triggerRow, { key: 'ArrowRight' });
+    // 全量候选渲染（10 个标签 + 触发项）
+    await screen.findByText('标签0');
+    expect(screen.getByText('标签9')).toBeTruthy();
+    // 点选候选：onSelect → onUpdate 收到切换后的标签集合（当前无标签 → 只加 g3）
+    fireEvent.click(screen.getByText('标签3'));
+    expect(onUpdate).toHaveBeenCalledWith({ tags: ['g3'] });
   });
 });

@@ -2,12 +2,7 @@ import { useState, type ChangeEvent } from 'react';
 import { Button } from '@/components/aui/button';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { TextField } from '@/components/aui/text-field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useImportTasks, useExportTasks } from '../hooks/use-project-tasks';
@@ -187,22 +182,33 @@ export function ImportModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent className="max-h-dialog-scroll overflow-auto">
-        <DialogHeader>
-          <DialogTitle>Import Tasks</DialogTitle>
-          <DialogDescription>
-            Upload a CSV file with columns: title, description, status, priority, estimate, dueDate
-            {!projectId
-              ? ' ' +
-                t(
-                  'task.import.noProjectNote',
-                  '当前未限定项目：导入的工单将进入收件箱（未归属项目）。',
-                )
-              : ''}
-          </DialogDescription>
-        </DialogHeader>
-
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => !nextOpen && onClose()}
+      title="Import Tasks"
+      description={
+        <>
+          Upload a CSV file with columns: title, description, status, priority, estimate, dueDate
+          {!projectId
+            ? ' ' +
+              t(
+                'task.import.noProjectNote',
+                '当前未限定项目：导入的工单将进入收件箱（未归属项目）。',
+              )
+            : ''}
+        </>
+      }
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={handleImport} disabled={preview.length === 0 || importTasks.isPending}>
+            {importTasks.isPending ? 'Importing...' : `Import ${preview.length} Tasks`}
+          </Button>
+        </>
+      }
+    >
         <div className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="task-import-file">CSV File</label>
@@ -245,16 +251,6 @@ export function ImportModal({
             </div>
           ) : null}
         </div>
-
-        <DialogFooter>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button onClick={handleImport} disabled={preview.length === 0 || importTasks.isPending}>
-            {importTasks.isPending ? 'Importing...' : `Import ${preview.length} Tasks`}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
     </Dialog>
   );
 }
@@ -301,13 +297,22 @@ function ExportModal({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Export Tasks</DialogTitle>
-          <DialogDescription>Choose export format.</DialogDescription>
-        </DialogHeader>
-
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => !nextOpen && onClose()}
+      title="Export Tasks"
+      description="Choose export format."
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={handleExport} disabled={exportTasks.isPending}>
+            {exportTasks.isPending ? 'Exporting...' : 'Export'}
+          </Button>
+        </>
+      }
+    >
         <fieldset className="space-y-3">
           <legend className="sr-only">Export format</legend>
           <RadioGroup value={format} onValueChange={(v) => setFormat(v as typeof format)}>
@@ -321,16 +326,6 @@ function ExportModal({
             </label>
           </RadioGroup>
         </fieldset>
-
-        <DialogFooter>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button onClick={handleExport} disabled={exportTasks.isPending}>
-            {exportTasks.isPending ? 'Exporting...' : 'Export'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
     </Dialog>
   );
 }

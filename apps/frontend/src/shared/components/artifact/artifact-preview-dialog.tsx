@@ -1,13 +1,7 @@
 import { useState } from 'react';
 import { DownloadIcon, MaximizeIcon, MinimizeIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
+import { Dialog } from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { Select } from '@/components/aui/select';
 import { FileTypeIcon } from '@/components/semantic/file-type-icon';
@@ -59,76 +53,74 @@ export function ArtifactPreviewDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        size={maximized ? 'full' : 'wide'}
-        className="flex h-[min(84vh,760px)] flex-col gap-0 overflow-hidden"
-      >
-        <DialogHeader className="shrink-0 border-b border-border pr-10">
-          <div className="flex min-w-0 items-center gap-2">
-            {artifact && (
-              <>
-                <FileTypeIcon name={artifact.name} mimeType={artifact.mimeType} />
-                <DialogTitle className="truncate text-base">
-                  {artifact.name}
-                </DialogTitle>
-                <ArtifactSourceBadge kind={artifact.kind as Artifact['kind']} />
-                <DialogDescription className="sr-only">
-                  {t('artifact.preview.dialogTitle', '产物预览')}
-                </DialogDescription>
-                <div className="ml-auto flex shrink-0 items-center gap-1.5">
-                  {artifact.kind === 'upload' && (versions?.length ?? 0) > 1 && (
-                    <Select
-                      value={effectiveVersion}
-                      onChange={(v) => setVersion(v)}
-                      options={[
-                        { value: 'latest', label: t('artifact.preview.latestVersion', '最新版') },
-                        ...(versions ?? []).map((v) => ({ value: String(v.version), label: `v${v.version}` })),
-                      ]}
-                      className="w-28"
-                      size="sm"
-                    />
-                  )}
-                  {artifact.kind === 'upload' && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={<HugeiconsIcon icon={DownloadIcon} size={14} />}
-                      onClick={() => void handleDownload()}
-                      aria-label={t('artifact.preview.download', '下载')}
-                    />
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    icon={
-                      <HugeiconsIcon
-                        icon={maximized ? MinimizeIcon : MaximizeIcon}
-                        size={14}
-                      />
-                    }
-                    onClick={() => setMaximized((v) => !v)}
-                    aria-label={
-                      maximized
-                        ? t('artifact.preview.restore', '还原')
-                        : t('artifact.preview.maximize', '最大化')
-                    }
-                  />
-                </div>
-              </>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      // 二态制（wide ↔ 最大化）：aui 无 size 档宽/全屏形态，用 width 近似（最大化取近全幅）
+      width={maximized ? 'calc(100vw - 48px)' : 896}
+      title={
+        artifact ? (
+          <span className="flex min-w-0 items-center gap-2">
+            <FileTypeIcon name={artifact.name} mimeType={artifact.mimeType} />
+            <span className="truncate text-base">{artifact.name}</span>
+            <ArtifactSourceBadge kind={artifact.kind as Artifact['kind']} />
+          </span>
+        ) : (
+          ''
+        )
+      }
+      description={t('artifact.preview.dialogTitle', '产物预览')}
+    >
+      {artifact && (
+        <>
+          <div className="mb-3 flex shrink-0 items-center justify-end gap-1.5">
+            {artifact.kind === 'upload' && (versions?.length ?? 0) > 1 && (
+              <Select
+                value={effectiveVersion}
+                onChange={(v) => setVersion(v)}
+                options={[
+                  { value: 'latest', label: t('artifact.preview.latestVersion', '最新版') },
+                  ...(versions ?? []).map((v) => ({ value: String(v.version), label: `v${v.version}` })),
+                ]}
+                className="w-28"
+                size="sm"
+              />
             )}
+            {artifact.kind === 'upload' && (
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<HugeiconsIcon icon={DownloadIcon} size={14} />}
+                onClick={() => void handleDownload()}
+                aria-label={t('artifact.preview.download', '下载')}
+              />
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={
+                <HugeiconsIcon
+                  icon={maximized ? MinimizeIcon : MaximizeIcon}
+                  size={14}
+                />
+              }
+              onClick={() => setMaximized((v) => !v)}
+              aria-label={
+                maximized
+                  ? t('artifact.preview.restore', '还原')
+                  : t('artifact.preview.maximize', '最大化')
+              }
+            />
           </div>
-        </DialogHeader>
-        {artifact && (
-          <div className="flex min-h-0 flex-1 flex-col p-4">
+          <div className="flex min-h-0 flex-1 flex-col">
             <FilePreviewer
               key={`${artifact.id}@${effectiveVersion}`}
               artifact={artifact}
               version={effectiveVersion === 'latest' ? undefined : Number(effectiveVersion)}
             />
           </div>
-        )}
-      </DialogContent>
+        </>
+      )}
     </Dialog>
   );
 }

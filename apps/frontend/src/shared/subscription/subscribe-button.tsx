@@ -11,11 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
 import { Avatar } from '@/components/aui/avatar';
 import { Checkbox } from '@/components/aui/checkbox';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover } from '@/components/aui/popover';
 import { TextField as Input } from '@/components/aui/text-field';
 import { listMembers } from '@/modules/team-member/api/team-member-api';
 import type { Member } from '@/shared/member/types';
@@ -88,22 +84,22 @@ export function SubscribeButton({ className }: SubscribeButtonProps) {
   };
 
   return (
-    <Popover open={open} onOpenChange={(v) => { setOpen(v); if (!v) setSearch(''); }}>
-      <PopoverTrigger
-        render={
-          <button
-            type="button"
-            // 订阅文案键位于 assistant.subscribe 命名空间（勿写裸 subscribe.*，会渲染出裸键）
-            aria-label={t(subscribed ? 'assistant.subscribe.subscribed' : 'assistant.subscribe.title')}
-            title={t(subscribed ? 'assistant.subscribe.subscribed' : 'assistant.subscribe.title')}
-            data-ai-component="ui.subscribe-button"
-            data-subscribed={subscribed}
-            className={cn(
-              'flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors [transition-duration:var(--motion-fast)] outline-hidden hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/45',
-              className,
-            )}
-          />
-        }
+    /* aui Popover 纯受控：触发钮与浮层同包裹层（anchor=父元素），外点/ESC 由 aui 自管 */
+    <span className="relative inline-flex">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        // 订阅文案键位于 assistant.subscribe 命名空间（勿写裸 subscribe.*，会渲染出裸键）
+        aria-label={t(subscribed ? 'assistant.subscribe.subscribed' : 'assistant.subscribe.title')}
+        title={t(subscribed ? 'assistant.subscribe.subscribed' : 'assistant.subscribe.title')}
+        data-ai-component="ui.subscribe-button"
+        data-subscribed={subscribed}
+        className={cn(
+          'flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors [transition-duration:var(--motion-fast)] outline-hidden hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/45',
+          className,
+        )}
       >
         {subscribers.length > 0 ? (
           <span className="flex items-center">
@@ -129,39 +125,50 @@ export function SubscribeButton({ className }: SubscribeButtonProps) {
         ) : (
           <UserRoundPlus className="size-3.5" strokeWidth={1.75} />
         )}
-      </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={6} className="w-60 p-2">
-        <div className="relative mb-2">
-          <Search className="absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+      </button>
+      <Popover
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          setSearch('');
+        }}
+        align="end"
+        offset={6}
+        width={240}
+      >
+        <div className="p-2">
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('assistant.subscribe.searchPlaceholder')}
-            className="h-8 pl-7 text-xs"
+            size="sm"
+            prefix={<Search className="size-3.5 text-muted-foreground" />}
           />
         </div>
-        {humans.length > 0 ? (
-          <div className="mb-1">
-            <p className="px-2 py-1 text-3xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {t('assistant.subscribe.members')}
+        <div className="px-2 pb-2">
+          {humans.length > 0 ? (
+            <div className="mb-1">
+              <p className="px-2 py-1 text-3xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {t('assistant.subscribe.members')}
+              </p>
+              {humans.map(renderRow)}
+            </div>
+          ) : null}
+          {agents.length > 0 ? (
+            <div>
+              <p className="px-2 py-1 text-3xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {t('assistant.subscribe.agents')}
+              </p>
+              {agents.map(renderRow)}
+            </div>
+          ) : null}
+          {humans.length === 0 && agents.length === 0 ? (
+            <p className="px-2 py-3 text-center text-xs text-muted-foreground">
+              {t('assistant.subscribe.empty')}
             </p>
-            {humans.map(renderRow)}
-          </div>
-        ) : null}
-        {agents.length > 0 ? (
-          <div>
-            <p className="px-2 py-1 text-3xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {t('assistant.subscribe.agents')}
-            </p>
-            {agents.map(renderRow)}
-          </div>
-        ) : null}
-        {humans.length === 0 && agents.length === 0 ? (
-          <p className="px-2 py-3 text-center text-xs text-muted-foreground">
-            {t('assistant.subscribe.empty')}
-          </p>
-        ) : null}
-      </PopoverContent>
-    </Popover>
+          ) : null}
+        </div>
+      </Popover>
+    </span>
   );
 }

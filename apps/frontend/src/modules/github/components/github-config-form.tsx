@@ -4,12 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/aui/toaster';
 import {
   Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
 import { Spinner } from '@/components/aui/spinner';
@@ -113,29 +108,47 @@ export function GithubConfigForm({
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent keepDefaultWidth={false} className="max-w-xl border-border">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Github className="h-5 w-5" />
-            {t('github.connectDialog.title')}
-          </DialogTitle>
-          <DialogDescription>
-            {t('github.connectDialog.desc')}
-            <br />
-            <a
-              href="https://github.com/settings/tokens"
-              target="_blank"
-              rel="noreferrer"
-              className="text-primary underline"
-            >
-              github.com/settings/tokens
-            </a>
-            <br />
-            {t('github.connectDialog.descWebhook')}
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} className="space-y-4">
+    <Dialog
+      open={open}
+      onOpenChange={(o) => !o && onClose()}
+      width={576}
+      title={
+        <span className="flex items-center gap-2">
+          <Github className="h-5 w-5" />
+          {t('github.connectDialog.title')}
+        </span>
+      }
+      description={
+        <>
+          {t('github.connectDialog.desc')}
+          <br />
+          <a
+            href="https://github.com/settings/tokens"
+            target="_blank"
+            rel="noreferrer"
+            className="text-primary underline"
+          >
+            github.com/settings/tokens
+          </a>
+          <br />
+          {t('github.connectDialog.descWebhook')}
+        </>
+      }
+      footer={
+        <>
+          <Button type="button" variant="secondary" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          {/* form 属性关联表单：aui footer 位于 form 外，靠原生 form 关联保持 submit 语义 */}
+          <Button type="submit" form="github-connect-form" disabled={create.isPending}>
+            {create.isPending
+              ? t('github.connectDialog.saving')
+              : t('github.connectDialog.save')}
+          </Button>
+        </>
+      }
+    >
+        <form id="github-connect-form" onSubmit={submit} className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="github-name">
               {t('github.connectDialog.nameLabel')}
@@ -218,19 +231,7 @@ export function GithubConfigForm({
               <span>{testMessage}</span>
             </div>
           ) : null}
-
-          <DialogFooter>
-            <Button type="button" variant="secondary" onClick={onClose}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" disabled={create.isPending}>
-              {create.isPending
-                ? t('github.connectDialog.saving')
-                : t('github.connectDialog.save')}
-            </Button>
-          </DialogFooter>
         </form>
-      </DialogContent>
     </Dialog>
   );
 }

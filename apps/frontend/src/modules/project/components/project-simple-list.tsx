@@ -22,7 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DataList, ListActionButton, ListChip, ListText, ListAvatar, ListDate } from '@/shared/components/data-list';
 import { StatusPill } from '@/components/semantic/status-pill';
-import type { MenuItem } from '@/components/ui/context-menu';
+import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import { buildProjectRowMenu } from '@/shared/context-menu/row-context-menu';
 import {
   HEALTH_VISUALS,

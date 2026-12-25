@@ -24,7 +24,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DataTableShell } from '@/components/semantic/data-table-shell';
-import { Menu, MenuTrigger, MenuPopup, MenuItem } from '@/components/ui/menu';
+import { DropdownMenu } from '@/components/aui/dropdown-menu';
 import { AsyncState } from '@/components/semantic/async-state';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { toast } from '@/components/aui/toaster';
@@ -219,51 +219,54 @@ export function UserAccountsSection({
                       {new Date(u.createdAt).toLocaleDateString()}
                     </TableCell>
                     <TableCell>
-                      <Menu>
-                        <MenuTrigger
-                          render={
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              icon={<HugeiconsIcon icon={MoreHorizontalIcon} size={14} />}
-                              aria-label="更多操作"
-                            />
-                          }
-                        />
-                        <MenuPopup align="end">
-                          <MenuItem onClick={() => setEditing(u)}>
-                            <Pencil className="size-3.5" />
-                            {t('admin.editUser', '编辑账号')}
-                          </MenuItem>
-                          <MenuItem onClick={() => handleResetPassword(u)}>
-                            <KeyRound className="size-3.5" />
-                            {t('admin.resetPassword', '重置密码')}
-                          </MenuItem>
-                          <MenuItem onClick={() => handleToggleAdmin(u)}>
-                            {isAdmin ? (
+                      <DropdownMenu
+                        align="end"
+                        aria-label="更多操作"
+                        items={[
+                          {
+                            label: t('admin.editUser', '编辑账号'),
+                            icon: <Pencil className="size-3.5" />,
+                            onSelect: () => setEditing(u),
+                          },
+                          {
+                            label: t('admin.resetPassword', '重置密码'),
+                            icon: <KeyRound className="size-3.5" />,
+                            onSelect: () => handleResetPassword(u),
+                          },
+                          {
+                            label: isAdmin
+                              ? t('admin.removeAdmin', '取消管理员')
+                              : t('admin.makeAdmin', '设为管理员'),
+                            icon: isAdmin ? (
                               <ShieldOff className="size-3.5" />
                             ) : (
                               <ShieldCheck className="size-3.5" />
-                            )}
-                            {isAdmin
-                              ? t('admin.removeAdmin', '取消管理员')
-                              : t('admin.makeAdmin', '设为管理员')}
-                          </MenuItem>
-                          <MenuItem
-                            variant={u.isActive ? 'destructive' : 'default'}
-                            onClick={() => handleToggleActive(u)}
-                          >
-                            {u.isActive ? (
+                            ),
+                            onSelect: () => handleToggleAdmin(u),
+                          },
+                          {
+                            label: u.isActive
+                              ? t('admin.deactivateAccount', '停用账号')
+                              : t('admin.accountActivated', '启用账号'),
+                            icon: u.isActive ? (
                               <Ban className="size-3.5" />
                             ) : (
                               <CheckCircle className="size-3.5" />
-                            )}
-                            {u.isActive
-                              ? t('admin.deactivateAccount', '停用账号')
-                              : t('admin.accountActivated', '启用账号')}
-                          </MenuItem>
-                        </MenuPopup>
-                      </Menu>
+                            ),
+                            danger: Boolean(u.isActive),
+                            onSelect: () => handleToggleActive(u),
+                          },
+                        ]}
+                        trigger={({ triggerProps }) => (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            icon={<HugeiconsIcon icon={MoreHorizontalIcon} size={14} />}
+                            aria-label="更多操作"
+                            {...triggerProps}
+                          />
+                        )}
+                      />
                     </TableCell>
                   </TableRow>
                 );

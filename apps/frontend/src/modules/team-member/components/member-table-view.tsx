@@ -8,12 +8,12 @@ import { useMemo, useState } from 'react';
 import { Bot, User as UserIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { type ColumnDef } from '@tanstack/react-table';
-import { DataTable } from '@/components/ui/data-table';
+import { DataTable } from '@/components/aui/o-data-table';
 import { TrustLevelBadge } from './trust-level-badge';
 import { MemberAvatar } from './member-avatar';
 import { isSystemAssistantMember } from '@/shared/member/types';
 import { type DataListItem } from '@/shared/components/data-list';
-import type { MenuItem } from '@/components/ui/context-menu';
+import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import type { Member } from '../types';
 import { cn } from '@/lib/utils';
 
@@ -45,17 +45,15 @@ export function MemberTableView({
   const onRowContextMenu = (member: MemberTableRow): MenuItem[] => {
     const items: MenuItem[] = [
       {
-        id: 'view',
         label: t('members.context.view', '查看详情'),
-        onClick: () => onMemberClick(member),
+        onSelect: () => onMemberClick(member),
       },
     ];
     if (isAdmin && member.status === 'active' && onDeactivate && !isSystemAssistantMember(member)) {
       items.push({
-        id: 'deactivate',
         label: t('members.deactivate', '停用'),
-        destructive: true,
-        onClick: () => onDeactivate(member),
+        danger: true,
+        onSelect: () => onDeactivate(member),
       });
     }
     return items;

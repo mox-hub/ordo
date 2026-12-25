@@ -44,9 +44,8 @@ import { SubscribeButton } from '@/shared/subscription/subscribe-button';
 import { SidebarButtonGroup, SidebarButton } from '@/components/semantic/right-sidebar';
 import { SidebarPanel } from '@/components/semantic/sidebar-panel';import { Button } from '@/components/aui/button';
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter,
-  DialogHeader, DialogTitle,
-} from '@/components/ui/dialog';
+  Dialog,
+} from '@/components/aui/dialog';
 import {
   CapsuleSelect, DateCapsuleField, AutoSizeTextarea,
   PropertyRow, PropsCard, MemberAvatar,
@@ -659,19 +658,17 @@ export function TaskDetailPage() {
       />
 
       {/* ─── Delete dialog ─── */}
-      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('taskDetail.deleteTitle')}</DialogTitle>
-            <DialogDescription>{t('taskDetail.deleteConfirm', { title: task.title })}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="secondary" onClick={() => setShowDeleteDialog(false)}>{t('common.cancel')}</Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={deleteTask.isPending}>
-              {deleteTask.isPending ? <Spinner className="size-3 text-inherit" /> : t('common.delete')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}
+        title={t('taskDetail.deleteTitle')}
+        description={t('taskDetail.deleteConfirm', { title: task.title })}
+        footer={
+          <>
+                      <Button variant="secondary" onClick={() => setShowDeleteDialog(false)}>{t('common.cancel')}</Button>
+                      <Button variant="destructive" onClick={handleDelete} disabled={deleteTask.isPending}>
+                        {deleteTask.isPending ? <Spinner className="size-3 text-inherit" /> : t('common.delete')}
+                      </Button>
+          </>
+        }>
       </Dialog>
 
     </>
@@ -1077,25 +1074,25 @@ function CustomFieldsPanel({
       })}
 
       {/* 批量编辑弹窗（F3.6 表单容器铁律：多字段实体修改走模态 Dialog） */}
-      <Dialog open={editing} onOpenChange={(open) => { if (!open) setEditing(false); }}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t('taskDetail.customFields')}</DialogTitle>
-          </DialogHeader>
-          <CustomFieldsSection
-            fields={schema}
-            values={draft}
-            onChange={(key, value) => setDraft((prev) => ({ ...prev, [key]: value }))}
-          />
-          <DialogFooter>
+      <Dialog open={editing} onOpenChange={(open) => { if (!open) setEditing(false); }}
+        width={512}
+        title={t('taskDetail.customFields')}
+        footer={
+          <>
             <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
               {t('common.cancel')}
             </Button>
             <Button size="sm" onClick={() => void handleSave()} disabled={updateTask.isPending}>
               {updateTask.isPending ? <Spinner className="size-3 text-inherit" /> : t('common.save')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
+          </>
+        }
+      >
+          <CustomFieldsSection
+            fields={schema}
+            values={draft}
+            onChange={(key, value) => setDraft((prev) => ({ ...prev, [key]: value }))}
+          />
       </Dialog>
     </DetailSection>
   );

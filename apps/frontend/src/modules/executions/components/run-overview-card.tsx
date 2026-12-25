@@ -5,8 +5,10 @@
  */
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bot, Link2, X } from 'lucide-react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Bot, Link2 } from 'lucide-react';
+import {
+ Dialog,
+} from '@/components/aui/dialog';
 import { CostFigure } from '@/components/semantic/cost-figure';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { Skeleton } from '@/components/aui/skeleton';
@@ -127,11 +129,15 @@ export function RunOverviewCard({
   const triggerKey = TRIGGER_I18N[resolveTriggerSource(run)];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        keepDefaultWidth={false}
-        className="overflow-hidden rounded-xl p-0"
-      >
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      width={512}
+      title={run.goal}
+      closeLabel="关闭"
+    >
+      {/* 迁移注记：旧 p-0 圆角自定义卡片布局并入 aui 标准 header/body（原手写 × 由 aui closeButton 承担，原 h3 目标行上移为 title），视觉走查批回看 */}
+      <div className="overflow-hidden">
         {/* 状态色条 */}
         <div className={cn('h-1 w-full', STATUS_STRIP_CLASS[run.status] ?? 'bg-muted-foreground/40')} />
 
@@ -145,19 +151,11 @@ export function RunOverviewCard({
                   {t(triggerKey)}
                 </span>
               </div>
-              <h3 className="truncate text-sm font-semibold">{run.goal}</h3>
               <p className="mt-0.5 text-xs text-content-text-muted">
                 {run.project?.name ? `${run.project.name} · ` : ''}
                 {duration ? `${t('runDetails.duration')} ${duration}` : ''}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="shrink-0 rounded-md p-1.5 text-content-text-muted transition-colors hover:bg-muted hover:text-content-text"
-            >
-              <X className="size-4" />
-            </button>
           </div>
 
           {/* 委托 → 执行 */}
@@ -241,7 +239,7 @@ export function RunOverviewCard({
             </span>
           </div>
         </div>
-      </DialogContent>
+      </div>
     </Dialog>
   );
 }

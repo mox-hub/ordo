@@ -9,12 +9,7 @@ import { Play } from 'lucide-react';
 import { Button } from '@/components/aui/button';
 import {
   Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+} from '@/components/aui/dialog';
 import { toast } from '@/components/aui/toaster';
 import { useTriggerWorkflow } from '../hooks/use-workflows';
 import type { WorkflowSummary } from '../api/workflow-api';
@@ -61,21 +56,16 @@ export function WorkflowTriggerDialog({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('workflow.runDialogTitle', { name: target?.name ?? '' })}</DialogTitle>
-          <DialogDescription>{t('workflow.runDialogHint')}</DialogDescription>
-        </DialogHeader>
-        <textarea
-          value={parametersText}
-          onChange={(e) => setParametersText(e.target.value)}
-          rows={5}
-          spellCheck={false}
-          className="w-full rounded-md border border-border bg-transparent p-2 font-mono text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          placeholder='{ "topic": "..." }'
-        />
-        <DialogFooter>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(o) => {
+        if (!o) onClose();
+      }}
+      width={448}
+      title={t('workflow.runDialogTitle', { name: target?.name ?? '' })}
+      description={t('workflow.runDialogHint')}
+      footer={
+        <>
           <Button variant="ghost" size="sm" onClick={onClose}>
             {t('common.cancel')}
           </Button>
@@ -83,8 +73,17 @@ export function WorkflowTriggerDialog({
             <Play className="mr-1 size-3" />
             {t('workflow.run')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
+        </>
+      }
+    >
+      <textarea
+        value={parametersText}
+        onChange={(e) => setParametersText(e.target.value)}
+        rows={5}
+        spellCheck={false}
+        className="w-full rounded-md border border-border bg-transparent p-2 font-mono text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        placeholder='{ "topic": "..." }'
+      />
     </Dialog>
   );
 }

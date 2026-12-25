@@ -2,7 +2,9 @@ import { useState } from "react";
 import { AsyncState } from "@/components/semantic/async-state";
 import { Button } from '@/components/aui/button';
 import { DataTableShell } from "@/components/semantic/data-table-shell";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+ Dialog,
+} from '@/components/aui/dialog';
 import { TextField } from '@/components/aui/text-field';
 import { SectionCard } from "@/components/semantic/section-card";
 import { Select } from '@/components/aui/select';
@@ -111,12 +113,36 @@ export function RepositoryList({ projectId: propProjectId, provider = "all", que
         setShowCreateForm(open);
         if (!open) setFormError(null);
       }}
+      width={512}
+      title="Add Repository"
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setShowCreateForm(false)}
+            data-ai-component="git.repository-list.create-form.cancel"
+            data-ai-action="git.repository-list.create-form.cancel.click"
+            data-ai-role="jump"
+          >
+            Cancel
+          </Button>
+          {/* form 属性关联表单：aui footer 位于 form 外，靠原生 form 关联保持 submit 语义 */}
+          <Button
+            type="submit"
+            form="repo-create-form"
+            disabled={createRepository.isPending}
+            data-ai-component="git.repository-list.create-form.submit"
+            data-ai-action="git.repository-list.create-form.submit.click"
+            data-ai-role="submit"
+          >
+            Create
+          </Button>
+        </>
+      }
     >
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Add Repository</DialogTitle>
-        </DialogHeader>
         <form
+          id="repo-create-form"
           onSubmit={handleSubmit}
           className="space-y-3"
           data-ai-component="git.repository-list.create-form"
@@ -182,30 +208,7 @@ export function RepositoryList({ projectId: propProjectId, provider = "all", que
               data-ai-action="git.repository-list.create-form.remote-url.change"
             />
           </div>
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setShowCreateForm(false)}
-              data-ai-component="git.repository-list.create-form.cancel"
-              data-ai-action="git.repository-list.create-form.cancel.click"
-              data-ai-role="jump"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={createRepository.isPending}
-              data-ai-component="git.repository-list.create-form.submit"
-              data-ai-action="git.repository-list.create-form.submit.click"
-              data-ai-role="submit"
-            >
-              Create
-            </Button>
-          </DialogFooter>
         </form>
-      </DialogContent>
     </Dialog>
     </>
   );
