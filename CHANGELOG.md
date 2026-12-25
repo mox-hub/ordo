@@ -21,6 +21,14 @@ tags: "changelog,release"
 
 ## Unreleased
 
+### affectui 前端整体重构开工（ADR-024，批 0 基建与试点，2026-12-25）
+
+- **新组件层**：`apps/frontend/src/components/aui/` 建立——affectui 拷贝件层（快照 `D:/workspace/affectui` @ `32459ff`，clean 风格）；批 0 拷入 button / badge / text-field，试点消费 `activity/comment-input.tsx` 打通「拷贝→主题→消费→测试→门禁」全链（test_evidence：tsc -b 零错、activity 5/5、build ✓、check:bundle 1952KB 零增量）
+- **主题映射**：`src/index.css` 尾部新增 `--aui-*` 全表，指向 Ordo 语义变量（裸 HSL 包 `hsl()`），亮暗与主题预设自动跟随；pink / teal / shadow-popover 有意留空回落 affectui 自带默认
+- **依赖**：新增 `@hugeicons/react@^1.1.11` + `@hugeicons/core-free-icons@^4.5.1`（affectui 图标源，宿主传 icon prop；doc_impact：ADR-024 已落决策日志，方案文档入库 `docs/roadmap/affectui-前端整体重构方案-2026-12-25.md`）
+- **门禁放行（D9 批准清单）**：check-icons 放行 @hugeicons 双包；check-palette / check-undefined-classes / check-spacing-governance 对 aui/ 整目录豁免（affectui 件自带色值与运行时 `<style>` 注入是设计特性）；check-layers 新增 aui 层 modules/* 反向依赖禁令；eslint 对 `src/components/aui/**` 关闭渲染期纯度规则族（refs/purity/globals/immutability/set-state-*），业务代码红线不动；check-duplicate / check-ui-forwarding / check-component-registry / check-ui-governance 核实零改动
+- **工具**：`scripts/aui-codemod.mjs` 批量 import 改写器（族表逐批扩充）；`aui/README.md` 为拷贝账 + 分叉账（D4 登记制）
+
 ### 定位重审（ADR-023）：Agent 干活，Ordo 管账（2026-12-22，本轮仅落账，代码未动）
 
 - **定位收敛**：Ordo 从「项目管理 + 自有执行面」收敛为「异构编程 agent 的工程账本与验收台」——记账 / 守规矩 / 担责任；**MCP 成为唯一执行侧接入**（CAP-S-02 重述为「Agent 接入面」），不再托管执行与对话。裁决全文见决策日志 ADR-023

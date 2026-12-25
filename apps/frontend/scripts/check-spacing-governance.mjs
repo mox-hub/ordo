@@ -114,6 +114,12 @@ const FILE_EXEMPTIONS = [
     reason: "设计系统展示页集中展示 token 名（沿用 check-palette.mjs 的 design-system 白名单惯例）",
   },
   {
+    rules: "*",
+    match: (rel) => rel.startsWith("components/aui/"),
+    reason:
+      "affectui 拷贝件（批 0，2026-12-25）：自带样式体系——CSS 经运行时 <style> 注入，不走本仓 Tailwind 刻度宪法；其 css 模板字符串内的英文注释与属性文本会被裸词类规则误伤（实测 'the card's hairline shadow' 命中裸 shadow；commentRanges 把模板串整体当字符串、不识别串内 /* */）。与 check-palette.mjs 的 aui 整目录豁免同源登记",
+  },
+  {
     rules: ["leading"],
     match: (rel) => rel === "components/ui/number-field.tsx",
     reason:

@@ -156,6 +156,13 @@ for (const match of cssText.matchAll(CLASS_SELECTOR)) {
 const offenders = [];
 let candidateCount = 0;
 for (const file of srcFiles) {
+  const relUnix = relative(ROOT, file).split(sep).join("/");
+  // aui 整目录豁免（批 0，2026-12-25）：affectui 拷贝件的类名（ui-* 前缀）与样式均为
+  // 运行时 <style> 注入，不走 Tailwind，天然不会出现在 dist 产物——其字符串字面量
+  // 不参与产物比对。注意这不只是「ui-* 类名查不到选择器」的问题：注入的 CSS 文本里
+  // font-weight / text-decoration / z-index 等属性名会被 CANDIDATE 误当刻度类候选
+  // （产物中确无这些选择器），逐 token 豁免堵不住，必须整目录跳过。业务文件照常扫描。
+  if (relUnix.startsWith("components/aui/")) continue;
   const text = readFileSync(file, "utf8");
   for (const literal of text.matchAll(STRING_LITERAL)) {
     const content = literal[1] ?? literal[2] ?? literal[3] ?? "";
@@ -175,6 +182,11 @@ for (const file of srcFiles) {
         token = token.slice(0, -1);
       }
       if (IGNORED_CANDIDATES.has(token)) continue;
+      // ui- 前缀豁免（批 0，2026-12-25）：`ui-*` 目前仅 affectui 拷贝件使用（业务侧零
+      // 使用，grep 实测）。当前候选口径（NAMESPACES 十族封闭刻度族）产生不出 ui- 开头
+      // 的 token，此条是防御层：候选口径日后变化（如收编 ui 命名空间）时，aui 的运行时
+      // 注入类名（不出现在产物）不得被误判为幽灵类。业务类名不含该前缀，不会误伤。
+      if (token.startsWith("ui-")) continue;
       candidateCount += 1;
       if (!generated.has(token)) {
         offenders.push({ file, token });

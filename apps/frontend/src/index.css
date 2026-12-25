@@ -631,3 +631,40 @@
   color: var(--color-accent-blue, #3b82f6);
   font-weight: 600;
 }
+
+/* affectUI design tokens（affectui 前端整体重构 批 0，方案 docs/roadmap/affectui-前端整体重构方案-2026-12-25.md）
+   全部指向 Ordo 语义变量（裸 HSL 三数按 theming 规则包 hsl()），亮暗与主题预设自动跟随，无需 dark 块。
+   未定义的 --aui-pink / --aui-teal / --aui-shadow-popover 有意留空 → affectui 组件回落自带默认（禁设无值 token）。 */
+@layer base {
+  :root {
+    --aui-font: var(--font-sans);
+    --aui-font-mono: var(--font-mono);
+    --aui-radius: var(--radius-md);
+    --aui-radius-sm: var(--radius-sm);
+    --aui-radius-lg: var(--radius-lg);
+    --aui-ink: hsl(var(--foreground));
+    --aui-muted: hsl(var(--muted-foreground));
+    --aui-placeholder: hsl(var(--muted-foreground));
+    --aui-surface: hsl(var(--card));
+    --aui-subtle: hsl(var(--muted));
+    --aui-overlay: hsl(var(--popover));
+    --aui-border: hsl(var(--border));
+    --aui-border-strong: hsl(var(--input));
+    --aui-primary: hsl(var(--primary));
+    --aui-on-primary: hsl(var(--primary-foreground));
+    --aui-focus: hsl(var(--ring));
+    --aui-danger: hsl(var(--destructive));
+    --aui-success: hsl(var(--accent-green));
+    --aui-warning: hsl(var(--accent-yellow));
+    --aui-info: hsl(var(--accent-blue));
+    --aui-blue: hsl(var(--accent-blue));
+    --aui-green: hsl(var(--accent-green));
+    --aui-amber: hsl(var(--accent-yellow));
+    --aui-orange: hsl(var(--accent-orange));
+    --aui-red: hsl(var(--accent-red));
+    --aui-purple: hsl(var(--accent-purple));
+    --aui-cyan: hsl(var(--chart-2));
+    --aui-shadow-card: var(--shadow-xs);
+    --aui-ease: var(--motion-ease-standard);
+  }
+}

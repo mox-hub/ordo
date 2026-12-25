@@ -8,13 +8,22 @@ import { fileURLToPath } from "node:url";
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // 设计宪法 §6 图标治理（docs/design/PRINCIPLES.md）：
-// UI 图标唯一库 lucide-react。原「@lobehub/icons 仅限 AI 供应商/品牌 logo」的例外随内置 AI
+// 业务侧 UI 图标唯一库 lucide-react。原「@lobehub/icons 仅限 AI 供应商/品牌 logo」的例外随内置 AI
 // 与 CLI 服务商退役一并取消（ADR-023，2026-12-22），该依赖已摘除，重新引入会被本规则拦下。
 // 其余图标库 import 一律禁止。
+//
+// 过渡期例外（批 0，2026-12-25）：@hugeicons/react + @hugeicons/core-free-icons 随 affectui
+// 组件库（拷贝式，src/components/aui/）引入，组件自带图标配方走 hugeicons；消费 aui 组件
+// 传图标同样用该包。故这两个包名**全库放行**（lucide 仍合法，双库过渡；其余 hints 表不变）。
 const ROOT = join(PKG_ROOT, "src");
 const TARGET_EXT = new Set([".ts", ".tsx"]);
 
-const ALLOWED_ICON_IMPORTS = new Set(["lucide-react"]);
+const ALLOWED_ICON_IMPORTS = new Set([
+  "lucide-react",
+  // affectui 拷贝件及其消费方的图标库（批 0，2026-12-25；收口时机待 aui 迁移完成裁决）
+  "@hugeicons/react",
+  "@hugeicons/core-free-icons",
+]);
 const ICON_IMPORT_REGEX = /from\s+["']([^"']+)["']/g;
 // 常见图标库包名特征（按需扩充）
 const ICON_PACKAGE_HINTS = [

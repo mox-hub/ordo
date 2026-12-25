@@ -76,6 +76,26 @@ export default defineConfig([
       'react-hooks/rules-of-hooks': 'off',
     },
   },
+  // ══ 批 0（2026-12-25）：affectui 拷贝件（src/components/aui/）渲染期纯度豁免 ══
+  // aui 组件是拷贝式第三方库件，自带渲染期测量/动画/模块级缓存（ref 回调写 current、
+  // 渲染期 setState 就绪标记、WeakMap/计数器缓存、Date.now / performance.now）——
+  // 这是 affectui 的既有设计，不适配 react-hooks v7 recommended 预设里 React Compiler
+  // 系的「渲染期纯度」规则族。仅对 aui 目录关闭该族；rules-of-hooks / exhaustive-deps
+  // 与 jsx-a11y、design-governance、f-class-governance 等其余规则全部保留，业务代码红线不动。
+  {
+    files: ['src/components/aui/**'],
+    rules: {
+      'react-hooks/refs': 'off', // 渲染期读写 ref.current
+      'react-hooks/purity': 'off', // Date.now / Math.random 等渲染期不纯调用
+      'react-hooks/globals': 'off', // 渲染期读可变全局/模块级状态
+      'react-hooks/immutability': 'off', // 渲染期变更 props/state
+      'react-hooks/set-state-in-render': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+      // 拷贝件的库风格与 recommended 的冲突（批 0 实测命中）：
+      'no-empty': ['error', { allowEmptyCatch: true }], // 空 catch 吞错是 :focus-visible 特性探测的惯用法；其余空块仍 error
+      '@typescript-eslint/no-unused-expressions': 'off', // 逗号表达式连写赋值（库件压缩式风格）
+    },
+  },
   // ══ E 类批 5：设计门禁 AST 规则（design-governance）═════════════════════════
   // 依据 docs/design/修改方案-E类-2026-09-27.md §四 4.1（第 431–450 行）与批 5（§六）。
   // 规则实现见 ./eslint-rules/design-governance.js（3 条：no-naked-controls /

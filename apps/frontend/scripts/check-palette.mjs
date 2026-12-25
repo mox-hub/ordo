@@ -66,11 +66,17 @@ const THEME_PREVIEW_EXEMPT = (relUnix) =>
 // 整文件豁免（既有，批 7a 保留）：按**子树/文件**放行色板类与内联裸色两条规则。
 // linear 品牌色、design-system 展示页（职责即展示色板）、外观设置的主题预览缩略图
 // （预览即字面色）、ui/spinner（vendored 原语）、主题模式卡片预览（A.1 行 A8）。
+//
+// aui 整目录豁免（批 0，2026-12-25）：affectui 拷贝件（src/components/aui/）自带色值
+// 是其设计特性（CSS 运行时注入的 rgba/#hex 与 --aui-* 变量体系），不走本仓语义 token；
+// 该目录对 RAW_PALETTE / RAW_LOADER / C2 / C3 全部规则豁免（EXEMPT 位于全部规则之前
+// 的 continue 口）。业务代码规则不变。
 const EXEMPT = (relUnix) =>
   relUnix.includes("modules/linear/") ||
   relUnix.includes("modules/design-system/") ||
   relUnix.endsWith("appearance-section.tsx") ||
   relUnix.includes("ui/spinner.tsx") ||
+  relUnix.startsWith("components/aui/") ||
   THEME_PREVIEW_EXEMPT(relUnix);
 
 // ---- 具名豁免（批 7a 新增）：按「性质」分类，只作用于 C2/C3 两条裸色规则 ----

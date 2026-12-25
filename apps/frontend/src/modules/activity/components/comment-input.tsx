@@ -4,9 +4,9 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowUp, Smile } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
-import { Button } from '@/components/ui/button';
+import { ArrowUpIcon, SmileIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Button } from '@/components/aui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { MemberAvatar } from '@/shared/components/property-panel';
 import { MarkdownEditor } from '@/shared/components/markdown-editor';
@@ -97,12 +97,11 @@ export function CommentInput({
                   render={
                     <Button
                       variant="ghost"
-                      size="icon-xs"
+                      size="sm"
+                      icon={<HugeiconsIcon icon={SmileIcon} size={16} />}
                       aria-label={t('activity.comment.emoji')}
                       title={t('activity.comment.emoji')}
-                    >
-                      <Smile className="text-muted-foreground" />
-                    </Button>
+                    />
                   }
                 />
                 <PopoverContent align="end" side="top" className="w-75 p-0">
@@ -110,18 +109,14 @@ export function CommentInput({
                 </PopoverContent>
               </Popover>
               <Button
-                size="icon-xs"
-                disabled={!content.trim() || addComment.isPending}
+                size="sm"
+                icon={<HugeiconsIcon icon={ArrowUpIcon} size={16} />}
+                loading={addComment.isPending}
+                disabled={!content.trim()}
                 onClick={() => void submit()}
                 aria-label={t('activity.comment.send')}
                 title={`${t('activity.comment.send')} (⌘⏎)`}
-              >
-                {addComment.isPending ? (
-                  <Spinner className="size-3 text-inherit" />
-                ) : (
-                  <ArrowUp className="size-3.5" />
-                )}
-              </Button>
+              />
             </>
           }
         />

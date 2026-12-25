@@ -79,6 +79,13 @@ export const LAYER_DIRS = {
   semantic: "src/components/semantic",
 };
 
+/**
+ * aui 层（affectui 拷贝件，2026-12-25 批 0）：与原子层同级的 modules 反向依赖禁令。
+ * 刻意**不进 LAYER_DIRS**——missingDirs 是硬门禁（目录缺席即 exit 1），而 aui/ 由主线程
+ * 逐件创建，过渡期允许整目录缺席（缺席时跳过检查，不记 missing）。
+ */
+export const AUI_DIR = "src/components/aui";
+
 /** R1 的业务面范围（相对 pkg root，posix 口径） */
 const BIZ_TREE_DIRS = ["src/modules", "src/shared", "src/app"];
 /** R2/R6 共同禁止的业务模块根 */
@@ -232,12 +239,29 @@ export function runChecks(pkgRoot = PKG_ROOT) {
     ).map((h) => h.rel),
   ).size;
 
+  // ── aui 层（批 0，2026-12-25）：与存量 ui 规则完全同款口径（SPECIFIER_RE + MODULE_SPECIFIER_RE），
+  // 禁止 import 任何 modules/*（含 import type 与相对路径形态）。允许 react / @hugeicons/*
+  // / aui 目录内相对引用等一切非 modules 方向（不做 G 类式全矩阵，最小约束）。
+  // 目录缺席（主线程逐件创建中）跳过，不记 missingDirs。
+  const auiFiles = collectSourceFiles(join(pkgRoot, AUI_DIR));
+  const aui =
+    auiFiles === null
+      ? { exists: false, count: 0, found: [] }
+      : {
+          exists: true,
+          count: auiFiles.length,
+          found: scanFiles(pkgRoot, AUI_DIR, auiFiles, (spec) =>
+            MODULE_SPECIFIER_RE.test(spec),
+          ),
+        };
+
   const baseline = new Set(LAYER_BASELINE);
   return {
     counts: {
       ui: layerFiles.ui.length,
       raw: layerFiles.raw.length,
       semantic: layerFiles.semantic.length,
+      aui: aui.count,
     },
     missingDirs,
     legacy: {
@@ -247,6 +271,7 @@ export function runChecks(pkgRoot = PKG_ROOT) {
       stale: LAYER_BASELINE.filter((k) => !legacyFound.some((h) => h.key === k)),
     },
     g: { r1, r2, r3, r6, r4ObservedFiles },
+    aui,
   };
 }
 
@@ -258,9 +283,9 @@ const G_RULE_MESSAGES = {
   R6: "语义组件不得反向依赖业务（G 类 R6）",
 };
 
-/** CLI 壳：打印与退出码（exit 0 = 通过；exit 1 = 目录缺失 / 存量新增 / 任一 G 类违例） */
+/** CLI 壳：打印与退出码（exit 0 = 通过；exit 1 = 目录缺失 / 存量新增 / 任一 G 类违例 / aui 反向依赖） */
 function main() {
-  const { counts, missingDirs, legacy, g } = runChecks();
+  const { counts, missingDirs, legacy, g, aui } = runChecks();
 
   if (missingDirs.length > 0) {
     console.error(`Layer check failed: 分层目录不存在 ${missingDirs.join("、")}`);
@@ -299,7 +324,7 @@ function main() {
   ];
   const gTotal = gGroups.reduce((n, [, hits]) => n + hits.length, 0);
 
-  if (legacy.added.length > 0 || gTotal > 0) {
+  if (legacy.added.length > 0 || gTotal > 0 || aui.found.length > 0) {
     if (legacy.added.length > 0) {
       console.error(`Layer check failed —— 新增分层倒置 ${legacy.added.length} 条：`);
       for (const h of legacy.added) console.error(`  - ${h.rel}:${h.line}  ${h.spec}`);
@@ -316,12 +341,23 @@ function main() {
         for (const h of hits) console.error(`  - ${h.rel}:${h.line}  ${h.spec}`);
       }
     }
+    if (aui.found.length > 0) {
+      console.error(`Layer check failed —— aui 层反向依赖 modules ${aui.found.length} 条：`);
+      for (const h of aui.found) console.error(`  - ${h.rel}:${h.line}  ${h.spec}`);
+      console.error(
+        "\nsrc/components/aui/（affectui 拷贝件）与原子层同级约束：禁止 import 任何 modules/*" +
+          "（含 import type）。aui 组件必须自包含，业务数据一律经 props 注入。",
+      );
+    }
     process.exit(1);
   }
 
   console.log(
     `Layer check passed（原子层 ${counts.ui} 个文件无**新增**分层倒置；存量 ${legacy.existing.length} 条已登记基线待裁决；` +
-      `G 类 R1/R2/R3/R6 零违例，R4 观察 ${g.r4ObservedFiles} 个文件）。`,
+      `G 类 R1/R2/R3/R6 零违例，R4 观察 ${g.r4ObservedFiles} 个文件；` +
+      (aui.exists
+        ? `aui 层 ${aui.count} 个文件零反向依赖）。`
+        : "aui 层目录缺席，跳过）。"),
   );
 }
 
