@@ -531,7 +531,10 @@ test('T17 批量指派AI与批量删除', async ({ page, api }) => {
 // ---------------------------------------------------------------------------
 test('T18 看板拖拽改状态与分组', async ({ page, api }) => {
   const p = await newProject(api, '拖拽项目')
-  const t = await newTask(api, uniq('拖拽任务'), p.id)
+  // 服务端对未带 status 的任务默认落 backlog（StatusDefinition 首项），而看板状态列只有
+  // todo/in_progress/in_review/done/canceled —— backlog 卡不归属任何列、直接不渲染，
+  // 必须显式建在「待处理」列（探针实证：默认建卡在板上 count=0）。
+  const t = await newTask(api, uniq('拖拽任务'), p.id, { status: 'todo' })
   // 目标列放一张已在「进行中」的任务卡：dnd-kit 拖到卡片上落点最稳
   const anchor = await newTask(api, uniq('锚点任务'), p.id, { status: 'in_progress' })
   await gotoTasks(page)

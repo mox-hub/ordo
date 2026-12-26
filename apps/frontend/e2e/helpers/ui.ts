@@ -170,6 +170,17 @@ export async function confirmDialog(page: Page, confirmLabel: RegExp) {
 
 /** dnd-kit 看板拖拽：pointer 按下 → 分步移动 → 松开（激活距离默认 8px），落到目标中心 */
 export async function dragCard(page: Page, source: Locator, target: Locator) {
+  // 最终结论（探针 .probe-dnd1~5 实证，2026-12-26）——拖拽失败有两层根因，均已修在 src：
+  // 1. ShellLayout 面板 backdrop-filter（毛玻璃）为 position:fixed 后代创建 containing
+  //    block，DragOverlay 幽灵被面板原点平移（内联 left=554+tf30 期望 bbox(584,204)，
+  //    实测 (809,245)，偏移=面板原点(225,41)）；dnd-kit 以幽灵 bbox+位移算碰撞，
+  //    over 恒偏右/下一列 → 落错列。修法=board-view.tsx 把 DragOverlay portal 到 body。
+  // 2. dnd-kit core 的 DragOverlay useInitialValue（useLazyMemo）把首测幽灵矩形冻结在
+  //    组件生命周期内，同页第二次拖拽锚到上次矩形。修法=按 activeId 重挂 DragOverlay。
+  // 另：激活前提仍是起拖点必须在视口内——mouse.move 不做 hit-test 滚动，故仍先
+  // scrollIntoViewIfNeeded 只滚源卡（源/目标互滚会互相把对方推出屏，先测的框失效）；
+  // 目标框仅取方向，落点交给 dnd-kit 命中。
+  await source.scrollIntoViewIfNeeded()
   const from = await source.boundingBox()
   const to = await target.boundingBox()
   if (!from || !to) throw new Error('拖拽源/目标不可见')

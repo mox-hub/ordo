@@ -41,6 +41,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { createPortal } from 'react-dom';
 import { Plus, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/aui/skeleton';
@@ -540,11 +541,27 @@ export function BoardView<T extends { id: string }>({
           </SortableContext>
         </div>
 
-        <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' }}>
-          {activeItem && activeItemColumn
-            ? renderCardContent(activeItem, activeItemColumn, true)
-            : null}
-        </DragOverlay>
+        {createPortal(
+          /* 幽灵必须传送 document.body：宿主面板（ShellLayout）带 backdrop-filter（毛玻璃），
+           * 而 backdrop-filter 会为其 position:fixed 后代创建 containing block——DragOverlay
+           * 的幽灵因此被面板原点平移（探针实证：内联 left=554+tf30 期望 bbox(584,204)，
+           * 实测 (809,245)，偏移=面板原点(225,41)）。dnd-kit 以幽灵 bbox+位移做碰撞，
+           * bbox 被污染后 over 恒偏右/下一列，跨列拖拽落错列（P10/T18 根因）。
+           * React context 可穿透 portal，DndContext 感知不受影响。 */
+          <DragOverlay
+            // dnd-kit core 缺陷：DragOverlay 的 useInitialValue（useLazyMemo）把首次测量的
+            // 幽灵矩形冻结在组件整个生命周期内（deps 变化不复位），同一 DndContext 的
+            // 第二次拖拽会锚到上一次拖拽的矩形。按 activeId 重挂，每次拖拽重取锚点；
+            // 代价是拖拽结束瞬间的 180ms 落位动画随重挂丢失（可接受）。
+            key={activeItemId ?? 'none'}
+            dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' }}
+          >
+            {activeItem && activeItemColumn
+              ? renderCardContent(activeItem, activeItemColumn, true)
+              : null}
+          </DragOverlay>,
+          document.body,
+        )}
       </div>
     </DndContext>
   );
@@ -738,7 +755,15 @@ function BoardCardView({
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      style={{
+        // 拖拽中的卡片保持原位静止（幽灵跟随交给下方 DragOverlay）。若把 sortable 的
+        // transform/transition 继续套在原卡上，原卡会以 CSS transition 追指针移动：
+        // dnd-kit 对 activeNodeRect 的测量被动画中的矩形污染，DragOverlay 的
+        // useInitialValue 冻结错锚点 → closestCorners 以「指针右偏约一列」的碰撞矩形
+        // 解析 over，落点系统性偏到目标列右侧一列（E2E P10/T18 探针实证）。
+        transform: isDragging ? undefined : CSS.Transform.toString(transform),
+        transition: isDragging ? undefined : transition,
+      }}
       className={cn('cursor-grab touch-none select-none active:cursor-grabbing', dimmed && isDragging && 'opacity-40')}
       {...attributes}
       {...listeners}
