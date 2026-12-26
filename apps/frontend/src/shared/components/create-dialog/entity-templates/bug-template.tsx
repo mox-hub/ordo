@@ -187,6 +187,7 @@ export const bugTemplate: EntityAdapter = {
       onLabelsChange: (labels: string[]) => form.setValue('labels', labels),
       severity: form.watch('severity'),
       onSeverityChange: (sv: BugSeverity) => form.setValue('severity', sv),
+      severityOptions: SEVERITY_OPTIONS,
       statusOptions: ctx.statusOptions,
       priorityOptions: ctx.priorityOptions,
       members: ctx.members,

@@ -766,6 +766,8 @@ export const router = createBrowserRouter([
       { path: 'tokens', element: <AccessTokensSettingsSection />, errorElement: <ErrorPage /> },
       { path: 'integrations', element: <IntegrationsSettingsSection />, errorElement: <ErrorPage /> },
       { path: 'integrations/github', element: <GithubIntegrationSection />, errorElement: <ErrorPage /> },
+      // 未知设置子路径（含已退役的 terminal 等）统一落外观分区，不裸 404（ai/* 同款先例）
+      { path: '*', element: <Navigate to="/app/settings/appearance" replace /> },
     ],
   },
   // 新建工作区为独立全屏路由（同设置页：不嵌入 ShellLayout），页面内部自带 AuthGuard

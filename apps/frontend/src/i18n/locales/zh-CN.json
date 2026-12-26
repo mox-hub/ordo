@@ -3562,6 +3562,7 @@
       "task": "任务",
       "bug": "Bug",
       "doc": "文档",
+      "project": "项目",
       "milestone": "里程碑"
     },
     "quickStats": "快速统计",

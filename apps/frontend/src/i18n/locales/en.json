@@ -3562,6 +3562,7 @@
       "task": "Task",
       "bug": "Bug",
       "doc": "Document",
+      "project": "Project",
       "milestone": "Milestone"
     },
     "quickStats": "Quick Stats",
