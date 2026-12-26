@@ -14,7 +14,6 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Avatar } from '@/components/aui/avatar';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
-import { StatusPill } from '@/components/semantic/status-pill';
 import {
   Table,
   TableBody,
@@ -23,9 +22,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/aui/o-table';
-import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { DropdownMenu } from '@/components/aui/dropdown-menu';
-import { AsyncState } from '@/components/semantic/async-state';
+import { Spinner } from '@/components/aui/spinner';
+import { Alert, AlertDescription } from '@/components/aui/o-alert';
+import { EmptyState } from '@/shared/components/empty-state';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { toast } from '@/components/aui/toaster';
 import { useAdminUsers, useToggleAdminRole, useUpdateAdminUser } from '../hooks/use-admin';
@@ -160,8 +160,23 @@ export function UserAccountsSection({
         {t('admin.userCount', { defaultValue: '{{count}} 个账号', count: filtered.length })}
       </p>
 
-      <AsyncState isLoading={isLoading} isEmpty={filtered.length === 0} error={error?.message ?? null} onRetry={refetch}>
-        <DataTableShell>
+      {isLoading ? (
+        <div className="flex items-center justify-center p-8">
+          <Spinner />
+        </div>
+      ) : error ? (
+        <Alert variant="destructive">
+          <AlertDescription className="flex items-center justify-between gap-3">
+            <span>{error.message}</span>
+            <Button size="sm" variant="secondary" onClick={() => refetch()}>
+              {t('common.retry', '重试')}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : filtered.length === 0 ? (
+        <EmptyState variant="card" title={t('admin.empty', '暂无数据')} />
+      ) : (
+        <div className="overflow-hidden rounded-lg border border-border bg-background">
           <Table size="comfortable">
             <TableHeader>
               <TableRow>
@@ -203,13 +218,13 @@ export function UserAccountsSection({
                     </TableCell>
                     <TableCell>
                       {u.isActive ? (
-                        <StatusPill tone="success">
+                        <Badge tone="success">
                           {t('admin.active', '已启用')}
-                        </StatusPill>
+                        </Badge>
                       ) : (
-                        <StatusPill tone="danger">
+                        <Badge tone="danger">
                           {t('admin.inactive', '已停用')}
-                        </StatusPill>
+                        </Badge>
                       )}
                     </TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">
@@ -273,8 +288,8 @@ export function UserAccountsSection({
               })}
             </TableBody>
           </Table>
-        </DataTableShell>
-      </AsyncState>
+        </div>
+      )}
 
       <UserEditDialog user={editing} open={Boolean(editing)} onOpenChange={(o) => !o && setEditing(null)} />
       <GeneratedPasswordDialog

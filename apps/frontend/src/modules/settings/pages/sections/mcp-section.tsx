@@ -2,23 +2,19 @@
  * MCP 服务设置分区 —— 外部 MCP 服务器注册表（新增 / 编辑 / 删除 / 探活 / 启停）。
  * @description 由原「AI 管理」页 mcp 页签迁出为独立设置分区（ADR-023 定位重审：
  * 内置 AI 族退役，MCP 接入配置保留）。
+ * 批 12 affectui 化：PageShell/SettingsHeader/ui-card/StatusPill 退役 →
+ * 屏版式行卡 + aui Badge（dot/live 语义等价）自绘。
  */
 import { useState } from 'react';
 import { AlertCircle, Globe, Pencil, Plus, RefreshCw, Server, Terminal, Trash2 } from 'lucide-react';
 import { Spinner } from '@/components/aui/spinner';
-import { cn } from '@/lib/utils';
 import { toast } from '@/components/aui/toaster';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
-import { StatusPill } from '@/components/semantic/status-pill';
 import { Skeleton } from '@/components/aui/skeleton';
 import { TextField as Input } from '@/components/aui/text-field';
 import { Dialog } from '@/components/aui/dialog';
 import { SegmentedControl } from '@/components/aui/segmented-control';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { useTranslation } from 'react-i18next';
 import { useConfirm } from '@/shared/confirm/use-confirm';
@@ -40,9 +36,15 @@ function mcpServerStatus(s: McpServerStatus): 'online' | 'offline' | 'disabled' 
   return s.status;
 }
 
+const MCP_TONE: Record<'online' | 'offline' | 'disabled' | 'unknown', 'success' | 'danger' | 'neutral'> = {
+  online: 'success',
+  offline: 'danger',
+  disabled: 'neutral',
+  unknown: 'neutral',
+};
+
 function McpStatusBadge({ status }: { status: 'online' | 'offline' | 'disabled' | 'unknown' }) {
   const { t } = useTranslation();
-  const tone = status === 'online' ? 'success' : status === 'offline' ? 'danger' : 'default';
   const labelMap = {
     online: t('aiHub.statusOnline'),
     offline: t('aiHub.statusOffline'),
@@ -50,17 +52,9 @@ function McpStatusBadge({ status }: { status: 'online' | 'offline' | 'disabled' 
     unknown: t('aiHub.statusUnknown'),
   } as const;
   return (
-    <StatusPill tone={tone} className="gap-1.5">
-      <span
-        className={cn(
-          'h-1.5 w-1.5 rounded-full',
-          status === 'online' && 'bg-accent-green',
-          status === 'offline' && 'bg-accent-red',
-          (status === 'disabled' || status === 'unknown') && 'bg-muted-foreground/50',
-        )}
-      />
+    <Badge tone={MCP_TONE[status]} dot live={status === 'online'}>
       {labelMap[status]}
-    </StatusPill>
+    </Badge>
   );
 }
 
@@ -96,21 +90,23 @@ function McpServerCard({
 }) {
   const { t } = useTranslation();
   return (
-    <Card className="border-border shadow-none">
-      <CardHeader>
+    <section aria-label={server.name} className="rounded-xl border border-border bg-card">
+      <div className="border-b border-border/60 px-5 py-4">
         <div className="flex items-center justify-between gap-2">
-          <CardTitle className="flex min-w-0 items-center gap-2 text-base">
+          <h2 className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">
             {server.transport === 'stdio' ? <Terminal size={15} className="shrink-0 text-accent-blue" /> : <Globe size={15} className="shrink-0 text-accent-blue" />}
             <span className="truncate">{server.name}</span>
-          </CardTitle>
+          </h2>
           <div className="flex shrink-0 items-center gap-1.5">
             <Badge tone="neutral" className="text-xs uppercase">{server.transport}</Badge>
             <McpStatusBadge status={mcpServerStatus(server)} />
           </div>
         </div>
-        {server.description ? <CardDescription>{server.description}</CardDescription> : null}
-      </CardHeader>
-      <CardContent className="space-y-3">
+        {server.description ? (
+          <p className="mt-0.5 text-xs text-muted-foreground">{server.description}</p>
+        ) : null}
+      </div>
+      <div className="space-y-3 px-5 py-4">
         <p className="truncate rounded-md border border-border bg-muted/40 px-2.5 py-1.5 font-mono text-xs text-muted-foreground">
           {server.transport === 'stdio'
             ? [server.command, ...(server.args ?? [])].filter(Boolean).join(' ')
@@ -147,8 +143,8 @@ function McpServerCard({
             <Trash2 size={13} />
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -408,23 +404,29 @@ export function McpTab() {
   );
 }
 
-/** 设置分区壳：PageShell + 页头（与其它 settings sections 同构） */
+/** 设置分区壳：屏版式页头 + 内容（与其它 settings sections 同构） */
 export function McpSettingsSection() {
   const { t } = useTranslation();
   return (
-    <PageShell
-      variant="standard"
-      className="bg-background text-foreground"
-      contentClassName="space-y-6"
-    >
-      <SettingsHeader
-        icon={Server}
-        tone="purple"
-        title={t('aiHub.mcpServers')}
-        description={t('aiHub.externalMcpDesc')}
-        actions={<FavoriteToggle label={nodeToText(t('aiHub.mcpServers')).trim()} />}
-      />
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+      {/* 页头（screens 安静形态） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-purple/10 text-accent-purple">
+            <Server className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('aiHub.mcpServers')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('aiHub.externalMcpDesc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('aiHub.mcpServers').trim()} />
+        </div>
+      </header>
       <McpTab />
-    </PageShell>
+    </div>
   );
 }

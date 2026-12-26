@@ -3,18 +3,15 @@
  * @description 由 github 模块的 GithubIntegrationPage 迁移而来（原路由 /app/integrations/github，2026-08-19 迁入设置页）
  * - 列出 GitHub integration 配置
  * - 显示 PR 状态、设置连接
+ * 批 12 affectui 化：PageShell/SettingsHeader/ui-card 退役，屏版式行卡自绘。
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { useIntegrations } from '@/modules/integration/hooks/use-integrations';
 import { GithubPanel } from '@/modules/github/components/github-panel';
 import { GithubSetupCard } from '@/modules/github/components/github-setup-card';
 import { GithubConfigForm } from '@/modules/github/components/github-config-form';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Github, AlertCircle } from 'lucide-react';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
@@ -29,42 +26,53 @@ export function GithubIntegrationSection() {
   const [connectOpen, setConnectOpen] = useState(false);
 
   return (
-    <PageShell variant="standard" contentClassName="gap-4">
-      <SettingsHeader
-        icon={Github}
-        tone="gray"
-        title={t('settings.integration.githubIntegration.title')}
-        description={t('settings.integration.githubIntegration.desc')}
-        actions={
-          <>
-            <FavoriteToggle label={nodeToText(t('settings.integration.githubIntegration.title')).trim()} />
-            <Button size="sm" className="h-7" onClick={() => setConnectOpen(true)}>
-              <Github className="mr-1 h-3.5 w-3.5" />
-              {t('settings.integration.githubIntegration.connect')}
-            </Button>
-          </>
-        }
-      />
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+      {/* 页头（screens 安静形态） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-purple/10 text-accent-purple">
+            <Github className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.integration.githubIntegration.title')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t('settings.integration.githubIntegration.desc')}
+            </p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('settings.integration.githubIntegration.title').trim()} />
+          <Button size="sm" onClick={() => setConnectOpen(true)}>
+            <Github className="mr-1 h-3.5 w-3.5" />
+            {t('settings.integration.githubIntegration.connect')}
+          </Button>
+        </div>
+      </header>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 space-y-4">
           {githubInts.length === 0 ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <AlertCircle className="h-4 w-4 text-accent-yellow" />
-                  {t('settings.integration.githubIntegration.emptyTitle')}
-                </CardTitle>
-                <CardDescription className="space-y-3">
-                  <span className="block">
-                    {t('settings.integration.githubIntegration.emptyDesc')}
-                  </span>
-                  <Button size="sm" onClick={() => setConnectOpen(true)}>
-                    <Github className="mr-1 h-3.5 w-3.5" />
-                    {t('settings.integration.githubIntegration.emptyCta')}
-                  </Button>
-                </CardDescription>
-              </CardHeader>
-            </Card>
+            <section className="rounded-xl border border-border bg-card">
+              <div className="flex items-start justify-between gap-4 px-5 py-4">
+                <div className="flex min-w-0 items-center gap-2">
+                  <AlertCircle className="size-4 shrink-0 text-accent-yellow" />
+                  <h2 className="text-sm font-medium text-foreground">
+                    {t('settings.integration.githubIntegration.emptyTitle')}
+                  </h2>
+                </div>
+              </div>
+              <div className="space-y-3 px-5 pb-5">
+                <p className="text-xs text-muted-foreground">
+                  {t('settings.integration.githubIntegration.emptyDesc')}
+                </p>
+                <Button size="sm" onClick={() => setConnectOpen(true)}>
+                  <Github className="mr-1 h-3.5 w-3.5" />
+                  {t('settings.integration.githubIntegration.emptyCta')}
+                </Button>
+              </div>
+            </section>
           ) : (
             <>
               <GithubPanel integrationId={firstId} />
@@ -81,21 +89,23 @@ export function GithubIntegrationSection() {
         open={connectOpen}
         onClose={() => setConnectOpen(false)}
       />
-    </PageShell>
+    </div>
   );
 }
 
 function PrLifecycleExplainerCard() {
   const { t } = useTranslation();
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{t('settings.integration.githubIntegration.prLifecycleTitle')}</CardTitle>
-        <CardDescription>
+    <section className="rounded-xl border border-border bg-card">
+      <div className="border-b border-border/60 px-5 py-4">
+        <h2 className="text-sm font-medium text-foreground">
+          {t('settings.integration.githubIntegration.prLifecycleTitle')}
+        </h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {t('settings.integration.githubIntegration.prLifecycleDesc')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-2 text-sm">
+        </p>
+      </div>
+      <div className="space-y-2 px-5 py-4 text-sm">
         <Table className="w-full text-xs">
           <TableHeader className="text-muted-foreground">
             <TableRow>
@@ -135,7 +145,7 @@ function PrLifecycleExplainerCard() {
             </TableRow>
           </TableBody>
         </Table>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

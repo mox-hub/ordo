@@ -5,6 +5,8 @@
  *              桌面偏好卡内部自渲染 null，产品卡始终可见。
  *              web 模式不显示版本号：发版主版本随 desktop 包 bump（0.7.x），
  *              frontend/server 包版本（0.6.2）落后于发版，展示会误导。
+ *              批 12 affectui 化：PageShell/SettingsHeader/SettingsSectionCard
+ *              退役，版式 = settings-* 屏「标题+副题 + 行卡」自绘（IA/data-ai 不变）。
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,10 +17,6 @@ import {
   type DesktopAppInfo,
 } from '@/shared/types/electron-api';
 import { DesktopPreferencesCard } from '@/modules/desktop';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { SettingsSectionCard } from '@/components/semantic/settings-section-card';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { Badge } from '@/components/aui/badge';
 import { buttonCss } from '@/components/aui/button';
@@ -41,27 +39,39 @@ export function AboutSection() {
   }, [isDesktop]);
 
   return (
-    <PageShell
-      variant="standard"
-      contentClassName="space-y-6"
-      aiPage="settings.about"
-    >
-      <SettingsHeader
-        icon={Info}
-        tone="blue"
-        title={t('settings.aboutTitle')}
-        description={t('settings.aboutDesc')}
-        actions={<FavoriteToggle label={nodeToText(t('settings.aboutTitle')).trim()} />}
-      />
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8" data-ai-page="settings.about">
+      {/* 页头（screens 安静形态：标题 + 副题 + 收藏槽） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <Info className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.aboutTitle')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.aboutDesc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('settings.aboutTitle').trim()} />
+        </div>
+      </header>
 
-      <SettingsSectionCard
+      {/* 产品卡（行卡：左侧产品名+版本，右侧运行模式徽标） */}
+      <section
         id="about-product"
-        icon={Package}
-        tone="blue"
-        title={t('settings.aboutProductTitle')}
-        description={t('settings.aboutProductDesc')}
+        aria-label={t('settings.aboutProductTitle')}
+        className="rounded-xl border border-border bg-card"
       >
-        <div className="space-y-3">
+        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <Package className="size-4 shrink-0 text-accent-blue" />
+            <h2 className="text-sm font-medium text-foreground">{t('settings.aboutProductTitle')}</h2>
+          </div>
+          <p className="min-w-0 text-xs text-muted-foreground">{t('settings.aboutProductDesc')}</p>
+        </div>
+        <div className="space-y-3 px-5 py-4">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
               <p className="text-sm font-medium">Ordo</p>
@@ -89,10 +99,10 @@ export function AboutSection() {
             </a>
           </div>
         </div>
-      </SettingsSectionCard>
+      </section>
 
       {/* 桌面模式：自动更新（版本对照/进度/更新日志）+ 关窗行为 + 诊断导出（web 模式自渲染 null） */}
       <DesktopPreferencesCard />
-    </PageShell>
+    </div>
   );
 }

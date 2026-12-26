@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { TextField } from '@/components/aui/text-field';
 import { Select } from '@/components/aui/select';
-import { FormDialog } from '@/components/semantic/form-dialog';
+import { OFormDialog } from '@/components/aui/o-form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useCreateAdminUser } from '../hooks/use-admin';
 import type { CreateAdminUserResponse } from '../api/admin-api';
@@ -18,7 +17,9 @@ const createUserSchema = z.object({
 
 type CreateUserValues = z.infer<typeof createUserSchema>;
 
-/** 直接创建成员账号：系统生成随机密码，成功后一次性展示（批四·FormDialog 标准化迁移件 2/8） */
+/** 直接创建成员账号：系统生成随机密码，成功后一次性展示
+ *  （批四·FormDialog 标准化迁移件 2/8；批 12 aui 化：semantic/form-dialog + ui/form
+ *  复合件退役 → o-form-dialog，字段区改 RHF 原生 label/error 直绘，RHF+Zod 合同不变） */
 export function UserCreateDialog({
   open,
   onOpenChange,
@@ -33,7 +34,7 @@ export function UserCreateDialog({
   const createUser = useCreateAdminUser();
 
   return (
-    <FormDialog<CreateUserValues>
+    <OFormDialog<CreateUserValues>
       open={open}
       onOpenChange={onOpenChange}
       title={t('admin.createUser', '创建成员账号')}
@@ -68,66 +69,50 @@ export function UserCreateDialog({
       }}
       fields={(form) => (
         <>
-          <FormField
-            control={form.control}
-            name="displayName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('admin.displayName', '姓名')} *</FormLabel>
-                <FormControl>
-                  <TextField placeholder={t('admin.displayNamePlaceholder', '如: 张三')} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('admin.email', '邮箱')} *</FormLabel>
-                <FormControl>
-                  <TextField type="email" placeholder="name@example.com" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">
+              {t('admin.displayName', '姓名')} *
+            </label>
+            <TextField
+              placeholder={t('admin.displayNamePlaceholder', '如: 张三')}
+              error={form.formState.errors.displayName?.message}
+              {...form.register('displayName')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">
+              {t('admin.email', '邮箱')} *
+            </label>
+            <TextField
+              type="email"
+              placeholder="name@example.com"
+              error={form.formState.errors.email?.message}
+              {...form.register('email')}
+            />
+          </div>
           <div className="grid grid-cols-2 gap-3">
-            <FormField
-              control={form.control}
-              name="username"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('admin.usernameOptional', '登录名（可选）')}</FormLabel>
-                  <FormControl>
-                    <TextField placeholder={t('admin.usernamePlaceholder', '缺省由邮箱派生')} {...field} value={field.value ?? ''} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('admin.role', '角色')}</FormLabel>
-                  <FormControl>
-                    <Select
-                      value={field.value}
-                      onChange={field.onChange}
-                      options={[
-                        { value: 'user', label: t('admin.roleUser', '普通成员') },
-                        { value: 'admin', label: t('admin.roleAdmin', '管理员') },
-                      ]}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-muted-foreground">
+                {t('admin.usernameOptional', '登录名（可选）')}
+              </label>
+              <TextField
+                placeholder={t('admin.usernamePlaceholder', '缺省由邮箱派生')}
+                {...form.register('username')}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-muted-foreground">
+                {t('admin.role', '角色')}
+              </label>
+              <Select
+                value={form.watch('role')}
+                onChange={(v) => form.setValue('role', v as CreateUserValues['role'], { shouldDirty: true })}
+                options={[
+                  { value: 'user', label: t('admin.roleUser', '普通成员') },
+                  { value: 'admin', label: t('admin.roleAdmin', '管理员') },
+                ]}
+              />
+            </div>
           </div>
         </>
       )}

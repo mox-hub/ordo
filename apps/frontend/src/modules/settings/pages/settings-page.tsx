@@ -3,8 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
 import { ScrollArea } from '@/components/aui/scroll-area';
-import { NavStatusDot } from '@/components/semantic/nav-status-dot';
-import type { Tone } from '@/components/ui/tone';
+import { TONE_DOT_CLASS, type StatusTone } from '@/shared/status/status-visuals';
 import { readHistoryIdx, resolveBackSteps } from '@/shared/lib/history-back';
 import { useGitToolStatus } from '@/modules/git/hooks/use-git-tool';
 import { ArrowLeft, Search } from 'lucide-react';
@@ -23,18 +22,18 @@ interface RenderedNavGroup {
 }
 
 /**
- * 业务层产出的状态点描述（渲染交给 `@/components/semantic/nav-status-dot`）。
+ * 业务层产出的状态点描述（批 12 affectui 化：导航状态点自绘小圆点，
+ * tone → class 由 `shared/status/status-visuals` 的 TONE_DOT_CLASS 唯一词表持有）。
  *
- * 状态色链路遵 §19.5 的分工：这里只做**业务层映射**（导航状态 → tone），
- * tone → class 由 `components/ui/tone.ts` 唯一持有，本文件不得出现颜色字面量。
+ * 状态色链路遵 §19.5 的分工：这里只做**业务层映射**（导航状态 → tone）。
  *   loading = default（灰 + 动画）    ok = success（绿，就绪）
  *   down    = danger（红，不可用·需处理）  idle = default（灰，未接入或无人在线——中性，非错误）
  *
- * §8.5#4 要求「不得只靠颜色传达状态」，故 `label` 必填——它是颜色之外的第二信号。
+ * §8.5#4 要求「不得只靠颜色传达状态」，故 `label` 必填——经 title + sr-only 传导。
  * 新增状态点前先确认该状态有真实数据源（§9.1 禁假常量），再由本文件的映射块选档。
  */
 interface NavDot {
-  tone: Tone;
+  tone: StatusTone;
   label: string;
   loading?: boolean;
 }
@@ -62,7 +61,23 @@ function SettingsNavItemLink({ item, dot }: SettingsNavItemLinkProps) {
     >
       <Icon size={16} className="shrink-0" />
       <span className="flex-1 truncate">{item.label}</span>
-      {dot && <NavStatusDot tone={dot.tone} label={dot.label} loading={dot.loading} />}
+      {dot && (
+        <span
+          className="flex shrink-0 items-center"
+          title={dot.label}
+          data-ai-role="status"
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              'size-1.5 rounded-full',
+              TONE_DOT_CLASS[dot.tone],
+              dot.loading && 'animate-pulse',
+            )}
+          />
+          <span className="sr-only">{dot.label}</span>
+        </span>
+      )}
     </NavLink>
   );
 }

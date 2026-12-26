@@ -7,13 +7,11 @@
  *    红字提示且不落库；改动即时写入 hotkey-store（zustand persist），监听器即时切换；
  * ② 上下文参考（readonly 条目）：文档保存/决策卡批阅/创建面板切换等页面与模态内
  *    既有键位，只读展示不参与录制——Esc 层级栈与编辑器键位不在注册表收编范围。
+ *
+ * 批 12 affectui 化：PageShell/SettingsHeader/ui-card 退役，屏版式行卡自绘。
  */
 import { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { Kbd } from '@/components/aui/kbd';
 import { useTranslation } from 'react-i18next';
@@ -179,24 +177,34 @@ export function ShortcutsSettingsSection() {
   const contextDefs = HOTKEY_DEFINITIONS.filter((d) => d.group !== 'global');
 
   return (
-    <PageShell
-      variant="standard"
-      className="bg-background text-foreground"
-      contentClassName="space-y-6"
-    >
-      <SettingsHeader
-        icon={Keyboard}
-        tone="blue"
-        title={t('settings.shortcuts')}
-        description={t('settings.shortcutsDesc')}
-        actions={<FavoriteToggle label={nodeToText(t('settings.shortcuts')).trim()} />}
-      />
-      <Card className="border-border shadow-none">
-        <CardHeader className="flex-row items-center gap-2">
-          <Keyboard className="size-4 text-muted-foreground" />
-          <div className="flex-1">
-            <CardTitle className="text-base">{t('settings.shortcutsGlobalTitle')}</CardTitle>
-            <CardDescription>{t('settings.shortcutsGlobalDesc')}</CardDescription>
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+      {/* 页头（screens 安静形态） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <Keyboard className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.shortcuts')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.shortcutsDesc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('settings.shortcuts').trim()} />
+        </div>
+      </header>
+
+      {/* 全局动作卡 */}
+      <section aria-label={t('settings.shortcutsGlobalTitle')} className="rounded-xl border border-border bg-card">
+        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <Keyboard className="size-4 shrink-0 text-muted-foreground" />
+            <div className="min-w-0">
+              <h2 className="text-sm font-medium text-foreground">{t('settings.shortcutsGlobalTitle')}</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.shortcutsGlobalDesc')}</p>
+            </div>
           </div>
           {hasOverrides ? (
             <Button variant="secondary" size="sm" onClick={resetAll} data-testid="shortcut-reset-all">
@@ -204,8 +212,8 @@ export function ShortcutsSettingsSection() {
               {t('settings.shortcutsResetAll')}
             </Button>
           ) : null}
-        </CardHeader>
-        <CardContent>
+        </div>
+        <div className="px-5 py-2">
           {globalDefs.map((def) => (
             <GlobalHotkeyRow
               key={def.id}
@@ -215,20 +223,21 @@ export function ShortcutsSettingsSection() {
               onStopRecording={() => setRecordingId(null)}
             />
           ))}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card className="border-border shadow-none">
-        <CardHeader>
-          <CardTitle className="text-base">{t('settings.shortcutsContextTitle')}</CardTitle>
-          <CardDescription>{t('settings.shortcutsContextDesc')}</CardDescription>
-        </CardHeader>
-        <CardContent>
+      {/* 上下文键参考卡 */}
+      <section aria-label={t('settings.shortcutsContextTitle')} className="rounded-xl border border-border bg-card">
+        <div className="border-b border-border/60 px-5 py-4">
+          <h2 className="text-sm font-medium text-foreground">{t('settings.shortcutsContextTitle')}</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.shortcutsContextDesc')}</p>
+        </div>
+        <div className="px-5 py-2">
           {contextDefs.map((def) => (
             <ContextHotkeyRow key={def.id} def={def} />
           ))}
-        </CardContent>
-      </Card>
-    </PageShell>
+        </div>
+      </section>
+    </div>
   );
 }

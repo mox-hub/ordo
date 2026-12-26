@@ -1,11 +1,12 @@
 /**
  * IntegrationsSettingsSection - 设置页「集成管理」子页
  * @description 由 integration 模块的 IntegrationListPage 迁移而来（原路由 /app/integrations，2026-08-19 迁入设置页）
- * 头部已改造为标准 PageHeader + SegmentedControl 工具栏
+ * 批 12 affectui 化：PageShell/SettingsHeader 退役（屏版式页头自绘）；
+ * StatusPill → aui Badge（dot/live 语义等价）。供应商目录与真实连接状态逻辑零改动。
  */
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StatusPill } from '@/components/semantic/status-pill';
+import { Badge } from '@/components/aui/badge';
 import { useNavigate } from 'react-router-dom';
 import {
   Plug2,
@@ -31,9 +32,6 @@ import {
 } from 'lucide-react';
 import { TextField as Input } from '@/components/aui/text-field';
 import { cn } from '@/lib/utils';
-import { PageShell } from '@/components/semantic/page-shell';
-import { nodeToText } from '@/components/semantic/page-header';
-import { SettingsHeader } from '@/components/semantic/settings-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SegmentedControl, type SegmentOption } from '@/components/aui/segmented-control';
 import { Spinner } from '@/components/aui/spinner';
@@ -210,27 +208,23 @@ function LogoBadge({ logo, color, size = 'md' }: { logo: string; color: string; 
   );
 }
 
-const CONN_TONE: Record<ConnectionStatus, 'success' | 'default' | 'warning' | 'danger'> = {
+const CONN_TONE: Record<ConnectionStatus, 'success' | 'neutral' | 'warning' | 'danger'> = {
   connected: 'success',
-  disconnected: 'default',
+  disconnected: 'neutral',
   pending: 'warning',
   error: 'danger',
 };
 
 function StatusBadge({ status }: { status: ConnectionStatus }) {
   const { t } = useTranslation();
-  const cfg = STATUS_CFG[status];
   return (
-    <StatusPill tone={CONN_TONE[status]} className="gap-1.5">
-      <span
-        className={cn(
-          'w-1.5 h-1.5 rounded-full shrink-0',
-          cfg.dot,
-          (status === 'pending' || status === 'error') && 'animate-pulse',
-        )}
-      />
-      {t(cfg.labelKey)}
-    </StatusPill>
+    <Badge
+      tone={CONN_TONE[status]}
+      dot
+      live={status === 'pending' || status === 'error'}
+    >
+      {t(STATUS_CFG[status].labelKey)}
+    </Badge>
   );
 }
 
@@ -596,40 +590,45 @@ export function IntegrationsSettingsSection() {
   ];
 
   return (
-    <PageShell
-      className="bg-background text-foreground"
-      variant="standard"
-      aiPage={CORE_AI_PAGE_IDS.integrationList}
-      contentClassName="gap-4"
+    <div
+      className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8"
+      data-ai-page={CORE_AI_PAGE_IDS.integrationList}
+      data-ai-component={`${CORE_AI_PAGE_IDS.integrationList}.shell`}
+      data-ai-role="page"
     >
-      {/* Header（语义组件批二·验收调整）：转 A 类外滚，header sticky 吸顶 */}
-      <SettingsHeader
-        icon={Plug2}
-            tone="blue"
-            title={t('settings.integration.title')}
-            description={t('settings.integration.subtitle')}
-            metrics={
-              <>
-                {errorCount > 0 ? (
-                  <span className="text-xs font-medium text-accent-red tabular-nums">
-                    {t('settings.integration.metricErrors')} {errorCount}
-                  </span>
-                ) : null}
-                <span className="text-xs font-medium text-accent-green tabular-nums">
-                  {t('settings.integration.metricConnected')} {connectedCount}
+      {/* 页头（screens 安静形态）：标题 + 副题 + 连接/异常指标 + 收藏槽 */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <Plug2 className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.integration.title')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.integration.subtitle')}</p>
+            <div className="mt-1.5 flex items-center gap-3">
+              {errorCount > 0 ? (
+                <span className="text-xs font-medium text-accent-red tabular-nums">
+                  {t('settings.integration.metricErrors')} {errorCount}
                 </span>
-              </>
-            }
-            actions={
-              <FavoriteToggle
-                label={nodeToText(t('settings.integration.title')).trim()}
-                aiId="integration.integration-list.main"
-              />
-          }
-        />
+              ) : null}
+              <span className="text-xs font-medium text-accent-green tabular-nums">
+                {t('settings.integration.metricConnected')} {connectedCount}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle
+            label={t('settings.integration.title').trim()}
+            aiId="integration.integration-list.main"
+          />
+        </div>
+      </header>
 
-        {/* Toolbar: 左说明 / 中 rect 分类页签 / 右搜索 */}
-        <div className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-border py-2">
+        {/* Toolbar: 左说明 / 中分类页签 / 右搜索 */}
+        <div className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-border pb-2">
           <p className="min-w-0 truncate text-xs text-muted-foreground">
             {t('settings.integration.subtitle')}
           </p>
@@ -787,6 +786,6 @@ export function IntegrationsSettingsSection() {
           navigate('/app/settings/integrations/github');
         }}
       />
-    </PageShell>
+    </div>
   );
 }

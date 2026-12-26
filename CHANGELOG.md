@@ -21,6 +21,18 @@ tags: "changelog,release"
 
 ## Unreleased
 
+### affectui 重构批 13：认证/引导/冻结模块（2026-12-26）
+
+- **team-member 16 改+3 新**：members/teams settings-members 高贴合（安静头部母版+OIssueViews+条件条）；member/team-detail 详情母版（OSubPageToolbar+360px aside）；**aui tool-activity 首消费两处**（member-activity CLI 28 天聚合 / team-stats 成员活动）；use-team-views 移植（useToolbarViews 家族第四件）（test_evidence：tsc -b 零错、eslint 0 errors、15 文件 84 用例绿、四设计门禁绿）
+- **workflow 冻结域**：画布/节点面板/run 面板逻辑零触碰，只换壳（OSubPageToolbar 母版）与叶子件（Badge/原生 label）；create-workflow→OFormDialog
+- **boot/desktop**：ui/stepper→自绘纵列步链；三卡 QuietCard 化；**auth 4 页核实零残留免重写**（批 1-4 已迁 + ui-buttonc 真链接钮）
+- 新建 o-avatar-picker-field（目录违规迁正，双实体过渡登记）；tool-activity 英文微文案无 labels 口留走查批
+
+### affectui 重构批 12：设置与管理（2026-12-26）
+
+- **settings 19 sections + admin 6 + project-settings 全清偿**（26 文件）：settings-* 屏高贴合行卡版式；settings-header/section-scrubber/settings-section-card/settings-field-row 四件语义批产物退役；admin→crm 母版（OIssueViews 持久化键不变）；invite/user-create→OFormDialog；project-settings ui/form×45→原生 label+watch/setValue 直绘（RHF 零变化）（test_evidence：tsc -b 零错、eslint 0 errors、7 文件 39 用例绿、四设计门禁绿）
+- **ST01-11 e2e 契约逐字保持**：只读卡+编辑弹窗=settings-profile 屏天然形态；ui/sortable 与 ui/avatar-picker-field 双实体过渡留批 14
+
 ### affectui 重构批 11：契约/发版/Git/集成（2026-12-26）
 
 - **release-list agent-releases 高贴合重写**：六态统计行+OIssueViews+条件条筛选（深链契约保持）；release-detail 详情母版+360px 右栏操作台（ui/stepper→自绘步链、SectionScrubber 退役）（test_evidence：tsc -b 零错、eslint 0 errors、领地 54+下游 72 用例绿、四设计门禁绿）

@@ -14,13 +14,7 @@ import {
   Shapes,
   Sparkles,
 } from 'lucide-react';
-import { PageShell } from '@/components/semantic/page-shell';
-import { nodeToText } from '@/components/semantic/page-header';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { StickySaveBar } from '@/components/semantic/sticky-save-bar';
-import { SettingsFieldRow } from '@/components/semantic/settings-field-row';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { ToolbarRow } from '@/components/semantic/toolbar-row';
 import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
 import { Switch } from '@/components/aui/switch';
@@ -31,7 +25,9 @@ import { Select } from '@/components/aui/select';
 import {
   Dialog,
 } from '@/components/aui/dialog';
-import { AsyncState } from '@/components/semantic/async-state';
+import { SegmentedControl } from '@/components/aui/segmented-control';
+import { Spinner } from '@/components/aui/spinner';
+import { EmptyState } from '@/shared/components/empty-state';
 import { useIssueTypes, useUpdateIssueType } from '@/modules/issue/hooks/use-issue-types';
 import type {
   FieldSchemaDef,
@@ -61,6 +57,9 @@ const FIELD_TYPE_CHOICES: FieldSchemaType[] = [
 /**
  * 任务类型详情（设置 · 任务类型 → 类型，CAP-A-04）：
  * 基本信息 / 自定义字段 / 状态分组三页签。状态为全局共享族（跨类型一致）。
+ * 批 12 affectui 化：PageShell/SettingsHeader/ToolbarRow/StickySaveBar/SettingsFieldRow/
+ * AsyncState 退役 → 屏版式页头 + aui SegmentedControl 页签 + 底部保存区自绘
+ * （批 5「受控 value + 条件渲染」面板先例；data-ai id 保留 settings.issue-type-detail）。
  */
 export function IssueTypeDetailSection() {
   const { typeKey } = useParams<{ typeKey: string }>();
@@ -70,31 +69,43 @@ export function IssueTypeDetailSection() {
   const type = useMemo(() => types.find((ty) => ty.key === typeKey), [types, typeKey]);
 
   return (
-    <PageShell
-      variant="standard"
-      contentClassName="gap-4"
-      className="bg-background text-foreground"
-    >
-      {/* 设置页头（语义组件批二·验收调整）：转 A 类外滚，header sticky 吸顶 */}
-      <SettingsHeader
-        icon={Shapes}
-        tone="blue"
-        title={type ? type.name : t('settings.issueTypeDetail', '任务类型详情')}
-        actions={
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8" data-ai-page="settings.issue-type-detail">
+      {/* 页头（screens 安静形态） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <Shapes className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {type ? type.name : t('settings.issueTypeDetail', '任务类型详情')}
+            </h1>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
           <FavoriteToggle
-            label={nodeToText(type ? type.name : t('settings.issueTypeDetail', '任务类型详情')).trim()}
+            label={(type ? type.name : t('settings.issueTypeDetail', '任务类型详情')).trim()}
           />
-        }
-      />
-      <AsyncState
-        isLoading={isLoading}
-        isEmpty={!isLoading && !type}
-        emptyTitle={t('settings.issueTypeNotFound', '类型不存在或已被删除')}
-        onRetry={() => navigate('/app/settings/issue-types')}
-      >
-        {type ? <IssueTypeDetailBody type={type} /> : null}
-      </AsyncState>
-    </PageShell>
+        </div>
+      </header>
+      {isLoading ? (
+        <div className="flex items-center gap-2 py-10 text-sm text-muted-foreground">
+          <Spinner className="size-3.5" />
+        </div>
+      ) : !type ? (
+        <EmptyState
+          variant="card"
+          title={t('settings.issueTypeNotFound', '类型不存在或已被删除')}
+          action={
+            <Button variant="secondary" size="sm" onClick={() => navigate('/app/settings/issue-types')}>
+              {t('common.back', '返回')}
+            </Button>
+          }
+        />
+      ) : (
+        <IssueTypeDetailBody type={type} />
+      )}
+    </div>
   );
 }
 
@@ -107,17 +118,15 @@ function IssueTypeDetailBody({ type }: { type: IssueTypeMeta }) {
   const statusCount = (statusesQuery.data ?? []).filter((s) => !s.projectId).length;
 
   return (
-    <div>
-      {/* 纯样式切换页：不传 views（视图管理整体隐藏），仅居中页签。
-          A 类外滚流中转 static（内置 sticky top-10 为旧 40px 页头双层设计） */}
-      <ToolbarRow
-        className="static px-0 md:px-0"
-        aiId="settings.issue-type-detail"
-        viewStyle={{
-          layout: 'centered',
-          value: tab,
-          onChange: setTab,
-          options: [
+    <div className="space-y-4">
+      {/* 页签条（aui SegmentedControl，受控 value + 条件渲染面板；旧 ToolbarRow viewStyle 等价） */}
+      <div data-ai-component="settings.issue-type-detail.tabs" data-ai-role="filter">
+        <SegmentedControl<string>
+          size="sm"
+          variant="buttons"
+          value={tab}
+          onChange={setTab}
+          options={[
             { value: 'basics', label: t('settings.basicsTab', '基本信息') },
             {
               value: 'fields',
@@ -127,12 +136,10 @@ function IssueTypeDetailBody({ type }: { type: IssueTypeMeta }) {
               value: 'statuses',
               label: `${t('settings.statusTab', '状态')}（${statusCount}）`,
             },
-          ],
-        }}
-        filterMenu={false}
-        displayMenu={false}
-        downloadMenu={false}
-      />
+          ]}
+          aria-label={t('settings.issueTypeDetail', '任务类型详情')}
+        />
+      </div>
 
       <div className="space-y-4">
         <div className="flex items-center gap-3">
@@ -149,7 +156,7 @@ function IssueTypeDetailBody({ type }: { type: IssueTypeMeta }) {
           </div>
         </div>
 
-        {/* 页签条由上方 ToolbarRow viewStyle 承担；内容区条件渲染（原 ui/tabs 仅作面板开关，非激活即卸载） */}
+        {/* 内容区条件渲染（非激活页签卸载语义与旧 TabsContent/ToolbarRow viewStyle 一致） */}
         {tab === 'basics' && <BasicsTab key={type.id} type={type} isDefault={isDefault} />}
         {tab === 'fields' && <FieldsTab key={type.id} type={type} />}
         {tab === 'statuses' && <StatusesTab />}
@@ -199,7 +206,7 @@ function BasicsTab({ type, isDefault }: { type: IssueTypeMeta; isDefault: boolea
   };
 
   return (
-    <div className="space-y-4 rounded-lg border border-border bg-card p-4">
+    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
       <div className="space-y-1.5">
         <label className="text-xs text-content-text-secondary">{t('settings.issueTypeNameLabel', '名称')}</label>
         <Input
@@ -250,28 +257,36 @@ function BasicsTab({ type, isDefault }: { type: IssueTypeMeta; isDefault: boolea
           className="h-9 w-20 cursor-pointer p-1"
         />
       </div>
-      <SettingsFieldRow
-        title={t('settings.enabled', '启用')}
-        description={
-          isDefault
-            ? t('settings.defaultTypeAlwaysOn', '默认类型不可停用')
-            : t('settings.enabledHint', '停用后新工单不再可选此类型，既有工单不受影响')
-        }
-        control={
-          <Switch
-            checked={draft.enabled}
-            disabled={isDefault}
-            onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })}
-          />
-        }
-      />
-      {/* 脏状态保存栏（语义组件批二）：原卡底保存钮迁此 */}
-      <StickySaveBar
-        dirty={isDirty}
-        saving={updateType.isPending}
-        onSave={() => void save()}
-        onDiscard={() => setDraft(initialDraft)}
-      />
+      {/* 启用行（SettingsFieldRow 屏版式重绘：label 左 / control 右） */}
+      <div className="flex items-center justify-between gap-6 border-t border-border/60 pt-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-foreground">{t('settings.enabled', '启用')}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {isDefault
+              ? t('settings.defaultTypeAlwaysOn', '默认类型不可停用')
+              : t('settings.enabledHint', '停用后新工单不再可选此类型，既有工单不受影响')}
+          </p>
+        </div>
+        <Switch
+          checked={draft.enabled}
+          disabled={isDefault}
+          onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })}
+        />
+      </div>
+      {/* 脏状态底部保存区（屏版式自带；StickySaveBar 交互等价替代） */}
+      {isDirty && (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-2.5">
+          <p className="text-xs text-muted-foreground">{t('settings.unsavedChanges')}</p>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setDraft(initialDraft)}>
+              {t('settings.discardChanges')}
+            </Button>
+            <Button size="sm" onClick={() => void save()} disabled={updateType.isPending}>
+              {updateType.isPending ? t('common.saving') : t('common.save')}
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -343,7 +358,7 @@ function FieldsTab({ type }: { type: IssueTypeMeta }) {
   };
 
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-card p-4">
+    <div className="space-y-3 rounded-xl border border-border bg-card p-4">
       <p className="text-xs text-content-text-secondary">{t('settings.issueTypesFieldsHint')}</p>
       {draft.length === 0 ? (
         <p className="text-xs text-content-text-muted">{t('settings.issueTypesFieldsEmpty')}</p>
@@ -610,7 +625,7 @@ function FieldDialog({
 function StatusesTab() {
   const { t } = useTranslation();
   return (
-    <div className="space-y-4 rounded-lg border border-border bg-card p-4">
+    <div className="space-y-4 rounded-xl border border-border bg-card p-4">
       <p className="text-xs text-content-text-secondary">
         {t('settings.statusGroupsHint', '设置该工作空间可用的状态；状态按分组聚合展示。')}
       </p>
@@ -618,4 +633,3 @@ function StatusesTab() {
     </div>
   );
 }
-

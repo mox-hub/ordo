@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
 import { TextArea as Textarea } from '@/components/aui/text-area';
@@ -9,9 +8,6 @@ import { Select } from '@/components/aui/select';
 import {
   Dialog,
 } from '@/components/aui/dialog';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { useTranslation } from 'react-i18next';
 import { ClipboardCheck, Lock, Plus } from 'lucide-react';
@@ -50,25 +46,32 @@ const EMPTY_DRAFT: ChecklistDraft = {
   checklist: [{ ...EMPTY_ITEM }],
 };
 
-/** 完备性清单设置子页：系统预置可见、团队自定义创建/编辑/删除（审计清单的管理端） */
+/** 完备性清单设置子页：系统预置可见、团队自定义创建/编辑/删除（审计清单的管理端）
+ *  批 12 affectui 化：PageShell/SettingsHeader/ui-card 退役，屏版式行卡自绘。 */
 export function ChecklistsSettingsSection() {
   const { t } = useTranslation();
 
   return (
-    <PageShell
-      variant="standard"
-      className="bg-background text-foreground"
-      contentClassName="space-y-6"
-    >
-      <SettingsHeader
-        icon={ClipboardCheck}
-        tone="blue"
-        title={t('settings.checklists')}
-        description={t('settings.checklistsDesc')}
-        actions={<FavoriteToggle label={nodeToText(t('settings.checklists')).trim()} />}
-      />
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+      {/* 页头（screens 安静形态） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <ClipboardCheck className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.checklists')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.checklistsDesc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('settings.checklists').trim()} />
+        </div>
+      </header>
       <ChecklistsCard />
-    </PageShell>
+    </div>
   );
 }
 
@@ -255,21 +258,18 @@ function ChecklistsCard() {
     );
 
   return (
-    <Card className="border-border shadow-none">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ClipboardCheck size={16} className="text-accent-blue" />
-            <CardTitle className="text-base">{t('settings.checklistsTitle')}</CardTitle>
-          </div>
-          <Button size="sm" onClick={openCreate}>
-            <Plus className="mr-1 size-3.5" />
-            {t('settings.checklistsCreate')}
-          </Button>
+    <section aria-label={t('settings.checklistsTitle')} className="rounded-xl border border-border bg-card">
+      <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <ClipboardCheck className="size-4 shrink-0 text-accent-blue" />
+          <h2 className="text-sm font-medium text-foreground">{t('settings.checklistsTitle')}</h2>
         </div>
-        <CardDescription>{t('settings.checklistsDesc')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5">
+        <Button size="sm" onClick={openCreate}>
+          <Plus className="mr-1 size-3.5" />
+          {t('settings.checklistsCreate')}
+        </Button>
+      </div>
+      <div className="space-y-5 px-5 py-4">
         <section className="space-y-2">
           <h4 className="text-xs font-medium text-muted-foreground">
             {t('settings.checklistsSystemGroup')}
@@ -282,7 +282,7 @@ function ChecklistsCard() {
           </h4>
           {renderGroup(teamChecklists, 'settings.checklistsTeamEmpty')}
         </section>
-      </CardContent>
+      </div>
 
       <Dialog
         open={dialogOpen}
@@ -410,6 +410,6 @@ function ChecklistsCard() {
             </div>
           </div>
       </Dialog>
-    </Card>
+    </section>
   );
 }

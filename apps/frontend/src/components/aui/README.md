@@ -87,6 +87,7 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 | o-subpage-toolbar | 子页工具条（面包屑 react-router Link 化/页码器/侧栏开关） | 7 已建 | SubPageToolbar 替代 |
 | o-path-input | 路径选择输入（patterns PathInput 直挂 + Electron pick/i18n 注入，与 semantic/path-input 同构；git 域已改挂） | 10 已建 | CAP-A-28 路径选择语义组件延续 |
 | commit-trail | commit-trail-clean（零分叉，中文走 labels prop；commit-list 接线首消费） | 11 已拷 | 方案批 11 commit-trail 语义 |
+| o-avatar-picker-field | 头像选择域（ui/avatar-picker-field 逐字移位，双表面哨兵协议；双实体过渡：settings 批次改挂后 ui/ 原件退役） | 13 已建 | 目录违规迁正（批 3 已 aui 组合范式升级） |
 
 ## 批 10/11 主线程裁定与登记
 
@@ -104,6 +105,12 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 - **裁剪登记**：保存视图图标网格 18→16 键（gantt 域不用的 folder/clock 两键，纯装饰零状态损失）；ViewDisplayPopover 次级分组 subGroupBy 本页未消费未重建；icon-stack 空态等距插画退役→EmptyState。
 - **SPA 改进**：SubPageToolbar 面包屑 `<a href>` → react-router `<Link>`（整页刷新→客户端导航）。
 - **mixed-in 依赖注记**：acceptance-detail/bug-detail/task-detail 三文件同时含批 6 的 right-sidebar import 行变更与本批重写（提交切分按依赖序，见 git log）。
+
+## 批 12/13 主线程裁定与登记
+
+- **批 12 settings/admin/project-settings**：settings-* 屏高贴合改（settings-general 行卡版式 label 左/control 右 min-h-15 发丝分隔）；settings-header/section-scrubber/settings-section-card/settings-field-row 四件 2026-10 设置语义批产物全部退役（screens 无此件，栏目导航归左侧栏）；ST01-11 e2e 契约逐字保持（只读卡+编辑弹窗=屏天然形态）；admin→crm 母版（OIssueViews+useIssueViews 持久化键不变）；ui/sortable（issue-types 拖拽）与 ui/avatar-picker-field（双表面协议）留批 14 清偿。
+- **批 13 auth/boot/desktop/workflow 冻结域/team-member**：auth 4 页核实零残留免重写（批 1-4 已迁）；tool-activity 两处首消费（member-activity CLI 调用 28 天聚合 + team-stats 成员活动热力替代）；boot ui/stepper→自绘纵列步链；workflow 冻结域画布/节点/run 面板零触碰只换壳与叶子；use-workflow-views/use-team-views 移植（useToolbarViews 六胞胎家族齐）；members/teams 旧筛选 tab→单值 is 条件条（旧快照兼容读取）。
+- **tool-activity 内嵌英文微文案**（Today/N days/Day N）无 labels 注入口——aui 冻结件，留视觉走查批或上游扩展。
 
 ## 批 5 主线程裁定与登记（双子代理：5A 表格页签族 / 5B 数据展示族）
 

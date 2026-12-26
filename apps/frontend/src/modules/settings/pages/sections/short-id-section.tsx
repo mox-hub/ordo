@@ -1,10 +1,6 @@
 import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { Spinner } from '@/components/aui/spinner';
 import { useUpdateShortIdPrefix, useShortIdPrefix } from '@/modules/config/hooks/use-global-config';
@@ -14,25 +10,32 @@ import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/aui/toaster';
 import { cn } from '@/lib/utils';
 
-/** Short ID 设置子页：ID 统计与回填 + 前缀配置 */
+/** Short ID 设置子页：ID 统计与回填 + 前缀配置
+ *  批 12 affectui 化：PageShell/SettingsHeader/ui-card 退役，屏版式行卡自绘。 */
 export function ShortIdSettingsSection() {
   const { t } = useTranslation();
 
   return (
-    <PageShell
-      variant="standard"
-      className="bg-background text-foreground"
-      contentClassName="space-y-6"
-    >
-      <SettingsHeader
-        icon={Hash}
-        tone="blue"
-        title={t('settings.shortId')}
-        description={t('settings.shortIdDesc')}
-        actions={<FavoriteToggle label={nodeToText(t('settings.shortId')).trim()} />}
-      />
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+      {/* 页头（screens 安静形态） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <Hash className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.shortId')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.shortIdDesc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('settings.shortId').trim()} />
+        </div>
+      </header>
       <ShortIdSettingsCard />
-    </PageShell>
+    </div>
   );
 }
 
@@ -85,27 +88,23 @@ function ShortIdSettingsCard() {
   return (
     <div className="space-y-6">
       {/* 统计卡片 */}
-      <Card className="border-border shadow-none">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Hash size={16} className="text-accent-blue" />
-              <CardTitle className="text-base">{t('settings.shortIdStatsTitle')}</CardTitle>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => refetchStats()}
-              disabled={statsLoading}
-            >
-              {statsLoading ? <Spinner className="size-3.5 text-inherit" /> : <RefreshCw size={14} />}
-            </Button>
+      <section aria-label={t('settings.shortIdStatsTitle')} className="rounded-xl border border-border bg-card">
+        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <Hash className="size-4 shrink-0 text-accent-blue" />
+            <h2 className="text-sm font-medium text-foreground">{t('settings.shortIdStatsTitle')}</h2>
           </div>
-          <CardDescription>
-            {t('settings.shortIdStatsDesc')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => refetchStats()}
+            disabled={statsLoading}
+          >
+            {statsLoading ? <Spinner className="size-3.5 text-inherit" /> : <RefreshCw size={14} />}
+          </Button>
+        </div>
+        <div className="px-5 py-4">
+          <p className="mb-3 text-xs text-muted-foreground">{t('settings.shortIdStatsDesc')}</p>
           {statsLoading ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Spinner className="size-3.5" />
@@ -172,21 +171,19 @@ function ShortIdSettingsCard() {
               <p className="text-sm text-accent-green">{t('settings.shortIdAllDone')}</p>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* 前缀设置卡片 */}
-      <Card className="border-border shadow-none">
-        <CardHeader>
+      <section aria-label={t('settings.shortIdPrefixTitle')} className="rounded-xl border border-border bg-card">
+        <div className="border-b border-border/60 px-5 py-4">
           <div className="flex items-center gap-2">
-            <Hash size={16} className="text-accent-blue" />
-            <CardTitle className="text-base">{t('settings.shortIdPrefixTitle')}</CardTitle>
+            <Hash className="size-4 shrink-0 text-accent-blue" />
+            <h2 className="text-sm font-medium text-foreground">{t('settings.shortIdPrefixTitle')}</h2>
           </div>
-          <CardDescription>
-            {t('settings.shortIdPrefixDesc')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+          <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.shortIdPrefixDesc')}</p>
+        </div>
+        <div className="space-y-4 px-5 py-4">
           {prefixLoading ? (
             <div className="text-sm text-muted-foreground">{t('common.loading')}</div>
           ) : (
@@ -236,8 +233,8 @@ function ShortIdSettingsCard() {
               </div>
             </>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   );
 }

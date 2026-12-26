@@ -16,10 +16,8 @@ import { ExternalLinksManager } from '../components/external-links-manager';
 import { DocLinksManager } from '../components/doc-links-manager';
 import { ApiDocLinksManager } from '../components/api-doc-links-manager';
 import { ContractBindingsPanel } from '@/modules/contract/components/contract-bindings-panel';
-import { Card, CardAction, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
-import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import { Select } from '@/components/aui/select';
 import { TextArea } from '@/components/aui/text-area';
 import { Dialog } from '@/components/aui/dialog';
@@ -46,16 +44,48 @@ const SETTINGS_TABS: Array<{
   { id: 'docs', label: 'projectSettings.tabs.docs', icon: BookOpen },
 ];
 
-const sectionClasses = 'mb-5';
-const fieldLabelClasses = 'mb-1 block text-sm text-muted-foreground font-medium';
-
 /** 设置分组只读键值行（F3.6/J14：页面转只读+分组「编辑」入口） */
 function SettingsRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 px-2 py-2 text-sm">
+    <div className="flex min-h-11 items-start justify-between gap-6 px-5 py-2.5 text-sm">
       <span className="shrink-0 text-muted-foreground">{label}</span>
       <span className="min-w-0 break-words text-right text-foreground">{value || '—'}</span>
     </div>
+  );
+}
+
+/**
+ * 设置卡壳（批 12 affectui 化：ui/card 复合件退役 → settings-* 屏行卡自绘：
+ * 卡头（标题+描述+动作）发丝分隔 + 内容区）。
+ */
+function SettingsCard({
+  title,
+  description,
+  action,
+  children,
+  contentClassName,
+  'aria-label': ariaLabel,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+  contentClassName?: string;
+  'aria-label'?: string;
+}) {
+  return (
+    <section aria-label={ariaLabel} className="rounded-xl border border-border bg-card">
+      <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+        <div className="min-w-0">
+          <h2 className="text-sm font-medium text-foreground">{title}</h2>
+          {description ? (
+            <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
+          ) : null}
+        </div>
+        {action}
+      </div>
+      <div className={cn('py-2', contentClassName)}>{children}</div>
+    </section>
   );
 }
 
@@ -282,40 +312,38 @@ export function ProjectSettingsPage() {
                   </p>
                 </div>
 
-                <Card>
-                  <CardHeader className="border-b border-border">
-                    <CardTitle>{t('projectSettings.info.title')}</CardTitle>
-                    <CardDescription>{t('projectSettings.info.desc')}</CardDescription>
-                    <CardAction>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => setProjectEditOpen(true)}
-                        disabled={projectLoading}
-                        data-ai-component="project.project-settings.general.edit"
-                        data-ai-action="project.project-settings.general.edit.click"
-                        data-ai-role="action"
-                      >
-                        <Pencil className="size-3.5" />
-                        {t('common.edit')}
-                      </Button>
-                    </CardAction>
-                  </CardHeader>
-                  <CardContent className="pt-2">
-                    <div className="divide-y divide-border">
-                      <SettingsRow label={t('projectSettings.projectName')} value={project?.name ?? ''} />
-                      <SettingsRow label={t('projectSettings.description')} value={project?.description || ''} />
-                      <SettingsRow
-                        label={t('projectSettings.type')}
-                        value={project ? t(`project.type.${project.type}`) : ''}
-                      />
-                      <SettingsRow
-                        label={t('projectSettings.visibility')}
-                        value={project ? t(`project.visibility.${project.visibility}`) : ''}
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
+                <SettingsCard
+                  aria-label={t('projectSettings.info.title')}
+                  title={t('projectSettings.info.title')}
+                  description={t('projectSettings.info.desc')}
+                  action={
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setProjectEditOpen(true)}
+                      disabled={projectLoading}
+                      data-ai-component="project.project-settings.general.edit"
+                      data-ai-action="project.project-settings.general.edit.click"
+                      data-ai-role="action"
+                    >
+                      <Pencil className="size-3.5" />
+                      {t('common.edit')}
+                    </Button>
+                  }
+                >
+                  <div className="divide-y divide-border border-t border-border/60">
+                    <SettingsRow label={t('projectSettings.projectName')} value={project?.name ?? ''} />
+                    <SettingsRow label={t('projectSettings.description')} value={project?.description || ''} />
+                    <SettingsRow
+                      label={t('projectSettings.type')}
+                      value={project ? t(`project.type.${project.type}`) : ''}
+                    />
+                    <SettingsRow
+                      label={t('projectSettings.visibility')}
+                      value={project ? t(`project.visibility.${project.visibility}`) : ''}
+                    />
+                  </div>
+                </SettingsCard>
 
                 {/* 项目主档编辑弹窗（F3.6/J14：分组设置表单迁 Dialog，页面转只读+编辑入口） */}
                 <Dialog
@@ -340,114 +368,94 @@ export function ProjectSettingsPage() {
                     </>
                   }
                 >
-                    <Form {...projectForm}>
-                      <div className="space-y-1">
-                        <FormField
-                          control={projectForm.control}
-                          name="name"
-                          render={({ field }) => (
-                            <FormItem className={sectionClasses}>
-                              <FormLabel className={cn(fieldLabelClasses, 'flex items-center gap-2')}>
-                                {t('projectSettings.projectName')}
-                              </FormLabel>
-                              <TextField
-                                value={field.value}
-                                onChange={(event) => field.onChange(event.target.value)}
-                                data-ai-component="project.project-settings.general.name"
-                                data-ai-action="project.project-settings.general.name.change"
-                                data-ai-role="input"
-                              />
-                            </FormItem>
-                          )}
-                        />
+                  {/* ui/form 复合件退役（批 12）：RHF 实例零变化，字段改原生 label +
+                      watch/setValue 受控直绘（受控流零变化） */}
+                  <div className="space-y-4">
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-medium text-muted-foreground" htmlFor="project-settings-name">
+                        {t('projectSettings.projectName')}
+                      </label>
+                      <TextField
+                        id="project-settings-name"
+                        value={projectForm.watch('name')}
+                        onChange={(event) => projectForm.setValue('name', event.target.value)}
+                        data-ai-component="project.project-settings.general.name"
+                        data-ai-action="project.project-settings.general.name.change"
+                        data-ai-role="input"
+                      />
+                    </div>
 
-                        <FormField
-                          control={projectForm.control}
-                          name="description"
-                          render={({ field }) => (
-                            <FormItem className={sectionClasses}>
-                              <FormLabel className={cn(fieldLabelClasses, 'flex items-center gap-2')}>
-                                {t('projectSettings.description')}
-                              </FormLabel>
-                              <TextArea
-                                value={field.value}
-                                onChange={(event) => field.onChange(event.target.value)}
-                                minRows={4}
-                                data-ai-component="project.project-settings.general.description"
-                                data-ai-action="project.project-settings.general.description.change"
-                                data-ai-role="input"
-                              />
-                            </FormItem>
-                          )}
-                        />
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-medium text-muted-foreground">
+                        {t('projectSettings.description')}
+                      </label>
+                      <TextArea
+                        value={projectForm.watch('description')}
+                        onChange={(event) => projectForm.setValue('description', event.target.value)}
+                        minRows={4}
+                        data-ai-component="project.project-settings.general.description"
+                        data-ai-action="project.project-settings.general.description.change"
+                        data-ai-role="input"
+                      />
+                    </div>
 
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                          <FormField
-                            control={projectForm.control}
-                            name="type"
-                            render={({ field }) => (
-                              <FormItem className={sectionClasses}>
-                                <FormLabel className={fieldLabelClasses}>{t('projectSettings.type')}</FormLabel>
-                                {/* AI 协议标记挂容器（aui Select 封闭 props 不透传 data-ai-*） */}
-                                <div
-                                  data-ai-component="project.project-settings.general.type"
-                                  data-ai-action="project.project-settings.general.type.change"
-                                  data-ai-role="select"
-                                >
-                                  <Select
-                                    value={field.value}
-                                    onChange={(v) => field.onChange(v as ProjectType)}
-                                    options={[
-                                      { value: 'personal', label: t('project.type.personal') },
-                                      { value: 'team', label: t('project.type.team') },
-                                      { value: 'experiment', label: t('project.type.experiment') },
-                                      { value: 'enterprise', label: t('project.type.enterprise') },
-                                    ]}
-                                  />
-                                </div>
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={projectForm.control}
-                            name="visibility"
-                            render={({ field }) => (
-                              <FormItem className={sectionClasses}>
-                                <FormLabel className={fieldLabelClasses}>{t('projectSettings.visibility')}</FormLabel>
-                                {/* AI 协议标记挂容器（aui Select 封闭 props 不透传 data-ai-*） */}
-                                <div
-                                  data-ai-component="project.project-settings.general.visibility"
-                                  data-ai-action="project.project-settings.general.visibility.change"
-                                  data-ai-role="select"
-                                >
-                                  <Select
-                                    value={field.value}
-                                    onChange={(v) => field.onChange(v as ProjectVisibility)}
-                                    options={[
-                                      { value: 'private', label: t('project.visibility.private') },
-                                      { value: 'internal', label: t('project.visibility.internal') },
-                                      { value: 'public', label: t('project.visibility.public') },
-                                    ]}
-                                  />
-                                </div>
-                              </FormItem>
-                            )}
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <label className="block text-sm font-medium text-muted-foreground">
+                          {t('projectSettings.type')}
+                        </label>
+                        {/* AI 协议标记挂容器（aui Select 封闭 props 不透传 data-ai-*） */}
+                        <div
+                          data-ai-component="project.project-settings.general.type"
+                          data-ai-action="project.project-settings.general.type.change"
+                          data-ai-role="select"
+                        >
+                          <Select
+                            value={projectForm.watch('type')}
+                            onChange={(v) => projectForm.setValue('type', v as ProjectType)}
+                            options={[
+                              { value: 'personal', label: t('project.type.personal') },
+                              { value: 'team', label: t('project.type.team') },
+                              { value: 'experiment', label: t('project.type.experiment') },
+                              { value: 'enterprise', label: t('project.type.enterprise') },
+                            ]}
                           />
                         </div>
                       </div>
-                    </Form>
+
+                      <div className="space-y-1.5">
+                        <label className="block text-sm font-medium text-muted-foreground">
+                          {t('projectSettings.visibility')}
+                        </label>
+                        {/* AI 协议标记挂容器（aui Select 封闭 props 不透传 data-ai-*） */}
+                        <div
+                          data-ai-component="project.project-settings.general.visibility"
+                          data-ai-action="project.project-settings.general.visibility.change"
+                          data-ai-role="select"
+                        >
+                          <Select
+                            value={projectForm.watch('visibility')}
+                            onChange={(v) => projectForm.setValue('visibility', v as ProjectVisibility)}
+                            options={[
+                              { value: 'private', label: t('project.visibility.private') },
+                              { value: 'internal', label: t('project.visibility.internal') },
+                              { value: 'public', label: t('project.visibility.public') },
+                            ]}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </Dialog>
 
-                <Card>
-                  <CardHeader className="border-b border-border">
-                    <CardTitle>{t('projectSettings.gitTool.title')}</CardTitle>
-                    <CardDescription>{t('projectSettings.gitTool.desc')}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-4">
-                    <GitToolStatusPanel />
-                  </CardContent>
-                </Card>
+                <SettingsCard
+                  aria-label={t('projectSettings.gitTool.title')}
+                  title={t('projectSettings.gitTool.title')}
+                  description={t('projectSettings.gitTool.desc')}
+                  contentClassName="px-5 py-4"
+                >
+                  <GitToolStatusPanel />
+                </SettingsCard>
               </div>
             )}
 
@@ -467,61 +475,57 @@ export function ProjectSettingsPage() {
                   </p>
                 </div>
 
-                <Card>
-                  <CardHeader className="border-b border-border">
-                    <CardTitle>{t('projectSettings.workspace.title')}</CardTitle>
-                    <CardDescription>{t('projectSettings.workspace.desc')}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-4">
-                    <WorkspaceConfig projectId={projectId} />
-                  </CardContent>
-                </Card>
+                <SettingsCard
+                  aria-label={t('projectSettings.workspace.title')}
+                  title={t('projectSettings.workspace.title')}
+                  description={t('projectSettings.workspace.desc')}
+                  contentClassName="px-5 py-4"
+                >
+                  <WorkspaceConfig projectId={projectId} />
+                </SettingsCard>
 
-                <Card>
-                  <CardHeader className="border-b border-border">
-                    <CardTitle>{t('projectSettings.repos.title')}</CardTitle>
-                    <CardDescription>{t('projectSettings.repos.desc')}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-4">
-                    <RepositoryList projectId={projectId} />
-                  </CardContent>
-                </Card>
+                <SettingsCard
+                  aria-label={t('projectSettings.repos.title')}
+                  title={t('projectSettings.repos.title')}
+                  description={t('projectSettings.repos.desc')}
+                  contentClassName="px-5 py-4"
+                >
+                  <RepositoryList projectId={projectId} />
+                </SettingsCard>
 
-                <Card>
-                  <CardHeader className="border-b border-border">
-                    <CardTitle>{t('projectSettings.gitConfig.title')}</CardTitle>
-                    <CardDescription>{t('projectSettings.gitConfig.desc')}</CardDescription>
-                    <CardAction>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => setConfigEditOpen(true)}
-                        data-ai-component="project.project-settings.git.edit"
-                        data-ai-action="project.project-settings.git.edit.click"
-                        data-ai-role="action"
-                      >
-                        <Pencil className="size-3.5" />
-                        {t('common.edit')}
-                      </Button>
-                    </CardAction>
-                  </CardHeader>
-                  <CardContent className="pt-2">
-                    <div className="divide-y divide-border">
-                      <SettingsRow label={t('projectSettings.defaultBranch')} value={config['project.git.defaultBranch'] || ''} />
-                      <SettingsRow label={t('projectSettings.commitTemplate')} value={config['project.git.commitTemplate'] || ''} />
-                      <SettingsRow label={t('projectSettings.branchNaming')} value={config['project.git.branchNaming'] || ''} />
-                      <SettingsRow label={t('projectSettings.defaultCwd')} value={config['project.terminal.defaultCwd'] || ''} />
-                      <SettingsRow
-                        label={t('projectSettings.defaultShell')}
-                        value={
-                          config['project.terminal.defaultShell']
-                          || t('projectSettings.shellUseGlobal')
-                        }
-                      />
-                      <SettingsRow label={t('projectSettings.envVars')} value={config['project.terminal.env'] || ''} />
-                    </div>
-                  </CardContent>
-                </Card>
+                <SettingsCard
+                  aria-label={t('projectSettings.gitConfig.title')}
+                  title={t('projectSettings.gitConfig.title')}
+                  description={t('projectSettings.gitConfig.desc')}
+                  action={
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setConfigEditOpen(true)}
+                      data-ai-component="project.project-settings.git.edit"
+                      data-ai-action="project.project-settings.git.edit.click"
+                      data-ai-role="action"
+                    >
+                      <Pencil className="size-3.5" />
+                      {t('common.edit')}
+                    </Button>
+                  }
+                >
+                  <div className="divide-y divide-border border-t border-border/60">
+                    <SettingsRow label={t('projectSettings.defaultBranch')} value={config['project.git.defaultBranch'] || ''} />
+                    <SettingsRow label={t('projectSettings.commitTemplate')} value={config['project.git.commitTemplate'] || ''} />
+                    <SettingsRow label={t('projectSettings.branchNaming')} value={config['project.git.branchNaming'] || ''} />
+                    <SettingsRow label={t('projectSettings.defaultCwd')} value={config['project.terminal.defaultCwd'] || ''} />
+                    <SettingsRow
+                      label={t('projectSettings.defaultShell')}
+                      value={
+                        config['project.terminal.defaultShell']
+                        || t('projectSettings.shellUseGlobal')
+                      }
+                    />
+                    <SettingsRow label={t('projectSettings.envVars')} value={config['project.terminal.env'] || ''} />
+                  </div>
+                </SettingsCard>
 
                 {/* git/terminal 配置编辑弹窗（F3.6/J14：分组设置表单迁 Dialog） */}
                 <Dialog
@@ -546,131 +550,108 @@ export function ProjectSettingsPage() {
                     </>
                   }
                 >
-                    <Form {...configForm}>
-                      <div className="space-y-1">
-                        <FormField
-                          control={configForm.control}
-                          name="defaultBranch"
-                          render={({ field }) => (
-                            <FormItem className={sectionClasses}>
-                                <FormLabel className={fieldLabelClasses}>{t('projectSettings.defaultBranch')}</FormLabel>
-                              <TextField
-                                value={field.value}
-                                onChange={(event) => field.onChange(event.target.value)}
-                                placeholder="main"
-                                data-ai-component="project.project-settings.git.default-branch"
-                                data-ai-action="project.project-settings.git.default-branch.change"
-                                data-ai-role="input"
-                              />
-                            </FormItem>
-                          )}
-                        />
+                  {/* ui/form 复合件退役（批 12）：RHF 实例零变化，字段改原生 label +
+                      watch/setValue 受控直绘（受控流零变化） */}
+                  <div className="space-y-4">
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-medium text-muted-foreground" htmlFor="project-settings-default-branch">
+                        {t('projectSettings.defaultBranch')}
+                      </label>
+                      <TextField
+                        id="project-settings-default-branch"
+                        value={configForm.watch('defaultBranch')}
+                        onChange={(event) => configForm.setValue('defaultBranch', event.target.value)}
+                        placeholder="main"
+                        data-ai-component="project.project-settings.git.default-branch"
+                        data-ai-action="project.project-settings.git.default-branch.change"
+                        data-ai-role="input"
+                      />
+                    </div>
 
-                        <FormField
-                          control={configForm.control}
-                          name="commitTemplate"
-                          render={({ field }) => (
-                            <FormItem className={sectionClasses}>
-                                <FormLabel className={fieldLabelClasses}>{t('projectSettings.commitTemplate')}</FormLabel>
-                              <TextArea
-                                value={field.value}
-                                onChange={(event) => field.onChange(event.target.value)}
-                                minRows={3}
-                                placeholder={t('projectSettings.commitTemplatePlaceholder')}
-                                data-ai-component="project.project-settings.git.commit-template"
-                                data-ai-action="project.project-settings.git.commit-template.change"
-                                data-ai-role="input"
-                              />
-                            </FormItem>
-                          )}
-                        />
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-medium text-muted-foreground">
+                        {t('projectSettings.commitTemplate')}
+                      </label>
+                      <TextArea
+                        value={configForm.watch('commitTemplate')}
+                        onChange={(event) => configForm.setValue('commitTemplate', event.target.value)}
+                        minRows={3}
+                        placeholder={t('projectSettings.commitTemplatePlaceholder')}
+                        data-ai-component="project.project-settings.git.commit-template"
+                        data-ai-action="project.project-settings.git.commit-template.change"
+                        data-ai-role="input"
+                      />
+                    </div>
 
-                        <FormField
-                          control={configForm.control}
-                          name="branchNaming"
-                          render={({ field }) => (
-                            <FormItem className={sectionClasses}>
-                                <FormLabel className={fieldLabelClasses}>{t('projectSettings.branchNaming')}</FormLabel>
-                              <TextField
-                                value={field.value}
-                                onChange={(event) => field.onChange(event.target.value)}
-                                placeholder={t('projectSettings.branchNamingPlaceholder')}
-                                data-ai-component="project.project-settings.git.branch-naming"
-                                data-ai-action="project.project-settings.git.branch-naming.change"
-                                data-ai-role="input"
-                              />
-                            </FormItem>
-                          )}
-                        />
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-medium text-muted-foreground">
+                        {t('projectSettings.branchNaming')}
+                      </label>
+                      <TextField
+                        value={configForm.watch('branchNaming')}
+                        onChange={(event) => configForm.setValue('branchNaming', event.target.value)}
+                        placeholder={t('projectSettings.branchNamingPlaceholder')}
+                        data-ai-component="project.project-settings.git.branch-naming"
+                        data-ai-action="project.project-settings.git.branch-naming.change"
+                        data-ai-role="input"
+                      />
+                    </div>
 
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                          <FormField
-                            control={configForm.control}
-                            name="defaultCwd"
-                            render={({ field }) => (
-                              <FormItem className={sectionClasses}>
-                                <FormLabel className={fieldLabelClasses}>{t('projectSettings.defaultCwd')}</FormLabel>
-                                <TextField
-                                  value={field.value}
-                                  onChange={(event) => field.onChange(event.target.value)}
-                                  placeholder={t('projectSettings.cwdPlaceholder')}
-                                  data-ai-component="project.project-settings.terminal.default-cwd"
-                                  data-ai-action="project.project-settings.terminal.default-cwd.change"
-                                  data-ai-role="input"
-                                />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={configForm.control}
-                            name="defaultShell"
-                            render={({ field }) => (
-                              <FormItem className={sectionClasses}>
-                                <FormLabel className={fieldLabelClasses}>{t('projectSettings.defaultShell')}</FormLabel>
-                                {/* AI 协议标记挂容器（aui Select 封闭 props 不透传 data-ai-*） */}
-                                <div
-                                  data-ai-component="project.project-settings.terminal.default-shell"
-                                  data-ai-action="project.project-settings.terminal.default-shell.change"
-                                  data-ai-role="select"
-                                >
-                                  <Select
-                                    value={field.value}
-                                    onChange={(v) => field.onChange(v)}
-                                    options={[
-                                      { value: '', label: t('projectSettings.shellUseGlobal') },
-                                      { value: 'pwsh', label: 'PowerShell (pwsh)' },
-                                      { value: 'bash', label: 'Bash' },
-                                      { value: 'zsh', label: 'Zsh' },
-                                      { value: 'cmd', label: 'CMD (Windows)' },
-                                    ]}
-                                  />
-                                </div>
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-
-                        <FormField
-                          control={configForm.control}
-                          name="env"
-                          render={({ field }) => (
-                            <FormItem className={sectionClasses}>
-                                <FormLabel className={fieldLabelClasses}>{t('projectSettings.envVars')}</FormLabel>
-                              <TextArea
-                                value={field.value}
-                                onChange={(event) => field.onChange(event.target.value)}
-                                minRows={4}
-                                placeholder='{"NODE_ENV":"development"}'
-                                data-ai-component="project.project-settings.terminal.env"
-                                data-ai-action="project.project-settings.terminal.env.change"
-                                data-ai-role="input"
-                              />
-                            </FormItem>
-                          )}
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      <div className="space-y-1.5">
+                        <label className="block text-sm font-medium text-muted-foreground">
+                          {t('projectSettings.defaultCwd')}
+                        </label>
+                        <TextField
+                          value={configForm.watch('defaultCwd')}
+                          onChange={(event) => configForm.setValue('defaultCwd', event.target.value)}
+                          placeholder={t('projectSettings.cwdPlaceholder')}
+                          data-ai-component="project.project-settings.terminal.default-cwd"
+                          data-ai-action="project.project-settings.terminal.default-cwd.change"
+                          data-ai-role="input"
                         />
                       </div>
-                    </Form>
+
+                      <div className="space-y-1.5">
+                        <label className="block text-sm font-medium text-muted-foreground">
+                          {t('projectSettings.defaultShell')}
+                        </label>
+                        {/* AI 协议标记挂容器（aui Select 封闭 props 不透传 data-ai-*） */}
+                        <div
+                          data-ai-component="project.project-settings.terminal.default-shell"
+                          data-ai-action="project.project-settings.terminal.default-shell.change"
+                          data-ai-role="select"
+                        >
+                          <Select
+                            value={configForm.watch('defaultShell')}
+                            onChange={(v) => configForm.setValue('defaultShell', v)}
+                            options={[
+                              { value: '', label: t('projectSettings.shellUseGlobal') },
+                              { value: 'pwsh', label: 'PowerShell (pwsh)' },
+                              { value: 'bash', label: 'Bash' },
+                              { value: 'zsh', label: 'Zsh' },
+                              { value: 'cmd', label: 'CMD (Windows)' },
+                            ]}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="block text-sm font-medium text-muted-foreground">
+                        {t('projectSettings.envVars')}
+                      </label>
+                      <TextArea
+                        value={configForm.watch('env')}
+                        onChange={(event) => configForm.setValue('env', event.target.value)}
+                        minRows={4}
+                        placeholder='{"NODE_ENV":"development"}'
+                        data-ai-component="project.project-settings.terminal.env"
+                        data-ai-action="project.project-settings.terminal.env.change"
+                        data-ai-role="input"
+                      />
+                    </div>
+                  </div>
                 </Dialog>
               </div>
             )}
@@ -688,15 +669,14 @@ export function ProjectSettingsPage() {
                   </p>
                 </div>
 
-                <Card>
-                  <CardHeader className="border-b border-border">
-                    <CardTitle>{t('projectSettings.contract.panel.title')}</CardTitle>
-                    <CardDescription>{t('projectSettings.contract.panel.desc')}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-4">
-                    <ContractBindingsPanel projectId={projectId} />
-                  </CardContent>
-                </Card>
+                <SettingsCard
+                  aria-label={t('projectSettings.contract.panel.title')}
+                  title={t('projectSettings.contract.panel.title')}
+                  description={t('projectSettings.contract.panel.desc')}
+                  contentClassName="px-5 py-4"
+                >
+                  <ContractBindingsPanel projectId={projectId} />
+                </SettingsCard>
               </div>
             )}
 
@@ -713,15 +693,14 @@ export function ProjectSettingsPage() {
                   </p>
                 </div>
 
-                <Card>
-                  <CardHeader className="border-b border-border">
-                    <CardTitle>{t('projectSettings.cloud.sync.title')}</CardTitle>
-                    <CardDescription>{t('projectSettings.cloud.sync.desc')}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-4">
-                    <ExternalLinksManager projectId={projectId} />
-                  </CardContent>
-                </Card>
+                <SettingsCard
+                  aria-label={t('projectSettings.cloud.sync.title')}
+                  title={t('projectSettings.cloud.sync.title')}
+                  description={t('projectSettings.cloud.sync.desc')}
+                  contentClassName="px-5 py-4"
+                >
+                  <ExternalLinksManager projectId={projectId} />
+                </SettingsCard>
               </div>
             )}
 
@@ -738,25 +717,23 @@ export function ProjectSettingsPage() {
                   </p>
                 </div>
 
-                <Card>
-                  <CardHeader className="border-b border-border">
-                    <CardTitle>{t('projectSettings.docs.external.title')}</CardTitle>
-                    <CardDescription>{t('projectSettings.docs.external.desc')}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-4">
-                    <DocLinksManager projectId={projectId} />
-                  </CardContent>
-                </Card>
+                <SettingsCard
+                  aria-label={t('projectSettings.docs.external.title')}
+                  title={t('projectSettings.docs.external.title')}
+                  description={t('projectSettings.docs.external.desc')}
+                  contentClassName="px-5 py-4"
+                >
+                  <DocLinksManager projectId={projectId} />
+                </SettingsCard>
 
-                <Card>
-                  <CardHeader className="border-b border-border">
-                    <CardTitle>{t('projectSettings.docs.api.title')}</CardTitle>
-                    <CardDescription>{t('projectSettings.docs.api.desc')}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-4">
-                    <ApiDocLinksManager projectId={projectId} />
-                  </CardContent>
-                </Card>
+                <SettingsCard
+                  aria-label={t('projectSettings.docs.api.title')}
+                  title={t('projectSettings.docs.api.title')}
+                  description={t('projectSettings.docs.api.desc')}
+                  contentClassName="px-5 py-4"
+                >
+                  <ApiDocLinksManager projectId={projectId} />
+                </SettingsCard>
               </div>
             )}
           </div>

@@ -1,7 +1,8 @@
 /**
- * 设置·「备份与恢复」区块（CAP-A-03 / G7-a；2026-10-01 按设置页规范改造：
- * PageShell standard 骨架对齐 26 个既有 sections——页面级 icon/标题/收藏槽收归
- * PageHeader，Card 分区只承担内容分组；数据 hooks 与恢复确认对话框留 workspace 域）。
+ * 设置·「备份与恢复」区块（CAP-A-03 / G7-a）。
+ *
+ * 批 12 affectui 化：PageShell/SettingsHeader/ui-card 退役，版式 = settings-* 屏
+ * 「标题+副题 + 行卡」自绘（数据 hooks 与恢复确认对话框留 workspace 域不变）。
  *
  * 结构：备份分区（全库立即备份 + 按工作区备份选择器）+ 备份列表（时间/范围/大小）
  * + 恢复入口（RestoreConfirmDialog 强确认，destructive 语义）；无备份空态给诚实文案。
@@ -10,17 +11,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DatabaseBackup, HardDriveDownload, Inbox, RefreshCw } from 'lucide-react';
 
-import { PageShell } from '@/components/semantic/page-shell';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
 import { Spinner } from '@/components/aui/spinner';
@@ -64,29 +55,37 @@ export function BackupsSection() {
   };
 
   return (
-    <PageShell
-      variant="standard"
-      contentClassName="space-y-6"
-    >
-      <SettingsHeader
-        icon={DatabaseBackup}
-        tone="blue"
-        title={t('workspace.backups.title')}
-        description={t('workspace.backups.desc')}
-        actions={<FavoriteToggle label={nodeToText(t('workspace.backups.title')).trim()} />}
-      />
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+      {/* 页头（screens 安静形态） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <DatabaseBackup className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('workspace.backups.title')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('workspace.backups.desc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('workspace.backups.title').trim()} />
+        </div>
+      </header>
       <RestoreConfirmDialog
         backup={restoreTarget}
         open={restoreOpen}
         onOpenChange={setRestoreOpen}
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('workspace.backups.backupAllTitle')}</CardTitle>
-          <CardDescription>{t('workspace.backups.desc')}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
+      {/* 备份创建卡 */}
+      <section aria-label={t('workspace.backups.backupAllTitle')} className="rounded-xl border border-border bg-card">
+        <div className="border-b border-border/60 px-5 py-4">
+          <h2 className="text-sm font-medium text-foreground">{t('workspace.backups.backupAllTitle')}</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t('workspace.backups.desc')}</p>
+        </div>
+        <div className="space-y-5 px-5 py-4">
           {/* 全库备份 */}
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground">
@@ -144,30 +143,33 @@ export function BackupsSection() {
               </Button>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* 备份列表 */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle>{t('workspace.backups.listTitle')}</CardTitle>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => refetch()}
-              disabled={isFetching}
-              className="gap-1.5"
-            >
-              {isFetching ? <Spinner className="text-inherit" /> : <RefreshCw className="h-4 w-4" />}
-              {t('common.refresh')}
-            </Button>
+      <section aria-label={t('workspace.backups.listTitle')} className="rounded-xl border border-border bg-card">
+        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <HardDriveDownload className="size-4 shrink-0 text-muted-foreground" />
+              {t('workspace.backups.listTitle')}
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {t('workspace.backups.listDesc', { count: 10 })}
+            </p>
           </div>
-          <CardDescription>
-            {t('workspace.backups.listDesc', { count: 10 })}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="gap-1.5"
+          >
+            {isFetching ? <Spinner className="text-inherit" /> : <RefreshCw className="h-4 w-4" />}
+            {t('common.refresh')}
+          </Button>
+        </div>
+        <div className="px-5 py-4">
           {isLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 3 }).map((_, i) => (
@@ -182,7 +184,7 @@ export function BackupsSection() {
               ))}
             </div>
           ) : !backups || backups.length === 0 ? (
-            <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 p-2 text-sm text-muted-foreground">
               <Inbox className="h-4 w-4" />
               {t('workspace.backups.empty')}
             </div>
@@ -227,8 +229,8 @@ export function BackupsSection() {
               ))}
             </ul>
           )}
-        </CardContent>
-      </Card>
-    </PageShell>
+        </div>
+      </section>
+    </div>
   );
 }

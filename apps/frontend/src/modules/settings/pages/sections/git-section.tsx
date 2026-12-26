@@ -1,18 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
 import { Checkbox } from '@/components/aui/checkbox';
-import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import { Select } from '@/components/aui/select';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { StickySaveBar } from '@/components/semantic/sticky-save-bar';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { Spinner } from '@/components/aui/spinner';
-import { PathInput } from '@/components/semantic/path-input';
+import { OPathInput } from '@/components/aui/o-path-input';
 import { useGlobalConfig, useUpdateGlobalConfig } from '@/modules/config/hooks/use-global-config';
 import { useGitToolStatus, useSetGitPath } from '@/modules/git/hooks/use-git-tool';
 import { GitBranch, RefreshCw, CheckCircle2, XCircle, Settings2 } from 'lucide-react';
@@ -76,27 +70,27 @@ function GitToolStatusCard() {
   };
 
   return (
-    <Card className="border-border shadow-none">
-      <CardHeader>
-        <div className="flex items-center justify-between">
+    <section aria-label={t('settings.gitToolStatus')} className="rounded-xl border border-border bg-card">
+      <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <GitBranch size={16} className="text-accent-blue" />
-            <CardTitle className="text-base">{t('settings.gitToolStatus')}</CardTitle>
+            <GitBranch className="size-4 shrink-0 text-accent-blue" />
+            <h2 className="text-sm font-medium text-foreground">{t('settings.gitToolStatus')}</h2>
           </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleTestGit}
-            disabled={testing || isLoading}
-            className="gap-1.5"
-          >
-            {testing ? <Spinner className="size-3.5 text-inherit" /> : <RefreshCw size={14} />}
-            {testing ? t('settings.gitTesting') : t('settings.gitTest')}
-          </Button>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.gitToolStatusDesc')}</p>
         </div>
-        <CardDescription>{t('settings.gitToolStatusDesc')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={handleTestGit}
+          disabled={testing || isLoading}
+          className="gap-1.5"
+        >
+          {testing ? <Spinner className="size-3.5 text-inherit" /> : <RefreshCw size={14} />}
+          {testing ? t('settings.gitTesting') : t('settings.gitTest')}
+        </Button>
+      </div>
+      <div className="space-y-4 px-5 py-4">
         {isLoading ? (
           <div className="flex items-center gap-2 text-muted-foreground">
             <Spinner size={14} />
@@ -139,7 +133,7 @@ function GitToolStatusCard() {
         {/* Git 路径配置（CAP-A-28：kind=file 系统选择器；验证走 Save→check 链，无目录域端点故无验证/创建钮） */}
         <div className="space-y-3 pt-2">
           <p className="text-sm font-medium text-foreground">{t('settings.gitPathInput')}</p>
-          <PathInput
+          <OPathInput
             kind="file"
             value={gitPathInput}
             onChange={setGitPathInput}
@@ -189,12 +183,15 @@ function GitToolStatusCard() {
             </div>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
-/** Git 设置子页：工具状态 + git 配置表单（保存动作在本页 header） */
+/** Git 设置子页：工具状态 + git 配置表单（脏状态底部保存区承担保存动作）
+ *  批 12 affectui 化：ui/form 复合件（Form/FormField/FormItem/FormLabel）退役 →
+ *  RHF 实例零变化，字段改原生 label + register/watch 直绘（批 7 create-release-dialog 先例）；
+ *  StickySaveBar → 屏版自带底部保存区（dirty 时出现，交互等价）。 */
 export function GitSettingsSection() {
   const { t } = useTranslation();
   const { data: config = {}, isLoading } = useGlobalConfig();
@@ -246,154 +243,129 @@ export function GitSettingsSection() {
   const checkboxLabelClassName = 'flex items-center gap-2 text-sm text-muted-foreground';
 
   return (
-    <PageShell
-      variant="standard"
-      className="bg-background text-foreground"
-      contentClassName="space-y-6"
-    >
-      <SettingsHeader
-        icon={GitBranch}
-        tone="blue"
-        title={t('settings.git')}
-        description={t('settings.gitPageDesc')}
-        actions={<FavoriteToggle label={nodeToText(t('settings.git')).trim()} />}
-      />
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+      {/* 页头（screens 安静形态） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <GitBranch className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.git')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.gitPageDesc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('settings.git').trim()} />
+        </div>
+      </header>
+
       {/* Git 工具状态卡片 */}
       <GitToolStatusCard />
 
-          {/* Git 配置卡片 */}
-          <Card
-            className="border-border shadow-none"
-            data-ai-component="settings.global-settings.git-card"
-          >
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Settings2 size={16} className="text-accent-blue" />
-                {t('settings.gitTitle')}
-              </CardTitle>
-              <CardDescription>{t('settings.gitDesc')}</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-2">
-              <Form {...gitForm}>
-                <div className="contents">
-                  <FormField
-                    control={gitForm.control}
-                    name="defaultProvider"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel htmlFor="defaultProvider">{t('settings.gitProvider')}</FormLabel>
-                        <Select
-                          value={field.value}
-                          onChange={(v) => field.onChange(v)}
-                          options={[
-                            { value: 'github', label: 'GitHub' },
-                            { value: 'gitlab', label: 'GitLab' },
-                            { value: 'gitea', label: 'Gitea' },
-                            { value: 'local', label: t('settings.gitProviderLocal') },
-                          ]}
-                          className="mt-1"
-                        />
-                        <p className="text-xs text-muted-foreground">{t('settings.gitProviderDesc')}</p>
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={gitForm.control}
-                    name="defaultBranch"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel htmlFor="defaultBranch">{t('settings.gitDefaultBranch')}</FormLabel>
-                        <Input
-                          id="defaultBranch"
-                          value={field.value}
-                          onChange={(event) => field.onChange(event.target.value)}
-                          className="mt-1"
-                        />
-                        <p className="text-xs text-muted-foreground">{t('settings.gitDefaultBranchDesc')}</p>
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={gitForm.control}
-                    name="userName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel htmlFor="gitUserName">{t('settings.gitUserName')}</FormLabel>
-                        <Input
-                          id="gitUserName"
-                          value={field.value}
-                          onChange={(event) => field.onChange(event.target.value)}
-                          className="mt-1"
-                        />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={gitForm.control}
-                    name="userEmail"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel htmlFor="gitUserEmail">{t('settings.gitUserEmail')}</FormLabel>
-                        <Input
-                          id="gitUserEmail"
-                          type="email"
-                          value={field.value}
-                          onChange={(event) => field.onChange(event.target.value)}
-                          className="mt-1"
-                        />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={gitForm.control}
-                    name="sshKeyPath"
-                    render={({ field }) => (
-                      <FormItem className="md:col-span-2">
-                        <FormLabel htmlFor="sshKeyPath">{t('settings.gitSshKey')}</FormLabel>
-                        <Input
-                          id="sshKeyPath"
-                          value={field.value}
-                          onChange={(event) => field.onChange(event.target.value)}
-                          className="mt-1"
-                        />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={gitForm.control}
-                    name="autoSync"
-                    render={({ field }) => (
-                      <Checkbox
-                        checked={field.value}
-                        onChange={(event) => field.onChange(event.target.checked)}
-                        label={t('settings.gitAutoSync')}
-                        className={checkboxLabelClassName}
-                      />
-                    )}
-                  />
-                  <FormField
-                    control={gitForm.control}
-                    name="diffShowWhitespace"
-                    render={({ field }) => (
-                      <Checkbox
-                        checked={field.value}
-                        onChange={(event) => field.onChange(event.target.checked)}
-                        label={t('settings.gitShowWhitespace')}
-                        className={checkboxLabelClassName}
-                      />
-                    )}
-                  />
-                </div>
-              </Form>
-            </CardContent>
-          </Card>
-      {/* 脏状态保存栏（语义组件批二）：原页头 Save 钮迁此 */}
-      <StickySaveBar
-        dirty={isDirty}
-        saving={isSaving}
-        onSave={() => void handleSave()}
-        onDiscard={() => gitForm.reset(toFormValues(config))}
-      />
-    </PageShell>
+      {/* Git 配置卡片（原生 label + register/watch 直绘，RHF 受控流零变化） */}
+      <section
+        aria-label={t('settings.gitTitle')}
+        className="rounded-xl border border-border bg-card"
+        data-ai-component="settings.global-settings.git-card"
+      >
+        <div className="border-b border-border/60 px-5 py-4">
+          <div className="flex items-center gap-2">
+            <Settings2 className="size-4 shrink-0 text-accent-blue" />
+            <h2 className="text-sm font-medium text-foreground">{t('settings.gitTitle')}</h2>
+          </div>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.gitDesc')}</p>
+        </div>
+        <div className="grid gap-4 px-5 py-4 md:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground" htmlFor="defaultProvider">
+              {t('settings.gitProvider')}
+            </label>
+            <Select
+              value={gitForm.watch('defaultProvider')}
+              onChange={(v) => gitForm.setValue('defaultProvider', v, { shouldDirty: true })}
+              options={[
+                { value: 'github', label: 'GitHub' },
+                { value: 'gitlab', label: 'GitLab' },
+                { value: 'gitea', label: 'Gitea' },
+                { value: 'local', label: t('settings.gitProviderLocal') },
+              ]}
+            />
+            <p className="text-xs text-muted-foreground">{t('settings.gitProviderDesc')}</p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground" htmlFor="defaultBranch">
+              {t('settings.gitDefaultBranch')}
+            </label>
+            <Input
+              id="defaultBranch"
+              {...gitForm.register('defaultBranch')}
+            />
+            <p className="text-xs text-muted-foreground">{t('settings.gitDefaultBranchDesc')}</p>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground" htmlFor="gitUserName">
+              {t('settings.gitUserName')}
+            </label>
+            <Input
+              id="gitUserName"
+              {...gitForm.register('userName')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground" htmlFor="gitUserEmail">
+              {t('settings.gitUserEmail')}
+            </label>
+            <Input
+              id="gitUserEmail"
+              type="email"
+              {...gitForm.register('userEmail')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5 md:col-span-2">
+            <label className="text-xs font-medium text-muted-foreground" htmlFor="sshKeyPath">
+              {t('settings.gitSshKey')}
+            </label>
+            <Input
+              id="sshKeyPath"
+              {...gitForm.register('sshKeyPath')}
+            />
+          </div>
+          <Checkbox
+            checked={gitForm.watch('autoSync')}
+            onChange={(event) => gitForm.setValue('autoSync', event.target.checked, { shouldDirty: true })}
+            label={t('settings.gitAutoSync')}
+            className={checkboxLabelClassName}
+          />
+          <Checkbox
+            checked={gitForm.watch('diffShowWhitespace')}
+            onChange={(event) => gitForm.setValue('diffShowWhitespace', event.target.checked, { shouldDirty: true })}
+            label={t('settings.gitShowWhitespace')}
+            className={checkboxLabelClassName}
+          />
+        </div>
+      </section>
+
+      {/* 脏状态底部保存区（屏版式自带；语义组件批二的 StickySaveBar 交互等价替代） */}
+      {isDirty && (
+        <div className="sticky bottom-0 flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-5 py-3">
+          <p className="text-xs text-muted-foreground">{t('settings.unsavedChanges')}</p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => gitForm.reset(toFormValues(config))}
+            >
+              {t('settings.discardChanges')}
+            </Button>
+            <Button size="sm" onClick={() => void handleSave()} disabled={isSaving}>
+              {isSaving ? t('common.saving') : t('common.save')}
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

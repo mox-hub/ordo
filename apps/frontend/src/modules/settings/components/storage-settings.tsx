@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FolderOpen, Save, RefreshCw, FileText, AlertCircle } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
 import { Checkbox } from '@/components/aui/checkbox';
@@ -75,28 +74,26 @@ export function StorageSettings() {
 
   if (isLoading) {
     return (
-      <Card className="border-border shadow-none">
-        <CardContent className="flex items-center gap-2 p-6 text-muted-foreground">
-          <Spinner size={14} />
-          {t('settings.storageLoading')}
-        </CardContent>
-      </Card>
+      <section className="flex items-center gap-2 rounded-xl border border-border bg-card p-6 text-muted-foreground">
+        <Spinner size={14} />
+        {t('settings.storageLoading')}
+      </section>
     );
   }
 
   return (
     <div className="space-y-6">
-      <Card className="border-border shadow-none">
-        <CardHeader>
+      <section aria-label={t('settings.storageTitle')} className="rounded-xl border border-border bg-card">
+        <div className="border-b border-border/60 px-5 py-4">
           <div className="flex items-center gap-2">
             <FolderOpen size={16} className="text-accent-yellow" />
-            <CardTitle className="text-base">{t('settings.storageTitle')}</CardTitle>
+            <h2 className="text-sm font-medium text-foreground">{t('settings.storageTitle')}</h2>
           </div>
-          <CardDescription>
+          <p className="mt-0.5 text-xs text-muted-foreground">
             {t('settings.storageDesc')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
+          </p>
+        </div>
+        <div className="space-y-5 px-5 py-4">
           {/* 存储路径 */}
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">{t('settings.storagePathLabel')}</label>
@@ -202,31 +199,29 @@ export function StorageSettings() {
               {t('settings.storageSaveConfig')}
             </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* 已同步文件列表 */}
-      <Card className="border-border shadow-none">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <FileText size={16} className="text-accent-yellow" />
-              <CardTitle className="text-base">{t('settings.storageSyncedFiles')}</CardTitle>
-            </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleListFiles}
-              disabled={filesFetching}
-              className="gap-1.5"
-            >
-              {filesFetching ? <Spinner className="text-inherit" /> : <RefreshCw className="h-4 w-4" />}
-              {t('common.refresh')}
-            </Button>
+      <section aria-label={t('settings.storageSyncedFiles')} className="rounded-xl border border-border bg-card">
+        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+          <div className="flex items-center gap-2">
+            <FileText size={16} className="text-accent-yellow" />
+            <h2 className="text-sm font-medium text-foreground">{t('settings.storageSyncedFiles')}</h2>
           </div>
-          <CardDescription>{t('settings.storageSyncedFilesDesc')}</CardDescription>
-        </CardHeader>
-        <CardContent>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleListFiles}
+            disabled={filesFetching}
+            className="gap-1.5"
+          >
+            {filesFetching ? <Spinner className="text-inherit" /> : <RefreshCw className="h-4 w-4" />}
+            {t('common.refresh')}
+          </Button>
+          <p className="sr-only">{t('settings.storageSyncedFilesDesc')}</p>
+        </div>
+        <div className="px-5 py-4">
           {files === undefined ? (
             <p className="text-sm text-muted-foreground">{t('settings.storageRefreshHint')}</p>
           ) : files.length === 0 ? (
@@ -254,8 +249,8 @@ export function StorageSettings() {
               ))}
             </ul>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   );
 }

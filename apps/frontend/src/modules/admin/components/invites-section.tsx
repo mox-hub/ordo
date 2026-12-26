@@ -6,7 +6,10 @@ import { Copy01Icon, Undo02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 
 import { Button } from '@/components/aui/button';
-import { StatusPill } from '@/components/semantic/status-pill';
+import { Badge } from '@/components/aui/badge';
+import { Spinner } from '@/components/aui/spinner';
+import { Alert, AlertDescription } from '@/components/aui/o-alert';
+import { EmptyState } from '@/shared/components/empty-state';
 import {
   Table,
   TableBody,
@@ -15,8 +18,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/aui/o-table';
-import { DataTableShell } from '@/components/semantic/data-table-shell';
-import { AsyncState } from '@/components/semantic/async-state';
 import { toast } from '@/components/aui/toaster';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { authApi } from '@/modules/auth/api/auth-api';
@@ -86,8 +87,23 @@ export function InvitesSection({ statusFilter }: { statusFilter: string }) {
         </span>
       </div>
 
-      <AsyncState isLoading={isLoading} isEmpty={visible.length === 0} error={error?.message ?? null} onRetry={refetch}>
-        <DataTableShell>
+      {isLoading ? (
+        <div className="flex items-center justify-center p-8">
+          <Spinner />
+        </div>
+      ) : error ? (
+        <Alert variant="destructive">
+          <AlertDescription className="flex items-center justify-between gap-3">
+            <span>{error.message}</span>
+            <Button size="sm" variant="secondary" onClick={() => refetch()}>
+              {t('common.retry', '重试')}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : visible.length === 0 ? (
+        <EmptyState variant="card" title={t('admin.empty', '暂无数据')} />
+      ) : (
+        <div className="overflow-hidden rounded-lg border border-border bg-background">
           <Table size="comfortable">
             <TableHeader>
               <TableRow>
@@ -110,12 +126,12 @@ export function InvitesSection({ statusFilter }: { statusFilter: string }) {
                     ? 'success'
                     : inv.status === 'pending'
                       ? 'warning'
-                      : 'default';
+                      : 'neutral';
                 return (
                   <TableRow key={inv.id}>
                     <TableCell className="text-sm">{inv.email ?? '—'}</TableCell>
                     <TableCell>
-                      <StatusPill tone={tone}>{label}</StatusPill>
+                      <Badge tone={tone}>{label}</Badge>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {inv.createdBy ?? '—'}
@@ -154,8 +170,8 @@ export function InvitesSection({ statusFilter }: { statusFilter: string }) {
               })}
             </TableBody>
           </Table>
-        </DataTableShell>
-      </AsyncState>
+        </div>
+      )}
       {isCopied ? (
         <p className="text-xs text-accent-green">{t('admin.linkCopied', '链接已复制到剪贴板')}</p>
       ) : null}

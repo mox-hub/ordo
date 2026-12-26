@@ -3,16 +3,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { UserRound, KeyRound, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { TextField, TextField as Input } from '@/components/aui/text-field';
 import { FormField } from '@/components/aui/form-field';
 import { Select } from '@/components/aui/select';
 import { AvatarPickerField } from '@/components/ui/avatar-picker-field';
 import { Dialog } from '@/components/aui/dialog';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { toast } from '@/components/aui/toaster';
 import { useAppStore } from '@/infrastructure/store/app-store';
@@ -48,17 +44,20 @@ function timezoneLabel(value: string, t: (key: string) => string): string {
   return tz.labelKey ? t(tz.labelKey) : (tz.label ?? tz.value);
 }
 
-/** 只读键值行（设置卡只读展示形态） */
+/** 只读键值行（settings-* 屏行卡形态：label 左 / 值右，发丝分隔） */
 function ReadonlyRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 px-2 py-2 text-sm">
+    <div className="flex min-h-11 items-start justify-between gap-6 px-5 py-2.5 text-sm">
       <span className="shrink-0 text-muted-foreground">{label}</span>
       <span className="min-w-0 break-words text-right text-foreground">{value || '—'}</span>
     </div>
   );
 }
 
-/** 个人资料设置子页：基本信息（昵称/邮箱/头像/时区）+ 修改密码——常驻只读，编辑走弹窗（F3.6/J14） */
+/** 个人资料设置子页：基本信息（昵称/邮箱/头像/时区）+ 修改密码——常驻只读，编辑走弹窗（F3.6/J14）
+ *  批 12 affectui 化：PageShell/SettingsHeader/ui-card 退役 → 屏版式行卡自绘；
+ *  e2e 契约（ST01/ST02）逐字保持：只读卡 + 「编辑」/「更新密码」钮 + dialog[open] 内
+ *  #profileDisplayName/#currentPassword/#newPassword/#confirmPassword + 保存钮。 */
 export function ProfileSettingsSection() {
   const { t } = useTranslation();
   const { currentUser, isLoading } = useAuth();
@@ -111,54 +110,60 @@ export function ProfileSettingsSection() {
   };
 
   return (
-    <PageShell
-      variant="standard"
-      className="bg-background text-foreground"
-      contentClassName="space-y-6"
-    >
-      <SettingsHeader
-        icon={UserRound}
-        tone="blue"
-        title={t('settings.profile')}
-        description={t('settings.profileDesc')}
-        actions={<FavoriteToggle label={nodeToText(t('settings.profile')).trim()} />}
-      />
-      <Card className="border-border shadow-none">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <UserRound size={16} className="text-accent-blue" />
-            {t('settings.profileBasic')}
-          </CardTitle>
-          <CardDescription>{t('settings.profileBasicDesc')}</CardDescription>
-          <CardAction>
-            <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)} disabled={isLoading}>
-              <Pencil className="size-3.5" />
-              {t('common.edit')}
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 px-2 py-1">
-              <AvatarPickerField
-                value={avatarUrl}
-                onValueChange={setAvatarUrl}
-                memberType="human"
-                disabled
-              />
-            </div>
-            <div className="divide-y divide-border">
-              <ReadonlyRow label={t('settings.profileDisplayName')} value={currentUser?.displayName ?? ''} />
-              <ReadonlyRow label={t('settings.profileEmail')} value={currentUser?.email ?? ''} />
-              <ReadonlyRow label={t('settings.profileUsername')} value={currentUser?.username ?? ''} />
-              <ReadonlyRow
-                label={t('settings.profileTimezone')}
-                value={timezoneLabel(currentUser?.timezone ?? '', t)}
-              />
-            </div>
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+      {/* 页头（screens 安静形态） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <UserRound className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.profile')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.profileDesc')}</p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('settings.profile').trim()} />
+        </div>
+      </header>
+
+      {/* 基本资料只读卡（卡头右侧「编辑」开弹窗） */}
+      <section aria-label={t('settings.profileBasic')} className="rounded-xl border border-border bg-card">
+        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <UserRound className="size-4 shrink-0 text-accent-blue" />
+              <h2 className="text-sm font-medium text-foreground">{t('settings.profileBasic')}</h2>
+            </div>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.profileBasicDesc')}</p>
+          </div>
+          <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)} disabled={isLoading}>
+            <Pencil className="size-3.5" />
+            {t('common.edit')}
+          </Button>
+        </div>
+        <div className="py-1">
+          <div className="flex items-center gap-3 px-5 py-3">
+            <AvatarPickerField
+              value={avatarUrl}
+              onValueChange={setAvatarUrl}
+              memberType="human"
+              disabled
+            />
+          </div>
+          <div className="divide-y divide-border border-t border-border/60">
+            <ReadonlyRow label={t('settings.profileDisplayName')} value={currentUser?.displayName ?? ''} />
+            <ReadonlyRow label={t('settings.profileEmail')} value={currentUser?.email ?? ''} />
+            <ReadonlyRow label={t('settings.profileUsername')} value={currentUser?.username ?? ''} />
+            <ReadonlyRow
+              label={t('settings.profileTimezone')}
+              value={timezoneLabel(currentUser?.timezone ?? '', t)}
+            />
+          </div>
+        </div>
+      </section>
 
       {/* 资料编辑弹窗（F3.6/J14：带显式保存的常驻设置表单迁 Dialog，页面转只读+编辑入口） */}
       <Dialog
@@ -218,7 +223,7 @@ export function ProfileSettingsSection() {
       </Dialog>
 
       <PasswordCard />
-    </PageShell>
+    </div>
   );
 }
 
@@ -267,21 +272,21 @@ function PasswordCard() {
 
   return (
     <>
-      <Card className="border-border shadow-none">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <KeyRound size={16} className="text-accent-yellow" />
-            {t('settings.profilePassword')}
-          </CardTitle>
-          <CardDescription>{t('settings.profilePasswordDesc')}</CardDescription>
-          <CardAction>
-            <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)}>
-              <KeyRound className="size-3.5" />
-              {t('settings.profilePasswordSubmit')}
-            </Button>
-          </CardAction>
-        </CardHeader>
-      </Card>
+      <section aria-label={t('settings.profilePassword')} className="rounded-xl border border-border bg-card">
+        <div className="flex items-start justify-between gap-4 px-5 py-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <KeyRound className="size-4 shrink-0 text-accent-yellow" />
+              <h2 className="text-sm font-medium text-foreground">{t('settings.profilePassword')}</h2>
+            </div>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.profilePasswordDesc')}</p>
+          </div>
+          <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)}>
+            <KeyRound className="size-3.5" />
+            {t('settings.profilePasswordSubmit')}
+          </Button>
+        </div>
+      </section>
 
       {/* 修改密码弹窗（F3.6/J14） */}
       <Dialog

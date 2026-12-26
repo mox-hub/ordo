@@ -2,25 +2,20 @@
  * @file 设置页 · 访问 Token（PAT）管理区块
  * @description 创建（明文一次性展示+复制）、列表（前缀/状态/最近使用）、吊销。
  *              Token 供 AI/外部工具免登录调用 API：ordo login --token <token>。
+ * 批 12 affectui 化：PageShell/SettingsHeader/SectionCard/ui-card/DataTableShell/
+ * AsyncState/StatusPill/ui-label/HeaderActionButton 退役 → 屏版式行卡 + Badge +
+ * aui 表格自绘壳（data-ai-page 保留 settings.tokens）。
  */
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { KeyRound, Plus, Copy, Check, Trash2, Terminal } from 'lucide-react';
 import { api } from '@/infrastructure/api-client';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { SectionCard } from '@/components/semantic/section-card';
-import { StatusPill } from '@/components/semantic/status-pill';
 import { Button } from '@/components/aui/button';
 import { Dialog } from '@/components/aui/dialog';
 import { TextField as Input } from '@/components/aui/text-field';
 import { Select } from '@/components/aui/select';
-import { Label } from '@/components/ui/label';
 import { Alert } from '@/components/aui/o-alert';
 import {
   Table,
@@ -30,9 +25,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/aui/o-table';
-import { DataTableShell } from '@/components/semantic/data-table-shell';
-import { AsyncState } from '@/components/semantic/async-state';
+import { Badge } from '@/components/aui/badge';
 import { Skeleton } from '@/components/aui/skeleton';
+import { EmptyState } from '@/shared/components/empty-state';
+import { Spinner } from '@/components/aui/spinner';
 import { toast } from '@/components/aui/toaster';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
@@ -113,7 +109,7 @@ export function AccessTokensSettingsSection() {
   const [nowMs] = useState(() => Date.now());
 
   const tokenStatus = (item: AccessTokenItem) => {
-    if (item.revokedAt) return { tone: 'default' as const, label: t('settings.tokenStatusRevoked') };
+    if (item.revokedAt) return { tone: 'neutral' as const, label: t('settings.tokenStatusRevoked') };
     if (item.expiresAt && Date.parse(item.expiresAt) < nowMs) {
       return { tone: 'danger' as const, label: t('settings.tokenStatusExpired') };
     }
@@ -121,63 +117,77 @@ export function AccessTokensSettingsSection() {
   };
 
   return (
-    <PageShell
-      variant="standard"
-      contentClassName="space-y-6"
-      aiPage="settings.tokens"
+    <div
+      className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8"
+      data-ai-page="settings.tokens"
+      data-ai-component="settings.tokens.shell"
+      data-ai-role="page"
     >
-      <SettingsHeader
-        icon={KeyRound}
-        tone="yellow"
-        title={t('settings.tokensTitle')}
-        description={t('settings.tokensDesc')}
-        actions={
-          <>
-            <FavoriteToggle label={nodeToText(t('settings.tokensTitle')).trim()} />
-            <HeaderActionButton
-              icon={Plus}
-              label={t('settings.tokenCreate')}
-              onClick={() => {
-                setName('');
-                setExpiry('0');
-                setCreateOpen(true);
-              }}
-            />
-          </>
-        }
-      />
-      <SectionCard
-          icon={KeyRound}
-          iconColor="text-accent-yellow"
-          title={t('settings.tokensListTitle')}
-          description={t('settings.tokensListDesc')}
-        >
-          <AsyncState
-            isLoading={tokens.isLoading}
-            loadingFallback={
-              <div className="space-y-3">
-                <div className="flex gap-3 px-1">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Skeleton key={i} height={16} className="flex-1" />
-                  ))}
-                </div>
-                {Array.from({ length: 3 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="flex gap-3 items-center p-3 rounded-lg border border-border"
-                  >
-                    {Array.from({ length: 5 }).map((_, j) => (
-                      <Skeleton key={j} height={16} className="flex-1" />
-                    ))}
-                  </div>
+      {/* 页头（screens 安静形态）：标题 + 副题 + 收藏 + 创建入口 */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-yellow/10 text-accent-yellow">
+            <KeyRound className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.tokensTitle')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.tokensDesc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('settings.tokensTitle').trim()} />
+          <Button
+            size="sm"
+            icon={<Plus className="size-3.5" />}
+            onClick={() => {
+              setName('');
+              setExpiry('0');
+              setCreateOpen(true);
+            }}
+          >
+            {t('settings.tokenCreate')}
+          </Button>
+        </div>
+      </header>
+
+      {/* Token 列表卡 */}
+      <section aria-label={t('settings.tokensListTitle')} className="rounded-xl border border-border bg-card">
+        <div className="border-b border-border/60 px-5 py-4">
+          <div className="flex items-center gap-2">
+            <KeyRound className="size-4 shrink-0 text-accent-yellow" />
+            <h2 className="text-sm font-medium text-foreground">{t('settings.tokensListTitle')}</h2>
+          </div>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.tokensListDesc')}</p>
+        </div>
+        <div className="px-5 py-4">
+          {tokens.isLoading ? (
+            <div className="space-y-3">
+              <div className="flex gap-3 px-1">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Skeleton key={i} height={16} className="flex-1" />
                 ))}
               </div>
-            }
-            isEmpty={!tokens.isLoading && (tokens.data?.length ?? 0) === 0}
-            emptyTitle={t('settings.tokenEmptyTitle')}
-            emptyDescription={t('settings.tokenEmptyDesc')}
-          >
-            <DataTableShell>
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex gap-3 items-center p-3 rounded-lg border border-border"
+                >
+                  {Array.from({ length: 5 }).map((_, j) => (
+                    <Skeleton key={j} height={16} className="flex-1" />
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : (tokens.data?.length ?? 0) === 0 ? (
+            <EmptyState
+              variant="card"
+              title={t('settings.tokenEmptyTitle')}
+              description={t('settings.tokenEmptyDesc')}
+            />
+          ) : (
+            <div className="overflow-hidden rounded-lg border border-border bg-background">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -199,7 +209,7 @@ export function AccessTokensSettingsSection() {
                           {item.tokenPrefix}…
                         </TableCell>
                         <TableCell>
-                          <StatusPill tone={status.tone}>{status.label}</StatusPill>
+                          <Badge tone={status.tone}>{status.label}</Badge>
                         </TableCell>
                         <TableCell>{formatDateTime(item.lastUsedAt)}</TableCell>
                         <TableCell>{formatDateTime(item.createdAt)}</TableCell>
@@ -221,25 +231,27 @@ export function AccessTokensSettingsSection() {
                   })}
                 </TableBody>
               </Table>
-            </DataTableShell>
-          </AsyncState>
-        </SectionCard>
-
-        <Card className="border-border shadow-none">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Terminal size={16} className="text-accent-yellow" />
-              {t('settings.tokenCliTitle')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Alert>{t('settings.tokenUsageTip')}</Alert>
-            <div className="space-y-1.5 rounded-lg border border-border bg-muted/30 p-3 font-mono text-xs">
-              <div>ordo login --token &lt;{t('settings.runtimeGuideToken')}&gt;</div>
-              <div>ordo config set accessToken &lt;{t('settings.runtimeGuideToken')}&gt;</div>
             </div>
-          </CardContent>
-        </Card>
+          )}
+        </div>
+      </section>
+
+      {/* CLI 用法卡 */}
+      <section aria-label={t('settings.tokenCliTitle')} className="rounded-xl border border-border bg-card">
+        <div className="border-b border-border/60 px-5 py-4">
+          <div className="flex items-center gap-2">
+            <Terminal className="size-4 shrink-0 text-accent-yellow" />
+            <h2 className="text-sm font-medium text-foreground">{t('settings.tokenCliTitle')}</h2>
+          </div>
+        </div>
+        <div className="space-y-3 px-5 py-4">
+          <Alert>{t('settings.tokenUsageTip')}</Alert>
+          <div className="space-y-1.5 rounded-lg border border-border bg-muted/30 p-3 font-mono text-xs">
+            <div>ordo login --token &lt;{t('settings.runtimeGuideToken')}&gt;</div>
+            <div>ordo config set accessToken &lt;{t('settings.runtimeGuideToken')}&gt;</div>
+          </div>
+        </div>
+      </section>
 
       <Dialog
         open={createOpen}
@@ -257,6 +269,9 @@ export function AccessTokensSettingsSection() {
               disabled={!name.trim() || createToken.isPending}
               onClick={() => createToken.mutate()}
             >
+              {createToken.isPending ? (
+                <Spinner className="size-3.5 text-inherit" />
+              ) : null}
               {t('settings.tokenCreateSubmit')}
             </Button>
           </>
@@ -264,7 +279,9 @@ export function AccessTokensSettingsSection() {
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="token-name">{t('settings.tokenNameLabel')}</Label>
+            <label className="text-xs font-medium text-muted-foreground" htmlFor="token-name">
+              {t('settings.tokenNameLabel')}
+            </label>
             <Input
               id="token-name"
               value={name}
@@ -273,7 +290,9 @@ export function AccessTokensSettingsSection() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="token-expiry">{t('settings.tokenExpiryLabel')}</Label>
+            <label className="text-xs font-medium text-muted-foreground" htmlFor="token-expiry">
+              {t('settings.tokenExpiryLabel')}
+            </label>
             <Select
               id="token-expiry"
               value={expiry}
@@ -320,6 +339,6 @@ export function AccessTokensSettingsSection() {
           </div>
         </div>
       </Dialog>
-    </PageShell>
+    </div>
   );
 }

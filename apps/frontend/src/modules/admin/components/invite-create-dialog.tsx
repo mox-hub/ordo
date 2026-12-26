@@ -7,9 +7,8 @@ import {
 } from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
-import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Select } from '@/components/aui/select';
-import { FormDialog } from '@/components/semantic/form-dialog';
+import { OFormDialog } from '@/components/aui/o-form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useCreateRegistrationInvite } from '../hooks/use-admin';
@@ -23,7 +22,9 @@ const inviteSchema = z.object({
 type InviteValues = z.infer<typeof inviteSchema>;
 
 /** 创建注册邀请：可选限定邮箱 + 有效期；成功后展示邀请链接
- * （批四·FormDialog 标准化迁移件 3/8——表单态走 FormDialog，结果态为互斥渲染的第二窗，共享同一 open 无缝切换） */
+ * （批四·FormDialog 标准化迁移件 3/8——表单态走 FormDialog，结果态为互斥渲染的第二窗，
+ * 共享同一 open 无缝切换；批 12 aui 化：semantic/form-dialog + ui/form 复合件退役 →
+ * o-form-dialog，字段区改 RHF 原生 label/error 直绘，RHF+Zod 合同不变） */
 export function InviteCreateDialog({
   open,
   onOpenChange,
@@ -41,7 +42,7 @@ export function InviteCreateDialog({
 
   return (
     <>
-      <FormDialog<InviteValues>
+      <OFormDialog<InviteValues>
         open={open && !created}
         onOpenChange={(next) => {
           if (!next) setCreated(null);
@@ -78,43 +79,34 @@ export function InviteCreateDialog({
         }}
         fields={(form) => (
           <>
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('admin.inviteEmailOptional', '限定邮箱（可选）')}</FormLabel>
-                  <FormControl>
-                    <TextField type="email" placeholder="name@example.com" {...field} value={field.value ?? ''} />
-                  </FormControl>
-                  <FormMessage />
-                  <p className="text-xs text-muted-foreground">
-                    {t('admin.inviteEmailHint', '留空则任意邮箱均可凭链接注册')}
-                  </p>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="expiresInDays"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('admin.inviteExpiry', '有效期')}</FormLabel>
-                  <FormControl>
-                    <Select
-                      value={field.value}
-                      onChange={field.onChange}
-                      options={[
-                        { value: '1', label: `1 ${t('admin.days', '天')}` },
-                        { value: '7', label: `7 ${t('admin.days', '天')}` },
-                        { value: '30', label: `30 ${t('admin.days', '天')}` },
-                      ]}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-muted-foreground">
+                {t('admin.inviteEmailOptional', '限定邮箱（可选）')}
+              </label>
+              <TextField
+                type="email"
+                placeholder="name@example.com"
+                error={form.formState.errors.email?.message}
+                {...form.register('email')}
+              />
+              <p className="text-xs text-muted-foreground">
+                {t('admin.inviteEmailHint', '留空则任意邮箱均可凭链接注册')}
+              </p>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-medium text-muted-foreground">
+                {t('admin.inviteExpiry', '有效期')}
+              </label>
+              <Select
+                value={form.watch('expiresInDays')}
+                onChange={(v) => form.setValue('expiresInDays', v, { shouldDirty: true })}
+                options={[
+                  { value: '1', label: `1 ${t('admin.days', '天')}` },
+                  { value: '7', label: `7 ${t('admin.days', '天')}` },
+                  { value: '30', label: `30 ${t('admin.days', '天')}` },
+                ]}
+              />
+            </div>
           </>
         )}
       />

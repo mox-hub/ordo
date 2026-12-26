@@ -10,16 +10,13 @@
  *
  * 持久化走 app-store（zustand persist），与侧边栏的 `sidebarItemVisibility` 同款机制——
  * 属设备级 UI 偏好，不进后端配置。改动即时生效并落盘，无「保存」按钮。
+ *
+ * 批 12 affectui 化：PageShell/SettingsHeader/SectionScrubber/SettingsSectionCard/
+ * SettingsFieldRow 退役，版式 = settings-* 屏「标题+副题 + 行卡」自绘（scrubber 导航
+ * 职责由设置页左侧栏承担；data-testid 契约逐字保留）。
  */
-import { useMemo } from 'react';
 import { Button } from '@/components/aui/button';
 import { Switch } from '@/components/aui/switch';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SettingsHeader } from '@/components/semantic/settings-header';
-import { SectionScrubber } from '@/components/semantic/section-scrubber';
-import { SettingsSectionCard } from '@/components/semantic/settings-section-card';
-import { SettingsFieldRow } from '@/components/semantic/settings-field-row';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { useTranslation } from 'react-i18next';
 import {
@@ -62,36 +59,58 @@ const DOCK_ITEM_LABEL_KEYS: Record<DockItemId, string> = {
 export function DockSettingsSection() {
   const { t } = useTranslation();
 
-  // scrubber 栏目清单：useMemo 稳定引用
-  const sections = useMemo(
-    () => [
-      { id: 'dock-preview', label: t('settings.dockPreviewTitle') },
-      { id: 'dock-display', label: t('settings.dockDisplayTitle') },
-      { id: 'dock-actions', label: t('settings.dockActionsTitle') },
-    ],
-    [t],
-  );
-
   return (
-    <PageShell
-      variant="standard"
-      className="bg-background text-foreground"
-      contentClassName="gap-4"
-    >
-      <SettingsHeader
-        icon={LayoutList}
-        tone="blue"
-        title={t('settings.dock')}
-        description={t('settings.dockDesc')}
-        actions={<FavoriteToggle label={nodeToText(t('settings.dock')).trim()} />}
-        scrubber={<SectionScrubber sections={sections} />}
-      />
+    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+      {/* 页头（screens 安静形态） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <LayoutList className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.dock')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.dockDesc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('settings.dock').trim()} />
+        </div>
+      </header>
       <DockPreviewCard />
       <DockDisplayCard />
       <DockActionsCard />
       {/* 设置页不在 ShellLayout 内，预览里的「新建」需要一个就近的宿主 */}
       <GlobalCreateDialog />
-    </PageShell>
+    </div>
+  );
+}
+
+/** 行卡头（屏版式 section 头：图标 + 标题 + 描述） */
+function CardHead({
+  icon: Icon,
+  iconClass,
+  title,
+  description,
+}: {
+  icon: LucideIcon;
+  iconClass: string;
+  title: string;
+  description?: string;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <Icon className={cn('size-4 shrink-0', iconClass)} />
+          <h2 className="text-sm font-medium text-foreground">{title}</h2>
+        </div>
+        {description ? (
+          <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
+        ) : null}
+      </div>
+    </div>
   );
 }
 
@@ -102,26 +121,27 @@ function DockDisplayCard() {
   const setDockAlwaysVisible = useAppStore((s) => s.setDockAlwaysVisible);
 
   return (
-    <SettingsSectionCard
-      id="dock-display"
-      icon={PanelBottom}
-      tone="green"
-      title={t('settings.dockDisplayTitle')}
-      description={t('settings.dockDisplayDesc')}
-    >
-      <SettingsFieldRow
-        title={t('settings.dockAlwaysVisible')}
-        description={t('settings.dockAlwaysVisibleDesc')}
-        control={
-          <Switch
-            checked={dockAlwaysVisible}
-            onChange={(e) => setDockAlwaysVisible(e.target.checked)}
-            aria-label={t('settings.dockAlwaysVisible')}
-            data-testid="dock-always-visible"
-          />
-        }
+    <section id="dock-display" aria-label={t('settings.dockDisplayTitle')} className="rounded-xl border border-border bg-card">
+      <CardHead
+        icon={PanelBottom}
+        iconClass="text-accent-green"
+        title={t('settings.dockDisplayTitle')}
+        description={t('settings.dockDisplayDesc')}
       />
-    </SettingsSectionCard>
+      {/* 行卡：label 左 / control 右（screens settings 行形态） */}
+      <div className="flex min-h-15 items-center justify-between gap-6 px-5 py-2.5">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-foreground">{t('settings.dockAlwaysVisible')}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.dockAlwaysVisibleDesc')}</p>
+        </div>
+        <Switch
+          checked={dockAlwaysVisible}
+          onChange={(e) => setDockAlwaysVisible(e.target.checked)}
+          aria-label={t('settings.dockAlwaysVisible')}
+          data-testid="dock-always-visible"
+        />
+      </div>
+    </section>
   );
 }
 
@@ -130,14 +150,15 @@ function DockPreviewCard() {
   const { t } = useTranslation();
 
   return (
-    <SettingsSectionCard
-      id="dock-preview"
-      icon={Eye}
-      tone="purple"
-      title={t('settings.dockPreviewTitle')}
-      description={t('settings.dockPreviewDesc')}
-    >
-      <p className="mb-3 text-xs text-content-text-muted">{t('settings.dockPreviewAlwaysOn')}</p>
+    <section id="dock-preview" aria-label={t('settings.dockPreviewTitle')} className="rounded-xl border border-border bg-card">
+      <CardHead
+        icon={Eye}
+        iconClass="text-accent-purple"
+        title={t('settings.dockPreviewTitle')}
+        description={t('settings.dockPreviewDesc')}
+      />
+      <div className="px-5 py-4">
+        <p className="mb-3 text-xs text-content-text-muted">{t('settings.dockPreviewAlwaysOn')}</p>
         {/*
           内嵌真实 Dock（preview 态仅换定位）：上方留出 pt-14 容纳悬浮指标徽章
           （它以 absolute bottom-full 锚定在 Dock 容器顶部之外）。
@@ -146,7 +167,8 @@ function DockPreviewCard() {
         <div className="rounded-xl border border-dashed border-border bg-muted/30 px-4 pb-6 pt-14">
           <BottomDock preview />
         </div>
-    </SettingsSectionCard>
+      </div>
+    </section>
   );
 }
 
@@ -159,14 +181,15 @@ function DockActionsCard() {
   const resetDockSettings = useAppStore((s) => s.resetDockSettings);
 
   return (
-    <SettingsSectionCard
-      id="dock-actions"
-      icon={LayoutList}
-      tone="blue"
-      title={t('settings.dockActionsTitle')}
-      description={t('settings.dockActionsDesc')}
-    >
-      <ul className="divide-y divide-border rounded-lg border border-border">
+    <section id="dock-actions" aria-label={t('settings.dockActionsTitle')} className="rounded-xl border border-border bg-card">
+      <CardHead
+        icon={LayoutList}
+        iconClass="text-accent-blue"
+        title={t('settings.dockActionsTitle')}
+        description={t('settings.dockActionsDesc')}
+      />
+      <div className="px-5 py-4">
+        <ul className="divide-y divide-border rounded-lg border border-border">
           {DOCK_ITEM_IDS.map((id) => {
             const Icon = DOCK_ITEM_ICONS[id];
             const visible = dockItems.includes(id);
@@ -236,6 +259,7 @@ function DockActionsCard() {
             {t('settings.dockReset')}
           </Button>
         </div>
-    </SettingsSectionCard>
+      </div>
+    </section>
   );
 }
