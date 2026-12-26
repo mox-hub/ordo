@@ -52,7 +52,7 @@ import {
   ExecTree,
   type ExecTreeNode,
   type ExecTreeStatus,
-} from '@/components/semantic/exec-tree';
+} from '@/shared/components/exec-tree';
 
 type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 

@@ -188,13 +188,12 @@ describe("check-layers：G 类依赖矩阵（R1/R2/R3/R6，违例即 error）", 
     });
   });
 
-  it("组件层目录缺失记入 missingDirs（CLI 壳据此 exit 1）", () => {
+  it("ui 层目录缺失记入 missingDirs（CLI 壳据此 exit 1）；raw/semantic 退役层缺席不记（批 14）", () => {
     const { root, write } = makeFixture();
-    write("src/components/ui/a.tsx", "export {};\n");
     write("src/components/raw/b.tsx", "export {};\n");
-    // semantic/ 故意不创建
+    // ui/ 故意不创建（活层缺席仍硬门禁）
     const res = runChecks(root);
-    expect(res.missingDirs).toEqual(["src/components/semantic"]);
+    expect(res.missingDirs).toEqual(["src/components/ui"]);
   });
 });
 

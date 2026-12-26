@@ -1,7 +1,8 @@
+import { Badge } from '@/components/aui/badge';
 import { Clock, Bot } from 'lucide-react';
 import { useExecutionRunDetail } from '@/modules/executions/api/execution-api';
 import { MemberAvatar } from '@/modules/team-member/components/member-avatar';
-import { StatusPill } from '@/components/semantic/status-pill';
+
 import {
   PreviewBodyError,
   PreviewBodySkeleton,
@@ -48,7 +49,7 @@ export function ExecutionPreviewBody({ id }: { id: string }) {
               高风险拦截
             </span>
           ) : (
-            <StatusPill tone={getStatusTone(run.status)}>{run.status}</StatusPill>
+            <Badge tone={getStatusTone(run.status)}>{run.status}</Badge>
           )}
         </div>
         <div className="flex items-center justify-between text-3xs font-mono text-accent-purple">

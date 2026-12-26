@@ -4,20 +4,15 @@ import { Plus, Tags } from 'lucide-react';
 import { ArchiveIcon, ArchiveRestoreIcon, Delete02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { PRESET_SWATCHES } from '@/components/aui/o-color-presets';
-import { PageShell } from '@/components/semantic/page-shell';
-import { nodeToText } from '@/components/semantic/page-header';
-import { SettingsHeader } from '@/components/semantic/settings-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { AsyncState } from '@/components/semantic/async-state';
-import { DefinitionRow } from '@/components/semantic/definition-row';
+import { EmptyState } from '@/shared/components/empty-state';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
 import { TextArea } from '@/components/aui/text-area';
 import { Select } from '@/components/aui/select';
 import { Skeleton } from '@/components/aui/skeleton';
+import { Alert, AlertDescription } from '@/components/aui/o-alert';
 
-import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { SegmentedControl } from '@/components/aui/segmented-control';
 import {
   Dialog,
@@ -174,33 +169,42 @@ export function TagManager() {
   };
 
   return (
-    <PageShell
-      variant="standard"
-      contentClassName="gap-4"
-      aiPage="settings.labels"
-      className="bg-background text-foreground"
+    <div
+      className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8 bg-background text-foreground"
+      data-ai-page="settings.labels"
+      data-ai-component="settings.labels.shell"
+      data-ai-role="page"
     >
-      {/* 设置页头（语义组件批 2026-10-01）：大标题双态吸顶，替代 PageShell 内嵌 PageHeader */}
-      <SettingsHeader
-        icon={Tags}
-        tone="blue"
-        title={t('settings.labels')}
-        description={t('settings.labelsDesc')}
-        metrics={
+      {/* 页头（screens 安静形态，批 12 版式自绘，替代 SettingsHeader 吸顶头） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <Tags className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.labels')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.labelsDesc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
           <span className="text-xs text-content-text-muted tabular-nums">
             {t('settings.itemCount', { count: filteredTags.length })}
           </span>
-        }
-        actions={
-          <>
-            <FavoriteToggle label={nodeToText(t('settings.labels')).trim()} />
-            {/* 标签创建是管理员能力（服务端 RolesGuard），普通用户隐藏入口避免必 403 */}
-            {isAdmin ? (
-              <HeaderActionButton icon={Plus} label={t('settings.addLabel')} onClick={openCreate} />
-            ) : null}
-          </>
-        }
-      />
+          <FavoriteToggle label={String(t('settings.labels')).trim()} />
+          {/* 标签创建是管理员能力（服务端 RolesGuard），普通用户隐藏入口避免必 403 */}
+          {isAdmin ? (
+            <Button
+              size="sm"
+              icon={<Plus className="size-3.5" />}
+              onClick={openCreate}
+            >
+              {t('settings.addLabel')}
+            </Button>
+          ) : null}
+        </div>
+      </header>
       <div className="flex justify-center">
         <SegmentedControl<TagFilter>
           variant="tray"
@@ -213,26 +217,33 @@ export function TagManager() {
         />
       </div>
 
-      <AsyncState
-        isLoading={isLoading}
-        error={error ? t('settings.loadFailed') : null}
-        onRetry={() => void refetch()}
-        isEmpty={filteredTags.length === 0}
-        emptyTitle={t('settings.noTags')}
-        emptyAction={
-          isAdmin ? (
-            <Button size="sm" className="gap-1" onClick={openCreate}>
-              <Plus className="size-4" />
-              {t('settings.addLabel')}
+      {isLoading ? (
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <SkeletonTable rows={6} columns={3} />
+        </div>
+      ) : error ? (
+        <Alert variant="destructive">
+          <AlertDescription className="flex items-center justify-between gap-3">
+            <span>{t('settings.loadFailed')}</span>
+            <Button size="sm" variant="secondary" onClick={() => void refetch()}>
+              {t('common.retry', '重试')}
             </Button>
-          ) : undefined
-        }
-        loadingFallback={
-          <DataTableShell>
-            <SkeletonTable rows={6} columns={3} />
-          </DataTableShell>
-        }
-      >
+          </AlertDescription>
+        </Alert>
+      ) : filteredTags.length === 0 ? (
+        <EmptyState
+          title={t('settings.noTags')}
+          description={t('settings.labelsDesc')}
+          action={
+            isAdmin ? (
+              <Button size="sm" className="gap-1" onClick={openCreate}>
+                <Plus className="size-4" />
+                {t('settings.addLabel')}
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : (
         <section className="overflow-hidden rounded-lg border border-border bg-card">
           {/* 列头（与行同款列宽类保证对齐） */}
           <div className="flex items-center gap-2.5 border-b border-border/60 px-1.5 py-2 text-3xs font-medium text-content-text-muted">
@@ -256,61 +267,65 @@ export function TagManager() {
             render={<div className="divide-y divide-border/60" />}
           >
             {filteredTags.map((tag) => (
-              <DefinitionRow
+              <div
                 key={tag.id}
-                id={tag.id}
-                singleLine
-                onClick={() => openEdit(tag)}
-                leading={
+                data-slot="definition-row"
+                className="group flex w-full flex-nowrap items-center gap-2.5 bg-card px-1.5 py-2"
+              >
+                <button
+                  type="button"
+                  onClick={() => openEdit(tag)}
+                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-0.5 text-start"
+                >
                   <span
                     className="size-3 shrink-0 rounded-full"
                     style={{ backgroundColor: tag.color || TAG_DEFAULT_COLOR }}
                   />
-                }
-                title={tag.name}
-                description={tag.description || undefined}
-                trailing={
-                  <>
-                    <span className={cn('shrink-0 text-xs text-content-text-muted', USAGE_COL)}>
-                      {t('settings.labelUsageCount', { count: tag.usageCount ?? 0 })}
-                    </span>
-                    <span className={cn('shrink-0 text-xs text-content-text-muted', UPDATED_COL)}>
-                      {formatDate(tag.updatedAt)}
-                    </span>
-                    {isAdmin ? (
-                      <div className="mr-1 flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          icon={tag.isArchived ? <HugeiconsIcon icon={ArchiveRestoreIcon} size={14} /> : <HugeiconsIcon icon={ArchiveIcon} size={14} />}
-                          aria-label={tag.isArchived ? t('settings.restore') : t('common.archive')}
-                          title={tag.isArchived ? t('settings.restore') : t('common.archive')}
-                          disabled={updateTag.isPending}
-                          onClick={() => void handleArchive(tag)}
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          icon={<HugeiconsIcon icon={Delete02Icon} size={14} />}
-                          aria-label={t('common.delete')}
-                          title={t('common.delete')}
-                          disabled={deleteTag.isPending}
-                          className="text-destructive hover:text-destructive"
-                          onClick={() => void handleDelete(tag)}
-                        />
-                      </div>
-                    ) : (
-                      <span className="w-14 shrink-0" />
-                    )}
-                  </>
-                }
-              />
+                  <span className={cn('shrink-0 truncate text-sm font-medium text-foreground', NAME_COL)}>
+                    {tag.name}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm text-content-text-secondary">
+                    {tag.description || undefined}
+                  </span>
+                </button>
+                <span className={cn('shrink-0 text-xs text-content-text-muted', USAGE_COL)}>
+                  {t('settings.labelUsageCount', { count: tag.usageCount ?? 0 })}
+                </span>
+                <span className={cn('shrink-0 text-xs text-content-text-muted', UPDATED_COL)}>
+                  {formatDate(tag.updatedAt)}
+                </span>
+                {isAdmin ? (
+                  <div className="mr-1 flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      icon={tag.isArchived ? <HugeiconsIcon icon={ArchiveRestoreIcon} size={14} /> : <HugeiconsIcon icon={ArchiveIcon} size={14} />}
+                      aria-label={tag.isArchived ? t('settings.restore') : t('common.archive')}
+                      title={tag.isArchived ? t('settings.restore') : t('common.archive')}
+                      disabled={updateTag.isPending}
+                      onClick={() => void handleArchive(tag)}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      icon={<HugeiconsIcon icon={Delete02Icon} size={14} />}
+                      aria-label={t('common.delete')}
+                      title={t('common.delete')}
+                      disabled={deleteTag.isPending}
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => void handleDelete(tag)}
+                    />
+                  </div>
+                ) : (
+                  <span className="w-14 shrink-0" />
+                )}
+              </div>
             ))}
           </Sortable>
         </section>
-      </AsyncState>
+      )}
 
       <TagDialog
         key={`${editing?.id ?? 'new'}-${String(dialogOpen)}`}
@@ -324,7 +339,7 @@ export function TagManager() {
         onSubmit={handleSubmit}
         saving={createTag.isPending || updateTag.isPending}
       />
-    </PageShell>
+    </div>
   );
 }
 

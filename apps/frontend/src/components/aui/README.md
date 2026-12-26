@@ -106,6 +106,17 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 - **SPA 改进**：SubPageToolbar 面包屑 `<a href>` → react-router `<Link>`（整页刷新→客户端导航）。
 - **mixed-in 依赖注记**：acceptance-detail/bug-detail/task-detail 三文件同时含批 6 的 right-sidebar import 行变更与本批重写（提交切分按依赖序，见 git log）。
 
+## 批 14 主线程裁定与登记（清偿退役）
+
+- **删除 135 件**：semantic/ 整目录 62（含冻结 shim 与 SEMANTIC_UNMIGRATED 实体迁出）、raw/ 3、ui/ 66（63 零消费转发壳 + avatar-picker-field 迁 o- 件 + 旧 sheet.ts）；`components/semantic` 与 `components/raw` 目录不复存在。
+- **vendored 幸存件（ui/ 仅存 3 个 .tsx，registry 153 条目重生）**：sortable（dnd 内核组合，重写超比例）、chart（recharts 内核 carve-out，包内 useFormatters 两处内联 Intl.NumberFormat）、sheet（run-details 侧抽屉；关闭钮换 aui IconButton、文案主仓 t()，修包内两处失效 token：bg-scrim-overlay→rgba、text-heading-4→text-lg）。
+- **实体迁出账**：status-definition-list/dialog、artifact-source-badge、exec-tree（B1 798 行）、approval-card（新建 shared 复刻：props/DOM/键盘/1s 收场仪式契约）、ai-execution-badge（.tsx vendored）→ 全落 shared/components；error-boundary + page-error-fallback → 新建 `shared/layout/error-boundary.tsx`（aui OAlert）；ui/tone 词表 → `shared/status/tone.ts`。
+- **消费 sweep**：status-pill×8→Badge、page-shell/settings-header/page-header（manager 子页+notification-center）→批 12 版式页头、async-state→三态组合、sub-page-toolbar（ProjectContextBar）→自绘三段栏；settings 测试 6 处 `vi.mock('semantic/page-shell')` 删除；存量任意值 10 处叶子级清理。
+- **check-ui-forwarding 整体退役**（semantic/ 已清）：package.json lint 链摘除 lint:forwarding，脚本存档头部标注退役；check-layers 将 raw/semantic 移出硬门禁目录（RETIRED_LAYERS 防回潮）。
+- **mox-hub 出依赖**：业务 import 归零（ai-execution-badge vendored、ai-agent-badge/ai-context-summary 零消费删、ui-i18n-provider 死代码摘除）；o-path-input 收编 patterns 实现后摘除 `@mox-hub/ui`/`@mox-hub/patterns` 依赖与 catalog 条目（主线程执行）。
+- **lucide×213 文件登记为批 14 余留**（独立图标大扫除，零功能风险，另行专项批）。
+- **i18n 补键**：nav.backHome / shell.hideSidebar / shell.showSidebar / common.errorFallback（zh/en 双语，此前均有 fallback 无资源）。
+
 ## 批 12/13 主线程裁定与登记
 
 - **批 12 settings/admin/project-settings**：settings-* 屏高贴合改（settings-general 行卡版式 label 左/control 右 min-h-15 发丝分隔）；settings-header/section-scrubber/settings-section-card/settings-field-row 四件 2026-10 设置语义批产物全部退役（screens 无此件，栏目导航归左侧栏）；ST01-11 e2e 契约逐字保持（只读卡+编辑弹窗=屏天然形态）；admin→crm 母版（OIssueViews+useIssueViews 持久化键不变）；ui/sortable（issue-types 拖拽）与 ui/avatar-picker-field（双表面协议）留批 14 清偿。

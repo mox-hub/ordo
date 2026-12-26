@@ -1,8 +1,9 @@
+import { Badge } from '@/components/aui/badge';
 import { ShieldCheck, Clock } from 'lucide-react';
 import { useAcceptanceDetail } from '@/modules/acceptance/hooks/use-acceptance';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/utils';
-import { StatusPill } from '@/components/semantic/status-pill';
+
 import {
   PreviewBodyError,
   PreviewBodySkeleton,
@@ -34,9 +35,9 @@ export function AcceptancePreviewBody({ id }: { id: string }) {
           </span>
           <div className="flex items-center gap-1.5">
             <span className="font-mono text-3xs font-semibold text-accent-green">{pct}%</span>
-            <StatusPill tone={getStatusTone(acceptance.status)}>
+            <Badge tone={getStatusTone(acceptance.status)}>
               {acceptance.status}
-            </StatusPill>
+            </Badge>
           </div>
         </div>
         {total > 0 && (

@@ -1,3 +1,4 @@
+import { Badge } from '@/components/aui/badge';
 /**
  * 成员详情预览卡片 body（富信息模板示范，B-2）
  *
@@ -17,7 +18,7 @@ import {
 import { TONE_DOT_CLASS, type StatusTone } from '@/shared/status/status-visuals';
 import { cn } from '@/lib/utils';
 import { MemberAvatar } from '@/modules/team-member/components/member-avatar';
-import { StatusPill } from '@/components/semantic/status-pill';
+
 import {
   PreviewBodyError,
   PreviewBodySkeleton,
@@ -87,10 +88,10 @@ export function MemberPreviewBody({ id }: { id: string }) {
             {member.title ? ` · ${member.title}` : ''}
           </p>
           <div className="mt-1 flex items-center gap-1.5">
-            <StatusPill tone={getStatusTone(member.status)}>
+            <Badge tone={getStatusTone(member.status)}>
               {member.isOnline ? 'Online' : member.status}
-            </StatusPill>
-            {isAi && <StatusPill tone="info">AI Agent</StatusPill>}
+            </Badge>
+            {isAi && <Badge tone="info">AI Agent</Badge>}
           </div>
         </div>
       </div>

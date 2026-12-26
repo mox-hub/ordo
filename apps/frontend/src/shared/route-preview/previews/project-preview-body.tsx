@@ -1,7 +1,8 @@
+import { Badge } from '@/components/aui/badge';
 import { Progress } from '@/components/aui/o-progress';
 import { useProjectDetail } from '@/modules/project/hooks/use-project-detail';
 import { useTranslation } from '@/hooks/useTranslation';
-import { StatusPill } from '@/components/semantic/status-pill';
+
 import {
   PreviewBodyError,
   PreviewBodySkeleton,
@@ -37,9 +38,9 @@ export function ProjectPreviewBody({ id }: { id: string }) {
       <div className="space-y-1.5 pb-1 border-b border-border/50">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <StatusPill tone={getStatusTone(project.healthStatus ?? project.status)}>
+            <Badge tone={getStatusTone(project.healthStatus ?? project.status)}>
               {statusLabel}
-            </StatusPill>
+            </Badge>
             {typeof project.healthScore === 'number' && (
               <span className="text-2xs font-medium text-foreground">
                 健康度 {project.healthScore} 分

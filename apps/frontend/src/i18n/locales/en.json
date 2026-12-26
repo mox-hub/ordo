@@ -31,6 +31,7 @@
     "noData": "No data",
     "success": "Success",
     "error": "Error",
+    "errorFallback": "Something went wrong",
     "warning": "Warning",
     "info": "Info",
     "close": "Close",
@@ -276,6 +277,7 @@
     "deleteBlocked": "Linked to an account, cannot delete"
   },
   "nav": {
+    "backHome": "Back to home",
     "dashboard": "Dashboard",
     "projects": "Projects",
     "tasks": "Tasks",
@@ -4315,6 +4317,8 @@
   },
   "shell": {
     "mainNav": "Main",
+    "hideSidebar": "Hide sidebar",
+    "showSidebar": "Show sidebar",
     "connectionLost": "Realtime connection lost, reconnecting… page data may be stale",
     "main": "Main",
     "workbench": "Workbench",

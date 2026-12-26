@@ -2,17 +2,16 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
-import { countBy } from '@/components/semantic/filter-chips';
 import { Button } from '@/components/aui/button';
-import { AsyncState } from '@/components/semantic/async-state';
-import { StatusDefinitionList, type StatusDefinitionLike } from '@/components/semantic/status-definition-list';
+import { Alert, AlertDescription } from '@/components/aui/o-alert';
+import { StatusDefinitionList, type StatusDefinitionLike } from '@/shared/components/status-definition-list';
 import {
   StatusDefinitionDialog,
   type StatusDefinitionDraft,
-} from '@/components/semantic/status-definition-dialog';
+} from '@/shared/components/status-definition-dialog';
+import { EmptyState } from '@/shared/components/empty-state';
 import { Skeleton } from '@/components/aui/skeleton';
 
-import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { toast } from '@/components/aui/toaster';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
@@ -25,6 +24,17 @@ import {
 import { useStatusVisualMap } from '../hooks/use-status-visual-map';
 import { useAllTasks } from '@/modules/issue/hooks/use-project-tasks';
 import { useProjectList } from '@/modules/project/hooks/use-project-list';
+
+/** key 计数（批 14 内联，原 semantic/filter-chips → @mox-hub/ui-next countBy 同口径） */
+function countBy<T>(items: T[], keyOf: (item: T) => string | null | undefined): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    const key = keyOf(item);
+    if (!key) continue;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+}
 /** 旧复合骨架（@mox-hub/ui SkeletonTable）等价物：表头 + rows×columns 灰条（aui Skeleton 组合） */
 function SkeletonTable({ rows, columns }: { rows: number; columns: number }) {
   return (
@@ -172,26 +182,32 @@ export function StatusFamilyPanel({
 
   return (
     <>
-      <AsyncState
-        isLoading={isLoading}
-        error={error ? t('settings.statusLoadFailed') : null}
-        onRetry={() => void refetch()}
-        isEmpty={statuses.length === 0}
-        emptyTitle={emptyTitle ?? t('settings.noStatuses')}
-        emptyAction={
-          isAdmin ? (
-            <Button size="sm" className="gap-1" onClick={() => openCreate('backlog')}>
-              <Plus className="size-4" />
-              {t('settings.addStatus', '新建状态')}
+      {isLoading ? (
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <SkeletonTable rows={6} columns={3} />
+        </div>
+      ) : error ? (
+        <Alert variant="destructive">
+          <AlertDescription className="flex items-center justify-between gap-3">
+            <span>{t('settings.statusLoadFailed')}</span>
+            <Button size="sm" variant="secondary" onClick={() => void refetch()}>
+              {t('common.retry', '重试')}
             </Button>
-          ) : undefined
-        }
-        loadingFallback={
-          <DataTableShell>
-            <SkeletonTable rows={6} columns={3} />
-          </DataTableShell>
-        }
-      >
+          </AlertDescription>
+        </Alert>
+      ) : statuses.length === 0 ? (
+        <EmptyState
+          title={emptyTitle ?? t('settings.noStatuses')}
+          action={
+            isAdmin ? (
+              <Button size="sm" className="gap-1" onClick={() => openCreate('backlog')}>
+                <Plus className="size-4" />
+                {t('settings.addStatus', '新建状态')}
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : (
         <StatusDefinitionList
           definitions={statuses}
           visualMap={visualMap}
@@ -205,7 +221,7 @@ export function StatusFamilyPanel({
               : undefined
           }
         />
-      </AsyncState>
+      )}
 
       <StatusDefinitionDialog
         key={`${editing?.id ?? 'new'}-${String(dialogOpen)}`}

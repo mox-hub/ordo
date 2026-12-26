@@ -3,17 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { CircleUser, Plus } from 'lucide-react';
 import { PencilEdit02Icon, Delete02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { PageShell } from '@/components/semantic/page-shell';
-import { nodeToText } from '@/components/semantic/page-header';
-import { SettingsHeader } from '@/components/semantic/settings-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { AsyncState } from '@/components/semantic/async-state';
-import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { Skeleton } from '@/components/aui/skeleton';
+import { Alert, AlertDescription } from '@/components/aui/o-alert';
 
 import { EmptyState } from '@/shared/components/empty-state';
-import { DefinitionRow } from '@/components/semantic/definition-row';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
@@ -146,25 +140,32 @@ export function RoleManager() {
   };
 
   return (
-    <PageShell
-      variant="standard"
-      contentClassName="gap-4"
-      aiPage="settings.roles"
-      className="bg-background text-foreground"
+    <div
+      className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8 bg-background text-foreground"
+      data-ai-page="settings.roles"
+      data-ai-component="settings.roles.shell"
+      data-ai-role="page"
     >
-      {/* 设置页头（语义组件批 2026-10-01）：大标题双态吸顶，替代 PageShell 内嵌 PageHeader */}
-      <SettingsHeader
-        icon={CircleUser}
-        tone="purple"
-        title={t('settings.roles')}
-        description={t('settings.rolesDesc')}
-        metrics={
+      {/* 页头（screens 安静形态，批 12 版式自绘，替代 SettingsHeader 吸顶头） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-purple/10 text-accent-purple">
+            <CircleUser className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.roles')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.rolesDesc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
           <span className="text-xs text-content-text-muted tabular-nums">
             {t('settings.itemCount', { count: displayRoles.length })}
           </span>
-        }
-        actions={<FavoriteToggle label={nodeToText(t('settings.roles')).trim()} />}
-      />
+          <FavoriteToggle label={String(t('settings.roles')).trim()} />
+        </div>
+      </header>
       <div className="flex justify-center">
         <SegmentedControl<RoleScopeFilter>
           variant="tray"
@@ -178,16 +179,21 @@ export function RoleManager() {
         />
       </div>
 
-      <AsyncState
-        isLoading={isLoading}
-        error={error ? t('settings.roleLoadFailed') : null}
-        onRetry={() => void refetch()}
-        loadingFallback={
-          <DataTableShell>
-            <SkeletonTable rows={6} columns={3} />
-          </DataTableShell>
-        }
-      >
+      {isLoading ? (
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <SkeletonTable rows={6} columns={3} />
+        </div>
+      ) : error ? (
+        <Alert variant="destructive">
+          <AlertDescription className="flex items-center justify-between gap-3">
+            <span>{t('settings.roleLoadFailed')}</span>
+            <Button size="sm" variant="secondary" onClick={() => void refetch()}>
+              {t('common.retry', '重试')}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <>
         {roles.length === 0 ? (
           <div className="flex flex-col gap-4">
             <EmptyState title={t('settings.noRoles')} description={t('settings.rolesDesc')} />
@@ -223,65 +229,69 @@ export function RoleManager() {
             </div>
             <div className="divide-y divide-border/60">
               {displayRoles.map((role) => (
-                <DefinitionRow
+                <div
                   key={role.id}
-                  id={role.id}
-                  sortable={false}
-                  singleLine
-                  onClick={() => openEdit(role)}
-                  leading={
+                  data-slot="definition-row"
+                  className="group flex w-full flex-nowrap items-center gap-2.5 bg-card px-1.5 py-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => openEdit(role)}
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-0.5 text-start"
+                  >
                     <StatusIconFrame
                       icon={CircleUser}
                       tone={role.projectId ? 'info' : 'success'}
                       size="md"
                       className="rounded-lg"
                     />
-                  }
-                  title={role.name}
-                  description={role.description || role.key}
-                  trailing={
-                    <>
-                      <span className="w-24 shrink-0 text-xs text-content-text-muted">
-                        {role.projectId ? (
-                          <Badge tone="neutral">{t('settings.projectOnlyRole')}</Badge>
-                        ) : (
-                          <Badge tone="neutral">{t('settings.globalRole')}</Badge>
-                        )}
-                      </span>
-                      {isAdmin ? (
-                        <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            icon={<HugeiconsIcon icon={PencilEdit02Icon} size={14} />}
-                            aria-label={t('common.edit')}
-                            title={t('common.edit')}
-                            onClick={() => openEdit(role)}
-                          />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            icon={<HugeiconsIcon icon={Delete02Icon} size={14} />}
-                            aria-label={t('common.delete')}
-                            title={t('common.delete')}
-                            disabled={deleteRole.isPending}
-                            className="text-destructive hover:text-destructive"
-                            onClick={() => void handleDelete(role)}
-                          />
-                        </div>
-                      ) : (
-                        <span className="w-14 shrink-0" />
-                      )}
-                    </>
-                  }
-                />
+                    <span className="w-40 shrink-0 truncate text-sm font-medium text-foreground">
+                      {role.name}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm text-content-text-secondary">
+                      {role.description || role.key}
+                    </span>
+                  </button>
+                  <span className="w-24 shrink-0 text-xs text-content-text-muted">
+                    {role.projectId ? (
+                      <Badge tone="neutral">{t('settings.projectOnlyRole')}</Badge>
+                    ) : (
+                      <Badge tone="neutral">{t('settings.globalRole')}</Badge>
+                    )}
+                  </span>
+                  {isAdmin ? (
+                    <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        icon={<HugeiconsIcon icon={PencilEdit02Icon} size={14} />}
+                        aria-label={t('common.edit')}
+                        title={t('common.edit')}
+                        onClick={() => openEdit(role)}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        icon={<HugeiconsIcon icon={Delete02Icon} size={14} />}
+                        aria-label={t('common.delete')}
+                        title={t('common.delete')}
+                        disabled={deleteRole.isPending}
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => void handleDelete(role)}
+                      />
+                    </div>
+                  ) : (
+                    <span className="w-14 shrink-0" />
+                  )}
+                </div>
               ))}
             </div>
           </section>
         )}
-      </AsyncState>
+        </>
+      )}
 
       <RoleDialog
         key={`${editing?.id ?? 'new'}-${String(dialogOpen)}`}
@@ -295,7 +305,7 @@ export function RoleManager() {
         onSubmit={handleSubmit}
         saving={createRole.isPending || updateRole.isPending}
       />
-    </PageShell>
+    </div>
   );
 }
 

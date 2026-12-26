@@ -1,5 +1,6 @@
+import { Badge } from '@/components/aui/badge';
 import { ShieldCheck, Package } from 'lucide-react';
-import { StatusPill } from '@/components/semantic/status-pill';
+
 import {
   PreviewFooterMeta,
   PreviewRow,
@@ -15,7 +16,7 @@ export function ReleasePreviewBody({ id }: { id: string }) {
       <div className="space-y-1.5 pb-1 border-b border-border/50">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <StatusPill tone="success">Published</StatusPill>
+            <Badge tone="success">Published</Badge>
             <span className="text-2xs font-mono font-medium text-foreground">tag: {versionTag}</span>
           </div>
           <span className="text-3xs font-mono text-muted-foreground">GA 稳定版</span>

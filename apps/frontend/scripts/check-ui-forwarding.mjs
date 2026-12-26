@@ -1,6 +1,13 @@
 #!/usr/bin/env node
 /**
- * 防漂移门禁（M4，2026-11-08；W4 扩展 2026-11-12）：迁移涉及的目录只允许三类文件——
+ * ⚠️ 已退役（批 14，2026-12-26）：semantic/ 已整目录清偿（72 件此前迁 @mox-hub/patterns、
+ * 4 件未迁移实体迁 shared/components、转发 shim 全删），ui/ shim 同批出清——本门禁的
+ * 扫描面不复存在，已从 `pnpm lint` 链摘除（package.json `lint:forwarding` 行删除）。
+ * ui/ 现存 3 个 vendored 保留件（sortable / chart / sheet，aui 无等价件）本地实现，
+ * 不再适用「只许 shim」口径。脚本保留在案作为迁移史档案；直接执行恒直通退出 0。
+ *
+ * —— 以下为退役前口径（M4，2026-11-08；W4 扩展 2026-11-12），仅存档 ——
+ * 防漂移门禁：迁移涉及的目录只允许三类文件——
  *   ① 纯 re-export 转发 shim（.ts，内容仅限头部注释 + 一行
  *      `export * from '@mox-hub/ui/components/…'` 或 `@mox-hub/patterns/components/…'`）
  *   ② 登记在 KEEP 实体白名单里的未迁移件（avatar-picker-field / mock-badge）
@@ -12,6 +19,9 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+console.log('○ check-ui-forwarding 已退役（批 14）：semantic/ 已清、ui/ shim 出清，门禁摘除——本脚本仅存档，恒直通。')
+process.exit(0)
 
 const PKG_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = join(PKG_ROOT, 'src', 'components')

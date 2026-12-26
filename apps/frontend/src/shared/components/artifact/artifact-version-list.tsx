@@ -6,8 +6,8 @@ import { artifactApi, type Artifact } from '@/modules/artifact/api/artifact-api'
 import { useArtifactVersions } from '@/modules/artifact/hooks/use-artifacts';
 import { formatBytes, formatDateTime } from '@/lib/format';
 import { Button } from '@/components/aui/button';
-import { DetailSection } from '@/components/semantic/detail-section';
-import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';
+import { ODetailSection } from '@/components/aui/o-detail-section';
+import { ArtifactSourceBadge } from '@/shared/components/artifact-source-badge';
 
 /**
  * 产物版本账列表（CAP-A-32）：三源统一时间线。
@@ -35,7 +35,7 @@ export function ArtifactVersionList({ artifact, onPreviewVersion }: ArtifactVers
   };
 
   return (
-    <DetailSection
+    <ODetailSection
       icon={<GitCommitHorizontal className="size-3.5" />}
       title={t('artifact.versions.title', '版本历史')}
       count={versions?.length}
@@ -105,6 +105,6 @@ export function ArtifactVersionList({ artifact, onPreviewVersion }: ArtifactVers
           </li>
         ))}
       </ul>
-    </DetailSection>
+    </ODetailSection>
   );
 }

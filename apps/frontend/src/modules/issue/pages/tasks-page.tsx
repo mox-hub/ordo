@@ -689,7 +689,7 @@ export function TasksPage() {
         <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[ISSUE_ENTITY.tone])}>
           <ISSUE_ENTITY.icon className="size-4" />
         </span>
-        <h1 className="flex items-baseline gap-2 truncate text-[13px] font-medium leading-normal text-foreground">
+        <h1 className="flex items-baseline gap-2 truncate text-sm font-medium leading-normal text-foreground">
           <span>{t('task.title')}</span>
           <span className="text-xs font-normal tabular-nums text-muted-foreground/70">
             {hasActiveFilters ? (

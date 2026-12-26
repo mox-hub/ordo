@@ -1000,7 +1000,7 @@ export function AcceptanceDetailPage() {
         </div>
 
         {/* 右栏（RightSidebar 替代：360px 发丝边框） */}
-        <aside className="w-[360px] shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
+        <aside className="w-90 shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
           <div className="flex flex-col gap-3 px-3 py-3">
             <div className="flex justify-end px-1">
               <Button

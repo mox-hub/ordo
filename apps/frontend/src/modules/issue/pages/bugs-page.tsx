@@ -349,7 +349,7 @@ export function BugsPage() {
         <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[BUG_ENTITY.tone])}>
           <BUG_ENTITY.icon className="size-4" />
         </span>
-        <h1 className="flex items-baseline gap-2 truncate text-[13px] font-medium leading-normal text-foreground">
+        <h1 className="flex items-baseline gap-2 truncate text-sm font-medium leading-normal text-foreground">
           <span>{t('task.bug.title') || 'All Bugs'}</span>
           <span className="hidden items-baseline gap-2 text-xs font-normal tabular-nums text-muted-foreground md:flex">
             <span className="tabular-nums">{filteredBugs.length}</span>

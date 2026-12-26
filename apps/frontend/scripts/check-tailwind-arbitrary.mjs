@@ -70,6 +70,8 @@ const ALLOWED_TOKENS = new Set([
   "max-w-[calc(100%-2rem)]",
   "rounded-[calc(var(--radius)+2px)]",
   "h-[calc(100%-1px)]",
+  // lupi-chart-dialog 弹窗画布：视口比例定高（图表容器随窗口缩放，非固定刻度可表达）
+  "h-[70vh]",
   "max-h-[calc(100dvh-200px)]",
   "w-[min(96vw,1000px)]",
   "w-[min(96vw,780px)]",

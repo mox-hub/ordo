@@ -9,11 +9,13 @@
  * - onClick/onKeyDown stopPropagation：不触发行点击（打开详情）与 DataList 键盘流
  * - 候选为空时原样渲染 children（无编辑能力的字段自动退化只读）
  * - 候选项 active 可显式指定（如 assignee 的 userId/memberId 双口径匹配）
+ *
+ * 批 14 affectui 化：ui/menu（@mox-hub/ui）退役 → aui DropdownMenu（trigger 渲染
+ * 函数 + items 数组；选择态走 checked 槽；align 收窄 start/end，全部消费方用缺省）。
  */
 
 import { type ReactNode } from 'react';
-import { Check } from 'lucide-react';
-import { Menu, MenuTrigger, MenuPopup, MenuItem } from '@/components/ui/menu';
+import { DropdownMenu } from '@/components/aui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
 export interface CellSelectOption {
@@ -37,7 +39,7 @@ export interface CellSelectProps {
   /** 弹层宽度类（默认 w-40） */
   menuClassName?: string;
   side?: 'bottom' | 'top';
-  align?: 'start' | 'center' | 'end';
+  align?: 'start' | 'end';
   className?: string;
 }
 
@@ -56,37 +58,42 @@ export function CellSelect({
     return <>{children}</>;
   }
   return (
-    <Menu>
-      <MenuTrigger
-        type="button"
-        title={title}
-        aria-label={title}
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.stopPropagation()}
-        className={cn(
-          'inline-flex cursor-pointer items-center rounded-sm outline-none transition-colors',
-          '-m-0.5 p-0.5 hover:bg-accent/40 data-[popup-open]:bg-accent/40',
-          className,
-        )}
-      >
-        {children}
-      </MenuTrigger>
-      <MenuPopup side={side} align={align} className={menuClassName}>
-        {/* 弹层内层限高滚动：候选超一屏时不撑爆视口（与右键菜单子菜单同口径） */}
-        <div className="max-h-80 w-full overflow-y-auto">
-          {options.map((option) => (
-            <MenuItem key={option.value} className="gap-2" onClick={() => onChange(option.value)}>
-              {option.icon ? (
-                <span className="flex size-4 shrink-0 items-center justify-center">{option.icon}</span>
-              ) : null}
-              <span className="flex-1 truncate">{option.label}</span>
-              {(option.active ?? option.value === value) ? (
-                <Check className="size-3.5 shrink-0 text-muted-foreground" />
-              ) : null}
-            </MenuItem>
-          ))}
-        </div>
-      </MenuPopup>
-    </Menu>
+    <DropdownMenu
+      side={side}
+      align={align}
+      menuClassName={menuClassName}
+      aria-label={title}
+      className={cn(
+        'inline-flex -m-0.5',
+        className,
+      )}
+      trigger={({ triggerProps, open }) => (
+        <button
+          {...triggerProps}
+          type="button"
+          title={title}
+          aria-label={title}
+          onClick={(e) => {
+            e.stopPropagation();
+            triggerProps.onClick(e);
+          }}
+          onKeyDown={(e) => e.stopPropagation()}
+          data-popup-open={open || undefined}
+          className={cn(
+            'inline-flex cursor-pointer items-center rounded-sm outline-none transition-colors',
+            'p-0.5 hover:bg-accent/40 data-[popup-open]:bg-accent/40',
+          )}
+        >
+          {children}
+        </button>
+      )}
+      items={options.map((option) => ({
+        // label 类型收窄：aui items 面为 string（图标走独立 icon 槽）；ReactNode 文本直传
+        label: option.label as string,
+        icon: option.icon,
+        checked: option.active ?? option.value === value,
+        onSelect: () => onChange(option.value),
+      }))}
+    />
   );
 }

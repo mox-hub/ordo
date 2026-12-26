@@ -23,10 +23,6 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: mockT }),
 }));
 
-// PageShell 内嵌 PageHeader（依赖 app-store 收藏状态），测试仅关注卡片内容
-vi.mock('@/components/semantic/page-shell', () => ({
-  PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
 
 vi.mock('@/modules/auth/hooks/use-auth', () => ({
   useAuth: () => ({ currentUser: { id: 'u1' } }),

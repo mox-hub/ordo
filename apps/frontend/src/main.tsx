@@ -9,10 +9,9 @@ import { ConfirmProvider } from "@/shared/confirm/confirm-provider"
 import { PromptProvider } from "@/shared/components/prompt-dialog"
 import { Toaster } from "@/components/aui/toaster"
 import { router } from "./app/router"
-import { UiI18nProvider } from "./app/ui-i18n-provider"
 import { renderStartupFailure } from "./app/startup-failure"
 import { restoreDesktopSession } from "@/shared/lib/desktop-session"
-import { MockBadge } from "@/components/ui/mock-badge"
+import { MockBadge } from "@/shared/components/mock-badge"
 import { isMockModeEnabled } from "@/mocks"
 import "./index.css"
 import "./i18n" // i18n initialization
@@ -29,21 +28,22 @@ const queryClient = new QueryClient({
 const root = createRoot(document.getElementById("root")!)
 
 function renderApp(): void {
+  // 批 14：UiI18nProvider（@mox-hub/ui I18nProvider 接线）摘除——mox-hub 组件已随
+  // affectui 清偿全部退役/内联/vendored，包内文案目录无渲染消费者（path-input 经
+  // aui/o-path-input 的残留接线见该文件头，依赖收口待主线程扩权后收尾）。
   root.render(
     <StrictMode>
-      <UiI18nProvider>
-        <QueryClientProvider client={queryClient}>
-          <ThemeProvider>
-            <ConfirmProvider>
-              <PromptProvider>
-                <RouterProvider router={router} />
-                <Toaster position="top-right" />
-                <MockBadge />
-              </PromptProvider>
-            </ConfirmProvider>
-          </ThemeProvider>
-        </QueryClientProvider>
-      </UiI18nProvider>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <ConfirmProvider>
+            <PromptProvider>
+              <RouterProvider router={router} />
+              <Toaster position="top-right" />
+              <MockBadge />
+            </PromptProvider>
+          </ConfirmProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
     </StrictMode>
   )
 }

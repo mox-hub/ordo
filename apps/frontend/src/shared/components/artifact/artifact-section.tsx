@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { PackageOpen, Plus } from 'lucide-react';
-import { DetailSection } from '@/components/semantic/detail-section';
+import { ODetailSection } from '@/components/aui/o-detail-section';
 import { FileTypeIcon } from '@/shared/components/file-type-icon';
-import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';
+import { ArtifactSourceBadge } from '@/shared/components/artifact-source-badge';
 import { Button } from '@/components/aui/button';
 import { useArtifacts } from '@/modules/artifact/hooks/use-artifacts';
 import type { Artifact } from '@/modules/artifact/api/artifact-api';
@@ -47,7 +47,7 @@ export function ArtifactSection({
 
   return (
     <>
-      <DetailSection
+      <ODetailSection
         icon={<PackageOpen className="size-3.5" />}
         title={title ?? t('artifact.section.title', '产物')}
         count={items.length}
@@ -95,7 +95,7 @@ export function ArtifactSection({
             </li>
           ))}
         </ul>
-      </DetailSection>
+      </ODetailSection>
 
       <ArtifactUploadDialog
         open={uploadOpen}

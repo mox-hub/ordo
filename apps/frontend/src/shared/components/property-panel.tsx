@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import { Spinner } from '@/components/aui/spinner';
 import { cn } from '@/lib/utils';
-import { SidebarPanel } from '@/components/semantic/sidebar-panel';
+import { ODetailSection } from '@/components/aui/o-detail-section';
 import {
   Popover,
 } from '@/components/aui/popover';
@@ -345,16 +345,23 @@ export function PropsCard({
   onToggleCollapse: () => void;
   children: React.ReactNode;
 }) {
+  // 批 14：SidebarPanel（@mox-hub/patterns）退役 → o-detail-section（aui 自建件，批 7）
+  // 承接同一收展契约（受控 collapsed/onToggle + icon + action 槽），视觉换详情页分区行形态。
   return (
-    <SidebarPanel
+    <ODetailSection
+      icon={
+        iconClassName && icon
+          ? <span className={cn('inline-flex', iconClassName)}>{icon}</span>
+          : icon
+      }
       title={title}
-      icon={icon}
-      iconClassName={iconClassName}
       collapsed={collapsed}
       onToggle={onToggleCollapse}
+      headerClassName="px-3 py-2"
+      contentClassName="px-3 pb-3"
     >
       {children}
-    </SidebarPanel>
+    </ODetailSection>
   );
 }
 

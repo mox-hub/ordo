@@ -1,6 +1,7 @@
+import { Badge } from '@/components/aui/badge';
 import { useTeamDetail } from '@/modules/team-member/hooks';
 import { useTranslation } from '@/hooks/useTranslation';
-import { StatusPill } from '@/components/semantic/status-pill';
+
 import {
   PreviewBodyError,
   PreviewBodySkeleton,
@@ -32,9 +33,9 @@ export function TeamPreviewBody({ id }: { id: string }) {
     <div className="space-y-3">
       {/* 顶部 Hero 带：团队状态 + 规模 */}
       <div className="flex items-center justify-between pb-1.5 border-b border-border/50">
-        <StatusPill tone={getStatusTone(team.status)}>
+        <Badge tone={getStatusTone(team.status)}>
           {humanize(team.status)}
-        </StatusPill>
+        </Badge>
         <span className="text-3xs font-mono text-muted-foreground">
           {memberCount} 位成员
         </span>

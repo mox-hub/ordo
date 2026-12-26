@@ -43,7 +43,7 @@ export type StatusIconComponent = ComponentType<{
   style?: CSSProperties;
   size?: number | string;
 }>;
-import { TONE_CLASS, type Tone } from '@/components/ui/tone';
+import { TONE_CLASS, type Tone } from './tone';
 import type { ComponentType, CSSProperties } from 'react';
 
 /**

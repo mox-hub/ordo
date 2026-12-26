@@ -7,7 +7,7 @@ import { Button } from '@/components/aui/button';
 import { TextField, TextField as Input } from '@/components/aui/text-field';
 import { FormField } from '@/components/aui/form-field';
 import { Select } from '@/components/aui/select';
-import { AvatarPickerField } from '@/components/ui/avatar-picker-field';
+import { AvatarPickerField } from '@/components/aui/o-avatar-picker-field';
 import { Dialog } from '@/components/aui/dialog';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { toast } from '@/components/aui/toaster';

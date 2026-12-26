@@ -21,6 +21,14 @@ tags: "changelog,release"
 
 ## Unreleased
 
+### affectui 重构批 14：清偿退役（2026-12-26）
+
+- **删除 135 件**：semantic/ 整目录 62、raw/ 3、ui/ 66——`components/ui` 仅剩 3 件 vendored 幸存（sortable/chart/sheet，registry 153 条目重生）；`components/semantic`、`components/raw` 不复存在（test_evidence：vitest 全量 130 文件 814 测试绿、tsc -b 零错、eslint 0 errors、九门禁绿）
+- **实体迁出**：status-definition 双件/artifact-source-badge/exec-tree（B1 798 行）/approval-card（收场仪式契约复刻）/ai-execution-badge → shared/components；error-boundary → shared/layout（aui OAlert）；ui/tone → shared/status
+- **mox-hub 出依赖**：业务 import 归零（ai-execution-badge vendored、零消费 shim 删、ui-i18n-provider 摘除）；o-path-input 收编 patterns 实现后摘除两依赖与 catalog 条目
+- **check-ui-forwarding 整体退役**：lint 链摘除、脚本存档标注；check-layers raw/semantic 移出硬门禁（RETIRED_LAYERS 防回潮）
+- **登记余留**：lucide×213 文件清零为独立专项（零功能风险）；i18n 补 nav.backHome/shell.hideSidebar/showSidebar/common.errorFallback 双语键
+
 ### affectui 重构批 13：认证/引导/冻结模块（2026-12-26）
 
 - **team-member 16 改+3 新**：members/teams settings-members 高贴合（安静头部母版+OIssueViews+条件条）；member/team-detail 详情母版（OSubPageToolbar+360px aside）；**aui tool-activity 首消费两处**（member-activity CLI 28 天聚合 / team-stats 成员活动）；use-team-views 移植（useToolbarViews 家族第四件）（test_evidence：tsc -b 零错、eslint 0 errors、15 文件 84 用例绿、四设计门禁绿）

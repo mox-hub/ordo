@@ -4,8 +4,7 @@ import { api } from '@/infrastructure/api-client';
 import { toast } from '@/components/aui/toaster';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/aui/badge';
-import { ApprovalCard } from '@/components/semantic/approval-card';
-import type { ConfidenceSignal } from '@/components/semantic/ai-verdict-pill';
+import { ApprovalCard, type ConfidenceSignal } from '@/shared/components/approval-card';
 import type { ExecutionRunDetail } from '../api/execution-api';
 
 type ApprovalEntry = NonNullable<ExecutionRunDetail['approvals']>[number];

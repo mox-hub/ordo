@@ -13,10 +13,11 @@ import { Skeleton } from '@/components/aui/skeleton';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/hooks/useTranslation';
 
-export type StatusTone = 'default' | 'success' | 'warning' | 'danger' | 'info';
+// 批 14：StatusPill（@mox-hub/patterns）退役，tone 词表对齐 aui BadgeTone（default → neutral）
+export type StatusTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
 export function getStatusTone(status?: string | null): StatusTone {
-  if (!status) return 'default';
+  if (!status) return 'neutral';
   const s = status.toLowerCase();
   if (['done', 'completed', 'passed', 'resolved', 'closed', 'success', 'published', 'active', 'on_track'].includes(s)) {
     return 'success';
@@ -30,7 +31,7 @@ export function getStatusTone(status?: string | null): StatusTone {
   if (['blocked', 'critical', 'failed', 'rejected', 'off_track', 'danger', 'urgent'].includes(s)) {
     return 'danger';
   }
-  return 'default';
+  return 'neutral';
 }
 
 const SEVERITY_CFG: Record<string, { bar: string; text: string; label: string }> = {

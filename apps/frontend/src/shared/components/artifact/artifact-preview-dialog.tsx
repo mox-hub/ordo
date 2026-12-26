@@ -5,7 +5,7 @@ import { Dialog } from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { Select } from '@/components/aui/select';
 import { FileTypeIcon } from '@/shared/components/file-type-icon';
-import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';
+import { ArtifactSourceBadge } from '@/shared/components/artifact-source-badge';
 import { FilePreviewer } from './file-previewer';
 import { artifactApi, type Artifact } from '@/modules/artifact/api/artifact-api';
 import { useArtifactVersions } from '@/modules/artifact/hooks/use-artifacts';

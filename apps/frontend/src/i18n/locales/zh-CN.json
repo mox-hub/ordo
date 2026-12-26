@@ -31,6 +31,7 @@
     "noData": "暂无数据",
     "success": "成功",
     "error": "错误",
+    "errorFallback": "页面出错了",
     "warning": "警告",
     "info": "提示",
     "close": "关闭",
@@ -276,6 +277,7 @@
     "deleteBlocked": "已绑定账号，无法删除"
   },
   "nav": {
+    "backHome": "返回首页",
     "dashboard": "仪表盘",
     "projects": "项目",
     "tasks": "任务",
@@ -4315,6 +4317,8 @@
   },
   "shell": {
     "mainNav": "主导航",
+    "hideSidebar": "收起侧边栏",
+    "showSidebar": "展开侧边栏",
     "connectionLost": "实时连接已断开，正在重试…页面数据可能不是最新",
     "main": "主导航",
     "workbench": "工作台",

@@ -72,12 +72,18 @@ const toPosix = (p) => p.split("\\").join("/");
  */
 export const LAYER_BASELINE = [];
 
-/** 三个组件层目录（相对 pkg root，posix 口径） */
+/** 组件层目录（相对 pkg root，posix 口径）。
+ * 批 14（2026-12-26）退役口径：raw/ 与 semantic/ 已随 affectui 清偿整目录删除——
+ * 两层从硬门禁（目录缺席即 exit 1）中摘除；LAYER_DIRS 保留键供 R1–R6 规则扫描
+ * （import 文本层面防回潮：业务面再引 raw/semantic 路径仍会被规则命中）。 */
 export const LAYER_DIRS = {
   ui: "src/components/ui",
   raw: "src/components/raw",
   semantic: "src/components/semantic",
 };
+
+/** 已退役组件层（目录缺席属预期，不判门禁故障） */
+const RETIRED_LAYERS = new Set(["raw", "semantic"]);
 
 /**
  * aui 层（affectui 拷贝件，2026-12-25 批 0）：与原子层同级的 modules 反向依赖禁令。
@@ -174,12 +180,12 @@ function scanFiles(pkgRoot, dirSrcRel, files, predicate, specifierRe = SPECIFIER
  * @param {string} pkgRoot frontend 包根（测试注入临时 fixture 根目录）
  */
 export function runChecks(pkgRoot = PKG_ROOT) {
-  // ── 采集三个组件层文件 ──
+  // ── 采集组件层文件 ──
   const missingDirs = [];
   const layerFiles = {};
   for (const [name, dir] of Object.entries(LAYER_DIRS)) {
     const files = collectSourceFiles(join(pkgRoot, dir));
-    if (files === null) missingDirs.push(dir);
+    if (files === null && !RETIRED_LAYERS.has(name)) missingDirs.push(dir);
     layerFiles[name] = files ?? [];
   }
 

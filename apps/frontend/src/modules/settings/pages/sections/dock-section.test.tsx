@@ -24,10 +24,6 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-// PageShell 内嵌 PageHeader（依赖收藏/标签页上下文），本测试只关注设置卡片内容
-vi.mock('@/components/semantic/page-shell', () => ({
-  PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
 
 // 预览卡片内嵌的是真实 Dock（自带通知/身份 Popover/主题等数据源），
 // 其行为由 bottom-dock.test 覆盖，这里只验证预览卡片把它以 preview 态挂上

@@ -35,15 +35,12 @@
  * G 类批 G0 起，`components/raw/`（登记 internal 态、不出画廊，裁决 G6）与
  * `components/semantic/` 的组件同样必须先在此登记（三分目录治理链，见 G 类方案 §四）。
  *
- * ⚠️ 冻结镜像（ADR-022，2026-11-08）：ui/raw/升层件（共 73）源码真相已迁
- * `@mox-hub/ui`（mox-hub/ordo-ui 独立仓，GitHub Packages 分发），主仓侧经纯 re-export
- * shim 消费。本表这些条目为**冻结镜像快照**——不再增改（画廊 demo 经 shim 仍渲染，
- * 覆盖率门禁分母与 100% 不变）；ui 层唯一真相 = `@mox-hub/ui/registry`（73 条，
- * 五态治理在彼仓延续）。semantic/modules/shared 条目仍在本表活维护。
- *
- * 2026-11-12（W4）：semantic/chart + AI Execution 共 72 条已迁 `@mox-hub/patterns`
- * （mox-hub/ordo-ui），本表对应条目移除；semantic 仅保留 4 件未迁移实体
- * （artifact-source-badge / status-definition-dialog / status-definition-list / tab-bar）。
+ * ⚠️ 冻结镜像（ADR-022，2026-11-08）→ **批 14 出清（2026-12-26）**：ui/raw/ 升层 shim
+ * （原 73 件）与 semantic/ 转发层已随 affectui 清偿退役整目录物理删除——本表不再有
+ * 冻结镜像快照条目；ui/ 目录仅存 3 个 vendored 保留件（sortable / chart / sheet，
+ * aui 无等价件，批 12/14 裁决登记例外）。semantic 未迁移实体 4 件中，tab-bar（批 6）、
+ * artifact-source-badge / status-definition-list / status-definition-dialog（批 14）
+ * 均已迁 shared/components（empty-state/tab-bar 先例）。
  */
 
 export type ComponentStatus =
@@ -78,7 +75,20 @@ export const COMPONENT_REGISTRY: ComponentEntry[] = [
   // 对齐 segmented-control 视觉语言；样例滑轨展示该成员近期真实动作的落档分布（只读）。
   // 已接真：adjust-trust-dialog 拨盘即选择器，映射 Member.trustLevel 三级后走既有
   // PATCH /members/:id 持久化。
-  { name: 'avatar-picker-field', file: 'ui/avatar-picker-field.tsx', section: 'Data Display', status: 'canonical' },
+  // avatar-picker-field 已随批 14 退役（消费方改挂 aui/o-avatar-picker-field，双实体过渡收官）
+  // ── ui/ vendored 幸存保留件（批 14 收口登记，aui 无等价件；批 12 sortable 裁决延续）──
+  // dnd 拖拽排序内核组合（@dnd-kit 组合 + 渲染策略，重写超比例）：@mox-hub/ui 源码
+  // vendored 主仓（批 14，import 改挂 @/lib/utils）。消费方：tag-manager /
+  // issue-types-section / status-definition-list。
+  { name: 'sortable', file: 'ui/sortable.tsx', section: 'Controls', status: 'canonical', galleryExempt: 'dnd 内核组合需拖拽容器 demo 语境，单件 demo 无法呈现' },
+  // recharts 图表容器壳（ChartContainer/Tooltip/Legend + CSS 变量主题）：@mox-hub/ui
+  // 源码 vendored 主仓（批 14，formatter 内联 Intl）。消费方：global/project-overview-charts、
+  // donut-chart。recharts 为 optional-peer 内核 carve-out。
+  { name: 'chart', file: 'ui/chart.tsx', section: 'Data Display', status: 'canonical' },
+  // Base UI Dialog 侧滑抽屉（aui Dialog 为居中模态，无侧抽屉等价）：@mox-hub/ui 源码
+  // vendored 主仓（批 14，关闭钮换 aui IconButton + 主仓 i18n 文案）。消费方：
+  // run-details-dialog / notification-center-page。
+  { name: 'sheet', file: 'ui/sheet.tsx', section: 'Overlays', status: 'canonical' },
   // 上下文占用格场（账本 B4）：上下文窗口渲染为定量格排，分区（系统提示/工具/记忆/对话/文件）
   // 按 token 占比填充、尾部虚框（free）；悬停点亮 + tooltip「分区名 · token 数 · 占比」；
   // 阈值语义色 <70 中性 / 70-90 warning / >90 danger 只落汇总读数；防御归一（负数/NaN 归零、
@@ -95,7 +105,7 @@ export const COMPONENT_REGISTRY: ComponentEntry[] = [
   // （改前/改后对照）而非替换后成品；零依赖词级 LCS、逐段接受/拒绝、应用前实时预览合成结果。
   // 登记 standby（chip 先例：组件与 20 例测试已落地、消费接线留后续批——候选消费方
   // document-enhance / PromptEditor / member-profile-draft，接线同批升 canonical）。
-  { name: 'mock-badge', file: 'ui/mock-badge.tsx', section: 'Data Display', status: 'canonical', galleryExempt: '运行时挂载件（入口/错误边界挂载），非画廊可 demo 形态' },
+  { name: 'mock-badge', file: 'shared/components/mock-badge.tsx', section: 'Data Display', status: 'canonical', galleryExempt: '运行时挂载件（入口/错误边界挂载），非画廊可 demo 形态' },
   // G7 倒置收编迁出 ui/，保留登记保 LU（2026-09-29）
   { name: 'property-panel', file: 'shared/components/property-panel.tsx', section: 'App Components', status: 'canonical' },
   // Task Atoms 套件件：子任务进度徽章（进度环+计数，22px 外框标准）。提取自 task-rows /
@@ -103,34 +113,11 @@ export const COMPONENT_REGISTRY: ComponentEntry[] = [
   // affectui 批 6 迁出（empty-state 先例）：semantic/ 冻结门禁出清，实体落 shared/components
   { name: 'tab-bar', file: 'shared/components/tab-bar.tsx', section: 'Navigation', status: 'canonical' },
 
-  // ── 语义组件层：src/components/semantic/（G 类批 G1 起：新增组件默认落点）──
-  // props 面封闭（不接 className/variant，口径见 semantic/README.md）；业务面可直接消费。
-  // 第三件语义组件：主题模式卡片（三档意图）。提取自 appearance-section 的内联 JSX，
-  // 消费方同批接好（设置页外观分区），故同 nav-status-dot 登记 canonical。
-  // 预览缩略图的字面色单列豁免：宪法附录 A.1 行 A8 + check-palette.mjs 同名谓词。
-  // 批二三件（chart-card / stat-tile / metric-row）登记 standby：首消费同批接入
-  // （project-overview-charts 两块 / dashboard-page 弹窗 tile 簇 / team-stats-section 进度列），
-  // 消费簇尚小，按 chip 先例留复核窗口观察泛化形态是否立得住。
-  // JEV 概率条（CAP-A-27 扩展批）：0-100% 概率统一呈现，紫系=AI 预估与真实数据区分
-  // 统计卡归一批（2026-09-29）：原 ui/stats-card 升格语义层标准件 + 原 ui/stat-card 收编为
-  // featured 变种（layout 封闭枚举，非样式透传）；卡底（surface）与数值彩色（coloredValue）
-  // 为封闭可选项。analytics / dashboard-page / settings ai overview / acceptance / team-stats
-  // 五处本地与内联实现同批退役，旧 ui/stats-card 十页消费全部改道本件。
-  // 图表重设计批（2026-10-11，参考 dsh-context 仪表盘风格）：环形占比图 + 分段比例条
-  // 首消费同批接入（global-overview-charts 成本环形图 + 优先级构成条）。
-  // 图例网格登记 internal（LU 口径：仅被 donut-chart / proportion-bar 两个 semantic 兄弟
-  // 组件内建消费，无 modules/shared 直引——同 checkbox-group 先例「仅被其他组件消费的件
-  // 不占 canonical LU 分母」）；画廊仍陈列 demo（internal 免门禁非禁展示）。
-  // 详情页语义化批四（2026-10-02）：L2 详情页双栏母版——收编 task/bug/member/team 四页
-  // 逐字重复骨架（PageShell+SubPageToolbar+主栏自滚动居中宽档+RightSidebar），侧栏二态
-  // 内聚受控/非受控双模，主栏宽度走 page-shell 的 L1 总表分发（§20.2）。
-  // 设置页语义组件批（2026-10-01，用户四裁决：scrubber 嵌吸顶卡第二行 / 新件先行 /
-  // 毛玻璃卡+text-2xl / 三件+试点页）：settings-header 双态吸顶头（替代 PageHeader 在
-  // 设置域的角色）、section-scrubber 栏目跳转（与 modules/document 的 chapter-scrubber
-  // 刻度轨为不同组件，撞名裁决改名见组件头）、settings-section-card 栏目卡（与旧
-  // section-card 并存，旧件另批评估归并——存量 24 消费文件不一次改写）。
-  { name: 'status-definition-list', file: 'semantic/status-definition-list.tsx', section: 'Semantic', status: 'canonical' },
-  { name: 'status-definition-dialog', file: 'semantic/status-definition-dialog.tsx', section: 'Semantic', status: 'canonical', galleryExempt: '受控表单弹窗（候选/回调由消费方注入），画廊以 status-definition-list demo 间接覆盖' },
+  // ── 语义组件层（批 14 出清）：原 src/components/semantic/ 已整目录退役——72 件迁
+  // @mox-hub/patterns（历史）、4 件未迁移实体迁 shared/components、转发 shim 全删。
+  // 批 14 迁移（semantic/ 出清）：实体平移 shared/components（tab-bar/empty-state 先例）
+  { name: 'status-definition-list', file: 'shared/components/status-definition-list.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'status-definition-dialog', file: 'shared/components/status-definition-dialog.tsx', section: 'App Components', status: 'canonical', galleryExempt: '受控表单弹窗（候选/回调由消费方注入），画廊以 status-definition-list demo 间接覆盖' },
   // 设置页语义组件批二（2026-10-01）：sticky-save-bar 脏状态保存栏（收编设置域三种
   // 保存落点并存——页头 Save 钮/控件旁/卡底钮，GitHub/Vercel 惯例 sticky bottom 毛玻璃条）；
   // settings-field-row 左说明右控件字段行（收编 settings 域 10+ 处同构散写）。
@@ -147,7 +134,7 @@ export const COMPONENT_REGISTRY: ComponentEntry[] = [
   // 产物管理标准件（CAP-A-32，2026-10-27）：文件类型图标按扩展名→MIME 两级映射
   // （扩展名优先），tone 走 §19.5 封闭词表；产物列表/预览/上传唯一出口，禁页面自拼 File* 映射
   // 产物来源徽标（CAP-A-32）：upload/execution/document 三源标注；传 to 即整枚为溯源跳转
-  { name: 'artifact-source-badge', file: 'semantic/artifact-source-badge.tsx', section: 'Data Display', status: 'canonical' },
+  { name: 'artifact-source-badge', file: 'shared/components/artifact-source-badge.tsx', section: 'Data Display', status: 'canonical' },
 
   // ── 跨模块业务组件：src/shared/components/ ───────────────────────────────
   // 产物管理标准件族（CAP-A-32，2026-10-27）：业务页面即插即用，宿主只传归属

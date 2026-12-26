@@ -11,10 +11,6 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, opts?: { action?: string }) => (opts?.action ? `${key}:${opts.action}` : key) }),
 }));
 
-// PageShell 内嵌 PageHeader 依赖收藏/标签页上下文，section 测试只关注卡片内容
-vi.mock('@/components/semantic/page-shell', () => ({
-  PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
 
 beforeEach(() => {
   useHotkeyStore.getState().resetAll();

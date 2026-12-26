@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
 import { PencilEdit02Icon, Delete02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { SectionCard } from '@/components/semantic/section-card';
 import { Spinner } from '@/components/aui/spinner';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
@@ -74,11 +73,17 @@ export function ProjectRolesSection({ projectId }: { projectId: string }) {
 
   return (
     <>
-      <SectionCard
-        title="执行角色"
-        description="项目级角色覆盖全局模板，AI 员工派发任务时优先使用本项目的定义。"
-        actions={
-          <div className="flex items-center gap-2">
+      {/* 批 14：SectionCard（@mox-hub/patterns）退役 → 发丝卡自绘（desktop/team-member
+          quiet-card 批 13 同款口径：border+shadow-xs 壳 + accent 小节头 + actions 右贴齐） */}
+      <section className="rounded-xl border border-border bg-card shadow-xs">
+        <div className="flex items-start justify-between gap-2 border-b border-border/60 px-4 py-2.5">
+          <div className="min-w-0">
+            <h3 className="text-sm font-medium text-foreground">执行角色</h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              项目级角色覆盖全局模板，AI 员工派发任务时优先使用本项目的定义。
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
             <Button
               variant="secondary"
               size="sm"
@@ -102,8 +107,8 @@ export function ProjectRolesSection({ projectId }: { projectId: string }) {
               新建角色
             </Button>
           </div>
-        }
-      >
+        </div>
+        <div className="p-4">
         {isLoading ? (
           <SkeletonList count={3} />
         ) : (
@@ -162,7 +167,8 @@ export function ProjectRolesSection({ projectId }: { projectId: string }) {
             </div>
           </>
         ) : null}
-      </SectionCard>
+        </div>
+      </section>
 
       {showCreate && (
         <RoleEditDialog

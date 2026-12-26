@@ -1,3 +1,4 @@
+import { Badge } from '@/components/aui/badge';
 /**
  * 任务 / Bug 详情预览卡片 body（两者共用 ['task', id] 数据）
  * 所属项目名走二级缓存 ['project', task.projectId]，仅已有缓存时显示（不触发额外请求）
@@ -8,7 +9,7 @@ import { useTaskDetail } from '@/modules/issue/hooks/use-project-tasks';
 import { useProjectDetail } from '@/modules/project/hooks/use-project-detail';
 import { useTranslation } from '@/hooks/useTranslation';
 import { MemberAvatar } from '@/modules/team-member/components/member-avatar';
-import { StatusPill } from '@/components/semantic/status-pill';
+
 import {
   PreviewBodyError,
   PreviewBodySkeleton,
@@ -64,14 +65,14 @@ export function TaskPreviewBody({ id, kind }: { id: string; kind: 'task' | 'bug'
                 阻塞发布 (Blocker)
               </span>
             </div>
-            <StatusPill tone="danger">{formatStatus(task.status)}</StatusPill>
+            <Badge tone="danger">{formatStatus(task.status)}</Badge>
           </div>
         ) : (
           <div className="flex items-center justify-between pb-1.5 border-b border-border/50">
             <div className="flex items-center gap-1.5">
-              <StatusPill tone={getStatusTone(task.status)}>
+              <Badge tone={getStatusTone(task.status)}>
                 {formatStatus(task.status)}
-              </StatusPill>
+              </Badge>
               {task.severity && <SeverityBar severity={task.severity} />}
             </div>
             {task.milestone?.name && (
@@ -84,9 +85,9 @@ export function TaskPreviewBody({ id, kind }: { id: string; kind: 'task' | 'bug'
       ) : (
         <div className="flex items-center justify-between pb-1.5 border-b border-border/50">
           <div className="flex items-center gap-1.5">
-            <StatusPill tone={getStatusTone(task.status)}>
+            <Badge tone={getStatusTone(task.status)}>
               {formatStatus(task.status)}
-            </StatusPill>
+            </Badge>
             <PriorityFlag priority={task.priority} />
           </div>
           {task.milestone?.name && (

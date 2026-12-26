@@ -165,7 +165,7 @@ export function HelpPage() {
         <span className="flex size-6 shrink-0 items-center justify-center rounded-md text-accent-blue">
           <HelpCircle className="size-4" />
         </span>
-        <h1 className="truncate text-[13px] font-medium leading-normal text-foreground">
+        <h1 className="truncate text-sm font-medium leading-normal text-foreground">
           {t('help.title')}
         </h1>
         <div className="ml-auto flex shrink-0 items-center gap-1.5">

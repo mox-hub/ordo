@@ -7,10 +7,6 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-// PageShell 内嵌 PageHeader（依赖收藏/标签页上下文），本测试只关注区块内容
-vi.mock('@/components/semantic/page-shell', () => ({
-  PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
 
 vi.mock('@/shared/components/favorite-toggle', () => ({
   FavoriteToggle: () => <span data-testid="favorite-toggle" />,

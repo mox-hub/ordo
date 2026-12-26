@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate, useLocation, useMatches } from 'react-router-dom';
+import { NavLink, Link, Outlet, useNavigate, useLocation, useMatches } from 'react-router-dom';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
@@ -13,7 +13,8 @@ import { BottomDock } from '@/shared/components/bottom-dock';
 import { GlobalCreateDialog } from '@/shared/components/global-create-dialog';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { cn } from '@/lib/utils';
-import { StatusPill } from '@/components/semantic/status-pill';
+import { Badge } from '@/components/aui/badge';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { ScrollArea } from '@/components/aui/scroll-area';
 import { Tooltip } from '@/components/aui/tooltip';
 import {
@@ -36,7 +37,6 @@ import {
   PROJECT_DETAIL_BASE_SEGMENT,
   PROJECT_DETAIL_TABS,
 } from '@/shared/layout/project-detail-tabs';
-import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
 import { Logo } from '@/components/brand/logo';
 import { TabBar } from '@/shared/components/tab-bar';
 import { TabsProvider } from '@/shared/tabs/tabs-context';
@@ -46,8 +46,8 @@ import {
   PROJECT_SIDEBAR_DEFAULT_WIDTH,
 } from '@/modules/project/components/dashboard/project-sidebar-context';
 import { useProjectDetail } from '@/modules/project/hooks/use-project-detail';
-import { ErrorBoundary } from '@/components/semantic/error-boundary';
-import { PageErrorFallback } from '@/components/semantic/page-error-fallback';
+import { ErrorBoundary, PageErrorFallback } from '@/shared/layout/error-boundary';
+import { ArrowLeft, ChevronRight, PanelRight, PanelRightClose } from 'lucide-react';
 import { ConnectionBanner } from '@/shared/components/connection-banner';
 import { useGlobalHotkey } from '@/shared/hotkeys/use-global-hotkey';
 import { getEffectiveCombo } from '@/shared/hotkeys/hotkey-store';
@@ -578,8 +578,8 @@ export function ShellLayout() {
                                         </span>
                                       )}
                                       {capsule && (
-                                        <StatusPill
-                                          tone={capsule === 'admin' ? 'danger' : 'default'}
+                                        <Badge
+                                          tone={capsule === 'admin' ? 'danger' : 'neutral'}
                                           className={
                                             capsule === 'dev'
                                               ? 'bg-accent-purple-light text-accent-purple'
@@ -587,7 +587,7 @@ export function ShellLayout() {
                                           }
                                         >
                                           {capsule.toUpperCase()}
-                                        </StatusPill>
+                                        </Badge>
                                       )}
                                     </>
                                   )}
@@ -766,7 +766,9 @@ function ShellSidebarProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** 项目子路由上下文栏：面包屑 + 居中子页签 + 收藏 + 侧栏开关（SubPageToolbar）；Linear 同步按钮已随 Linear 集成退役（2026-12） */
+/** 项目子路由上下文栏：面包屑 + 居中子页签 + 收藏 + 侧栏开关（批 14 自绘三段栏，替代
+ * semantic/sub-page-toolbar——OSubPageToolbar 无中段页签槽，左/右段形态与其逐字对齐）；
+ * Linear 同步按钮已随 Linear 集成退役（2026-12） */
 function ProjectContextBar({
   projectId,
   project,
@@ -789,7 +791,7 @@ function ProjectContextBar({
   const tabs = useMemo(
     () =>
       PROJECT_DETAIL_TABS.map((tab) => ({
-        value: tab.segment || PROJECT_DETAIL_BASE_SEGMENT,
+        value: (tab.segment || PROJECT_DETAIL_BASE_SEGMENT) as string,
         label: t(tab.labelKey),
         icon: tab.icon,
       })),
@@ -806,31 +808,78 @@ function ProjectContextBar({
     <>
       {/* 头部工具栏属于内容卡而非恒暗 chrome：用内容表面色（日间浅色），
           而非 bg-sidebar（日间也深），避免白卡上顶一条深色带 */}
-      <SubPageToolbar
-        aiId="shell.project-context"
-        className="bg-background"
-        breadcrumbs={[
-          { label: t('nav.projects'), to: '/app/projects' },
-          { label: project?.name || t('project.title'), to: `/app/projects/${projectId}` },
-          { label: tabs.find((tab) => tab.value === activeTab)?.label ?? t('project.detail.overview') },
-        ]}
-        tabs={{
-          value: activeTab,
-          onChange: (value) =>
-            navigate(value === 'overview' ? `/app/projects/${projectId}` : `/app/projects/${projectId}/${value}`),
-          items: tabs,
-        }}
-        actions={
-          <>
-            {/* 项目详情五个子 tab 共用一个收藏：key 固定为项目基础路径 */}
-            <FavoriteToggle
-              favoriteId={`/app/projects/${projectId}`}
-              label={project?.name ?? ''}
-            />
-          </>
-        }
-        sidebar={sidebar ? { open: !sidebar.hidden, onToggle: sidebar.toggle } : undefined}
-      />
+      <header
+        className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 bg-background px-5 py-2 md:px-7"
+        data-ai-component="shell.project-context.sub-page-toolbar"
+        data-ai-role="nav"
+      >
+        {/* 左段：返回 + 面包屑 */}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <button
+            type="button"
+            aria-label={t('common.back', '返回')}
+            title={t('common.back', '返回')}
+            data-ai-component="shell.project-context.back-button"
+            data-ai-action="shell.project-context.back-button.click"
+            onClick={() => window.history.back()}
+            className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          >
+            <ArrowLeft className="size-4 rtl:-scale-x-100" />
+          </button>
+          <nav className="flex min-w-0 items-center gap-1 text-xs" aria-label="面包屑">
+            <Link to="/app/projects" className="truncate text-muted-foreground transition-colors hover:text-foreground">
+              {t('nav.projects')}
+            </Link>
+            <ChevronRight className="size-3 shrink-0 text-muted-foreground/60 rtl:-scale-x-90" aria-hidden />
+            <Link
+              to={`/app/projects/${projectId}`}
+              className="truncate text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {project?.name || t('project.title')}
+            </Link>
+            <ChevronRight className="size-3 shrink-0 text-muted-foreground/60 rtl:-scale-x-90" aria-hidden />
+            <span className="truncate font-medium text-foreground">
+              {tabs.find((tab) => tab.value === activeTab)?.label ?? t('project.detail.overview')}
+            </span>
+          </nav>
+        </div>
+        {/* 中段：居中子页签（原 SubPageToolbar tabs 槽 → aui SegmentedControl；icon 组件实例化） */}
+        <SegmentedControl
+          size="sm"
+          variant="buttons"
+          value={activeTab}
+          onChange={(value) =>
+            navigate(value === 'overview' ? `/app/projects/${projectId}` : `/app/projects/${projectId}/${value}`)
+          }
+          options={tabs.map(({ value, label, icon: Icon }) => ({
+            value,
+            label,
+            icon: Icon ? <Icon className="size-3.5" /> : undefined,
+          }))}
+          aria-label={t('project.detail.overview')}
+        />
+        {/* 右段：收藏 + 侧栏开关 */}
+        <div className="flex items-center justify-end gap-2">
+          {/* 项目详情五个子 tab 共用一个收藏：key 固定为项目基础路径 */}
+          <FavoriteToggle
+            favoriteId={`/app/projects/${projectId}`}
+            label={project?.name ?? ''}
+          />
+          {sidebar ? (
+            <button
+              type="button"
+              aria-label={!sidebar.hidden ? t('shell.hideSidebar', '隐藏侧栏') : t('shell.showSidebar', '显示侧栏')}
+              aria-pressed={!sidebar.hidden}
+              data-ai-component="shell.project-context.sidebar-toggle"
+              data-ai-action="shell.project-context.sidebar-toggle.click"
+              onClick={sidebar.toggle}
+              className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+            >
+              {!sidebar.hidden ? <PanelRightClose className="size-4" /> : <PanelRight className="size-4" />}
+            </button>
+          ) : null}
+        </div>
+      </header>
     </>
   );
 }

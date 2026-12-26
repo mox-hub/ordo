@@ -33,9 +33,6 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-vi.mock('@/components/semantic/page-shell', () => ({
-  PageShell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
 
 const updateMock = vi.fn().mockResolvedValue({});
 const createMock = vi.fn().mockResolvedValue({});

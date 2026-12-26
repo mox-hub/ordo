@@ -23,7 +23,7 @@ import {
 } from '@/shared/components/data-list';
 import { DataTable } from '@/components/aui/o-data-table';
 import { FileTypeIcon } from '@/shared/components/file-type-icon';
-import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';
+import { ArtifactSourceBadge } from '@/shared/components/artifact-source-badge';
 import { ArtifactUploadDialog } from '@/shared/components/artifact/artifact-upload-dialog';
 import {
   OFilterCascadeButton,

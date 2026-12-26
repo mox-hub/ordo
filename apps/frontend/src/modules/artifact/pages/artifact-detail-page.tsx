@@ -18,7 +18,7 @@ import { Spinner } from '@/components/aui/spinner';
 import { EmptyState } from '@/shared/components/empty-state';
 import { cn } from '@/lib/utils';
 import { FileTypeIcon } from '@/shared/components/file-type-icon';
-import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';
+import { ArtifactSourceBadge } from '@/shared/components/artifact-source-badge';
 import { FilePreviewer } from '@/shared/components/artifact/file-previewer';
 import { ArtifactVersionList } from '@/shared/components/artifact/artifact-version-list';
 import { ArtifactPreviewDialog } from '@/shared/components/artifact/artifact-preview-dialog';

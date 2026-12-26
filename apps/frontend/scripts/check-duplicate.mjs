@@ -65,6 +65,16 @@ const DUPLICATE_BASELINE = new Map([
       reason: "member-card（auth / team-member 各一份）—— 待人工比对是否重复实现",
     },
   ],
+  // 批 13 存量登记（批 14 收口对账补录）：QuietCard 发丝卡分区（desktop / team-member
+  // 各一份，affectui SectionCard 替代的模块域持有形态）。是否上浮 shared 合并为单件，
+  // 待人工比对两份实现差异后裁决；批 14 不动（领地外）。
+  [
+    "card+quiet",
+    {
+      members: ["quiet-card"],
+      reason: "quiet-card（desktop / team-member 各一份）—— 批 13 模块域 QuietCard，待裁决是否上浮 shared 合并",
+    },
+  ],
 ]);
 
 /** 单复数归一：去尾部 `s`（统一施加，故 `status` 也归一为 `statu`，不产生额外碰撞）。 */

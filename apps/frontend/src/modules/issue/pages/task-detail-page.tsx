@@ -517,7 +517,7 @@ export function TaskDetailPage() {
           </div>
 
           {!asideHidden && (
-            <aside className="w-[360px] shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
+            <aside className="w-90 shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
               <div className="flex flex-col gap-3 px-3 py-3">
                 {/* Top action bar — 按钮固定一行、靠右对齐（ADR-023：问 AI / 指派 AI 入口已随内置 AI 族退役） */}
                 <div className="flex justify-end">

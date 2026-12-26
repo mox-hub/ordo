@@ -18,13 +18,10 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
 import { EmptyState } from '@/shared/components/empty-state';
-import { IconStack } from '@/components/semantic/icon-stack';
-import { PageShell } from '@/components/semantic/page-shell';
-import { nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
+import { Alert, AlertDescription } from '@/components/aui/o-alert';
 import { Skeleton } from '@/components/aui/skeleton';
 
-import { AsyncState } from '@/components/semantic/async-state';
 import { TextField } from '@/components/aui/text-field';
 import { DropdownMenu } from '@/components/aui/dropdown-menu';
 import {
@@ -109,14 +106,22 @@ export function NotificationCenterPage() {
   ];
 
   return (
-    <PageShell
-      className="overflow-hidden p-0"
-      aiPage={CORE_AI_PAGE_IDS.notificationCenter}
-      title={t('notification.title')}
-      favorites={<FavoriteToggle label={nodeToText(t('notification.title')).trim()} />}
-      icon={Bell}
-      actions={
-        <>
+    <div
+      className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-background text-foreground"
+      data-ai-page={CORE_AI_PAGE_IDS.notificationCenter}
+      data-ai-component="notification.notification-center.shell"
+      data-ai-role="page"
+    >
+      {/* 页头（批 14 自绘，替代 PageShell 内嵌页头）：图标章 + 标题 + 收藏 + 动作 */}
+      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-5 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <Bell className="size-4" />
+          </span>
+          <h1 className="truncate text-lg font-semibold text-foreground">{t('notification.title')}</h1>
+          <FavoriteToggle label={String(t('notification.title')).trim()} />
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
           {/* 快速审阅弹窗按钮（保留用户强诉求的决策卡批量审阅功能） */}
           {rawDecisions.length > 0 && (
             <Button
@@ -143,9 +148,8 @@ export function NotificationCenterPage() {
             data-ai-component="notification.settings-button"
             onClick={() => setSettingsOpen(true)}
           />
-        </>
-      }
-    >
+        </div>
+      </header>
       <NotificationSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
 
       <div className="flex min-h-0 flex-1">
@@ -258,16 +262,26 @@ export function NotificationCenterPage() {
               </div>
             ) : isError ? (
               <div className="p-4">
-                <AsyncState error="加载收件箱失败" onRetry={refetch}>{null}</AsyncState>
+                <Alert variant="destructive">
+                  <AlertDescription className="flex items-center justify-between gap-3">
+                    <span>加载收件箱失败</span>
+                    <Button size="sm" variant="secondary" onClick={() => refetch()}>
+                      {t('common.retry', '重试')}
+                    </Button>
+                  </AlertDescription>
+                </Alert>
               </div>
             ) : items.length === 0 ? (
               <EmptyState
                 variant="page"
                 className="m-8"
                 visual={
-                  <IconStack aria-hidden="true" className="text-accent-blue">
-                    <Sparkles className="size-5 text-accent-blue" />
-                  </IconStack>
+                  <span
+                    aria-hidden="true"
+                    className="flex size-10 items-center justify-center rounded-xl bg-accent-blue/10 text-accent-blue"
+                  >
+                    <Sparkles className="size-5" />
+                  </span>
                 }
                 title={activeTab === 'important' ? '全部处理完毕 (Inbox Zero)' : '暂无相关条目'}
                 description={
@@ -416,6 +430,6 @@ export function NotificationCenterPage() {
         busyId={busyDecisionId}
         onAction={handleDecisionAction}
       />
-    </PageShell>
+    </div>
   );
 }

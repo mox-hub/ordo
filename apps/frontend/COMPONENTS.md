@@ -14,9 +14,9 @@
 
 | 状态 | 数量 | 计入 LU 分母 | 是否需消费方 |
 |---|---|---|---|
-| ✅ canonical | 149 | ✅ 计入 | ✅ 必须 ≥1 |
+| ✅ canonical | 151 | ✅ 计入 | ✅ 必须 ≥1 |
 | 📦 standby | 2 | ❌ 不计 | ❌ 不要求 |
-| **合计** | **151** | | |
+| **合计** | **153** | | |
 
 > **展示豁免（H 类，2026-09-29 裁决；画廊已于 2026-12-22 随 ADR-023 退役）**：条目可登记 `galleryExempt`（一句话理由）豁免展示 demo。展示页退役后该槽位无门禁效力，仅作历史裁决痕迹保留在说明列；**展示豁免 ≠ 清退豁免**，五态裁决面不受影响。
 
@@ -26,10 +26,11 @@
 
 | 分区 | 数量 |
 |---|---|
+| Controls | 1 |
 | Data Display | 3 |
 | Navigation | 1 |
-| Semantic | 2 |
-| App Components | 145 |
+| Overlays | 1 |
+| App Components | 147 |
 
 ## 待裁决清单
 
@@ -40,20 +41,28 @@
 
 ## 完整清单
 
+### Controls（1）
+
+#### UI 原子层 `src/components/ui/`（1）
+
+| 组件 | 路径 | 状态 | 消费方 | 治理说明 |
+|---|---|---|---|---|
+| sortable | `src/components/ui/sortable.tsx` | ✅ canonical | — | —（**原画廊豁免**：dnd 内核组合需拖拽容器 demo 语境，单件 demo 无法呈现） |
+
 ### Data Display（3）
 
-#### UI 原子层 `src/components/ui/`（2）
+#### UI 原子层 `src/components/ui/`（1）
 
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
-| avatar-picker-field | `src/components/ui/avatar-picker-field.tsx` | ✅ canonical | — | — |
-| mock-badge | `src/components/ui/mock-badge.tsx` | ✅ canonical | — | —（**原画廊豁免**：运行时挂载件（入口/错误边界挂载），非画廊可 demo 形态） |
+| chart | `src/components/ui/chart.tsx` | ✅ canonical | — | — |
 
-#### 语义组件层 `src/components/semantic/`（G 类：新增组件默认落点）（1）
+#### 跨模块业务组件 `src/shared/components/`（2）
 
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
-| artifact-source-badge | `src/components/semantic/artifact-source-badge.tsx` | ✅ canonical | — | — |
+| mock-badge | `src/shared/components/mock-badge.tsx` | ✅ canonical | — | —（**原画廊豁免**：运行时挂载件（入口/错误边界挂载），非画廊可 demo 形态） |
+| artifact-source-badge | `src/shared/components/artifact-source-badge.tsx` | ✅ canonical | — | — |
 
 ### Navigation（1）
 
@@ -63,23 +72,24 @@
 |---|---|---|---|---|
 | tab-bar | `src/shared/components/tab-bar.tsx` | ✅ canonical | — | — |
 
-### Semantic（2）
+### Overlays（1）
 
-#### 语义组件层 `src/components/semantic/`（G 类：新增组件默认落点）（2）
+#### UI 原子层 `src/components/ui/`（1）
 
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
-| status-definition-list | `src/components/semantic/status-definition-list.tsx` | ✅ canonical | — | — |
-| status-definition-dialog | `src/components/semantic/status-definition-dialog.tsx` | ✅ canonical | — | —（**原画廊豁免**：受控表单弹窗（候选/回调由消费方注入），画廊以 status-definition-list demo 间接覆盖） |
+| sheet | `src/components/ui/sheet.tsx` | ✅ canonical | — | — |
 
-### App Components（145）
+### App Components（147）
 
-#### 跨模块业务组件 `src/shared/components/`（28）
+#### 跨模块业务组件 `src/shared/components/`（30）
 
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
 | data-list | `src/shared/components/data-list.tsx` | ✅ canonical | — | — |
 | property-panel | `src/shared/components/property-panel.tsx` | ✅ canonical | — | — |
+| status-definition-list | `src/shared/components/status-definition-list.tsx` | ✅ canonical | — | — |
+| status-definition-dialog | `src/shared/components/status-definition-dialog.tsx` | ✅ canonical | — | —（**原画廊豁免**：受控表单弹窗（候选/回调由消费方注入），画廊以 status-definition-list demo 间接覆盖） |
 | artifact-preview-dialog | `src/shared/components/artifact/artifact-preview-dialog.tsx` | ✅ canonical | — | — |
 | artifact-section | `src/shared/components/artifact/artifact-section.tsx` | ✅ canonical | — | — |
 | artifact-upload-dialog | `src/shared/components/artifact/artifact-upload-dialog.tsx` | ✅ canonical | — | — |

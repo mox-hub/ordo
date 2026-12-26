@@ -5,20 +5,20 @@ import { useProjectTemplates, useCreateProjectTemplate, useUpdateProjectTemplate
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
 import { Select } from '@/components/aui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SegmentedControl } from '@/components/aui/segmented-control';
-import { Form, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import {
  Dialog,
 } from '@/components/aui/dialog';
-import { PageShell, PageBody } from '@/components/semantic/page-shell';
-import { nodeToText } from '@/components/semantic/page-header';
-import { SettingsHeader } from '@/components/semantic/settings-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CheckSquare, Clock, FolderKanban, LayoutTemplate, ListTodo, Pencil, Plus, Trash2 } from 'lucide-react';
+
+/**
+ * 批 14 affectui 化：ui/card（发丝卡自绘）/ ui/form（原生 label + watch/setValue 直绘）/
+ * PageShell/PageBody/SettingsHeader（屏版页头 + 批 12 max-w-3xl 容器）退役。
+ */
 
 const PROJECT_TYPES = ['personal', 'team', 'experiment', 'enterprise'] as const;
 const TASK_CATEGORIES = ['feature', 'bug-fix', 'release', 'documentation', 'infrastructure'] as const;
@@ -216,26 +216,32 @@ export function TemplateManager() {
   };
 
   return (
-    <PageShell aiPage="settings.templates" className="bg-background text-foreground">
-      {/* 设置页头（语义组件批二）：大标题双态吸顶；全宽工具条布局，头包同款 padding 对齐 */}
-      <div className="px-6 pt-4 md:px-7">
-        <SettingsHeader
-          icon={LayoutTemplate}
-          tone="blue"
-          title={t('settings.templates')}
-          description={t('settings.templatesDesc')}
-          actions={
-            <FavoriteToggle
-              label={nodeToText(t('settings.templates')).trim()}
-              aiId="settings.templates"
-            />
-          }
-        />
-      </div>
+    <div
+      className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8 bg-background text-foreground"
+      data-ai-page="settings.templates"
+      data-ai-component="settings.templates.shell"
+      data-ai-role="page"
+    >
+      {/* 页头（screens 安静形态，批 12 版式自绘，替代 SettingsHeader 吸顶头） */}
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
+            <LayoutTemplate className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-medium leading-normal text-foreground">
+              {t('settings.templates')}
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('settings.templatesDesc')}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={String(t('settings.templates')).trim()} aiId="settings.templates" />
+        </div>
+      </header>
 
       {/* 工具栏：全部 / 项目 / 任务 居中页签 */}
-      <div className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-6 py-2 md:px-7">
-        <div />
+      <div className="flex justify-center">
         <SegmentedControl
           variant="tray"
           value={filter}
@@ -246,20 +252,21 @@ export function TemplateManager() {
             { value: 'task', label: t('settings.templateFilterTask') },
           ]}
         />
-        <div />
       </div>
 
-      <PageBody variant="standard" className="space-y-6">
+      <div className="space-y-6">
         {showProjects && (
-            <Card className="border-border shadow-none">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
+            <section aria-label={t('settings.templateManagerProjectTemplates')} className="rounded-xl border border-border bg-card">
+              <div className="border-b border-border/60 px-5 py-4">
+                <div className="flex items-center gap-2">
                   <FolderKanban size={16} className="text-accent-blue" />
-                  {t('settings.templateManagerProjectTemplates')}
-                </CardTitle>
-                <CardDescription>{t('settings.templateManagerProjectDesc')}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
+                  <h2 className="text-sm font-medium text-foreground">
+                    {t('settings.templateManagerProjectTemplates')}
+                  </h2>
+                </div>
+                <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.templateManagerProjectDesc')}</p>
+              </div>
+              <div className="space-y-4 px-5 py-4">
                 <div>
                   <Button onClick={() => setIsProjectFormOpen(true)} className="gap-1.5">
                     <Plus size={15} />
@@ -288,59 +295,56 @@ export function TemplateManager() {
                       </Button>
                     </>
                   }>
-    <Form {...projectForm}>
-      <form id="template-project-form" onSubmit={handleProjectSubmit} className="space-y-4">
+    <form id="template-project-form" onSubmit={handleProjectSubmit} className="space-y-4">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <FormField
-            control={projectForm.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('settings.templateManagerFormNameLabel')}</FormLabel>
-                <TextField
-                  value={field.value}
-                  onChange={(e) => field.onChange(e.target.value)}
-                  placeholder={t('settings.templateManagerFormNameProjectPlaceholder')}
-                  required
-                />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={projectForm.control}
-            name="baseProjectType"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('settings.templateManagerFormTypeLabel')}</FormLabel>
-                <Select
-                  value={field.value}
-                  onChange={(v) => field.onChange(v)}
-                  className="w-full"
-                  options={PROJECT_TYPES.map((type) => ({
-                    value: type,
-                    label: t(projectTypeKey(type)),
-                  }))}
-                />
-              </FormItem>
-            )}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="template-project-name"
+              className="text-xs text-content-text-secondary"
+            >
+              {t('settings.templateManagerFormNameLabel')}
+            </label>
+            <TextField
+              value={projectForm.watch('name')}
+              onChange={(e) => projectForm.setValue('name', e.target.value)}
+              placeholder={t('settings.templateManagerFormNameProjectPlaceholder')}
+              required
+              id="template-project-name"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="template-project-type"
+              className="text-xs text-content-text-secondary"
+            >
+              {t('settings.templateManagerFormTypeLabel')}
+            </label>
+            <Select
+              value={projectForm.watch('baseProjectType')}
+              onChange={(v) => projectForm.setValue('baseProjectType', v)}
+              className="w-full"
+              options={PROJECT_TYPES.map((type) => ({
+                value: type,
+                label: t(projectTypeKey(type)),
+              }))}
+            />
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <label
+            htmlFor="template-project-description"
+            className="text-xs text-content-text-secondary"
+          >
+            {t('settings.templateManagerFormDescriptionLabel')}
+          </label>
+          <TextField
+            value={projectForm.watch('description')}
+            onChange={(e) => projectForm.setValue('description', e.target.value)}
+            placeholder={t('settings.templateManagerFormDescriptionPlaceholder')}
+            id="template-project-description"
           />
         </div>
-        <FormField
-          control={projectForm.control}
-          name="description"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t('settings.templateManagerFormDescriptionLabel')}</FormLabel>
-              <TextField
-                value={field.value}
-                onChange={(e) => field.onChange(e.target.value)}
-                placeholder={t('settings.templateManagerFormDescriptionPlaceholder')}
-              />
-            </FormItem>
-          )}
-        />
       </form>
-    </Form>
                 </Dialog>
 
                 {loadingProjectTemplates ? (
@@ -386,20 +390,22 @@ export function TemplateManager() {
                 ) : (
                   <EmptyState title={t('settings.templateManagerEmptyProjects')} />
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </section>
           )}
 
           {showTasks && (
-            <Card className="border-border shadow-none">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
+            <section aria-label={t('settings.templateManagerTaskTemplates')} className="rounded-xl border border-border bg-card">
+              <div className="border-b border-border/60 px-5 py-4">
+                <div className="flex items-center gap-2">
                   <ListTodo size={16} className="text-accent-purple" />
-                  {t('settings.templateManagerTaskTemplates')}
-                </CardTitle>
-                <CardDescription>{t('settings.templateManagerTaskDesc')}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
+                  <h2 className="text-sm font-medium text-foreground">
+                    {t('settings.templateManagerTaskTemplates')}
+                  </h2>
+                </div>
+                <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.templateManagerTaskDesc')}</p>
+              </div>
+              <div className="space-y-4 px-5 py-4">
                 {loadingTaskTemplates ? (
                   <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
                 ) : (
@@ -432,59 +438,56 @@ export function TemplateManager() {
                       </Button>
                     </>
                   }>
-                    <Form {...taskForm}>
-                      <form id="template-task-form" onSubmit={handleTaskSubmit} className="space-y-4">
+                    <form id="template-task-form" onSubmit={handleTaskSubmit} className="space-y-4">
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                          <FormField
-                            control={taskForm.control}
-                            name="name"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>{t('settings.templateManagerFormNameLabel')}</FormLabel>
-                                <TextField
-                                  value={field.value}
-                                  onChange={(e) => field.onChange(e.target.value)}
-                                  placeholder={t('settings.templateManagerFormNameTaskPlaceholder')}
-                                  required
-                                />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={taskForm.control}
-                            name="category"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>{t('settings.templateManagerFormCategoryLabel')}</FormLabel>
-                                <Select
-                                  value={field.value}
-                                  onChange={(v) => field.onChange(v)}
-                                  className="w-full"
-                                  options={TASK_CATEGORIES.map((category) => ({
-                                    value: category,
-                                    label: t(taskCategoryKey(category)),
-                                  }))}
-                                />
-                              </FormItem>
-                            )}
+                          <div className="space-y-1.5">
+                            <label
+                              htmlFor="template-task-name"
+                              className="text-xs text-content-text-secondary"
+                            >
+                              {t('settings.templateManagerFormNameLabel')}
+                            </label>
+                            <TextField
+                              value={taskForm.watch('name')}
+                              onChange={(e) => taskForm.setValue('name', e.target.value)}
+                              placeholder={t('settings.templateManagerFormNameTaskPlaceholder')}
+                              required
+                              id="template-task-name"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <label
+                              htmlFor="template-task-category"
+                              className="text-xs text-content-text-secondary"
+                            >
+                              {t('settings.templateManagerFormCategoryLabel')}
+                            </label>
+                            <Select
+                              value={taskForm.watch('category')}
+                              onChange={(v) => taskForm.setValue('category', v)}
+                              className="w-full"
+                              options={TASK_CATEGORIES.map((category) => ({
+                                value: category,
+                                label: t(taskCategoryKey(category)),
+                              }))}
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <label
+                            htmlFor="template-task-description"
+                            className="text-xs text-content-text-secondary"
+                          >
+                            {t('settings.templateManagerFormDescriptionLabel')}
+                          </label>
+                          <TextField
+                            value={taskForm.watch('description')}
+                            onChange={(e) => taskForm.setValue('description', e.target.value)}
+                            placeholder={t('settings.templateManagerFormDescriptionPlaceholder')}
+                            id="template-task-description"
                           />
                         </div>
-                        <FormField
-                          control={taskForm.control}
-                          name="description"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>{t('settings.templateManagerFormDescriptionLabel')}</FormLabel>
-                              <TextField
-                                value={field.value}
-                                onChange={(e) => field.onChange(e.target.value)}
-                                placeholder={t('settings.templateManagerFormDescriptionPlaceholder')}
-                              />
-                            </FormItem>
-                          )}
-                        />
                       </form>
-                    </Form>
                 </Dialog>
 
                 {!loadingTaskTemplates && taskTemplates.length > 0 && (
@@ -550,10 +553,10 @@ export function TemplateManager() {
                 {!loadingTaskTemplates && taskTemplates.length === 0 && !isTaskFormOpen && (
                   <EmptyState title={t('settings.templateManagerEmptyTasks')} />
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </section>
           )}
-      </PageBody>
-    </PageShell>
+      </div>
+    </div>
   );
 }

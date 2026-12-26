@@ -21,7 +21,7 @@ import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
 import { DropdownMenu } from '@/components/aui/dropdown-menu';
 import { useTranslation } from 'react-i18next';
-import { AiVerdictPill } from '@/components/semantic/ai-verdict-pill';
+import { OAiVerdictBadge } from '@/components/aui/o-ai-verdict-badge';
 import type { ActionableInboxItem, ActionTone } from '../types/inbox';
 import type { Decision } from '@/shared/decision-card/types';
 
@@ -43,8 +43,7 @@ function AiInboxVerdict({ decision }: { decision?: Decision }) {
   if (typeof top !== 'number') return null;
   const labelKey = `decision.aiJudge.${judge.optionsChoice}`;
   return (
-    <AiVerdictPill
-      size="xs"
+    <OAiVerdictBadge
       label={t(labelKey)}
       confidence={judge.confidence ?? top}
       className="hidden md:inline-flex"
