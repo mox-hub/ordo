@@ -21,6 +21,22 @@ tags: "changelog,release"
 
 ## Unreleased
 
+### affectui 重构批 7：工单与验收域 screens 化（2026-12-26，risky 批，单刀）
+
+- **6 页 screens 化重写**（D1/§5.4）：tasks/bugs 拷 agent-tasks 版式、acceptance 列表拷 files/folder、两详情页与 milestones 低贴合 aui 拼装；page-shell 族骨架领地内全灭（PageShell/PageHeader/ToolbarRow/SubPageToolbar/DetailPageFrame/DetailSection/QuickCardsToggle/HeaderActionButton/RightSidebar/AsyncState 等），主区自滚动+右栏 360px 发丝边框框架重建（test_evidence：tsc -b 零错、eslint 0 errors、领地 75+ 用例绿）
+- **7 个新 o- 件**（D3）：o-detail-section / o-form-dialog / o-ai-verdict-badge / o-issue-views / o-issue-filter / o-issue-display / o-subpage-toolbar + use-issue-views 钩子移植（持久化键不变）；冻结适配器（filter-chips/form-dialog/ai-verdict-pill）消费面全替，原件留待他批页面清偿
+- **data-ai 协议零删除**：page/role 标记迁自绘容器值不变；功能零损失（筛选级联/值胶囊算子/视图管理/状态流转/验收门禁接收驳回豁免/导出菜单全保）
+- **补充裁定**：ui/radio-group 消费面出现→SegmentedControl 等价重构（不回建 o-radio）；面包屑 a→Link（SPA 导航）；图标网格 18→16 键（纯装饰裁剪）；subGroupBy 未消费未重建
+- **提交注记**：三个详情页文件与批 6 的 right-sidebar import 行变更同文件，按依赖序切分提交
+
+### affectui 重构批 6：导航壳重皮（2026-12-26，D1 补充裁决：IA 不变视觉 aui 化）
+
+- **tab-bar 迁出冻结区**：semantic/tab-bar.tsx（SEMANTIC_UNMIGRATED 实体）→ shared/components/tab-bar.tsx（empty-state 先例），shell-layout 仅 import 行；registry/COMPONENTS.md 机械同步（test_evidence：tsc -b 零错、58 用例绿、check-ui-forwarding/registry/layers/semantic-classes/duplicate 五门禁过）
+- **bottom-dock 重皮**：计数徽章→aui Badge count（99+ 内建）、分隔→aui Separator、胶囊皮发丝化；data-dock-*/dock-item-*/motion 契约逐字保留
+- **dock-user-popover（profile 菜单）**：钮→aui Button ghost sm+aria-label、工作区列表→aui ScrollArea、计数丸→Badge、行式菜单钮保留原生（语义不符不硬套）
+- **right-sidebar 收编**：patterns shim 删，实现收编 shared/components（API/DOM 100% 兼容，RawButton 因 G 类 R1 本地化，focus-visible 补齐），9 消费方 import 行机械替换
+- **能力缺口登记**：aui Avatar 不认哨兵头像协议（MemberAvatar 保留）；Badge 无深底实心 tone→info 映射；登出钮 destructive hover 失位等 5 项留视觉走查批
+
 ### affectui 重构批 8：裁决台与通知（2026-12-26，risky 批，D10 现场比选改判混搭换芯）
 
 - **D10 比选裁定**：aui decision-card 整拷中文化为基件（labels 14 键中文），但旧领域卡保留五段文法协议渲染、叶子件 aui 换芯——反证：12 kind 富主体无 body 槽 / evidence 槽是注册表协议 / aui 折叠离场与「决策后保持可见」红线抵触 / 概率徽章·冷却门禁无诚实落点（test_evidence：tsc -b 零错、15 文件 75 用例绿、eslint 0 errors）

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/aui/badge';
 import { PageShell } from '@/components/semantic/page-shell';
-import { SidebarToggle } from '@/components/semantic/right-sidebar';
+import { SidebarToggle } from '@/shared/components/right-sidebar';
 import { cn } from '@/lib/utils';
 import { ProjectDetailNav } from './project-detail-nav';
 import { ProjectDetailHeaderCard } from './project-detail-header-card';

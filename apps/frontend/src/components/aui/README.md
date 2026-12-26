@@ -58,6 +58,15 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 - **行右键菜单管线**：MenuItem→ContextMenuItem 形状全库统一（id 删/onClick→onSelect/destructive→danger/separatorAfter→divider）；中心 builder `shared/context-menu/row-context-menu.tsx` 已 aui 形状，六个列表/表格文件接齐。
 - **jsdom 附加 stub 惯例**：matchMedia（批 3）、scrollIntoView、pointermove 走廊离场（批 1）、matchMedia `?.` 防护进 aui 件本体 5 处。
 
+## 批 6 主线程裁定与登记（导航壳重皮，IA 不变）
+
+- **tab-bar 迁出冻结区**：`semantic/tab-bar.tsx`（SEMANTIC_UNMIGRATED 白名单实体）物理删除，实体落 `shared/components/tab-bar.tsx`（empty-state 先例）；registry.ts 条目同步搬迁（门禁以组件名为基线键，按设计支持）；shell-layout 仅 import 行变更。`SEMANTIC_UNMIGRATED` 白名单残留 tab-bar 键为 allow 型无害，批 14 清单。
+- **bottom-dock 重皮**：计数徽章→aui Badge count（99+ 折叠内建，手工逻辑删除）、分隔→aui Separator 竖向发丝、胶囊皮发丝化；`data-dock-*`/`dock-item-*`/收起态类名/motion spring 契约逐字保留。
+- **dock-user-popover（profile 菜单）**：偏好/登出/新建钮→aui Button ghost sm（补 aria-label）、工作区列表→aui ScrollArea(176px, hover fade)、计数丸→Badge neutral、底分隔→Separator；行式菜单钮保留原生（aui Button 居中/省略/宽度动效与行式菜单语义不符，不硬套）。
+- **right-sidebar 收编**：patterns shim 物理删除，实现收编 `shared/components/right-sidebar.tsx`（cost-figure 先例），API/DOM 100% 兼容；RawButton 因 G 类 R1（shared 禁入 components/raw）改文件内本地直通钮（data-slot 锚点保留）；aui 化触点=focus-visible 焦点环补齐。9 消费方仅 import 行机械替换。
+- **能力缺口诚实登记**：aui Avatar 不认哨兵头像协议（`nice-avatar:`/`avvvatars:` 确定性插画是双表面规范）→ MemberAvatar 保留；aui Badge 无深底实心 primary tone → 计数映射 info/neutral。
+- **视觉走查批回看**：登出钮失去 destructive hover 红染；「新建」紫 accent 降 clean muted；计数丸 font-mono 紫底→neutral 灰丸；头像/新建钮 2~6px 尺寸漂移；tab 胶囊 sidebar-* 着色→中性 ink/muted（有意，D1 口径）。
+
 ## o- 自建件账
 
 | 件 | 用途 | 批次 | 依据 |
@@ -69,6 +78,23 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 | o-table | 呈现型表格原语（Table/TableHeader/TableBody/TableRow/TableHead/TableCell/TableCaption + dense/comfortable 两档行高） | 5 已建 | affectui 无普通表格件；API 对齐原 ui/table 最小化迁移 |
 | o-meters | ConfidenceBar（AI 建议置信度双轨信号计，A4 档位）+ ProportionBar（分段占比条+四段式图例） | 5 已建 | affectui 无对应件；patterns 语义件 aui 化收编 |
 | o-radio / o-slider | 单选 / 滑杆 | 不建（批 3 实测全仓零消费，YAGNI；收口批复核） | affectui 无对应件 |
+| o-detail-section | 详情分区（收展机制沿用 grid-rows，sentence-case 安静标题） | 7 已建 | DetailSection 冻结适配器替代 |
+| o-form-dialog | 表单弹窗（aui Dialog+RHF+zodResolver；open 重置/成功关窗/抛错不关窗/提交中禁用合同） | 7 已建 | form-dialog 冻结适配器替代 |
+| o-ai-verdict-badge | AI 裁决徽章（A4 阈值档位置信+弱信号标注+advisory tooltip） | 7 已建 | ai-verdict-pill 冻结适配器替代 |
+| o-issue-views | 视图 pills+右键管理+新建/编辑面板+图标网格（持久化键 `toolbar-views:<key>` 不变） | 7 已建 | toolbar-row 冻结适配器的视图面 |
+| o-issue-filter | 筛选级联按钮+值胶囊行（字段→值两段，is/notInclude 算子，值搜索，计数 hint） | 7 已建 | filter-chips + FilterCascadeMenu 替代 |
+| o-issue-display | Linear 显示选项弹层（排序用原生 select 紧凑行） | 7 已建 | ViewDisplayPopover 替代 |
+| o-subpage-toolbar | 子页工具条（面包屑 react-router Link 化/页码器/侧栏开关） | 7 已建 | SubPageToolbar 替代 |
+
+## 批 7 主线程裁定与登记（工单与验收域 screens 化，单刀）
+
+- **page-shell 族领地内全灭**（6 页）：PageShell/PageHeader/ToolbarRow/SubPageToolbar/DetailPageFrame/DetailSection/QuickCardsToggle/HeaderActionButton/RightSidebar/AsyncState/IconStack/StatusPill/SectionCard 消费清零；任务/BUG 列表拷 agent-tasks 版式、验收列表拷 files/folder、详情页与 milestones 低贴合 aui 拼装（主区自滚动 max-w-4xl + 右栏 360px 发丝边框）。
+- **冻结适配器消费替代表**：filter-chips→o-issue-filter/o-issue-filter 胶囊行（is/notInclude 算子逐值移除）；form-dialog→o-form-dialog（RHF 接线保持，ui/form 复合件退役）；ai-verdict-pill→o-ai-verdict-badge；useToolbarViews→`modules/issue/hooks/use-issue-views` 逐字移植（持久化键不变，已存视图无缝延续）；useToolbarViews 原件不动（toolbar-row 他批页面还在用）。
+- **ui/radio-group 补充裁定**：消费面出现（task-import-export/global-task-export-dialog，批 3 时为零）→ 不回建 o-radio，CSV/JSON 单选以 aui SegmentedControl 等价重构（≤3 选项场景）。
+- **data-ai 协议零删除**：page/role 标记从 PageShell 迁自绘容器，值逐字不变（.shell/.context-bar/.sub-page-toolbar/.back-button/.pager/.sidebar-toggle/filter-menu/display-menu/filter-chips 等）；RightSidebar `<aside hidden>`→条件卸载（依赖 hidden 属性的选择器需对账）。
+- **裁剪登记**：保存视图图标网格 18→16 键（gantt 域不用的 folder/clock 两键，纯装饰零状态损失）；ViewDisplayPopover 次级分组 subGroupBy 本页未消费未重建；icon-stack 空态等距插画退役→EmptyState。
+- **SPA 改进**：SubPageToolbar 面包屑 `<a href>` → react-router `<Link>`（整页刷新→客户端导航）。
+- **mixed-in 依赖注记**：acceptance-detail/bug-detail/task-detail 三文件同时含批 6 的 right-sidebar import 行变更与本批重写（提交切分按依赖序，见 git log）。
 
 ## 批 5 主线程裁定与登记（双子代理：5A 表格页签族 / 5B 数据展示族）
 

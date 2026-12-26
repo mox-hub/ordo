@@ -15,7 +15,7 @@ import { PageShell } from '@/components/semantic/page-shell';
 import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
 import { EntityIcon } from '@/shared/entity-icons/entity-icons';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { RightSidebar, SidebarButton, SidebarButtonGroup } from '@/components/semantic/right-sidebar';
+import { RightSidebar, SidebarButton, SidebarButtonGroup } from '@/shared/components/right-sidebar';
 import { AsyncState } from '@/components/semantic/async-state';
 import { EmptyState } from '@/shared/components/empty-state';
 import { Button } from '@/components/aui/button';

@@ -1,10 +1,20 @@
 /**
- * TabBar - 浏览器式 Tab 栏组件
+ * TabBar - 浏览器式 Tab 栏组件（affectui 批 6 导航壳重皮，2026-12-26）
  * 参考: refers/Ordo/TABS_SYSTEM.md
  *
  * 支持：
  * - 固定标签页（pinned）：不可关闭、hover 不显示关闭按钮、固定在左侧
  * - 右键菜单：固定/取消固定、关闭、关闭其他、关闭右侧、关闭全部
+ *
+ * 迁移账（empty-state / cost-figure 先例）：实体自 components/semantic/tab-bar.tsx 迁入
+ * shared/components（semantic/ 冻结门禁出清未迁移实体），消费方只改 import 行
+ * （shell-layout / registry 路径同步登记）。
+ * 重皮口径（D1：IA 不变、视觉 aui 化）——标签页 IA 与交互零变化：开/关/切换/固定/
+ * 右键菜单 / route-preview 触发链逐字保留，data-pinned 契约保留。视觉走 clean 语言：
+ * sidebar-* 着色降为中性 ink/muted/border（与 --aui-ink / --aui-muted / --aui-border
+ * 同源的语义 token，见 index.css 映射表），发丝边 + 克制留白；叶子件 aui 化：
+ * Button（滚动/新建/关闭钮）+ Tooltip（滚动/新建钮 hover 名，原 title 升级为 aui
+ * 走廊 tooltip）；Badge / kbd 无候选槽（标签页无计数徽章/快捷键位），不硬造。
  */
 
 import { useRef, useState, useEffect } from 'react';
@@ -32,6 +42,7 @@ import { OPEN_COMMAND_PALETTE_EVENT } from '@/shared/command-palette/open-comman
 import { RoutePreviewTrigger } from '@/shared/route-preview/route-preview-trigger';
 import { ContextMenu, type ContextMenuItem } from '@/components/aui/context-menu';
 import { Button } from '@/components/aui/button';
+import { Tooltip } from '@/components/aui/tooltip';
 import { useTranslation } from '@/hooks/useTranslation';
 
 interface TabBarProps {
@@ -100,14 +111,16 @@ export function TabBar({ className }: TabBarProps) {
     <div className={cn('relative flex h-10 items-center bg-transparent pl-0 gap-1', className)}>
       {/* Left scroll button */}
       {canScrollLeft && (
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={<HugeiconsIcon icon={ChevronLeftIcon} size={14} />}
-          className="absolute left-1 z-sticky shrink-0 bg-background/80 hover:bg-background text-foreground/80 rounded-md border border-border/50 shadow-xs backdrop-blur-xs"
-          aria-label="向左滚动标签栏"
-          onClick={() => scroll('left')}
-        />
+        <Tooltip content="向左滚动标签栏" side="bottom" delay={300}>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<HugeiconsIcon icon={ChevronLeftIcon} size={14} />}
+            className="absolute left-1 z-sticky shrink-0"
+            aria-label="向左滚动标签栏"
+            onClick={() => scroll('left')}
+          />
+        </Tooltip>
       )}
 
       {/* Tabs container */}
@@ -118,7 +131,7 @@ export function TabBar({ className }: TabBarProps) {
       >
         {orderedTabs.length === 0 ? (
           /* Empty state - show placeholder */
-          <div className="flex items-center gap-1.5 px-2 text-sidebar-foreground/50 text-xs font-medium">
+          <div className="flex items-center gap-1.5 px-2 text-xs font-medium text-muted-foreground/60">
             <FolderKanban className="h-4 w-4" />
             <span>{t('shell.noTabsOpen', 'No tabs open')}</span>
           </div>
@@ -149,31 +162,34 @@ export function TabBar({ className }: TabBarProps) {
 
       {/* Right scroll button */}
       {canScrollRight && (
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={<HugeiconsIcon icon={ChevronRightIcon} size={14} />}
-          className="absolute right-10 z-sticky shrink-0 bg-background/80 hover:bg-background text-foreground/80 rounded-md border border-border/50 shadow-xs backdrop-blur-xs"
-          aria-label="向右滚动标签栏"
-          onClick={() => scroll('right')}
-        />
+        <Tooltip content="向右滚动标签栏" side="bottom" delay={300}>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<HugeiconsIcon icon={ChevronRightIcon} size={14} />}
+            className="absolute right-10 z-sticky shrink-0"
+            aria-label="向右滚动标签栏"
+            onClick={() => scroll('right')}
+          />
+        </Tooltip>
       )}
 
       {/* Add tab button */}
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={<HugeiconsIcon icon={Add01Icon} size={14} />}
-        className="absolute right-1.5 z-sticky shrink-0 bg-sidebar-accent/50 hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground rounded-md border border-sidebar-border/40 transition-colors"
-        onClick={handleAddTab}
-        title={t('tabs.add', 'Add tab')}
-        aria-label={t('tabs.add', 'Add tab')}
-      />
+      <Tooltip content={t('tabs.add', 'Add tab')} side="bottom" delay={300}>
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={<HugeiconsIcon icon={Add01Icon} size={14} />}
+          className="absolute right-1.5 z-sticky shrink-0"
+          onClick={handleAddTab}
+          aria-label={t('tabs.add', 'Add tab')}
+        />
+      </Tooltip>
     </div>
   );
 }
 
-// Single Tab Item - 胶囊样式
+// Single Tab Item - 胶囊样式（clean 语言：中性 ink + 发丝边，激活态浮起）
 interface TabItemProps {
   tab: Tab;
   isActive: boolean;
@@ -248,29 +264,29 @@ function TabItem({
       >
         <div
           className={cn(
-            'group/tab flex h-7 max-w-50 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-all',
+            'group/tab flex h-7 max-w-50 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors',
             'border',
             tab.pinned
-              ? 'border-sidebar-border/60 bg-sidebar-accent/40'
+              ? 'border-border/60 bg-accent/40'
               : 'border-transparent',
-            'hover:border-sidebar-border/50 hover:bg-sidebar-accent/50',
+            'hover:border-border/60 hover:bg-accent/50',
             isActive
-              ? 'bg-background/95 border-border/70 shadow-xs text-foreground font-medium backdrop-blur-xs dark:bg-background/80 dark:border-border/80'
-              : 'text-sidebar-foreground/60'
+              ? 'bg-background/95 border-border/70 shadow-xs text-foreground backdrop-blur-xs dark:bg-background/80 dark:border-border/80'
+              : 'text-muted-foreground/80',
           )}
           onClick={onClick}
           data-pinned={tab.pinned ? 'true' : undefined}
         >
           {tab.pinned && (
-            <Pin className="h-3 w-3 shrink-0 text-sidebar-foreground/50" />
+            <Pin className="h-3 w-3 shrink-0 text-muted-foreground/60" />
           )}
           {Icon && (
             <Icon
               className={cn(
                 'h-3.5 w-3.5 shrink-0 transition-colors',
                 isActive
-                  ? 'text-foreground dark:text-sidebar-foreground'
-                  : 'text-sidebar-foreground/50 group-hover/tab:text-sidebar-foreground/70'
+                  ? 'text-foreground'
+                  : 'text-muted-foreground/60 group-hover/tab:text-muted-foreground'
               )}
             />
           )}
@@ -278,8 +294,8 @@ function TabItem({
             className={cn(
               'max-w-35 truncate transition-colors text-center',
               isActive
-                ? 'text-foreground font-medium'
-                : 'text-sidebar-foreground/70 group-hover/tab:text-sidebar-foreground'
+                ? 'text-foreground'
+                : 'text-muted-foreground group-hover/tab:text-foreground'
             )}
           >
             {translatedTitle}
@@ -289,12 +305,7 @@ function TabItem({
               variant="ghost"
               size="sm"
               icon={<HugeiconsIcon icon={Cancel01Icon} size={14} />}
-              className={cn(
-                'shrink-0 rounded-md opacity-0 group-hover/tab:opacity-100 transition-all',
-                isActive
-                  ? 'text-foreground/50 hover:text-foreground hover:bg-foreground/10'
-                  : 'text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent'
-              )}
+              className="shrink-0"
               aria-label="关闭标签页"
               onClick={(e) => {
                 e.stopPropagation();

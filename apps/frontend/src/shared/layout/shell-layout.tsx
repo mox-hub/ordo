@@ -38,7 +38,7 @@ import {
 } from '@/shared/layout/project-detail-tabs';
 import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
 import { Logo } from '@/components/brand/logo';
-import { TabBar } from '@/components/semantic/tab-bar';
+import { TabBar } from '@/shared/components/tab-bar';
 import { TabsProvider } from '@/shared/tabs/tabs-context';
 import {
   ProjectSidebarProvider,

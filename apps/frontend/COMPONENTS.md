@@ -57,11 +57,11 @@
 
 ### Navigation（1）
 
-#### 语义组件层 `src/components/semantic/`（G 类：新增组件默认落点）（1）
+#### 跨模块业务组件 `src/shared/components/`（1）
 
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
-| tab-bar | `src/components/semantic/tab-bar.tsx` | ✅ canonical | — | — |
+| tab-bar | `src/shared/components/tab-bar.tsx` | ✅ canonical | — | — |
 
 ### Semantic（2）
 

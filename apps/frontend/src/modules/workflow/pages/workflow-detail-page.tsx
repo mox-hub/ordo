@@ -12,7 +12,7 @@ import { Check, CircleDashed, Clock, Pencil, Play, XCircle, CheckCircle2, PauseC
 import { PageShell } from '@/components/semantic/page-shell';
 import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { RightSidebar } from '@/components/semantic/right-sidebar';
+import { RightSidebar } from '@/shared/components/right-sidebar';
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
 import { Card, CardContent } from '@/components/ui/card';

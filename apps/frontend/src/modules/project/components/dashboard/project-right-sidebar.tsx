@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { RightSidebar } from '@/components/semantic/right-sidebar';
+import { RightSidebar } from '@/shared/components/right-sidebar';
 import { SidebarPanel } from '@/components/semantic/sidebar-panel';
 import { ProjectPropertyPanel } from '../project-property-panel';
 import { useProjectDashboardSummary } from '../../hooks/use-project-dashboard-summary';

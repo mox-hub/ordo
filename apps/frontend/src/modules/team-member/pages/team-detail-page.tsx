@@ -28,7 +28,7 @@ import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
 import { EntityIcon } from '@/shared/entity-icons/entity-icons';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SubscribeButton } from '@/shared/subscription/subscribe-button';
-import { SidebarButton, SidebarButtonGroup } from '@/components/semantic/right-sidebar';
+import { SidebarButton, SidebarButtonGroup } from '@/shared/components/right-sidebar';
 import { DetailPageFrame } from '@/components/semantic/detail-page-frame';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';

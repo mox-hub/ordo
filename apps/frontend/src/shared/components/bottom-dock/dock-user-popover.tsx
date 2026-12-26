@@ -3,6 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Layers, Check, Plus, ArrowUpRight, LogOut, Settings, Database } from 'lucide-react';
 import { Popover } from '@/components/aui/popover';
+import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
+import { Separator } from '@/components/aui/separator';
+import { ScrollArea } from '@/components/aui/scroll-area';
 import { useAppStore } from '@/infrastructure/store/app-store';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
 import { MemberAvatar } from '@/modules/team-member/components/member-avatar';
@@ -14,8 +18,15 @@ import {
 import { cn } from '@/lib/utils';
 
 /**
- * DockUserPopover - 为底部 Dock 定制的工作区与用户中枢
- * 精致紧凑的桌面级弹窗设计，去臃肿化，专注工作区切换与核心身份操作
+ * DockUserPopover - 为底部 Dock 定制的工作区与用户中枢（affectui 批 6 重皮，2026-12-26）
+ * 精致紧凑的桌面级弹窗设计，去臃肿化，专注工作区切换与核心身份操作。
+ * 叶子件 aui 化：Button（偏好设置/登出/新建钮，ghost icon 或 icon+文案）、Badge（工作区
+ * 计数，替代自绘数字丸）、Separator（底部发丝分隔）、ScrollArea（工作区列表自绘细滚动条，
+ * maxHeight 176px = 旧 max-h-44）；Popover 沿 aui（批前已是）。
+ * 能力保留声明：头像沿用 MemberAvatar 而非 aui Avatar——哨兵头像协议（nice-avatar 星号前缀、
+ * avvvatars 星号前缀两类哨兵串 + 确定性插画回落）是双表面规范能力，aui Avatar 仅认 URL，
+ * 换用即丢能力（坏图/降级为字母）；触发钮与菜单行（工作区项/仪表盘入口）保留原生
+ * row-button 形态（aui Button 的居中/label 省略/宽度动效与行式菜单语义不符）。菜单结构零变化。
  */
 export function DockUserPopover() {
   const [open, setOpen] = useState(false);
@@ -112,28 +123,28 @@ export function DockUserPopover() {
             </div>
           </div>
           <div className="flex items-center gap-0.5 shrink-0">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Settings className="size-3.5" />}
               onClick={() => {
                 navigate('/app/settings');
                 setOpen(false);
               }}
               title="偏好设置"
-              className="flex size-6.5 items-center justify-center rounded-lg text-content-text-muted hover:bg-accent hover:text-foreground transition-colors"
-            >
-              <Settings className="size-3.5" />
-            </button>
-            <button
-              type="button"
+              aria-label="偏好设置"
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<LogOut className="size-3.5" />}
               onClick={() => {
                 setOpen(false);
                 logout();
               }}
               title="退出登录"
-              className="flex size-6.5 items-center justify-center rounded-lg text-content-text-muted hover:bg-destructive/10 hover:text-destructive transition-colors"
-            >
-              <LogOut className="size-3.5" />
-            </button>
+              aria-label="退出登录"
+            />
           </div>
         </div>
 
@@ -143,24 +154,24 @@ export function DockUserPopover() {
             <span className="text-3xs font-semibold uppercase tracking-wider text-content-text-muted flex items-center gap-1.5">
               <Database className="size-3 text-accent-purple" />
               <span>工作区切换</span>
-              <span className="rounded-full bg-accent px-1.5 py-0.2 text-3xs font-mono text-foreground">
-                {workspaces.length}
-              </span>
+              <Badge count={workspaces.length} tone="neutral" />
             </span>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Plus className="size-3" />}
               onClick={() => {
                 navigate('/app/workspaces/new');
                 setOpen(false);
               }}
-              className="flex items-center gap-1 text-3xs font-medium text-accent-purple hover:underline"
             >
-              <Plus className="size-3" />
-              <span>新建</span>
-            </button>
+              新建
+            </Button>
           </div>
 
-          <div className="max-h-44 overflow-y-auto space-y-1 pr-0.5">
+          {/* aui ScrollArea：自绘细滚动条（hover 显现），176px = 旧 max-h-44 档位 */}
+          <ScrollArea maxHeight={176} type="hover" fade>
+            <div className="space-y-1">
             {workspaces.map((ws) => {
               const isActive = ws.id === activeWorkspaceId;
               return (
@@ -206,11 +217,13 @@ export function DockUserPopover() {
                 </button>
               );
             })}
-          </div>
+            </div>
+          </ScrollArea>
         </div>
 
-        {/* 3. 底部极简仪表盘快捷入口 */}
-        <div className="mt-2 pt-1 border-t border-border/50 px-1">
+        {/* 3. 底部极简仪表盘快捷入口（aui Separator 发丝分隔替代 border-t） */}
+        <div className="mt-2 px-1">
+          <Separator className="mb-1" />
           <button
             type="button"
             onClick={() => {

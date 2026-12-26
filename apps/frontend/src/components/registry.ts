@@ -100,7 +100,8 @@ export const COMPONENT_REGISTRY: ComponentEntry[] = [
   { name: 'property-panel', file: 'shared/components/property-panel.tsx', section: 'App Components', status: 'canonical' },
   // Task Atoms 套件件：子任务进度徽章（进度环+计数，22px 外框标准）。提取自 task-rows /
   // task-simple-list / 画廊三份重复实现，提取同批接好三个消费方，登记 canonical。
-  { name: 'tab-bar', file: 'semantic/tab-bar.tsx', section: 'Navigation', status: 'canonical' },
+  // affectui 批 6 迁出（empty-state 先例）：semantic/ 冻结门禁出清，实体落 shared/components
+  { name: 'tab-bar', file: 'shared/components/tab-bar.tsx', section: 'Navigation', status: 'canonical' },
 
   // ── 语义组件层：src/components/semantic/（G 类批 G1 起：新增组件默认落点）──
   // props 面封闭（不接 className/variant，口径见 semantic/README.md）；业务面可直接消费。

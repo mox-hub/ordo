@@ -1,10 +1,19 @@
-import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
+/**
+ * BottomDock - 底部 Dock（affectui 批 6 导航壳重皮，2026-12-26）：视觉 aui 化（clean
+ * 语言；--aui- token 与 Ordo 语义 token 同源，见 index.css 映射表），dock 项排布/开关
+ * 交互零变化：自动显隐判定、键盘可达性、data-dock-root / data-dock-visible /
+ * data-testid 契约逐字保留（e2e shell.spec 依赖）。叶子件 aui 化：Badge（计数徽章，
+ * 99+ 折叠由 aui count 内建）、Separator（竖向发丝分隔线）；Tooltip 沿 aui（批前已是）。
+ */
+import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { Bell, Search, Sun, Moon, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Tooltip } from '@/components/aui/tooltip';
+import { Badge, type BadgeTone } from '@/components/aui/badge';
+import { Separator } from '@/components/aui/separator';
 import { DockUserPopover } from './dock-user-popover';
 import { useAppStore, type DockItemId } from '@/infrastructure/store/app-store';
 import { DOCK_ROOT_ATTR } from '@/shared/lib/floating-layers';
@@ -36,6 +45,14 @@ interface DockActionButtonProps {
   children: ReactNode;
 }
 
+/** 旧 badgeTone 三档 → aui Badge tone 映射（destructive→danger；primary 旧为深底实心、
+ *  aui 无对应档，就近落 info；warning 同名直落）。 */
+const BADGE_TONE_MAP: Record<'destructive' | 'primary' | 'warning', BadgeTone> = {
+  destructive: 'danger',
+  primary: 'info',
+  warning: 'warning',
+};
+
 function DockActionButton({
   label,
   badge,
@@ -61,16 +78,15 @@ function DockActionButton({
       >
         {children}
         {badge !== undefined && badge !== null && (
-          <span
-            className={cn(
-              'absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-3xs font-semibold tabular-nums ring-2 ring-popover',
-              badgeTone === 'destructive' && 'bg-destructive text-destructive-foreground',
-              badgeTone === 'primary' && 'bg-primary text-primary-foreground',
-              badgeTone === 'warning' && 'bg-accent-yellow text-foreground',
-            )}
+          /* aui Badge：数字走 count（99+ 折叠内建），非数字（如文本徽章）走 children；
+             绝对定位锚定按钮右上角（.ui-bdgc 未设 position，工具类可落） */
+          <Badge
+            tone={BADGE_TONE_MAP[badgeTone]}
+            count={typeof badge === 'number' ? badge : undefined}
+            className="absolute -top-1 -right-1"
           >
-            {badge}
-          </span>
+            {typeof badge === 'number' ? undefined : badge}
+          </Badge>
         )}
       </motion.button>
     </Tooltip>
@@ -224,9 +240,9 @@ export function BottomDock({ preview = false }: BottomDockProps = {}) {
         layout
         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
         className={cn(
-          'relative flex h-12 items-center rounded-full border border-border/70 shadow-xs backdrop-blur-xl',
+          'relative flex h-12 items-center rounded-full border border-border/60 shadow-xs backdrop-blur-xl',
           'transition-colors duration-normal',
-          'w-auto bg-popover/85 px-2.5 py-1',
+          'w-auto bg-popover/90 px-2.5 py-1',
         )}
       >
         <motion.div
@@ -236,7 +252,8 @@ export function BottomDock({ preview = false }: BottomDockProps = {}) {
               {/* ① 人类控制面：定制化工作区 & 真实身份 Popover */}
               <DockUserPopover />
 
-              <div className="h-4 w-px bg-border/70 mx-1 shrink-0" aria-hidden="true" />
+              {/* aui Separator 竖向发丝线（0.5px，行内 16px 高）替代自绘 1px 条 */}
+              <Separator orientation="vertical" className="mx-1" />
 
               {/* ② 常用全局操作（可见项与顺序由「设置 · Dock 栏」决定） */}
               {dockItems.map((id) => {
@@ -257,7 +274,7 @@ export function BottomDock({ preview = false }: BottomDockProps = {}) {
               })}
 
               {dockItems.length > 0 && (
-                <div className="h-4 w-px bg-border/70 mx-1 shrink-0" aria-hidden="true" />
+                <Separator orientation="vertical" className="mx-1" />
               )}
 
         </motion.div>
