@@ -24,7 +24,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Chip } from '@/components/semantic/chip';
+import { Badge } from '@/components/aui/badge';
 import { formatI18nRelativeTime } from '@/shared/lib/date-format';
 import { NEUTRAL_RECEIPT_LABEL } from './decision-receipt';
 import type {
@@ -207,17 +207,18 @@ function ActionBar({
         </p>
         <div className="flex flex-wrap gap-1.5">
           {REASON_CHIPS.map((chipKey) => (
-            <Chip
+            <button
               key={chipKey}
-              tone="danger"
+              type="button"
               disabled={busy}
               onClick={() => {
                 onOpenReason(null);
                 onAction(reasonDef.action, decision, { reason: t(chipKey) });
               }}
+              className="inline-flex items-center rounded-full border border-accent-red/25 bg-accent-red-light px-2.5 py-1 text-xs font-medium text-accent-red whitespace-nowrap transition-colors hover:border-accent-red/50 hover:bg-accent-red/20 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t(chipKey)}
-            </Chip>
+            </button>
           ))}
         </div>
       </div>
@@ -568,37 +569,46 @@ export function DecisionCardShell({
                   <span className="whitespace-nowrap">{proposerName}</span>
                 </span>
 
-                {/* 紧迫度 Chip（禁止换行） */}
+                {/* 紧迫度徽标（aui Badge 换芯，禁止换行） */}
                 {isBlocking ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-accent-red/30 bg-accent-red-light px-2 py-0.5 text-xs font-medium text-accent-red whitespace-nowrap">
-                    <Zap className="size-3 shrink-0" />
-                    <span className="whitespace-nowrap">{t('decision.urgency.blockingChip')}</span>
-                  </span>
+                  <Badge
+                    tone="danger"
+                    icon={<Zap className="size-3 shrink-0" />}
+                    data-decision-urgency-chip=""
+                    className="shrink-0 whitespace-nowrap"
+                  >
+                    {t('decision.urgency.blockingChip')}
+                  </Badge>
                 ) : (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-accent-yellow/30 bg-accent-yellow-light px-2 py-0.5 text-xs font-medium text-accent-yellow whitespace-nowrap">
-                    <Inbox className="size-3 shrink-0" />
-                    <span className="whitespace-nowrap">{t('decision.urgency.advisoryChip')}</span>
-                  </span>
+                  <Badge
+                    tone="warning"
+                    icon={<Inbox className="size-3 shrink-0" />}
+                    data-decision-urgency-chip=""
+                    className="shrink-0 whitespace-nowrap"
+                  >
+                    {t('decision.urgency.advisoryChip')}
+                  </Badge>
                 )}
 
-                {/* 高危 Chip（禁止换行） */}
+                {/* 高危徽标（禁止换行） */}
                 {decision.riskLevel === 'high_risk' && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-accent-purple/30 bg-accent-purple-light px-2 py-0.5 text-xs font-medium text-accent-purple whitespace-nowrap">
-                    ★ <span className="whitespace-nowrap">{t('decision.riskHigh')}</span>
-                  </span>
+                  <Badge tone="purple" className="shrink-0 whitespace-nowrap">
+                    ★ {t('decision.riskHigh')}
+                  </Badge>
                 )}
 
                 {/* 批准过期徽标（CAP-C-04，禁止换行）：内容实质变更后旧批准不再可信，
                     醒目提示「批准基于旧版本」，用户需重新确认——绝不静默沿用旧批准 */}
                 {decision.approvalStale && (
-                  <span
+                  <Badge
+                    tone="warning"
+                    icon={<AlertTriangle className="size-3 shrink-0" />}
                     data-decision-approval-stale=""
                     title={t('decision.approvalStaleHint')}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-accent-orange/40 bg-accent-orange-light px-2 py-0.5 text-xs font-semibold text-accent-orange whitespace-nowrap"
+                    className="shrink-0 whitespace-nowrap font-semibold"
                   >
-                    <AlertTriangle className="size-3 shrink-0" />
-                    <span className="whitespace-nowrap">{t('decision.approvalStaleChip')}</span>
-                  </span>
+                    {t('decision.approvalStaleChip')}
+                  </Badge>
                 )}
               </div>
 

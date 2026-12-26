@@ -20,6 +20,7 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 | icon-button / avatar / breadcrumb / separator / kbd / tooltip / hover-card / scroll-area / spinner / skeleton / pagination / toggle-group / segmented-control | 同名-clean | 1 | D11：breadcrumb「More crumbs」→「更多层级」（:289）、pagination「Previous/Next page」→「上一页/下一页」（:178/:211） |
 | button（批 1 追加） | — | 1 | 导出 `buttonCss`（+7 行）：「真链接钮」形态 `<a|Link className="ui-buttonc" data-variant data-size>` 在页面无其他 `<Button>` 渲染时显式注入样式（about-section / invite-page / team-card / contract-bindings-panel 等导航钮场景），保留 href/中键/读屏链接语义 |
 | toaster / notification-stack / empty-state / select / checkbox / text-area / number-input / otp-input / tag-input / color-picker / date-picker / time-picker / combobox / form-field / switch / dialog / popover / dropdown-menu / context-menu / command-menu / stat-card / kpi-chart / trend-chart / breakdown-chart / compact-breakdown / usage-meter / change-summary / tree-view / tool-activity / resizable / inline-diff | 同名-clean | 2~5 物料 | D11：批量中文化 21 处 aria（通知/命令/色相/上一页月/接受·拒绝建议/关闭通知等，逐处见各文件） |
+| decision-card | decision-card-clean | 8 | D11：LABELS 14 键中文化 + waiting 计数 locale zh-CN（D4 分叉，labels prop 覆写保留）；暂零消费（D10 混搭裁定，主画布仍旧领域卡，见批 8 段） |
 
 ## 批 1 主线程裁定与登记
 
@@ -65,4 +66,29 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 | o-progress | 进度条（API 对齐：<Progress value className/>，默认高 6px=h-1.5；不确定态扫动 + reduced-motion 降级） | 2 已建 | affectui 无纯进度条 |
 | o-color-presets | 16 色共享色板常量（DEFAULT_SWATCHES 平移） | 3 已建 | aui ColorPicker 无缺省色板 |
 | o-data-table | TanStack 内核重皮 v2（D6）：全消费面 API（选择胶囊/排序/服务端分页/maxHeight/行右键菜单） | 4 已建 | aui data-table 是可编辑电子表格语义不适用；功能零损失裁决 |
+| o-table | 呈现型表格原语（Table/TableHeader/TableBody/TableRow/TableHead/TableCell/TableCaption + dense/comfortable 两档行高） | 5 已建 | affectui 无普通表格件；API 对齐原 ui/table 最小化迁移 |
+| o-meters | ConfidenceBar（AI 建议置信度双轨信号计，A4 档位）+ ProportionBar（分段占比条+四段式图例） | 5 已建 | affectui 无对应件；patterns 语义件 aui 化收编 |
 | o-radio / o-slider | 单选 / 滑杆 | 不建（批 3 实测全仓零消费，YAGNI；收口批复核） | affectui 无对应件 |
+
+## 批 5 主线程裁定与登记（双子代理：5A 表格页签族 / 5B 数据展示族）
+
+- **o-table 样式通道例外**：不走 aui 惯例的 `<style>` 注入，改用 Tailwind 语义类 + `cn()` 合并——unlayered 注入样式会压过 Tailwind utilities 层，破坏消费方逐格覆写（`p-2`/`[&_th]:…`）。o- 件首例，与 o-alert/o-progress 注入式不同源；默认类低特异性，消费方覆写恒胜出。
+- **安静表头裁定**：o-table TableHead 默认 `text-muted-foreground`（对齐 o-data-table thead 与 aui clean 语言）——视觉统一非回归。
+- **segmented-control 无内容面板**：四处消费（member-picker / git-command-panel / issue-type-detail-section / acceptance-detail-page）统一「受控 value + 条件渲染 + `role="tabpanel"` 对应」模式；非激活页签卸载语义与旧 TabsContent 一致。ui/tabs 全仓清零。
+- **semantic 冻结族适配器模式批量化**（empty-state 先例推广）：8 适配器落 `shared/components/`（stats-card / cost-figure / icon-metric / chart-card / donut-chart / file-type-icon / confidence-bar / proportion-bar），props 保持旧语义 API、内部 aui 化，消费方只改 import 行。
+- **D5 混搭落地**：chart-card 壳沿 ui/card 同源 token（bg-card/border 与 --aui-surface/--aui-border 同源）；donut-chart recharts PieChart 内核逐字保留、系列色 --aui- 化（teal 未注册回落字面色）。recharts 依赖保留。
+- **file-type-icon 图标换源**：lucide → `@hugeicons/core-free-icons`（判定树逐字移植）。
+- **resizable 裁定**：全仓零消费（project-right-sidebar 为 hidden 收起非拖拽面板），aui resizable 不接线，不引入行为变更。
+- **aui 在位零消费件**（待页面批接线）：usage-meter / change-summary / tool-activity / tree-view / inline-diff。
+- **清单外 semantic 数据展示残留**（后续批清偿）：release-detail-page（confidence-bar，批 11）、team-member 系 5 文件（stats-card/activity-heatmap，批 13）。
+- **视觉走查批回看**：compact 统计瓦片改 aui StatCard（label 上/value 24px 下）；featured hint→footer 槽（卡底 hairline 行）；icon-metric 同左；red 点缀保留 text-accent-red。
+
+## 批 8 主线程裁定与登记（D10 现场比选：改判「混搭换芯」）
+
+- **D10 裁定（代理执行中论证改判，方案原倾向「整卡替换」）**：`aui/decision-card.tsx` 整拷中文化（canonical 基件，labels 14 键中文化 + waiting locale zh-CN），但**旧领域卡不换芯为 aui 卡协议**——反证四条：① 12 个 kind 全部有富主体（conflict 区间对照/gate 知识夹层/release 门禁清单/integration 溯源/acceptance 证据/plan diff…），aui Decision props 无 body 槽；② evidence 槽是事件注册表协议，禁止静默丢；③ aui 卡「作答后折叠离场」与红线「审批/决策后保持可见」（§22.4 凭证行）直接抵触；④ 概率徽章/高危冷却门禁/needsReason chips 无诚实落点，强造 decisions[] 队列=造假状态。
+- **换芯范围**：卡壳 CSS clean 化（0.5px 发丝描边+柔和抬升）、头部状态 chips→aui Badge（含批准过期 CAP-C-04 徽标）、驳回原因 chips→aui 语义色按钮（`{reason}` 上送契约不变）、receipt 结果 pill→aui Badge；**12 kind 富主体/evidence 抽屉/3D 翻面/收场仪式全保留旧渲染**。
+- **收场仪式保全**（§22.4）：decision-review-ceremony / decision-review-modal / decision-receipt 不删，叶子件 aui 化；3D 翻面保留（evidence 槽呈现协议+高危冷却联动，退役需重设计证据访问）。
+- **通知中心**：tab 计数与行动标签→aui Badge（blue→info 映射）；aui notification-stack 不采用（Notice 堆叠卡 ≠ ActionableInboxItem 列表页，且零消费）。
+- **残留例外登记**（aui 无等价件）：ui/sheet（详情抽屉）、semantic/page-shell / icon-stack / page-header / async-state / ai-verdict-pill——批 14 清偿。
+- **semantic/chip shim 全仓零消费化**（shell 换芯后唯一消费点移除）：knip 巡检可能报警，批 14 处置。
+- **视觉走查批回看**：deck 手卡气质与印章/滑出动效观感；Badge 换芯 chips 密度；凭证行 Badge 对齐；aui 基卡（中文）零消费，可评估给 execution 快捷批准接线。

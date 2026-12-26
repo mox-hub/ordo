@@ -11,6 +11,7 @@ import { Check, History, Minus, Undo2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
 import type { DecisionOutcome, DecisionReceiptData } from './types';
 
 /** 审阅收场仪式文案（中文缺省，props 可覆写；i18n 登记批统一接入） */
@@ -44,10 +45,11 @@ const OUTCOME_ICON: Record<DecisionOutcome, typeof Check> = {
   neutral: Minus,
 };
 
-const OUTCOME_CLS: Record<DecisionOutcome, string> = {
-  passed: 'text-accent-green bg-accent-green-light',
-  rejected: 'text-accent-red bg-accent-red-light',
-  neutral: 'text-content-text-secondary bg-content-bg-secondary',
+/** 决定结果语义档 → aui Badge tone（通过=绿 / 驳回=红 / 中性=灰） */
+const OUTCOME_BADGE_TONE: Record<DecisionOutcome, 'success' | 'danger' | 'neutral'> = {
+  passed: 'success',
+  rejected: 'danger',
+  neutral: 'neutral',
 };
 
 export interface DecisionReceiptRowProps {
@@ -106,25 +108,15 @@ export function DecisionReceiptRow({
         className,
       )}
     >
-      {/* 决定图标 + 文案（状态不只靠颜色，§5.3/§8.5：图标 + 文案 + 语义色三重编码） */}
-      <span
-        className={cn(
-          'flex size-5 shrink-0 items-center justify-center rounded-full',
-          OUTCOME_CLS[receipt.outcome],
-        )}
-      >
-        <Icon className="size-3" />
-      </span>
-      <span
-        className={cn(
-          'shrink-0 font-semibold whitespace-nowrap',
-          receipt.outcome === 'passed' && 'text-accent-green',
-          receipt.outcome === 'rejected' && 'text-accent-red',
-          receipt.outcome === 'neutral' && 'text-content-text-secondary',
-        )}
+      {/* 决定图标 + 文案（状态不只靠颜色，§5.3/§8.5：图标 + 文案 + 语义色三重编码）——aui Badge 换芯（批 8） */}
+      <Badge
+        tone={OUTCOME_BADGE_TONE[receipt.outcome]}
+        size="md"
+        icon={<Icon className="size-3 shrink-0" />}
+        className="shrink-0 whitespace-nowrap font-semibold"
       >
         {label}
-      </span>
+      </Badge>
 
       {/* 主题（一行截断） */}
       <span className="min-w-0 flex-1 truncate text-content-text-secondary" title={receipt.decision.title}>

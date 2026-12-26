@@ -21,6 +21,21 @@ tags: "changelog,release"
 
 ## Unreleased
 
+### affectui 重构批 8：裁决台与通知（2026-12-26，risky 批，D10 现场比选改判混搭换芯）
+
+- **D10 比选裁定**：aui decision-card 整拷中文化为基件（labels 14 键中文），但旧领域卡保留五段文法协议渲染、叶子件 aui 换芯——反证：12 kind 富主体无 body 槽 / evidence 槽是注册表协议 / aui 折叠离场与「决策后保持可见」红线抵触 / 概率徽章·冷却门禁无诚实落点（test_evidence：tsc -b 零错、15 文件 75 用例绿、eslint 0 errors）
+- **换芯范围**：卡壳 clean 化（发丝描边+柔和抬升）、头部 chips/批准过期徽标/receipt 结果 pill→aui Badge、驳回原因 chips→语义色按钮（{reason} 契约不变）；12 kind 富主体/evidence 抽屉/3D 翻面/收场仪式（§22.4）全保留
+- **通知中心**：tab 计数与行动标签→aui Badge；aui notification-stack 不采用（Notice 堆叠卡模型不符列表页形态，零消费登记）
+- **权限请求/审批卡**：领地内零直接消费面，approval-card/permission-request 仅作视觉参照不整拷；审批走 DecisionCard kind=approval
+
+### affectui 重构批 5：数据展示族（2026-12-26，双子代理 5A+5B）
+
+- **表格族清零**（5A）：新建 `o-table` 呈现型原语（D3，API 对齐原 ui/table，Tailwind 语义类+cn 合并通道——首例不走注入式样式），10 消费方全迁；ui/table 与 ui/tabs 全仓清零（test_evidence：tsc -b 零错、eslint 0 errors、40 用例绿）
+- **页签族**：四处 ui/tabs→aui SegmentedControl（tray），统一「受控 value+条件渲染+role=tabpanel」模式（无内容面板能力，诚实登记）
+- **semantic 冻结族适配器批量化**（5B，empty-state 先例推广）：8 适配器落 shared/components（stats-card/cost-figure/icon-metric/chart-card/donut-chart/file-type-icon/confidence-bar/proportion-bar），消费方只改 import 行；新建 `o-meters`（ConfidenceBar+ProportionBar，patterns 收编）（test_evidence：tsc -b 零错、48 用例绿、check-ui-forwarding 过）
+- **D5 落地**：donut-chart recharts 内核保留、系列色 --aui- 化；chart-card 壳 token 同源映射；file-type-icon 图标源 lucide→hugeicons
+- **裁定**：resizable 全仓零消费不接线（right-sidebar 为 hidden 收起）；usage-meter/change-summary/tool-activity/tree-view/inline-diff aui 在位待页面批接线；清单外残留（release-detail/team-member 系）留批 11/13
+
 ### affectui 重构批 4：浮层与菜单族替换（2026-12-26，risky 批，主线程接手收口）
 
 - **浮层族全量换芯**（83 文件）：Dialog/AlertDialog/Popover/DropdownMenu/ContextMenu/CommandMenu 复合式→aui 单组件 props 式；sheet/drawer→Dialog 形态；menu/menubar 归并 dropdown-menu/context-menu（test_evidence：tsc -b 零错、全量前端 874 用例、八门禁绿）

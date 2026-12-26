@@ -2,6 +2,14 @@
  * 决策卡统一入口：按 kind 注册槽位构建器（主体/影响行/证据），缺省回退占位渲染。
  * 视觉与信息密度对齐设计稿 DecisionCardsPage；数据一律来自真实 payload，无 mock。
  * 后续 Clarify/Plan 等新决策类型 → 扩展 DecisionKind + 在此注册构建器。
+ *
+ * 批 8（affectui 重构）D10 比选裁定——混搭换芯，本卡保留五段文法协议：
+ * 基础视觉/交互语言对齐 aui（卡壳 clean 描边 + aui Badge 叶子件，见 decision-card.css
+ * 与 decision-card-shell.tsx），但**不**整卡换用 `components/aui/decision-card`——
+ * 因 12 个 kind 的域特性（证据抽屉协议/冷却门禁/概率徽章/原因 chips/收场仪式凭证行）
+ * 在 aui 卡的 Decision/DecisionOption props 上无法诚实表达，且 aui 卡「作答后折叠离场」
+ * 与 Ordo「审批/决策后保持可见」红线（§22.4 凭证行）相抵触。逐特性映射表见批 8 报告；
+ * aui 卡作为新简单审批面的 canonical 基件（labels 已中文化）保留待接线。
  */
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState, type ReactNode } from 'react';

@@ -18,6 +18,7 @@ import { MailIcon, MailOpenIcon, Clock01Icon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
 import { DropdownMenu } from '@/components/aui/dropdown-menu';
 import { useTranslation } from 'react-i18next';
 import { AiVerdictPill } from '@/components/semantic/ai-verdict-pill';
@@ -90,20 +91,14 @@ function getIssueTypeIcon(type?: string) {
   }
 }
 
-function getActionTagClass(tone?: ActionTone) {
-  switch (tone) {
-    case 'danger':
-      return 'bg-accent-red-light text-accent-red border-accent-red/20';
-    case 'warning':
-      return 'bg-accent-yellow-light text-accent-yellow border-accent-yellow/20';
-    case 'purple':
-      return 'bg-accent-purple-light text-accent-purple border-accent-purple/20';
-    case 'blue':
-      return 'bg-accent-blue-light text-accent-blue border-accent-blue/20';
-    default:
-      return 'bg-muted text-muted-foreground border-border';
-  }
-}
+/** 行动标签语义档 → aui Badge tone（批 8 叶子件对齐；muted 回落 neutral 灰） */
+const ACTION_TONE_TO_BADGE: Record<ActionTone, 'danger' | 'warning' | 'purple' | 'info' | 'neutral'> = {
+  danger: 'danger',
+  warning: 'warning',
+  purple: 'purple',
+  blue: 'info',
+  muted: 'neutral',
+};
 
 function formatRelativeTime(dateStr: string) {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -193,16 +188,14 @@ export function InboxItemRow({
           {item.title}
         </span>
 
-        {/* 关键行动高亮 Tag（等待回复 / 等待审阅 / 等待验收 / 指派给你） */}
+        {/* 关键行动高亮 Tag（等待回复 / 等待审阅 / 等待验收 / 指派给你）——aui Badge 换芯（批 8） */}
         {item.actionTag && (
-          <span
-            className={cn(
-              'shrink-0 rounded-sm border px-1.5 py-0.5 text-3xs font-semibold leading-none shadow-xs',
-              getActionTagClass(item.actionTag.tone),
-            )}
+          <Badge
+            tone={ACTION_TONE_TO_BADGE[item.actionTag.tone]}
+            className="shrink-0 font-semibold"
           >
             {item.actionTag.label}
-          </span>
+          </Badge>
         )}
 
         {/* AI 预判 pill（CAP-A-27 扩展批）：决策卡带 aiJudge 时显示倾向+置信（advisory） */}

@@ -69,16 +69,17 @@
   z-index: 3;
 }
 
-/* ── 现实实体卡片质感（Physical Tactile Card Look） ── */
+/* ── 卡面质感（批 8 aui 换芯）：clean 白卡——0.5px 发丝描边 + 柔和抬升，
+      圆角走 aui 半径刻度（--aui-radius-lg + 4px，与 aui/decision-card 卡壳一致） ── */
 .decision-physical-card {
   position: relative;
   background-color: var(--color-card);
-  border-radius: 1.25rem;
+  border-radius: calc(var(--aui-radius-lg, 10px) + 4px);
   border: 1px solid var(--color-border);
   box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.04),
-    0 8px 24px -4px rgba(0, 0, 0, 0.08),
-    0 20px 40px -8px rgba(0, 0, 0, 0.06);
+    0 0 0 0.5px var(--color-border),
+    0 1px 2px rgba(0, 0, 0, 0.05),
+    0 10px 28px -12px rgba(0, 0, 0, 0.14);
   transition:
     box-shadow 0.3s ease,
     transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -87,9 +88,8 @@
 
 .dark .decision-physical-card {
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 6px 18px rgba(0, 0, 0, 0.45),
-    0 24px 48px -6px rgba(0, 0, 0, 0.7);
+    0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
 /* ── 现实手卡顶部拟物夹槽 ── */

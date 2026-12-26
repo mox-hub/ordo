@@ -16,6 +16,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/aui/button';
+import { Badge } from '@/components/aui/badge';
 import { EmptyState } from '@/shared/components/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { PageShell } from '@/components/semantic/page-shell';
@@ -173,16 +174,11 @@ export function NotificationCenterPage() {
                   <Icon className={cn('size-3.5', isActive ? 'text-primary' : 'text-muted-foreground')} />
                   <span>{tab.label}</span>
                   {tab.count !== undefined && tab.count > 0 && (
-                    <span
-                      className={cn(
-                        'ml-0.5 rounded-full px-1.5 py-0.2 font-mono text-3xs leading-tight',
-                        tab.key === 'important'
-                          ? 'bg-accent-red text-white'
-                          : 'bg-muted text-content-text-muted',
-                      )}
-                    >
-                      {tab.count}
-                    </span>
+                    <Badge
+                      count={tab.count}
+                      tone={tab.key === 'important' ? 'danger' : 'neutral'}
+                      className="ml-0.5"
+                    />
                   )}
                 </button>
               );

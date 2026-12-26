@@ -52,9 +52,10 @@ describe('DecisionCardShell 排版与无换行规范', () => {
     expect(proposerPill?.className).toContain('whitespace-nowrap');
     expect(proposerPill?.className).toContain('shrink-0');
 
+    // 紧迫度徽标已 aui Badge 换芯（批 8）：以 data-decision-urgency-chip 锚定徽标根
     const urgencyText = screen.getByText('执行暂停');
-    expect(urgencyText.className).toContain('whitespace-nowrap');
-    const urgencyChip = urgencyText.closest('span[class*="inline-flex"]');
+    const urgencyChip = urgencyText.closest('[data-decision-urgency-chip]');
+    expect(urgencyChip).toBeTruthy();
     expect(urgencyChip?.className).toContain('whitespace-nowrap');
     expect(urgencyChip?.className).toContain('shrink-0');
 
