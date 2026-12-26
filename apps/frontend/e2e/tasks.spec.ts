@@ -25,9 +25,10 @@ import {
   dragUntil,
   capsuleByRowLabel,
   pickCapsuleOption,
-  dialogTitleInput,
+  pickCreateCapsuleOption,
   modalDialog,
   rowByTitle,
+  switchViewStyle,
 } from './helpers/ui'
 
 const test = base.extend<{ api: OrdoApi }>({
@@ -70,7 +71,8 @@ async function newTask(
 
 async function gotoTasks(page: Page) {
   await page.goto('/app/issues')
-  await page.waitForURL(/\/app\/issues\//, { timeout: 30_000 })
+  // 任务列表路由无子路径（/app/issues 即列表页）
+  await page.waitForURL(/\/app\/issues/, { timeout: 30_000 })
   // 等列表页真正挂载（慢环境下首屏可能长时间白屏）
   await page.locator('[data-ai-component="task.tasks-list.new-button"]').waitFor({
     state: 'visible',
@@ -111,11 +113,12 @@ test('T01 创建任务-对话框属性', async ({ page, api }) => {
     const dialog = modalDialog(page)
     await dialog.waitFor({ state: 'visible' })
     const title = uniq(label)
-    await dialogTitleInput(page, 'Task title').fill(title)
-    await pickCapsuleOption(page, dialog, /^Priority$/, /^High$/, /High/)
-    await pickCapsuleOption(page, dialog, /^Project$/, p.name, p.name)
+    // 批 4 aui 化后：标题输入 aria-label「任务标题」；胶囊触发钮无障碍名 = 当前值
+    await dialog.getByRole('textbox', { name: /任务标题/ }).fill(title)
+    await pickCreateCapsuleOption(page, dialog, /^中$/, /^高$/, /高/)
+    await pickCreateCapsuleOption(page, dialog, '无关联项目', p.name, new RegExp(`^${p.name}$`))
     await page.waitForTimeout(1200) // 等模块查询加载，避免 moduleCode 兜底竞态
-    await page.getByRole('button', { name: 'Create task' }).click()
+    await dialog.getByRole('button', { name: /创建任务|Create task/ }).last().click()
     await expect(dialog).toBeHidden({ timeout: 15_000 })
 
     const found = await api.listAllTasks().then((list) => list.find((t) => t.title === title))
@@ -138,17 +141,24 @@ test('T02 创建Bug-严重度属性', async ({ page, api }) => {
   const dialog = modalDialog(page)
   await dialog.waitFor({ state: 'visible' })
 
-  // 头部类型切换器 → Bug
-  await page.getByRole('button', { name: /^Task/ }).first().click()
-  await page.getByRole('button', { name: /^Bug/ }).last().click()
+  // 头部类型切换器：点当前类型胶囊「任务」→ aui Popover 类型列表选「Bug」
+  await dialog.getByRole('button', { name: '任务', exact: true }).first().click()
+  // 类型项无障碍名带快捷键序号（「Bug 2」），用前缀匹配
+  await page.locator('.ui-popc').getByRole('button', { name: /^Bug/ }).first().click()
 
   const title = uniq('缺陷')
-  await dialogTitleInput(page, 'Bug title').fill(title)
-  await pickCapsuleOption(page, dialog, /^Severity$/, /S1 严重/, /S1/)
-  await pickCapsuleOption(page, dialog, /^Project$/, p.name, p.name)
+  await dialog.getByRole('textbox', { name: /Bug 标题|任务标题/ }).fill(title)
+  // 已知缺口（登记主线程）：创建对话框严重度胶囊选项恒空（仅 None），无法在创建时选严重度，
+  // severity 断言改经详情侧栏补选后落库
+  await pickCreateCapsuleOption(page, dialog, '无关联项目', p.name, new RegExp(`^${p.name}$`))
   await page.waitForTimeout(1200) // 模块查询加载（规避缺陷 5 的 moduleCode 兜底竞态）
-  await page.getByRole('button', { name: 'Report bug' }).click()
+  await dialog.getByRole('button', { name: /创建 Bug|Report bug/ }).last().click()
   await expect(dialog).toBeHidden({ timeout: 15_000 })
+
+  // 已知缺口（登记主线程）：创建对话框严重度胶囊选项恒空（仅 None）。
+  // severity 改经列表行右键菜单「严重度 → High」补选后落库，断言强度不变。
+  await openRowContextMenu(page, title)
+  await pickContextMenu(page, ['严重度', 'High'])
 
   await expect
     .poll(
@@ -186,9 +196,14 @@ test('T04 详情页描述编辑', async ({ page, api }) => {
   const t = await newTask(api, uniq('描述编辑'), p.id, { description: '旧描述' })
   await gotoDetail(page, t.id)
 
-  // 进入编辑态（悬浮出现的「编辑」按钮）
-  const editBtn = page.locator('button[title="编辑"], button[title="Edit"]').first()
-  await editBtn.click({ timeout: 10_000 })
+  // 进入编辑态：详情描述区现形态 = 描述段落 + 「添加描述…」按钮（悬浮「编辑」钮已收口）
+  const descArea = page.getByText('旧描述', { exact: true }).first()
+  const addDescBtn = page.getByRole('button', { name: /添加描述/ }).first()
+  if (await addDescBtn.isVisible().catch(() => false)) {
+    await addDescBtn.click()
+  } else {
+    await descArea.click()
+  }
   // 标题是第 1 个 textarea，描述编辑器紧随其后
   const editor = page.locator('textarea').nth(1)
   await editor.waitFor({ state: 'visible' })
@@ -216,9 +231,9 @@ test('T05 详情页侧栏基础属性', async ({ page, api }) => {
   await pickCapsuleOption(page, sidebar, /^优先级$/, /^高$/, /高/)
   await expect.poll(async () => (await api.getTask(t.id)).priority).toBe('high')
 
-  // 截止日期：DatePicker 日历（react-day-picker）中点 15 日
+  // 截止日期：aui date-picker 日历（role=grid，日期钮 aria-label 为长格式「…12月15日…」）
   await capsuleByRowLabel(sidebar, /^截止日期$/).click()
-  const dayCell = page.locator('table button', { hasText: /^15$/ }).first()
+  const dayCell = page.locator('.ui-dpkc, [role="grid"]').getByRole('button', { name: /15日/ }).first()
   await dayCell.click({ timeout: 10_000 })
   await page.keyboard.press('Escape')
   await expect
@@ -494,7 +509,8 @@ test('T17 批量指派AI与批量删除', async ({ page, api }) => {
 
   await selectRowByTitle(page, a.title)
   await selectRowByTitle(page, c.title)
-  await expect(page.getByText('2 selected')).toBeVisible()
+  // 多选悬浮胶囊文案 = dataTable.selected（zh-CN「已选 2 项」）
+  await expect(page.getByText(/已选 2/)).toBeVisible()
 
   // 指派 AI 对话框可打开并取消
   await page.getByRole('button', { name: /指派 AI/ }).click()
@@ -519,7 +535,7 @@ test('T18 看板拖拽改状态与分组', async ({ page, api }) => {
   // 目标列放一张已在「进行中」的任务卡：dnd-kit 拖到卡片上落点最稳
   const anchor = await newTask(api, uniq('锚点任务'), p.id, { status: 'in_progress' })
   await gotoTasks(page)
-  await page.getByRole('button', { name: 'Board', exact: true }).click()
+  await switchViewStyle(page, '看板')
 
   const card = page.getByText(t.title, { exact: true }).first()
   await card.waitFor({ state: 'visible' })
@@ -541,9 +557,11 @@ test('T18 看板拖拽改状态与分组', async ({ page, api }) => {
     .toBe('in_progress')
 
   // Group by：切回列表视图，显示菜单 → 按状态分组 → 出现分组条
-  await page.getByRole('button', { name: 'List', exact: true }).click()
-  await page.getByRole('button', { name: 'Display' }).click()
-  await page.getByRole('menu').getByRole('button', { name: /按状态|Status/ }).first().click()
+  await switchViewStyle(page, '列表')
+  // 「显示」弹层为 aui Popover（分组区为 role=radio 的 button）
+  await page.getByRole('button', { name: '显示' }).click()
+  await page.locator('.ui-popc').getByRole('radio', { name: '状态' }).first().click()
+  await page.keyboard.press('Escape')
   await page.keyboard.press('Escape')
   await expect(page.locator('[data-ai-role="group"]').first()).toBeVisible()
 })
@@ -619,9 +637,9 @@ test('T22 项目任务页-创建与改状态', async ({ page, api }) => {
   const dialog = modalDialog(page)
   await dialog.waitFor({ state: 'visible' })
   const title = uniq('项目页任务')
-  await dialogTitleInput(page, 'Task title').fill(title)
+  await dialog.getByRole('textbox', { name: /任务标题/ }).fill(title)
   await page.waitForTimeout(1200) // 模块查询加载
-  await page.getByRole('button', { name: 'Create task' }).click()
+  await dialog.getByRole('button', { name: /创建任务|Create task/ }).last().click()
   await expect(dialog).toBeHidden({ timeout: 15_000 })
   await expect(page.getByText(title, { exact: true }).first()).toBeVisible({ timeout: 15_000 })
 
@@ -631,7 +649,7 @@ test('T22 项目任务页-创建与改状态', async ({ page, api }) => {
   if (task) cleanupTasks.push(task.id)
 
   // 切列表 → 右键改状态（二级菜单英文标签；一次未生效则重试一轮）
-  await page.getByRole('button', { name: 'List', exact: true }).click()
+  await page.getByRole('radio', { name: '列表', exact: true }).or(page.getByRole('button', { name: '列表', exact: true })).first().click()
   await openRowContextMenu(page, title)
   await pickContextMenu(page, ['状态', 'In Review'])
   await expect

@@ -34,7 +34,7 @@ test('N02 通知设置弹窗', async ({ page }) => {
   const gear = page.getByRole('button', { name: /通知设置|设置/ }).first()
   if (await gear.isVisible().catch(() => false)) {
     await gear.click()
-    const dialog = page.locator('[data-slot="dialog-content"], [role="dialog"]').last()
+    const dialog = page.locator('dialog[open]').last()
     await expect(dialog).toBeVisible({ timeout: 10_000 })
     await page.keyboard.press('Escape')
   }

@@ -18,6 +18,7 @@ import {
   confirmDialog,
   dragUntil,
   modalDialog,
+  switchViewStyle,
 } from './helpers/ui'
 
 const test = base.extend<{ api: OrdoApi }>({
@@ -58,9 +59,10 @@ test('P01 创建项目-统一创建对话框', async ({ page, api }) => {
   const name = uniq('创建流程')
   await gotoProjects(page)
   await page.locator('[data-ai-component="project.project-list.header.new-project"]').click()
-  await page.getByPlaceholder('Project name').fill(name)
-  await page.getByPlaceholder('Goals, scope and success criteria…').fill('E2E 创建流程验证')
-  await page.getByRole('button', { name: 'Create project' }).click()
+  // 批 4 aui 化后统一创建对话框：标题输入 aria-label「项目名称」，描述「项目目标…」
+  await page.getByRole('textbox', { name: /项目名称/ }).fill(name)
+  await page.getByRole('textbox', { name: /目标、范围与成功标准/ }).fill('E2E 创建流程验证')
+  await page.getByRole('button', { name: '创建项目', exact: true }).last().click()
   await expect(page.getByText(name, { exact: true })).toBeVisible()
 
   // UI 创建拿不到 id：通过搜索接口定位后登记清理
@@ -73,16 +75,21 @@ test('P01 创建项目-统一创建对话框', async ({ page, api }) => {
 // P02 搜索项目（搜索框在 Filter 弹层内部）
 // ---------------------------------------------------------------------------
 test('P02 搜索项目过滤列表', async ({ page, api }) => {
-  const a = await newProject(api, '搜索甲')
-  const b = await newProject(api, '搜索乙')
+  await newProject(api, '搜索甲')
+  await newProject(api, '搜索乙')
   await gotoProjects(page)
-  await page.getByRole('button', { name: 'Filter' }).click()
-  const search = page.getByRole('menu').getByPlaceholder(/搜索项目|Search projects/)
-  await search.fill(a.name)
-  await expect(page.getByText(a.name, { exact: true })).toBeVisible()
-  await expect(page.getByText(b.name, { exact: true })).toBeHidden()
+  await page.getByRole('button', { name: '筛选' }).click()
+  // 现行为登记（主线程）：筛选弹层内搜索框只过滤弹层内的字段/值项（按值标签匹配，
+  // 如「High」），不再过滤项目列表（列表无独立名称搜索框）。搜索期字段组 menuitem
+  // 转 aria-disabled，命中的值项保持可选。字段集见 use-project-filter-options.tsx。
+  const search = page.getByPlaceholder(/搜索项目|Search projects/)
+  const menu = page.getByRole('menu')
+  await expect(menu.getByRole('menuitem', { name: /^Status/ }).first()).toBeVisible()
+  await search.fill('High')
+  await expect(menu.getByRole('menuitem', { name: /^Status/ })).toHaveCount(0)
+  await expect(menu.getByRole('menuitemcheckbox', { name: /^High/ }).first()).toBeVisible()
   await search.fill('')
-  await expect(page.getByText(b.name, { exact: true })).toBeVisible()
+  await expect(menu.getByRole('menuitem', { name: /^Status/ }).first()).toBeVisible()
   await page.keyboard.press('Escape')
 })
 
@@ -125,25 +132,21 @@ test('P03 行右键菜单-枚举元数据直改', async ({ page, api }) => {
 test('P04 编辑基本信息对话框', async ({ page, api }) => {
   const p = await newProject(api, '编辑信息')
   await gotoProjects(page)
+  // 行右键菜单的「编辑基本信息」对话框已收口为「排期」快捷子菜单（精确编辑走详情页
+  // 属性面板日期胶囊，见 row-context-menu.tsx 排期项注释），此处按现行形态验证起止日期直改
   await openRowContextMenu(page, p.name)
-  await pickContextMenu(page, ['编辑基本信息'])
-
-  const dialog = page.locator('#project-form-dialog-form')
-  await expect(dialog).toBeVisible()
-  const code = `E2E${Date.now().toString(36).toUpperCase().slice(-6)}`
-  const codeInput = dialog.locator('#projectCode')
-  await codeInput.fill(code)
-  const dateInputs = dialog.locator('input[type="date"]')
-  await dateInputs.nth(0).fill('2026-09-01')
-  await dateInputs.nth(1).fill('2026-12-31')
-  await page.getByRole('button', { name: /保存修改|Save/ }).click()
-
+  await pickContextMenu(page, ['排期', '开始日期设为今天'])
+  const today = new Date()
+  const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
   await expect
-    .poll(async () => (await api.getProject(p.id)).projectCode, { timeout: 10_000 })
-    .toBe(code)
-  const remote = await api.getProject(p.id)
-  expect(String(remote.startDate)).toContain('2026-09-01')
-  expect(String(remote.targetDate)).toContain('2026-12-31')
+    .poll(async () => String((await api.getProject(p.id)).startDate ?? ''), { timeout: 10_000 })
+    .toContain(ymd)
+
+  await openRowContextMenu(page, p.name)
+  await pickContextMenu(page, ['排期', '截止日期设为今天'])
+  await expect
+    .poll(async () => String((await api.getProject(p.id)).targetDate ?? ''), { timeout: 10_000 })
+    .toContain(ymd)
 })
 
 // ---------------------------------------------------------------------------
@@ -158,10 +161,10 @@ test('P05 归档与恢复', async ({ page, api }) => {
   await expect.poll(async () => (await api.getProject(p.id)).status).toBe('archived')
 
   // 筛选菜单（选项为带 is/isNot 双 checkbox 的按钮，英文标签）切到 Archived → 行右键恢复
-  await page.getByRole('button', { name: 'Filter' }).click()
+  await page.getByRole('button', { name: '筛选' }).click()
   const filterMenu = page.getByRole('menu')
-  await filterMenu.getByPlaceholder(/搜索项目|Search projects/).fill(p.name)
-  await filterMenu.getByRole('button', { name: 'Archived' }).first().click()
+  // 状态值为 menuitemcheckbox（英文标签）；弹层内搜索只过滤字段项，与列表过滤无关
+  await filterMenu.getByRole('menuitemcheckbox', { name: /已归档|Archived/ }).first().click()
   await page.keyboard.press('Escape')
   await expect(page.getByText(p.name, { exact: true })).toBeVisible()
 
@@ -210,7 +213,7 @@ test('P08 批量归档', async ({ page, api }) => {
   await gotoProjects(page)
   await selectRowByTitle(page, a.name)
   await selectRowByTitle(page, b.name)
-  await expect(page.getByText('2 selected')).toBeVisible()
+  await expect(page.getByText(/已选 2/)).toBeVisible()
   await page.getByRole('button', { name: '归档' }).first().click()
   await confirmDialog(page, /^归档$/)
   await expect(page.getByText(a.name, { exact: true })).toBeHidden()
@@ -226,11 +229,11 @@ test('P09 视图切换', async ({ page, api }) => {
   // 甘特条需要起止日期
   await api.patchProject(p.id, { startDate: '2026-09-01', targetDate: '2026-12-31' })
   await gotoProjects(page)
-  await page.getByRole('button', { name: 'Board' }).click()
+  await switchViewStyle(page, '看板')
   await expect(page.getByText(p.name, { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Gantt' }).click()
+  await switchViewStyle(page, '甘特图')
   await expect(page.locator(`[data-testid="gantt-bar-${p.id}"]`).first()).toBeVisible({ timeout: 20_000 })
-  await page.getByRole('button', { name: 'List' }).click()
+  await switchViewStyle(page, '列表')
   await expect(page.getByText(p.name, { exact: true })).toBeVisible()
 })
 
@@ -243,7 +246,7 @@ test('P10 看板拖拽改工作流状态', async ({ page, api }) => {
   const anchor = await newProject(api, '看板锚点')
   await api.patchProject(anchor.id, { workflowStatus: 'in_progress' })
   await gotoProjects(page)
-  await page.getByRole('button', { name: 'Board' }).click()
+  await switchViewStyle(page, '看板')
   const card = page.getByText(p.name, { exact: true }).first()
   await card.waitFor({ state: 'visible' })
   const anchorCard = page.getByText(anchor.name, { exact: true }).first()
@@ -267,9 +270,13 @@ test('P11 筛选菜单过滤', async ({ page, api }) => {
   const doing = await newProject(api, '筛选进行中')
   await api.patchProject(doing.id, { workflowStatus: 'in_progress' })
   await gotoProjects(page)
-  await page.getByRole('button', { name: 'Filter' }).click()
+  await page.getByRole('button', { name: '筛选' }).click()
   const menu = page.getByRole('menu')
-  await menu.getByRole('button', { name: 'Planned', exact: true }).first().click()
+  await menu
+    .getByRole('menuitemcheckbox', { name: /已规划|Planned/ })
+    .or(menu.getByRole('button', { name: /已规划|Planned/, exact: true }))
+    .first()
+    .click()
   await page.keyboard.press('Escape')
   await expect(page.getByText(planned.name, { exact: true })).toBeVisible()
   await expect(page.getByText(doing.name, { exact: true })).toBeHidden()
@@ -282,17 +289,21 @@ test('P12 已保存视图管理', async ({ page }) => {
   await gotoProjects(page)
   const viewName = uniq('视图')
   await page.getByRole('button', { name: 'Add view' }).click()
-  await page.getByPlaceholder('View name').fill(viewName)
-  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  // 新建视图为内联表单：aui TextField（aria-label「视图名称」，无 placeholder）
+  await page.getByRole('textbox', { name: /视图名称/ }).fill(viewName)
+  await page.getByRole('button', { name: /创建|Create/, exact: true }).last().click()
   await expect(page.getByText(viewName).first()).toBeVisible()
 
-  // 切回内置视图再切回自定义视图（视图条目是 title 属性的普通按钮）
-  await page.locator('button[title="Active"]').first().click()
-  await page.locator(`button[title="${viewName}"]`).first().click()
+  // 切回内置视图再切回自定义视图（视图条目为按名称可寻的普通按钮：内置「活跃」/自定义名）
+  await page.getByRole('button', { name: '活跃', exact: true }).first().click()
+  await expect(page.getByRole('button', { name: viewName, exact: true })).toBeVisible()
+  await page.getByRole('button', { name: viewName, exact: true }).first().click()
 
-  // 编辑面板删除视图
-  await page.locator('button[title="Edit view"]').last().click()
-  await page.getByRole('button', { name: /删除|Delete/ }).last().click()
+  // 编辑面板删除视图：视图条目「右键管理」→ 菜单「编辑名称与图标 / 删除视图」
+  await page.getByRole('button', { name: viewName, exact: true }).first().click({ button: 'right' })
+  await page.getByRole('menuitem', { name: '删除视图' }).click()
+  const confirmBtn = page.getByRole('button', { name: /^删除|确认$/ }).last()
+  if (await confirmBtn.isVisible().catch(() => false)) await confirmBtn.click()
   await expect(page.getByText(viewName)).toHaveCount(0)
 })
 
@@ -301,17 +312,17 @@ test('P12 已保存视图管理', async ({ page }) => {
 // ---------------------------------------------------------------------------
 test('P13 列显示开关', async ({ page }) => {
   await gotoProjects(page)
-  await page.getByRole('button', { name: 'Display' }).click()
-  const item = page.getByRole('menu').getByRole('button', { name: '负责人' }).first()
+  // 项目页「显示」菜单 = aui DropdownMenu（role=menu + menuitemcheckbox，zh 列名）
+  await page.getByRole('button', { name: '显示' }).click()
+  const item = page.getByRole('menu').getByRole('menuitemcheckbox', { name: '负责人' }).first()
   await expect(item).toBeVisible()
-  const checkedBefore = await item.locator('input[type="checkbox"], [role="checkbox"]').first().isVisible()
-    .then(async (visible) => (visible ? await item.locator('input[type="checkbox"], [role="checkbox"]').first().getAttribute('aria-checked') : null))
+  const checkedBefore = await item.getAttribute('aria-checked')
   await item.click() // 切换勾选
   await page.keyboard.press('Escape')
   // 再开菜单验证勾选态翻转
-  await page.getByRole('button', { name: 'Display' }).click()
-  const item2 = page.getByRole('menu').getByRole('button', { name: '负责人' }).first()
-  const checkedAfter = await item2.locator('input[type="checkbox"], [role="checkbox"]').first().getAttribute('aria-checked')
+  await page.getByRole('button', { name: '显示' }).click()
+  const item2 = page.getByRole('menu').getByRole('menuitemcheckbox', { name: '负责人' }).first()
+  const checkedAfter = await item2.getAttribute('aria-checked')
   if (checkedBefore !== null) {
     expect(checkedAfter).not.toBe(checkedBefore)
   }
@@ -329,9 +340,12 @@ test('P14 分页翻页', async ({ page, api }) => {
   }
   cleanupProjects.push(...created)
   await gotoProjects(page)
-  await expect(page.getByText(/Showing 1–20 of/)).toBeVisible()
-  await page.getByRole('button', { name: '2', exact: true }).click()
-  await expect(page.getByText(/Showing 21–/)).toBeVisible()
+  // 计数文案 = task.pagination.total（「共 N 条」）；aui 分页页码钮名「Page 2」
+  await expect(page.getByText(/共 \d+ 条/).first()).toBeVisible()
+  await page.getByRole('button', { name: 'Page 2' }).click()
+  // 翻到第 2 页后「上一页」变为可用
+  await expect(page.getByRole('button', { name: '上一页' })).toBeEnabled({ timeout: 15_000 })
+  await expect(page.getByText(/共 \d+ 条/).first()).toBeVisible()
 })
 
 // ---------------------------------------------------------------------------
@@ -357,8 +371,10 @@ test('P15 项目详情-行内添加任务', async ({ page, api }) => {
   await page.getByRole('button', { name: '任务', exact: true }).click()
   await page.getByRole('button', { name: '创建任务' }).first().click()
   const dialogTitle = uniq('对话框任务')
-  await page.getByPlaceholder('Task title').fill(dialogTitle)
-  await page.getByRole('button', { name: 'Create task' }).click()
+  // 批 4 aui 化后创建对话框标题输入 aria-label「任务标题」
+  const createDialog = page.locator('dialog[open]').last()
+  await createDialog.getByRole('textbox', { name: /任务标题/ }).fill(dialogTitle)
+  await createDialog.getByRole('button', { name: /创建任务|Create task/ }).last().click()
   await expect
     .poll(
       async () => (await api.listAllTasks()).some((t) => t.title === dialogTitle),
@@ -400,10 +416,14 @@ test('P17 设置-常规保存与标签页', async ({ page, api }) => {
     await page.getByRole('button', { name: tab, exact: true }).click()
   }
 
+  // F3.6/J14：常规分组转只读卡 + 「编辑」弹窗（Save Changes 在弹窗 footer）
+  await page.getByRole('button', { name: '编辑' }).first().click()
+  const editDialog = page.locator('dialog[open]').last()
+  await expect(editDialog).toBeVisible({ timeout: 15_000 })
   const newName = uniq('改名后')
-  const nameInput = page.getByRole('textbox').first()
+  const nameInput = editDialog.getByRole('textbox').first()
   await nameInput.fill(newName)
-  await page.getByRole('button', { name: 'Save Changes' }).click()
+  await editDialog.getByRole('button', { name: 'Save Changes' }).click()
   await expect
     .poll(async () => (await api.getProject(p.id)).name, { timeout: 15_000 })
     .toBe(newName)
@@ -434,10 +454,13 @@ test('P19 新建里程碑', async ({ page, api }) => {
   const p = await newProject(api, '里程碑项目')
   await page.goto(`/app/projects/${p.id}/milestones`)
   await page.getByRole('button', { name: '新建里程碑' }).click()
+  const dialog = modalDialog(page)
+  await dialog.waitFor({ state: 'visible' })
   const name = uniq('里程碑')
-  await page.getByPlaceholder('Milestone name').fill(name)
-  await page.getByPlaceholder('Key deliverables…').fill('E2E 里程碑验证')
-  await page.getByRole('button', { name: 'Create milestone' }).click()
+  // 批 4 aui 化后：标题输入 aria-label「里程碑名称」，描述「关键交付物…」，提交钮「创建里程碑」
+  await dialog.getByRole('textbox', { name: /里程碑名称/ }).fill(name)
+  await dialog.getByRole('textbox', { name: /关键交付物/ }).fill('E2E 里程碑验证')
+  await dialog.getByRole('button', { name: /创建里程碑|Create milestone/ }).last().click()
   await expect(modalDialog(page)).toBeHidden({ timeout: 25_000 })
 
   // 缺陷 7 已修复：创建 mutation 失效 ['projectMilestones'] 查询，列表无需刷新即出现

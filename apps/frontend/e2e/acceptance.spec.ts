@@ -51,23 +51,16 @@ test('AC01 新建验收契约', async ({ page, api }) => {
   const dialog = modalDialog(page)
   await dialog.waitFor({ state: 'visible' })
 
-  // 必填：任务 Select + 标题
+  // 必填：任务 Select + 标题（批 4 aui 化后：标题/描述为无 aria-label 的裸 textbox，
+  // 任务下拉为自定义 combobox——点开再按任务名选 option）
   const title = uniq('验收契约')
-  const titleInput = dialog.getByPlaceholder(/验收契约标题|标题/).or(dialog.locator('input').nth(1))
-  await titleInput.first().fill(title)
-  // 任务下拉（NativeSelect/Select）：选择被验收任务
-  const taskSelect = dialog.locator('select').first()
-  if (await taskSelect.isVisible().catch(() => false)) {
-    await taskSelect.selectOption({ label: task.title }).catch(async () => {
-      await taskSelect.selectOption({ index: 1 }).catch(() => {})
-    })
-  } else {
-    // 自定义 Select 组件：点开再选
-    const trigger = dialog.getByRole('combobox').first()
-    await trigger.click()
-    await page.getByRole('option', { name: task.title }).first().click()
-  }
-  await page.getByRole('button', { name: /创建|确定|保存/ }).last().click()
+  await dialog.getByRole('textbox').first().fill(title)
+  const trigger = dialog.getByRole('combobox').first()
+  await trigger.click()
+  const option = page.getByRole('option', { name: task.title }).first()
+  await option.waitFor({ state: 'visible' })
+  await option.click()
+  await dialog.getByRole('button', { name: /^创建$/ }).last().click()
   await page.waitForURL(/\/app\/acceptance\/[a-zA-Z0-9]+/, { timeout: 25_000 })
 
   // 契约标题由服务端按任务自动派生（验收 - <任务名>），按 issueId 断言

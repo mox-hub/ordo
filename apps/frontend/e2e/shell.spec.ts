@@ -15,20 +15,28 @@ const test = base.extend<{ api: OrdoApi }>({
 test('SH01 侧边栏导航覆盖全部主导航路由', async ({ page }) => {
   test.setTimeout(240_000)
   await page.goto('/app/projects')
-  await page.locator('nav').waitFor({ state: 'visible' })
+  // 侧边栏导航（complementary「主导航」内的 navigation）；页面级 aui 分页器也渲染
+  // <nav aria-label="Pagination">，裸 locator('nav') 会 strict 冲突，必须圈定侧边栏
+  await page
+    .getByRole('complementary', { name: '主导航' })
+    .getByRole('navigation')
+    .waitFor({ state: 'visible' })
   const routes: [RegExp, RegExp][] = [
-    [/^仪表盘$/, /\/app\/projects\/dashboard/],
-    [/^任务$/, /\/app\/issues/],
-    [/^Bug 列表$/, /\/app\/bugs/],
-    [/^验收$/, /\/app\/acceptance/],
-    [/^文档管理$/, /\/app\/documents/],
-    [/^Git 仓库$/, /\/app\/repositories/],
-    [/^成员$/, /\/app\/members/],
-    [/^团队$/, /\/app\/teams/],
-    [/^帮助$/, /\/app\/help/],
+    [/^仪表盘/, /\/app\/projects\/dashboard/],
+    // 侧边栏条目名带收藏徽章数字（「任务 01」），故用前缀正则
+    [/^任务/, /\/app\/issues/],
+    [/^验收/, /\/app\/acceptance/],
+    [/^Git 仓库/, /\/app\/repositories/],
+    [/^执行记录/, /\/app\/executions/],
+    [/^发版交付/, /\/app\/releases/],
+    [/^成员/, /\/app\/members/],
+    [/^团队/, /\/app\/teams/],
+    [/^帮助/, /\/app\/help/],
     // 设置是全屏页（无侧边栏），必须放在最后
-    [/^设置$/, /\/app\/settings/],
+    [/^设置/, /\/app\/settings/],
   ]
+  // 2026-12 侧边栏信息架构收口后无 Bug 列表 / 文档管理条目（Bug 走任务页类型切换、
+  // 文档路由仍在但无侧边栏入口），故上表按现行侧边栏覆盖主导航
   for (const [name, url] of routes) {
     await page.getByRole('link', { name }).first().click()
     await page.waitForURL(url, { timeout: 20_000 })
@@ -47,6 +55,9 @@ test('SH02 命令面板 Ctrl+K 开合', async ({ page }) => {
 
 test('SH03 浮动快捷面板：工作区与主题切换', async ({ page }) => {
   await page.goto('/app/projects')
+  // 等应用挂载完成再动指针：dock 的 mousemove 监听在 React effect 里注册，
+  // 过早的 move 会先于监听注册而丢失（探针证实挂载后单次 move 即浮出）
+  await page.getByRole('button', { name: /创建项目|新建/ }).first().waitFor({ state: 'visible', timeout: 30_000 })
 
   // Dock 默认「悬浮自动显隐」（设置 · Dock 栏可改为常显）：把指针移到视口底部中央，
   // 触发 document mousemove 的靠近判定让 Dock 浮出——与真实使用路径一致。
@@ -92,12 +103,13 @@ test('D01 仪表盘 KPI 卡渲染与钻取弹窗', async ({ page, api }) => {
   await api.ensureProjectModule(p.id)
   await page.goto('/app/projects/dashboard')
   await expect(page.getByText('团队成员').first()).toBeVisible({ timeout: 30_000 })
-  for (const label of ['AI 活动', '本月成本', '严重 Bug', '进行中任务', '健康分']) {
+  // KPI 卡组（2026-12 仪表盘改版：AI 活动/本月成本卡并入图表区，卡组为以下四张）
+  for (const label of ['严重 Bug', '进行中任务', '活跃风险']) {
     await expect(page.getByText(label).first()).toBeVisible()
   }
-  // 点击「团队成员」卡 → 钻取弹窗
-  await page.getByText('团队成员').first().click()
-  const dialog = page.locator('[data-slot="dialog-content"], [role="dialog"]').last()
+  // 点击「团队成员」卡 → 钻取弹窗（aui stat-card 整卡命中区 button.ui-statc__hit）
+  await page.getByRole('button', { name: /团队成员/ }).first().click()
+  const dialog = page.locator('dialog[open]').last()
   await expect(dialog).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('Escape')
 
@@ -107,10 +119,10 @@ test('D01 仪表盘 KPI 卡渲染与钻取弹窗', async ({ page, api }) => {
 test('D02 仪表盘快捷操作按钮跳转', async ({ page }) => {
   await page.goto('/app/projects/dashboard')
   await expect(page.getByText('快捷操作').first()).toBeVisible({ timeout: 30_000 })
-  // 点「查看任务」快捷按钮应离开仪表盘
+  // 点「查看任务」快捷按钮应离开仪表盘（快捷入口落 /app/issues 列表页，无子路径）
   const quick = page.getByRole('button', { name: /查看任务/ }).first()
   await quick.click()
-  await page.waitForURL(/\/app\/issues\//, { timeout: 20_000 })
+  await page.waitForURL(/\/app\/issues/, { timeout: 20_000 })
 })
 
 test('D03 analytics 只读统计页渲染', async ({ page }) => {

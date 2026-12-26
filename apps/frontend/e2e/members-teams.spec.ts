@@ -31,10 +31,11 @@ test.afterEach(async ({ api }) => {
 test('M01 成员列表-搜索与类型筛选', async ({ page }) => {
   await page.goto('/app/members')
   await page.waitForURL(/\/app\/members/, { timeout: 30_000 })
-  await page.getByRole('button', { name: 'Filter' }).first().waitFor({ state: 'visible', timeout: 60_000 })
+  // 工具栏按钮 zh 文案（viewDisplay.display）
+  await page.getByRole('button', { name: '筛选' }).first().waitFor({ state: 'visible', timeout: 60_000 })
 
   // 搜索在 Filter 弹层内
-  await page.getByRole('button', { name: 'Filter' }).first().click()
+  await page.getByRole('button', { name: '筛选' }).first().click()
   const search = page.getByRole('menu').getByPlaceholder(/搜索|Search/)
   await search.fill(E2E_USER.displayName)
   await expect(page.locator('body')).toContainText(E2E_USER.displayName, { timeout: 15_000 })
@@ -132,7 +133,7 @@ test('G01 仓库列表-渲染与工具状态', async ({ page }) => {
 test('G02 绑定仓库对话框-表单校验', async ({ page }) => {
   await page.goto('/app/repositories')
   await page.getByRole('button', { name: /绑定仓库/ }).first().click()
-  const dialog = page.locator('[data-slot="dialog-content"], [role="dialog"]').last()
+  const dialog = page.locator('dialog[open]').last()
   await dialog.waitFor({ state: 'visible' })
   await expect(dialog.getByPlaceholder(/my-project/).first()).toBeVisible()
   await expect(dialog.getByPlaceholder(/github\.com/).first()).toBeVisible()

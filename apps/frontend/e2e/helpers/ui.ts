@@ -9,9 +9,13 @@ export function rowByTitle(page: Page, title: string): Locator {
   return page.locator('div[data-row-id]').filter({ has: page.getByText(title, { exact: true }) })
 }
 
-/** Base UI 模态对话框内容节点（toast 也是 role=dialog，须用 data-slot 区分） */
+/**
+ * aui Dialog 内容节点（批 4 后唯一对话框原语 = src/components/aui/dialog.tsx 的原生
+ * `<dialog class="ui-dlgc">`；打开态才有 `[open]` 属性）。toast 在 aui toaster 里
+ * 不再是 role=dialog，`dialog[open]` 天然无歧义。
+ */
 export function modalDialog(page: Page): Locator {
-  return page.locator('[data-slot="dialog-content"]')
+  return page.locator('dialog[open]')
 }
 
 /** 行右键菜单：对行内标题文本右键（ContextMenu.Trigger 包裹整行，事件冒泡） */
@@ -27,38 +31,66 @@ export async function pickContextMenu(page: Page, path: string[]) {
   for (let i = 0; i < path.length; i += 1) {
     const name = path[i]
     const isLast = i === path.length - 1
+    // aui ContextMenu 子菜单面板带 data-sub 属性（src/components/aui/context-menu.tsx SubMenu），
+    // 内含自己的 role=menu 列表；一级菜单取页面第一个 role=menu
     const scope: Locator =
-      i === 0 ? page.getByRole('menu').first() : page.locator('[data-slot="context-menu-sub-content"]').last()
+      i === 0 ? page.getByRole('menu').first() : page.locator('[data-sub] [role="menu"]').last()
     const item = scope
       .getByRole('menuitem', { name })
       .or(scope.getByRole('menuitemcheckbox', { name }))
+      .or(scope.getByRole('menuitemradio', { name }))
       .first()
     await item.waitFor({ state: 'visible' })
     if (isLast) {
       await item.click()
     } else {
       await item.hover()
-      await page.locator('[data-slot="context-menu-sub-content"]').last().waitFor({ state: 'visible' })
+      await page.locator('[data-sub] [role="menu"]').last().waitFor({ state: 'visible' })
     }
   }
 }
 
-/** 对话框标题输入（占位符固定：Task title / Bug title / Project name / Milestone name） */
-export function dialogTitleInput(page: Page, placeholder: string): Locator {
-  return page.getByPlaceholder(placeholder)
-}
-
 /**
- * 属性行胶囊按钮：PropertyRow 结构为 `<span>标签</span><div><button/></div>`，
- * 按标签文本定位同行胶囊。scope 限定搜索范围（创建对话框 / 详情侧栏）。
+ * 属性行胶囊按钮：按行标签文本定位同行胶囊。兼容两种行结构——
+ * 旧 PropertyRow `<span>标签</span><div><button/></div>`（标签 right sibling 容器）
+ * 与新形态 `<div>标签</div><button/>` 直邻（详情侧栏并行重构中两形态并存）。
+ * scope 限定搜索范围（详情侧栏 / 各类属性行）。
  */
 export function capsuleByRowLabel(scope: Locator, label: RegExp): Locator {
-  return scope
-    .locator('span', { hasText: label })
-    .last()
+  const labelEl = scope.getByText(label, { exact: true }).last()
+  return labelEl
     .locator('xpath=following-sibling::div[1]')
     .getByRole('button')
     .first()
+    .or(labelEl.locator('xpath=..').getByRole('button').first())
+}
+
+/**
+ * 创建对话框属性行胶囊（CapsuleSelect）：触发钮的无障碍名 = 当前值文案
+ * （严重度默认 None、优先级默认 高、项目默认 无关联项目…）。
+ * 注意不能按行标签「严重度」等定位——属性胶囊条（pill bar）还有同名 sr-only 标签的
+ * 另一枚胶囊（options 恒空），按标签找会命中空选项的那颗。
+ */
+export function createDialogCapsule(scope: Locator, triggerName: RegExp | string): Locator {
+  return scope.getByRole('button', { name: triggerName, exact: true }).first()
+}
+
+/** 打开创建对话框胶囊的 aui Popover 并选择选项；expectedText（正则）断言选中后触发钮显示新值 */
+export async function pickCreateCapsuleOption(
+  page: Page,
+  scope: Locator,
+  triggerName: RegExp | string,
+  optionName: RegExp | string,
+  expectedText?: RegExp,
+) {
+  const trigger = createDialogCapsule(scope, triggerName)
+  await trigger.click()
+  const option = page.locator('.ui-popc').getByRole('button', { name: optionName }).last()
+  await option.click()
+  if (expectedText) {
+    // 选中后触发钮无障碍名变为新值，原 trigger 定位已失效，按新值断言
+    await expect(scope.getByRole('button', { name: expectedText }).first()).toBeVisible()
+  }
 }
 
 /** 打开胶囊的 Popover 并选择选项；可选断言胶囊显示的新值 */
@@ -77,24 +109,33 @@ export async function pickCapsuleOption(
   }
 }
 
+/**
+ * 列表工具栏视图样式切换（列表/看板/甘特图/表格）。现行渲染为 radiogroup 内 radio；
+ * 兼容旧 button 形态（工具栏仍在并行重构中，两形态都见过）。
+ */
+export async function switchViewStyle(page: Page, name: string) {
+  const radio = page.getByRole('radio', { name, exact: true })
+  const trigger = radio.or(page.getByRole('button', { name, exact: true })).first()
+  await trigger.click()
+}
+
 /** 多选行：点击行首 checkbox（DataList SelectCell，role=checkbox） */
 export async function selectRowByTitle(page: Page, title: string) {
   await rowByTitle(page, title).getByRole('checkbox').click()
 }
 
 /**
- * 命令面板弹层（`CommandDialogPopup`）。用本项目自有 `data-slot` 钩子定位：
- * 面板内**没有标题（heading）元素**——标题只是 popup 上的 `aria-label`，文案还随界面语言变化
- * （zh-CN「命令面板」），故 heading / 英文文案两类探针都不可用（面板自 cmdk 迁移到 base-ui
- * Autocomplete 后即如此，见 `components/ui/command.tsx` 头注释）。
+ * 命令面板弹层（批 4 aui 化后 = aui Dialog 壳内的 aui CommandMenu）。
+ * 面板内没有标题元素（标题只是 Dialog 的 aria-labelledby 文案，随语言变化），
+ * 故用 aui CommandMenu 根类名 `ui-cmc` 定位（含 `dialog[open]` 限定，避免命中无主弹层）。
  */
 export function commandPaletteDialog(page: Page): Locator {
-  return page.locator('[data-slot="command-dialog-popup"]').first()
+  return page.locator('dialog[open] .ui-cmc').first()
 }
 
-/** 命令面板输入框（`AutocompleteInput`，同样用 data-slot 定位，不依赖语言相关的 placeholder） */
+/** 命令面板输入框（aui CommandMenu 搜索输入，aria-label=「命令」，用类名定位不依赖语言） */
 export function commandPaletteInput(page: Page): Locator {
-  return page.locator('[data-slot="autocomplete-input"]').first()
+  return page.locator('dialog[open] .ui-cmc__search input').first()
 }
 
 /**
