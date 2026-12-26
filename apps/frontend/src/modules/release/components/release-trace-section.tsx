@@ -21,12 +21,10 @@ import {
 import { api } from '@/infrastructure/api-client';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/aui/checkbox';
 import { EmptyState } from '@/shared/components/empty-state';
 import { ScrollArea } from '@/components/aui/scroll-area';
 import { Skeleton } from '@/components/aui/skeleton';
-import { StatusPill } from '@/components/semantic/status-pill';
 import { toast } from '@/components/aui/toaster';
 import { taskApi, type Task } from '@/modules/issue/api/issue-api';
 import { useProjectTasks } from '@/modules/issue/hooks/use-project-tasks';
@@ -125,13 +123,13 @@ export function ReleaseTraceSection({ release }: { release: ReleaseRecord }) {
   const [detailRunId, setDetailRunId] = useState<string | null>(null);
 
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between space-y-0">
+    <section className="rounded-xl border border-border bg-card shadow-xs">
+      <div className="flex flex-row items-start justify-between gap-2 px-4 pt-3.5">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <CardTitle className="flex items-center gap-1.5 text-sm">
+          <h2 className="flex items-center gap-1.5 text-sm font-medium text-foreground">
             <ListChecks className="size-4 text-accent-blue" />
             {t('release.trace.title')}
-          </CardTitle>
+          </h2>
           {scopeIds.length > 0 ? (
             <p className="text-xs text-content-text-muted">
               {t('release.trace.summary', {
@@ -148,15 +146,14 @@ export function ReleaseTraceSection({ release }: { release: ReleaseRecord }) {
           <Button
             variant="secondary"
             size="sm"
-            className="h-7 text-xs"
             onClick={() => setEditing((v) => !v)}
           >
             <Pencil className="mr-1 size-3" />
             {editing ? t('release.trace.closeEditor') : t('release.trace.editScope')}
           </Button>
         ) : null}
-      </CardHeader>
-      <CardContent className="space-y-2">
+      </div>
+      <div className="space-y-2 p-4">
         {editing && isDraft ? (
           <ScopeEditor release={release} onDone={() => setEditing(false)} />
         ) : null}
@@ -191,7 +188,7 @@ export function ReleaseTraceSection({ release }: { release: ReleaseRecord }) {
             />
           ))
         )}
-      </CardContent>
+      </div>
 
       <RunDetailsDialog
         runId={detailRunId}
@@ -201,7 +198,7 @@ export function ReleaseTraceSection({ release }: { release: ReleaseRecord }) {
         }}
       />
       {/* 验收单跳转走行内 Link / 任务跳转走展开区 Link，无需额外状态 */}
-    </Card>
+    </section>
   );
 }
 
@@ -229,7 +226,7 @@ function TraceIssueRow({
   const acceptanceTone = hasFailed
     ? 'danger'
     : row.acceptances.length === 0
-      ? 'default'
+      ? 'neutral'
       : passed === row.acceptances.length
         ? 'success'
         : 'warning';
@@ -251,12 +248,12 @@ function TraceIssueRow({
         <span className="min-w-0 flex-1 truncate text-sm font-medium">
           {issue?.title ?? (row.loading ? '…' : '—')}
         </span>
-        <StatusPill tone={acceptanceTone} className="shrink-0">
+        <Badge tone={acceptanceTone} className="shrink-0">
           <ShieldCheck className="size-3" />
           {row.acceptances.length === 0
             ? t('release.trace.noAcceptance')
             : t('release.trace.acceptanceRatio', { passed, total: row.acceptances.length })}
-        </StatusPill>
+        </Badge>
         <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
           <SquareTerminal className="size-3" />
           {t('release.trace.runCount', { count: row.runs.length })}
@@ -361,21 +358,21 @@ function TraceIssueRow({
   );
 }
 
-const ACCEPTANCE_TONE: Record<string, 'default' | 'success' | 'warning' | 'danger' | 'info'> = {
-  draft: 'default',
+const ACCEPTANCE_TONE: Record<string, 'neutral' | 'success' | 'warning' | 'danger' | 'info'> = {
+  draft: 'neutral',
   pending: 'warning',
   in_review: 'info',
   passed: 'success',
   failed: 'danger',
-  waived: 'default',
+  waived: 'neutral',
 };
 
 function AcceptanceStatusPill({ status }: { status: string }) {
   const { t } = useTranslation();
   return (
-    <StatusPill tone={ACCEPTANCE_TONE[status] ?? 'default'} className="shrink-0">
+    <Badge tone={ACCEPTANCE_TONE[status] ?? 'neutral'} className="shrink-0">
       {t(`acceptance.status.${status}`, status)}
-    </StatusPill>
+    </Badge>
   );
 }
 

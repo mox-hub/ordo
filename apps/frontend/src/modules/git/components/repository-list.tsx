@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { AsyncState } from "@/components/semantic/async-state";
 import { Button } from '@/components/aui/button';
-import { DataTableShell } from "@/components/semantic/data-table-shell";
 import {
  Dialog,
 } from '@/components/aui/dialog';
-import { TextField } from '@/components/aui/text-field';
-import { SectionCard } from "@/components/semantic/section-card";
+import { TextField } from "@/components/aui/text-field";
 import { Select } from '@/components/aui/select';
+import { Skeleton } from '@/components/aui/skeleton';
+import { EmptyState } from '@/shared/components/empty-state';
 import { useCreateRepository, useRepositories } from "../hooks/use-repositories";
 import { useProjectList } from "@/modules/project/hooks/use-project-list";
 import { gitApi, type CreateRepositoryDto } from "../api/git-api";
-import { PathInput } from "@/components/semantic/path-input";
+import { OPathInput } from "@/components/aui/o-path-input";
 
 interface RepositoryListProps {
   projectId?: string;
@@ -70,9 +69,9 @@ export function RepositoryList({ projectId: propProjectId, provider = "all", que
 
   return (
     <>
-    <SectionCard
-      title="Repositories"
-      actions={
+    <section className="rounded-xl border border-border bg-card shadow-xs" aria-label="Repositories">
+      <div className="flex items-center justify-between px-4 pt-3.5">
+        <h2 className="text-sm font-medium text-foreground">Repositories</h2>
         <Button
           size="sm"
           onClick={() => setShowCreateForm(true)}
@@ -82,11 +81,17 @@ export function RepositoryList({ projectId: propProjectId, provider = "all", que
         >
           Add Repository
         </Button>
-      }
-      contentClassName="space-y-4"
-    >
-      <AsyncState isLoading={isLoading} isEmpty={filteredRepositories.length === 0} emptyTitle="No repositories found">
-        <DataTableShell>
+      </div>
+      <div className="p-4">
+        {isLoading ? (
+          <div className="space-y-2" role="status" aria-label="加载中">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} height={44} />
+            ))}
+          </div>
+        ) : filteredRepositories.length === 0 ? (
+          <EmptyState title="No repositories found" />
+        ) : (
           <div className="divide-y divide-border">
             {filteredRepositories.map((repo) => (
               <div
@@ -102,9 +107,9 @@ export function RepositoryList({ projectId: propProjectId, provider = "all", que
               </div>
             ))}
           </div>
-        </DataTableShell>
-      </AsyncState>
-    </SectionCard>
+        )}
+      </div>
+    </section>
 
     {/* 新建仓库弹窗（F3.6 表单容器铁律：实体表单走模态 Dialog） */}
     <Dialog
@@ -179,7 +184,7 @@ export function RepositoryList({ projectId: propProjectId, provider = "all", que
             <label className="text-xs text-muted-foreground">Local Path</label>
             {/* AI 协议标记挂容器（PathInput 封闭 props 不透传 data-ai-*） */}
             <div data-ai-component="git.repository-list.create-form.local-path">
-              <PathInput
+              <OPathInput
                 value={formData.localPath || ""}
                 onChange={(localPath) => setFormData({ ...formData, localPath })}
                 placeholder="E:/code/app"

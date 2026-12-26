@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
 import { Badge } from '@/components/aui/badge';
@@ -9,7 +8,7 @@ import { githubApi } from '../api/github-api';
 import { useGithubTestStored } from '../hooks/use-github';
 
 /**
- * GitHub 集成配置面板
+ * GitHub 集成配置面板（批 11：ui/card 退役 → clean 发丝卡壳）
  * - 输入 PAT 测试
  * - 显示已存 integration 信息
  */
@@ -43,17 +42,17 @@ export function GithubSetupCard({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
+    <section className="rounded-xl border border-border bg-card shadow-xs">
+      <div className="px-4 pt-3.5">
+        <h2 className="flex items-center gap-2 text-base font-medium text-foreground">
           <Github className="h-4 w-4" />
           GitHub Integration Setup
-        </CardTitle>
-        <CardDescription>
+        </h2>
+        <p className="text-xs text-muted-foreground mt-1">
           通过 Personal Access Token (PAT) 连接 GitHub。V3 阶段2 启用 PR 状态追踪。
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+        </p>
+      </div>
+      <div className="space-y-4 p-4">
         <div className="space-y-2">
           <label htmlFor="pat-token" className="text-xs">
             GitHub PAT（仅测试，不保存）
@@ -130,7 +129,7 @@ export function GithubSetupCard({
             </div>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

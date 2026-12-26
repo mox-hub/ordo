@@ -21,7 +21,6 @@ import {
   Tag,
 } from "lucide-react";
 import { Button } from '@/components/aui/button';
-import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from '@/components/aui/checkbox';
 import { DatePicker } from '@/components/aui/date-picker';
 import { TextField as Input } from '@/components/aui/text-field';
@@ -83,8 +82,12 @@ export function ReleaseMetaBar({ release }: { release: ReleaseRecord }) {
   const [editing, setEditing] = useState(false);
 
   return (
-    <Card data-testid="release-meta-bar" data-ai-component="release.meta-bar">
-      <CardContent className="space-y-2 p-4">
+    <section
+      data-testid="release-meta-bar"
+      data-ai-component="release.meta-bar"
+      className="rounded-xl border border-border bg-card shadow-xs"
+    >
+      <div className="space-y-2 p-4">
         {editing ? (
           <MetaEditForm release={release} onDone={() => setEditing(false)} />
         ) : (
@@ -221,8 +224,8 @@ export function ReleaseMetaBar({ release }: { release: ReleaseRecord }) {
             ) : null}
           </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 

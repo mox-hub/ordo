@@ -8,11 +8,10 @@ import {
 import { gitApi } from '../api/git-api';
 import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Button } from '@/components/aui/button';
-import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/aui/checkbox';
 import { TextField } from '@/components/aui/text-field';
 import { Spinner } from '@/components/aui/spinner';
-import { PathInput } from '@/components/semantic/path-input';
+import { OPathInput } from '@/components/aui/o-path-input';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 
 export interface WorkspaceConfigProps {
@@ -70,28 +69,28 @@ export function WorkspaceConfig({ projectId }: WorkspaceConfigProps) {
 
   if (isLoading) {
     return (
-      <Card>
+      <section className="rounded-xl border border-border bg-card shadow-xs">
         <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
           <Spinner />
           <span>{t('git.workspace.loading')}</span>
         </div>
-      </Card>
+      </section>
     );
   }
 
   if (!workspace) {
     return (
-      <Card className="p-4">
+      <section className="rounded-xl border border-border bg-card p-4 shadow-xs">
         <Alert variant="destructive">
           <AlertTitle>{t('git.workspace.loadFailed')}</AlertTitle>
           <AlertDescription>{t('git.workspace.loadFailedDesc')}</AlertDescription>
         </Alert>
-      </Card>
+      </section>
     );
   }
 
   return (
-    <Card>
+    <section className="rounded-xl border border-border bg-card shadow-xs">
       <div className="space-y-4 p-4">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold text-foreground">
@@ -109,7 +108,7 @@ export function WorkspaceConfig({ projectId }: WorkspaceConfigProps) {
         </div>
 
         <div className="space-y-3">
-          <PathInput
+          <OPathInput
             id="workspace-local-path"
             label={t('git.workspace.localPath')}
             description={t('git.workspace.localPathDesc')}
@@ -172,6 +171,6 @@ export function WorkspaceConfig({ projectId }: WorkspaceConfigProps) {
           </Alert>
         )}
       </div>
-    </Card>
+    </section>
   );
 }

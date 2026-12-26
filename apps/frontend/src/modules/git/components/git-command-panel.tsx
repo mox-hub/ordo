@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useExecuteCommand, useCommandHistory } from '../hooks/use-git-command';
 import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Button } from '@/components/aui/button';
-import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/aui/checkbox';
 import { TextField } from '@/components/aui/text-field';
 import { Spinner } from '@/components/aui/spinner';
@@ -56,7 +55,7 @@ export function GitCommandPanel({ repoId }: GitCommandPanelProps) {
   };
 
   return (
-    <Card>
+    <section className="rounded-xl border border-border bg-card shadow-xs">
       <div className="space-y-4 p-4">
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold text-foreground">Git Command Panel</p>
@@ -216,6 +215,6 @@ export function GitCommandPanel({ repoId }: GitCommandPanelProps) {
           </div>
         )}
       </div>
-    </Card>
+    </section>
   );
 }

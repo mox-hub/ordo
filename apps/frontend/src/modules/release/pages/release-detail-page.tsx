@@ -1,50 +1,44 @@
 /**
- * 发版详情页（CAP-K-03 驱动型发版主链路）。
+ * 发版详情页（CAP-K-03 驱动型发版主链路；批 11 affectui screens 化重写）。
  * 状态机：draft（圈范围/AI 起草）→ gate → gated（审批卡/打回）→ approved
  * → publishing（轮询执行日志）→ released / failed（可重开）。
  * 门禁快照与发布执行日志来自服务端只读证据聚合，本页不做第二套判定。
- * 详情页改版：左栏 SectionScrubber 竖排栏目导航 + 状态条下 ReleaseMetaBar
- * 基础信息胶囊组（draft 可编辑）+ 发版说明换 PromptEditor 块级所见即所得。
+ *
+ * 版式参考：D:/workspace/affectui/screens/agent-releases.tsx（高贴合）——主区 =
+ * 状态机步链（rollout 意象）+ 基础信息胶囊组 + 发版说明 + 交付成果 + 前因后果；
+ * 右栏 360px = 操作台（门禁 / 审批与发布 / 执行日志时间线）。
+ * 骨架清偿：PageShell / SubPageToolbar / SectionScrubber / ui-card / ui-stepper /
+ * ConfidenceBar(semantic) 消费退役；布局 = screens 详情母版自绘（OSubPageToolbar +
+ * 主区自滚动 max-w-4xl + 右栏 360px 发丝边框，批 9 artifact-detail-page 同款；
+ * 双栏走白名单 grid-cols-[1fr_360px]）。卡壳 = clean 发丝描边卡（批 8 口径）。
+ * data-ai 协议：aiPage/sub-page-toolbar/back-button/sidebar-toggle/meta-bar 值逐字保留。
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfidenceBar } from "@/components/semantic/confidence-bar";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
+  CalendarClock,
   Check,
   CheckCircle2,
   CircleDashed,
-  CalendarClock,
   FileText,
   Rocket,
   XCircle,
 } from "lucide-react";
-import { PageShell } from "@/components/semantic/page-shell";
-import { SubPageToolbar } from "@/components/semantic/sub-page-toolbar";
-import {
-  SectionScrubber,
-  type ScrubberSection,
-} from "@/components/semantic/section-scrubber";
 import { PromptEditor } from "@/shared/components/prompt-editor";
 import { MarkdownView } from "@/shared/components/markdown-view";
 import { Button } from '@/components/aui/button';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from '@/components/aui/badge';
 import { Skeleton } from '@/components/aui/skeleton';
 import { Dialog } from '@/components/aui/dialog';
-import {
-  Stepper,
-  StepperIndicator,
-  StepperItem,
-  StepperNav,
-  StepperSeparator,
-  StepperTitle,
-} from "@/components/ui/stepper";
+import { OSubPageToolbar } from '@/components/aui/o-subpage-toolbar';
 import { Alert, AlertDescription, AlertTitle } from "@/components/aui/o-alert";
 import { Spinner } from '@/components/aui/spinner';
 import { toast } from "@/components/aui/toaster";
 import { TextArea as Textarea } from '@/components/aui/text-area';
+import { ConfidenceBar } from "@/shared/components/confidence-bar";
+import { PropsCard } from "@/shared/components/property-panel";
 import {
   useApprovalRequest,
   useGateRelease,
@@ -76,6 +70,9 @@ const STATUS_FLOW: ReleaseStatus[] = [
   "released",
 ];
 
+/** clean 卡壳（批 8 口径：0.5px 发丝描边由 border 承载 + 柔和抬升 shadow-xs） */
+const QUIET_CARD = "rounded-xl border border-border bg-card shadow-xs";
+
 /**
  * 「范围为空跳过」检查项的 detail 文案（服务端固定输出，快照只读）。
  * 服务端 GateCheck.passed 仅二值——ci/audit 空范围置 false、acceptance 空真置 true，
@@ -100,6 +97,7 @@ export function ReleaseDetailPage() {
   // 生成/编辑/确认都在对话框内，页面 notes 只在确认写回后经 query 失效刷新
   // CHANGELOG 再生文本预览（批四）：只读不写文件，任意状态可看
   const [changelogOpen, setChangelogOpen] = useState(false);
+  const [asideHidden, setAsideHidden] = useState(false);
 
   const gate = useGateRelease(release?.id ?? "");
   const approval = useApprovalRequest(release?.id ?? "");
@@ -107,31 +105,19 @@ export function ReleaseDetailPage() {
   const reject = useRejectRelease(release?.id ?? "");
   const reopen = useReopenRelease(release?.id ?? "");
 
-  // 左栏栏目导航（执行日志无内容时不注册该节，锚点与卡片一一对应）
+  // 右栏操作台：执行日志无内容时不注册该节（卡片一一对应）
   const hasExecutionLog = !!release?.executionLog?.length;
-  const sections = useMemo<ScrubberSection[]>(
-    () => [
-      { id: "release-detail-status", label: t("release.detail.secStatus") },
-      { id: "release-detail-meta", label: t("release.detail.secMeta") },
-      { id: "release-detail-notes", label: t("release.detail.secNotes") },
-      {
-        id: "release-detail-deliverables",
-        label: t("release.detail.secDeliverables"),
-      },
-      { id: "release-detail-trace", label: t("release.detail.secTrace") },
-      { id: "release-detail-gate", label: t("release.gate.title") },
-      { id: "release-detail-action", label: t("release.action.title") },
-      ...(hasExecutionLog
-        ? [{ id: "release-detail-log", label: t("release.detail.logTitle") }]
-        : []),
-    ],
-    [t, hasExecutionLog],
-  );
 
   return (
-    <PageShell className="overflow-hidden" aiPage="releases.detail">
-      <SubPageToolbar
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page="releases.detail"
+      data-ai-component="releases.detail.shell"
+      data-ai-role="page"
+    >
+      <OSubPageToolbar
         aiId="releases.detail"
+        backLabel={t("common.back", "返回")}
         onBack={() =>
           navigate(
             release
@@ -147,6 +133,7 @@ export function ReleaseDetailPage() {
               : t("release.detail.loading"),
           },
         ]}
+        titleIcon={<Rocket className="size-4 text-accent-green" />}
         actions={
           release ? (
             <Badge
@@ -160,18 +147,21 @@ export function ReleaseDetailPage() {
             </Badge>
           ) : null
         }
+        sidebar={{ open: !asideHidden, onToggle: () => setAsideHidden((v) => !v) }}
       />
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* 左栏栏目导航（详情页改版）：竖排 section chips，md 以下收起 */}
-        <aside className="hidden w-30 shrink-0 border-r border-border py-4 pl-5 pr-1 md:block">
-          <SectionScrubber orientation="vertical" sections={sections} />
-        </aside>
-
-        <div className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-5xl space-y-4 px-6 py-5 sm:px-8">
+      {/* 双栏：主区自滚动 + 居中宽档；右栏 360px 发丝边框（screens 详情母版，批 9 同款） */}
+      <div
+        className={cn(
+          'min-h-0 flex-1 overflow-hidden',
+          asideHidden ? 'flex' : 'grid grid-cols-[1fr_360px]',
+        )}
+      >
+        {/* 主区：状态链 + 基础信息 + 发版说明 + 交付成果 + 前因后果 */}
+        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-6 py-4">
             {releaseQuery.isLoading || !release ? (
-              <div className="h-64 rounded-xl border border-border bg-card p-4 space-y-3">
+              <div className={cn(QUIET_CARD, "space-y-3 p-4")}>
                 <div className="flex items-center gap-3">
                   <div className="flex-1 space-y-2">
                     <Skeleton height={16} width="33.333%" />
@@ -185,64 +175,8 @@ export function ReleaseDetailPage() {
               </div>
             ) : (
               <>
-                {/* 状态机进度链（纯展示指示器式；publishing 步 loading，failed 不在链上另挂徽章） */}
-                <div id="release-detail-status">
-                  <Card>
-                    <CardContent className="flex items-center gap-2 p-4">
-                      <Stepper
-                        value={Math.max(
-                          STATUS_FLOW.indexOf(release.status) + 1,
-                          1,
-                        )}
-                        className="flex-1"
-                        indicators={{
-                          completed: <Check className="size-3" />,
-                          loading: (
-                            <Spinner
-                              className="size-3.5 text-primary-foreground"
-                            />
-                          ),
-                        }}
-                      >
-                        <StepperNav>
-                          {STATUS_FLOW.map((s, i) => (
-                            <StepperItem
-                              key={s}
-                              step={i + 1}
-                              loading={
-                                release.status === "publishing" &&
-                                s === "publishing"
-                              }
-                            >
-                              <div className="flex items-center gap-2">
-                                <StepperIndicator className="size-5 text-3xs font-medium">
-                                  {i + 1}
-                                </StepperIndicator>
-                                <StepperTitle className="text-xs whitespace-nowrap">
-                                  {t(statusLabelKey(s))}
-                                </StepperTitle>
-                              </div>
-                              {i < STATUS_FLOW.length - 1 && (
-                                <StepperSeparator />
-                              )}
-                            </StepperItem>
-                          ))}
-                        </StepperNav>
-                      </Stepper>
-                      {release.status === "failed" ? (
-                        <Badge
-                          tone="neutral"
-                          className={cn(
-                            "shrink-0 text-3xs",
-                            RELEASE_STATUS_TONE.failed,
-                          )}
-                        >
-                          {t(statusLabelKey("failed"))}
-                        </Badge>
-                      ) : null}
-                    </CardContent>
-                  </Card>
-                </div>
+                {/* 状态机进度链（自绘步链，agent-releases rollout 意象；failed 不在链上另挂徽章） */}
+                <StatusChain release={release} />
 
                 {release.failureReason ? (
                   <Alert variant="destructive">
@@ -254,41 +188,36 @@ export function ReleaseDetailPage() {
                   </Alert>
                 ) : null}
 
-                {/* 基础信息胶囊组（详情页改版）：draft 态可就地编辑版本/名称/计划/平台/里程碑/热修 */}
-                <div id="release-detail-meta" className="space-y-2">
-                  <ReleaseMetaBar release={release} />
-                  {release.status === "released" && !release.deployedAt ? (
-                    <MarkDeployedRow releaseId={release.id} />
-                  ) : null}
-                </div>
+                {/* 基础信息胶囊组：draft 态可就地编辑版本/名称/计划/平台/里程碑/热修 */}
+                <ReleaseMetaBar release={release} />
+                {release.status === "released" && !release.deployedAt ? (
+                  <MarkDeployedRow releaseId={release.id} />
+                ) : null}
 
-                {/* 发版说明（详情页改版）：PromptEditor 块级所见即所得——draft 可编辑，
+                {/* 发版说明：PromptEditor 块级所见即所得——draft 可编辑，
                   其他状态只读渲染；ADR-023：AI 起草入口已随内置 AI 族退役 */}
-                <div id="release-detail-notes">
-                  <Card>
-                    <CardHeader className="flex-row items-center justify-between space-y-0">
-                      <CardTitle className="flex items-center gap-1.5 text-sm">
-                        <Rocket className="size-4 text-accent-green" />
-                        {t("release.detail.notesTitle")}
-                      </CardTitle>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 text-xs"
-                          onClick={() => setChangelogOpen(true)}
-                        >
-                          <FileText className="mr-1 size-3 text-content-text-muted" />
-                          {t("release.detail.changelogPreview")}
-                        </Button>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <NotesEditor release={release} />
-                      <UpgradeNotesBlock release={release} />
-                    </CardContent>
-                  </Card>
-                </div>
+                <section className={cn(QUIET_CARD, "p-4")} aria-label={t("release.detail.notesTitle")}>
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <h2 className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                      <Rocket className="size-4 text-accent-green" />
+                      {t("release.detail.notesTitle")}
+                    </h2>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setChangelogOpen(true)}
+                      >
+                        <FileText className="mr-1 size-3 text-content-text-muted" />
+                        {t("release.detail.changelogPreview")}
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    <NotesEditor release={release} />
+                    <UpgradeNotesBlock release={release} />
+                  </div>
+                </section>
 
                 {/* CHANGELOG 再生预览（批四：只读不写文件） */}
                 <ChangelogPreviewDialog
@@ -298,17 +227,21 @@ export function ReleaseDetailPage() {
                 />
 
                 {/* 交付成果清单（CAP-K-03 批二）：交付了什么/在哪拿/怎么验证/限制/接收人 */}
-                <div id="release-detail-deliverables">
-                  <ReleaseDeliverablesCard release={release} />
-                </div>
+                <ReleaseDeliverablesCard release={release} />
 
                 {/* 前因后果：圈定任务 → 实时验收 + 执行运行记录（draft 态可编辑范围） */}
-                <div id="release-detail-trace">
-                  <ReleaseTraceSection release={release} />
-                </div>
+                <ReleaseTraceSection release={release} />
+              </>
+            )}
+          </div>
+        </div>
 
-                {/* 门禁 */}
-                <div id="release-detail-gate">
+        {/* 右栏 360px 操作台：门禁 / 审批与发布 / 发布执行日志 */}
+        {!asideHidden && (
+          <aside className="shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
+            <div className="flex flex-col gap-3 px-3 py-3">
+              {release ? (
+                <>
                   <GateCard
                     releaseId={release.id}
                     status={release.status}
@@ -328,10 +261,6 @@ export function ReleaseDetailPage() {
                       })
                     }
                   />
-                </div>
-
-                {/* 审批与发布动作 */}
-                <div id="release-detail-action">
                   <ActionCard
                     releaseId={release.id}
                     status={release.status}
@@ -368,39 +297,84 @@ export function ReleaseDetailPage() {
                       })
                     }
                   />
-                </div>
-
-                {/* 发布执行日志 */}
-                {release.executionLog && release.executionLog.length > 0 ? (
-                  <div id="release-detail-log">
-                    <Card>
-                      <CardHeader className="pb-2">
-                        <CardTitle className="text-sm">
-                          {t("release.detail.logTitle")}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-2">
-                        {release.executionLog.map((step, i) => (
-                          <ExecutionStepRow
-                            key={`${step.step}-${i}`}
-                            step={step}
-                          />
-                        ))}
-                      </CardContent>
-                    </Card>
-                  </div>
-                ) : null}
-              </>
-            )}
-          </div>
-        </div>
+                  {hasExecutionLog ? (
+                    <ExecutionLogCard
+                      steps={release.executionLog ?? []}
+                      title={t("release.detail.logTitle")}
+                    />
+                  ) : null}
+                </>
+              ) : null}
+            </div>
+          </aside>
+        )}
       </div>
-    </PageShell>
+    </div>
   );
 }
 
 /**
- * 发版说明编辑器（详情页改版）：draft 态 PromptEditor 块级所见即所得
+ * 状态机步链（ui/stepper 退役后的自绘等价物）：五态横排，圆点 + 连线，
+ * 已过步绿点对勾、publishing 步加载转圈、未来步空心灰点。纯展示指示器。
+ */
+function StatusChain({ release }: { release: ReleaseRecord }) {
+  const { t } = useTranslation();
+  const currentIndex = STATUS_FLOW.indexOf(release.status);
+  return (
+    <section
+      className={cn(QUIET_CARD, "flex items-center gap-2 p-4")}
+      aria-label={t("release.detail.secStatus")}
+      data-testid="release-status-chain"
+    >
+      <ol className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1 gap-y-2">
+        {STATUS_FLOW.map((s, i) => {
+          const done = currentIndex > i && release.status !== "failed";
+          const active = currentIndex === i;
+          const loading = active && release.status === "publishing";
+          return (
+            <li key={s} className="flex items-center gap-1.5">
+              {i > 0 ? <span className="mx-1 h-px w-5 bg-border" aria-hidden="true" /> : null}
+              <span
+                className={cn(
+                  'flex size-5 shrink-0 items-center justify-center rounded-full text-3xs font-medium',
+                  done && 'bg-accent-green text-primary-foreground',
+                  loading && 'bg-accent-yellow text-primary-foreground',
+                  active && !loading && 'bg-accent-blue text-primary-foreground',
+                  !done && !active && 'border border-border bg-muted text-muted-foreground',
+                )}
+                title={t(statusLabelKey(s))}
+              >
+                {loading ? <Spinner className="size-3 text-primary-foreground" /> : done ? <Check className="size-3" /> : i + 1}
+              </span>
+              <span
+                className={cn(
+                  'whitespace-nowrap text-xs',
+                  active ? 'font-medium text-foreground' : 'text-muted-foreground',
+                )}
+              >
+                {t(statusLabelKey(s))}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {release.status === "failed" ? (
+        <Badge
+          tone="neutral"
+          className={cn(
+            "shrink-0 text-3xs",
+            RELEASE_STATUS_TONE.failed,
+          )}
+        >
+          {t(statusLabelKey("failed"))}
+        </Badge>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * 发版说明编辑器：draft 态 PromptEditor 块级所见即所得
  * （固定高度 240 + 拖拽手柄），保存走 updateDraft {notes}；其他状态只读
  * MarkdownView 渲染。外部写回（AI 起草对话框确认）经 query 刷新后同步进编辑器。
  */
@@ -436,7 +410,6 @@ function NotesEditor({ release }: { release: ReleaseRecord }) {
       actions={
         <Button
           size="sm"
-          className="h-6 text-xs"
           disabled={!dirty || update.isPending}
           onClick={() =>
             update.mutate(
@@ -458,7 +431,6 @@ function NotesEditor({ release }: { release: ReleaseRecord }) {
 }
 
 function GateCard({
-  releaseId,
   status,
   checks,
   ranAt,
@@ -476,16 +448,18 @@ function GateCard({
   onGate: () => void;
 }) {
   const { t } = useTranslation();
-  void releaseId;
+  const [collapsed, setCollapsed] = useState(false);
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between space-y-0">
-        <CardTitle className="text-sm">{t("release.gate.title")}</CardTitle>
+    <PropsCard
+      title={t("release.gate.title")}
+      collapsed={collapsed}
+      onToggleCollapse={() => setCollapsed((v) => !v)}
+    >
+      <div className="space-y-2">
         {status === "draft" ? (
           <Button
             variant="secondary"
             size="sm"
-            className="h-7 text-xs"
             disabled={gatePending}
             onClick={onGate}
           >
@@ -493,8 +467,6 @@ function GateCard({
             {t("release.gate.submit")}
           </Button>
         ) : null}
-      </CardHeader>
-      <CardContent className="space-y-2">
         {ranAt ? (
           <p className="flex flex-wrap items-center gap-2 text-2xs text-content-text-muted">
             <span>
@@ -520,8 +492,8 @@ function GateCard({
             ))}
           </ul>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </PropsCard>
   );
 }
 
@@ -558,7 +530,6 @@ function GateCheckRow({ check }: { check: GateCheck }) {
 }
 
 function ActionCard({
-  releaseId,
   status,
   approvalPending,
   publishPending,
@@ -581,13 +552,14 @@ function ActionCard({
   onReopen: () => void;
 }) {
   const { t } = useTranslation();
-  void releaseId;
+  const [collapsed, setCollapsed] = useState(false);
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm">{t("release.action.title")}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-wrap items-center gap-2">
+    <PropsCard
+      title={t("release.action.title")}
+      collapsed={collapsed}
+      onToggleCollapse={() => setCollapsed((v) => !v)}
+    >
+      <div className="flex flex-wrap items-center gap-2">
         {status === "draft" ? (
           <p className="text-xs text-content-text-muted">
             {t("release.action.draftHint")}
@@ -597,7 +569,6 @@ function ActionCard({
           <>
             <Button
               size="sm"
-              className="h-7 text-xs"
               disabled={approvalPending}
               onClick={onApproval}
             >
@@ -606,7 +577,6 @@ function ActionCard({
             <Button
               variant="secondary"
               size="sm"
-              className="h-7 text-xs"
               disabled={rejectPending}
               onClick={onReject}
             >
@@ -618,7 +588,6 @@ function ActionCard({
           <>
             <Button
               size="sm"
-              className="h-7 text-xs"
               disabled={publishPending}
               onClick={onPublish}
             >
@@ -627,7 +596,6 @@ function ActionCard({
             <Button
               variant="secondary"
               size="sm"
-              className="h-7 text-xs"
               disabled={rejectPending}
               onClick={onReject}
             >
@@ -638,7 +606,6 @@ function ActionCard({
         {status === "failed" ? (
           <Button
             size="sm"
-            className="h-7 text-xs"
             disabled={reopenPending}
             onClick={onReopen}
           >
@@ -656,8 +623,29 @@ function ActionCard({
             {t("release.action.releasedHint")}
           </p>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </PropsCard>
+  );
+}
+
+/**
+ * 发布执行日志（commit-trail 时间线语义的 aui 拼装）：步骤竖排点线时间线，
+ * ok 绿点对勾 / failed 红点叉 / skipped 虚线灰点——与门禁检查行同视觉语言。
+ */
+function ExecutionLogCard({ steps, title }: { steps: ExecutionStep[]; title: string }) {
+  const [collapsed, setCollapsed] = useState(false);
+  return (
+    <PropsCard
+      title={title}
+      collapsed={collapsed}
+      onToggleCollapse={() => setCollapsed((v) => !v)}
+    >
+      <ol className="space-y-2">
+        {steps.map((step, i) => (
+          <ExecutionStepRow key={`${step.step}-${i}`} step={step} />
+        ))}
+      </ol>
+    </PropsCard>
   );
 }
 
@@ -669,19 +657,24 @@ function ExecutionStepRow({ step }: { step: ExecutionStep }) {
         ? "text-accent-red"
         : "text-content-text-muted";
   return (
-    <div className="flex items-start gap-2 text-xs">
+    <li className="relative flex items-start gap-2 pl-5 text-xs">
+      {/* 时间线竖线（连接上下点） */}
+      <span
+        className="absolute top-3 bottom-0 left-2 w-px bg-border last:hidden"
+        aria-hidden="true"
+      />
       {step.status === "ok" ? (
-        <CheckCircle2 className={cn("mt-0.5 size-3.5 shrink-0", tone)} />
+        <CheckCircle2 className={cn("absolute top-0.5 left-0.5 size-3.5 shrink-0 bg-card", tone)} />
       ) : step.status === "failed" ? (
-        <XCircle className={cn("mt-0.5 size-3.5 shrink-0", tone)} />
+        <XCircle className={cn("absolute top-0.5 left-0.5 size-3.5 shrink-0 bg-card", tone)} />
       ) : (
-        <CircleDashed className={cn("mt-0.5 size-3.5 shrink-0", tone)} />
+        <CircleDashed className={cn("absolute top-0.5 left-0.5 size-3.5 shrink-0 bg-card", tone)} />
       )}
-      <span>
+      <span className="pb-1">
         <span className="font-mono font-medium">{step.step}</span>
         <span className="ml-2 text-content-text-muted">{step.detail}</span>
       </span>
-    </div>
+    </li>
   );
 }
 
@@ -729,7 +722,6 @@ function UpgradeNotesBlock({ release }: { release: ReleaseRecord }) {
           <Button
             variant="ghost"
             size="sm"
-            className="h-6 text-2xs"
             onClick={startEdit}
           >
             {release.upgradeNotes
@@ -750,14 +742,12 @@ function UpgradeNotesBlock({ release }: { release: ReleaseRecord }) {
             <Button
               variant="secondary"
               size="sm"
-              className="h-7 text-xs"
               onClick={() => setEditing(false)}
             >
               {t("common.cancel")}
             </Button>
             <Button
               size="sm"
-              className="h-7 text-xs"
               disabled={update.isPending}
               onClick={save}
             >

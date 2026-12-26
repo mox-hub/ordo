@@ -1,17 +1,18 @@
+/**
+ * 绑定仓库对话框（批 11 aui 化：ui/form 复合件退役 → OFormDialog）。
+ * RHF + Zod 契约保持（schema 唯一校验真相源），字段区改 RHF 原生 label/error 直绘；
+ * PathInput → OPathInput（批 10 自建件改挂：桌面壳目录选择能力逐字等价，
+ * semantic/path-input 消费清零）。
+ */
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
-import { Button } from '@/components/aui/button';
-import {
-  Dialog,
-} from '@/components/aui/dialog';
+import { z } from 'zod';
 import { TextField } from '@/components/aui/text-field';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Select, type SelectOption } from '@/components/aui/select';
+import { OFormDialog } from '@/components/aui/o-form-dialog';
 import { gitApi } from '../api/git-api';
-import { PathInput } from '@/components/semantic/path-input';
+import { OPathInput } from '@/components/aui/o-path-input';
 import { GitBranch, Link2 } from 'lucide-react';
-import { Spinner } from '@/components/aui/spinner';
 
 interface BindRepositoryDialogProps {
   open: boolean;
@@ -20,13 +21,15 @@ interface BindRepositoryDialogProps {
   onSuccess?: () => void;
 }
 
-interface BindRepositoryForm {
-  name: string;
-  remoteUrl: string;
-  localPath?: string;
-  provider: 'github' | 'gitlab' | 'bitbucket' | 'local';
-  role: 'primary' | 'secondary' | 'mirror';
-}
+const bindRepositorySchema = z.object({
+  name: z.string().min(1, 'Repository name is required'),
+  remoteUrl: z.string().min(1, 'Remote URL is required'),
+  localPath: z.string().optional(),
+  provider: z.enum(['github', 'gitlab', 'bitbucket', 'local']),
+  role: z.enum(['primary', 'secondary', 'mirror']),
+});
+
+type BindRepositoryForm = z.infer<typeof bindRepositorySchema>;
 
 /** aui Select 的 options（value ↔ 名称映射直接由 options 承担） */
 const PROVIDER_OPTIONS: SelectOption[] = [
@@ -55,16 +58,6 @@ export function BindRepositoryDialog({
   const [error, setError] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  const form = useForm<BindRepositoryForm>({
-    defaultValues: {
-      name: '',
-      remoteUrl: '',
-      localPath: '',
-      provider: 'github',
-      role: 'primary',
-    },
-  });
-
   const bindMutation = useMutation({
     mutationFn: (data: BindRepositoryForm) =>
       gitApi.createRepository({
@@ -74,7 +67,6 @@ export function BindRepositoryDialog({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['repositories', projectId] });
       onOpenChange(false);
-      form.reset();
       onSuccess?.();
     },
     onError: (err: Error) => {
@@ -82,136 +74,103 @@ export function BindRepositoryDialog({
     },
   });
 
-  const handleSubmit = (data: BindRepositoryForm) => {
-    setError(null);
-    bindMutation.mutate(data);
-  };
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}
-      width={512}
-      title={<span className="flex items-center gap-2"><Link2 className="h-5 w-5" />Bind Repository</span>}
+    <OFormDialog<BindRepositoryForm>
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) setError(null);
+        onOpenChange(next);
+      }}
+      title={
+        <span className="flex items-center gap-2">
+          <Link2 className="h-5 w-5" />
+          Bind Repository
+        </span>
+      }
       description="Connect a code repository to this project for Git operations and AI context."
-      footer={
+      schema={bindRepositorySchema}
+      defaultValues={{
+        name: '',
+        remoteUrl: '',
+        localPath: '',
+        provider: 'github',
+        role: 'primary',
+      }}
+      submitLabel="Bind Repository"
+      submitting={bindMutation.isPending}
+      onSubmit={async (data) => {
+        setError(null);
+        try {
+          await bindMutation.mutateAsync(data);
+        } catch {
+          // 错误已写入 error 行 + mutation onError toast；抛错阻断 OFormDialog 关窗
+          throw new Error('bind-repository-failed');
+        }
+      }}
+      fields={(form) => (
         <>
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          {/* form 属性关联表单：aui footer 位于 form 外，靠原生 form 关联保持 submit 语义 */}
-          <Button type="submit" form="bind-repo-form" disabled={bindMutation.isPending}>
-            {bindMutation.isPending && (
-              <Spinner className="mr-2 h-4 w-4 text-inherit" />
-            )}
-            Bind Repository
-          </Button>
-        </>
-      }>
-    <Form {...form}>
-      <form id="bind-repo-form" onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-        {error && (
-          <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            {error}
+          {error && (
+            <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {error}
+            </div>
+          )}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="bind-repo-name" className="text-xs font-medium text-muted-foreground">
+              Repository Name
+            </label>
+            <TextField
+              id="bind-repo-name"
+              placeholder="my-project"
+              error={form.formState.errors.name?.message}
+              {...form.register('name')}
+            />
           </div>
-        )}
-
-        <FormField
-          control={form.control}
-          name="name"
-          rules={{ required: 'Repository name is required' }}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Repository Name</FormLabel>
-              <FormControl>
-                <TextField placeholder="my-project" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="remoteUrl"
-          rules={{ required: 'Remote URL is required' }}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Remote URL</FormLabel>
-              <FormControl>
-                <TextField
-                  placeholder="https://github.com/user/repo.git"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="provider"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Provider</FormLabel>
-              <FormControl>
-                <Select
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={PROVIDER_OPTIONS}
-                  placeholder="Select provider"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="localPath"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Local Path (optional)</FormLabel>
-              <FormControl>
-                <PathInput
-                  value={field.value ?? ''}
-                  onChange={field.onChange}
-                  placeholder="C:\Projects\my-project"
-                  inputClassName="font-mono text-sm"
-                  onValidate={(path) =>
-                    gitApi.validateWorkspacePath(projectId, path)
-                  }
-                  onCreate={(path) =>
-                    gitApi.ensureWorkspaceDirectory(projectId, path)
-                  }
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="role"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Role</FormLabel>
-              <FormControl>
-                <Select
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={REPOSITORY_ROLE_OPTIONS}
-                  placeholder="Select role"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-      </form>
-    </Form>
-    </Dialog>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="bind-repo-remote" className="text-xs font-medium text-muted-foreground">
+              Remote URL
+            </label>
+            <TextField
+              id="bind-repo-remote"
+              placeholder="https://github.com/user/repo.git"
+              error={form.formState.errors.remoteUrl?.message}
+              {...form.register('remoteUrl')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Provider</label>
+            <Select
+              value={form.watch('provider')}
+              onChange={(v) => form.setValue('provider', v as BindRepositoryForm['provider'])}
+              options={PROVIDER_OPTIONS}
+              placeholder="Select provider"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Local Path (optional)</label>
+            <OPathInput
+              value={form.watch('localPath') ?? ''}
+              onChange={(v) => form.setValue('localPath', v)}
+              placeholder="C:\Projects\my-project"
+              inputClassName="font-mono text-sm"
+              onValidate={(path) =>
+                gitApi.validateWorkspacePath(projectId, path)
+              }
+              onCreate={(path) =>
+                gitApi.ensureWorkspaceDirectory(projectId, path)
+              }
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Role</label>
+            <Select
+              value={form.watch('role')}
+              onChange={(v) => form.setValue('role', v as BindRepositoryForm['role'])}
+              options={REPOSITORY_ROLE_OPTIONS}
+              placeholder="Select role"
+            />
+          </div>
+        </>
+      )}
+    />
   );
 }

@@ -1,27 +1,45 @@
+/**
+ * 仓库提交历史（详情页 Commits 页签唯一实现；批 11 affectui 接线重写）。
+ *
+ * commit-trail 语义落地：aui/commit-trail（affectui commit-trail-clean 拷贝件）首次接线——
+ * 旧 CommitRow 自绘行（图标 + 消息 + 作者 + 相对时间 + 哈希）退役，换提交流点线时间线
+ * （着色圆点对勾 + kind 彩签 + 相对时间；点开显示作者/完整时间/哈希复制/增删行数）。
+ * kind 从 conventional-commit 前缀诚实推导（feat/fix/...），非前缀不造标签。
+ * data 零加工：Commit api 字段直映射（hash→id、authorDate→time、files 聚合增删）。
+ */
 import { useTranslation } from 'react-i18next';
-import { GitCommit } from 'lucide-react';
-import { AsyncState } from '@/components/semantic/async-state';
-import { SectionCard } from '@/components/semantic/section-card';
+import { CommitTrail, type TrailCommit, type CommitTrailLabels } from '@/components/aui/commit-trail';
+import { Button } from '@/components/aui/button';
+import { EmptyState } from '@/shared/components/empty-state';
 import { Skeleton } from '@/components/aui/skeleton';
 
 import { useCommits } from '../hooks/use-commits';
 import type { Commit } from '../api/git-api';
-/** 旧复合骨架（@mox-hub/ui SkeletonText）等价物：lines 条文本灰条，末行 75% 宽 */
-function SkeletonText({ lines }: { lines: number }) {
-  return (
-    <div className="space-y-2" role="status" aria-label="加载中">
-      {Array.from({ length: lines }).map((_, i) => (
-        <Skeleton key={i} width={i === lines - 1 ? '75%' : '100%'} height={14} />
-      ))}
-    </div>
-  );
-}
 
 interface CommitListProps {
   repoId: string;
 }
 
-/** 仓库提交历史（详情页 Commits 页签唯一实现） */
+/** conventional-commit 前缀 → commit-trail kind（未识别前缀返回 undefined，不造标签） */
+function commitKindOf(message: string): string | undefined {
+  const m = /^(\w+)[(:]/.exec(message);
+  return m?.[1];
+}
+
+/** 中文文案经 labels prop 注入（不改拷贝件内部，分叉零登记） */
+const LABELS_ZH: Partial<CommitTrailLabels> = {
+  title: '提交',
+  empty: '暂无提交',
+  untitled: '无提交信息',
+  copy: '复制哈希',
+  copied: '已复制',
+  with: '协同',
+  now: '刚刚',
+  switchBranch: '切换分支',
+  file: '文件',
+  branch: '分支',
+};
+
 export function CommitList({ repoId }: CommitListProps) {
   const { t } = useTranslation();
   const { data: commitsData, isLoading, isError, error, refetch } = useCommits(repoId, {
@@ -29,73 +47,63 @@ export function CommitList({ repoId }: CommitListProps) {
     pageSize: 30,
   });
 
-  return (
-    <AsyncState
-      isLoading={isLoading}
-      isEmpty={!isLoading && !isError && !commitsData?.items.length}
-      error={
-        isError ? (error instanceof Error ? error.message : t('git.detail.loadCommitsFailed')) : null
-      }
-      onRetry={() => refetch()}
-      loadingFallback={
-        <div className="space-y-2">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="rounded-lg border border-border p-3">
-              <SkeletonText lines={2} />
-            </div>
-          ))}
-        </div>
-      }
-      emptyTitle={t('git.detail.noCommits')}
-      emptyDescription={t('git.detail.noCommitsHint')}
-    >
-      <SectionCard title={t('git.detail.recentCommits')} description={t('git.detail.recentCommitsDesc')}>
-        <div className="divide-y divide-border">
-          {commitsData?.items.map((commit) => (
-            <CommitRow key={commit.id} commit={commit} />
-          ))}
-        </div>
-      </SectionCard>
-    </AsyncState>
-  );
-}
-
-function CommitRow({ commit }: { commit: Commit }) {
-  const additions = commit.files?.reduce((acc, f) => acc + (f.additions || 0), 0) ?? 0;
-  const deletions = commit.files?.reduce((acc, f) => acc + (f.deletions || 0), 0) ?? 0;
-
-  return (
-    <div className="flex items-center gap-3 px-1 py-2">
-      <GitCommit className="size-4 shrink-0 text-muted-foreground" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-foreground">{commit.message}</p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span className="truncate">{commit.authorName}</span>
-          <span className="opacity-50">•</span>
-          <span className="whitespace-nowrap">{formatRelativeTime(commit.authorDate)}</span>
-        </p>
+  if (isLoading) {
+    return (
+      <div className="space-y-2">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="rounded-lg border border-border p-3">
+            <Skeleton height={14} width={i === 4 ? '75%' : '100%'} />
+          </div>
+        ))}
       </div>
-      <div className="flex shrink-0 items-center gap-2 text-xs">
-        {additions > 0 && <span className="text-accent-green">+{additions}</span>}
-        {deletions > 0 && <span className="text-accent-red">-{deletions}</span>}
-        <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
-          {commit.hash.slice(0, 7)}
-        </code>
-      </div>
-    </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <EmptyState
+        title={error instanceof Error ? error.message : t('git.detail.loadCommitsFailed')}
+        action={
+          <Button variant="secondary" size="sm" onClick={() => refetch()}>
+            {t('common.retry', '重试')}
+          </Button>
+        }
+      />
+    );
+  }
+
+  const items = commitsData?.items ?? [];
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        title={t('git.detail.noCommits')}
+        description={t('git.detail.noCommitsHint')}
+      />
+    );
+  }
+
+  const commits: TrailCommit[] = items.map((commit: Commit) => ({
+    id: commit.hash,
+    message: commit.message,
+    author: { name: commit.authorName },
+    time: commit.authorDate,
+    kind: commitKindOf(commit.message),
+    files: commit.files?.length,
+    added: commit.files?.reduce((acc, f) => acc + (f.additions || 0), 0),
+    removed: commit.files?.reduce((acc, f) => acc + (f.deletions || 0), 0),
+  }));
+
+  return (
+    <CommitTrail
+      commits={commits}
+      hasMore={(commitsData?.total ?? 0) > items.length}
+      maxHeight={640}
+      labels={{
+        ...LABELS_ZH,
+        commits: (n) => `${n} 个提交`,
+        files: (n) => `${n} 个文件`,
+        landed: (who, message) => `${who} 提交了：${message}`,
+      }}
+    />
   );
-}
-
-function formatRelativeTime(dateStr: string): string {
-  const date = new Date(dateStr);
-  const diffMs = Date.now() - date.getTime();
-  const diffMins = Math.floor(diffMs / (1000 * 60));
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-  if (diffMins < 1) return 'just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return date.toLocaleDateString();
 }

@@ -725,7 +725,7 @@ describe('ReleaseDetailPage', () => {
     );
   });
 
-  it('左栏栏目导航：竖排 scrubber 渲染各节，执行日志有内容时追加第八节（详情页改版）', () => {
+  it('详情骨架：sub-page-toolbar + 右栏操作台三卡（门禁/审批发布/执行日志追加渲染）（批 11 screens 化）', () => {
     detailState.release = {
       id: 'r-1',
       projectId: 'p-1',
@@ -737,14 +737,23 @@ describe('ReleaseDetailPage', () => {
       executionLog: [{ step: 'tag', status: 'ok', detail: 'ok', at: '' }],
     };
     renderWithRouter(<ReleaseDetailPage />, '/r-1');
-    const navEl = document.querySelector(
-      '[data-slot="section-scrubber"]',
-    ) as HTMLElement;
-    expect(navEl.getAttribute('data-orientation')).toBe('vertical');
-    // 状态/信息/发版说明/交付成果/前因后果/门禁/审批发布 + 执行日志 = 8 节
-    expect(navEl.querySelectorAll('button').length).toBe(8);
-    expect(navEl.textContent).toContain('release.detail.secNotes');
-    expect(navEl.textContent).toContain('发布门禁');
+    // OSubPageToolbar：data-ai 协议原位保留（sub-page-toolbar / back-button）
+    expect(
+      document.querySelector('[data-ai-component="releases.detail.sub-page-toolbar"]'),
+    ).toBeTruthy();
+    expect(
+      document.querySelector('[data-ai-component="releases.detail.back-button"]'),
+    ).toBeTruthy();
+    // 右栏操作台：门禁 + 审批发布两卡常驻；执行日志有内容时追加第三节
+    const aside = document.querySelector('aside') as HTMLElement;
+    expect(aside).toBeTruthy();
+    expect(aside.textContent).toContain('发布门禁');
+    expect(aside.textContent).toContain('审批与发布');
+    expect(aside.textContent).toContain('发布执行日志');
+    // 主区说明节仍在（批 7 时代由 scrubber 锚定的各节标题改为 aria-label 承载）
+    expect(
+      document.querySelector('[aria-label="release.detail.notesTitle"]'),
+    ).toBeTruthy();
   });
 
   it('交付清单行渲染所属平台徽标（批三 platform 列）', () => {

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useGitToolStatus, useSetGitPath } from '../hooks/use-git-tool';
 import { Alert, AlertDescription, AlertTitle } from '@/components/aui/o-alert';
 import { Button } from '@/components/aui/button';
-import { Card } from '@/components/ui/card';
 import { Spinner } from '@/components/aui/spinner';
 import { TextField } from '@/components/aui/text-field';
 
@@ -26,19 +25,19 @@ export function GitToolStatusPanel(_props: GitToolStatusProps) {
 
   if (isLoading) {
     return (
-      <Card>
+      <section className="rounded-xl border border-border bg-card shadow-xs">
         <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
           <Spinner />
           <span>Checking Git tool...</span>
         </div>
-      </Card>
+      </section>
     );
   }
 
   if (!status) return null;
 
   return (
-    <Card>
+    <section className="rounded-xl border border-border bg-card shadow-xs">
       <div className="space-y-3 p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -127,6 +126,6 @@ export function GitToolStatusPanel(_props: GitToolStatusProps) {
           </div>
         )}
       </div>
-    </Card>
+    </section>
   );
 }

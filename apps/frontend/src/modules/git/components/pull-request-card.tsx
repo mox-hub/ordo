@@ -1,14 +1,13 @@
 import React from 'react';
 import { type PullRequest } from '../api/git-api';
 import { Badge } from '@/components/aui/badge';
-import { Card } from '@/components/ui/card';
-import { StatusPill } from '@/components/semantic/status-pill';
 
 interface PullRequestCardProps {
   pullRequest: PullRequest;
   onClick?: () => void;
 }
 
+/** PR 状态 → aui Badge tone（旧 StatusPill PillTone 映射逐字保持） */
 function getPrStatusTone(status: string): 'success' | 'warning' | 'danger' | 'info' {
   switch (status.toLowerCase()) {
     case 'open':
@@ -25,13 +24,16 @@ function getPrStatusTone(status: string): 'success' | 'warning' | 'danger' | 'in
   }
 }
 
+/** PR 卡（批 11：ui/card + semantic StatusPill 退役 → clean 发丝卡 + aui Badge 换芯） */
 export function PullRequestCard({ pullRequest, onClick }: PullRequestCardProps) {
   return (
-    <Card
-      className={`p-4 ${onClick ? 'cursor-pointer hover:border-accent-blue' : ''}`}
+    <section
+      className={`rounded-xl border border-border bg-card shadow-xs transition-colors ${
+        onClick ? 'cursor-pointer hover:border-accent-blue' : ''
+      }`}
       onClick={onClick}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col gap-1">
             <h4 className="text-sm font-semibold text-foreground leading-tight">
@@ -43,9 +45,9 @@ export function PullRequestCard({ pullRequest, onClick }: PullRequestCardProps) 
               <span>{new Date(pullRequest.createdAt).toLocaleDateString()}</span>
             </div>
           </div>
-          <StatusPill tone={getPrStatusTone(pullRequest.status)}>
+          <Badge tone={getPrStatusTone(pullRequest.status)}>
             {pullRequest.status}
-          </StatusPill>
+          </Badge>
         </div>
 
         <div className="flex flex-wrap gap-1">
@@ -67,6 +69,6 @@ export function PullRequestCard({ pullRequest, onClick }: PullRequestCardProps) 
           </div>
         )}
       </div>
-    </Card>
+    </section>
   );
 }

@@ -9,12 +9,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PackageCheck, Plus, X } from 'lucide-react';
 import { Button } from '@/components/aui/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { TextField as Input } from '@/components/aui/text-field';
 import { Select } from '@/components/aui/select';
 import { toast } from '@/components/aui/toaster';
@@ -86,24 +80,23 @@ export function ReleaseDeliverablesCard({ release }: { release: ReleaseRecord })
   };
 
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between space-y-0">
-        <CardTitle className="flex items-center gap-1.5 text-sm">
+    <section className="rounded-xl border border-border bg-card shadow-xs">
+      <div className="flex flex-row items-center justify-between gap-2 px-4 pt-3.5">
+        <h2 className="flex items-center gap-1.5 text-sm font-medium text-foreground">
           <PackageCheck className="size-4 text-accent-green" />
           {t('release.deliverables.title')}
-        </CardTitle>
+        </h2>
         {editing ? null : (
           <Button
             variant="secondary"
             size="sm"
-            className="h-7 text-xs"
             onClick={startEdit}
           >
             {t('release.deliverables.edit')}
           </Button>
         )}
-      </CardHeader>
-      <CardContent className="space-y-3">
+      </div>
+      <div className="space-y-3 p-4">
         {editing ? (
           <>
             <div className="space-y-2">
@@ -249,7 +242,7 @@ export function ReleaseDeliverablesCard({ release }: { release: ReleaseRecord })
             {t('release.deliverables.empty')}
           </p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

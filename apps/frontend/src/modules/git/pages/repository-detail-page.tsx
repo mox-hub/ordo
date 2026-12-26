@@ -1,3 +1,14 @@
+/**
+ * 仓库详情页（批 11 affectui screens 化重写）。
+ *
+ * 骨架清偿：PageShell / SubPageToolbar / HeaderActionButton / RightSidebar /
+ * AsyncState / SectionCard / StatusPill 消费退役；布局 = screens 详情母版自绘
+ * （OSubPageToolbar + 页签工具行 + 主区自滚动 max-w-4xl + 右栏 360px 发丝边框，
+ * 批 9 artifact-detail-page 同款；双栏走白名单 grid-cols-[1fr_360px]）。
+ * 页签：旧 SubPageToolbar 居中 tabs → 工具行 SegmentedControl（受控 + 条件渲染，
+ * semantic segmented 无内容面板裁定同款）。data-ai 协议：aiPage / sub-page-toolbar /
+ * back-button / sidebar-toggle 值逐字保留。
+ */
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -11,16 +22,12 @@ import {
   Settings,
   Trash2,
 } from 'lucide-react';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
+import { OSubPageToolbar } from '@/components/aui/o-subpage-toolbar';
 import { EntityIcon } from '@/shared/entity-icons/entity-icons';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { RightSidebar, SidebarButton, SidebarButtonGroup } from '@/shared/components/right-sidebar';
-import { AsyncState } from '@/components/semantic/async-state';
 import { EmptyState } from '@/shared/components/empty-state';
 import { Button } from '@/components/aui/button';
-import { SectionCard } from '@/components/semantic/section-card';
-import { StatusPill } from '@/components/semantic/status-pill';
+import { Badge } from '@/components/aui/badge';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { Skeleton } from '@/components/aui/skeleton';
 
 import {
@@ -50,6 +57,7 @@ import { useCommits } from '../hooks/use-commits';
 import { useBranches } from '../hooks/use-branches';
 import { useSetViewingContext } from '@/shared/viewing-context';
 import type { DiffResult } from '../api/git-api';
+
 /** 旧复合骨架（@mox-hub/ui SkeletonText）等价物：lines 条文本灰条，末行 75% 宽 */
 function SkeletonText({ lines }: { lines: number }) {
   return (
@@ -134,20 +142,26 @@ export function RepositoryDetailPage() {
   // Guards：无 ID / 加载中 / 不存在 / 加载失败
   if (!repoId) {
     return (
-      <PageShell>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text" data-ai-page="git.repository-detail">
         <EmptyState
+          variant="page"
           title={t('git.detail.notFound')}
           description={t('git.detail.notFoundHint')}
           action={<Button onClick={backToList}>{t('git.detail.backToList')}</Button>}
         />
-      </PageShell>
+      </div>
     );
   }
 
   if (isLoading) {
     return (
-      <PageShell className="overflow-hidden" aiPage="git.repository-detail">
-        <SubPageToolbar
+      <div
+        className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+        data-ai-page="git.repository-detail"
+        data-ai-component="git.repository-detail.shell"
+        data-ai-role="page"
+      >
+        <OSubPageToolbar
           aiId="git.repository-detail"
           breadcrumbs={[{ label: t('git.title'), to: '/app/repositories' }]}
           sidebar={{ open: !asideHidden, onToggle: () => setAsideHidden((v) => !v) }}
@@ -162,32 +176,36 @@ export function RepositoryDetailPage() {
             ))}
           </div>
         </div>
-      </PageShell>
+      </div>
     );
   }
 
   if (error) {
     return (
-      <PageShell>
-        <AsyncState
-          error={error instanceof Error ? error.message : t('git.detail.loadFailed')}
-          onRetry={() => refetch()}
-        >
-          <span />
-        </AsyncState>
-      </PageShell>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text" data-ai-page="git.repository-detail">
+        <EmptyState
+          variant="page"
+          title={error instanceof Error ? error.message : t('git.detail.loadFailed')}
+          action={
+            <Button variant="secondary" onClick={() => refetch()}>
+              {t('common.retry', '重试')}
+            </Button>
+          }
+        />
+      </div>
     );
   }
 
   if (!repository) {
     return (
-      <PageShell>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text" data-ai-page="git.repository-detail">
         <EmptyState
+          variant="page"
           title={t('git.detail.notFound')}
           description={t('git.detail.notFoundHint')}
           action={<Button onClick={backToList}>{t('git.detail.backToList')}</Button>}
         />
-      </PageShell>
+      </div>
     );
   }
 
@@ -202,30 +220,37 @@ export function RepositoryDetailPage() {
   ].map((value) => ({ value, label: value }));
 
   return (
-    <PageShell className="overflow-hidden" aiPage="git.repository-detail">
-      {/* SubPageToolbar：返回 + 面包屑 + 居中页签 + 侧栏开关 */}
-      <SubPageToolbar
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page="git.repository-detail"
+      data-ai-component="git.repository-detail.shell"
+      data-ai-role="page"
+    >
+      <OSubPageToolbar
         aiId="git.repository-detail"
         onBack={backToList}
         breadcrumbs={[{ label: t('git.title'), to: '/app/repositories' }, { label: repository.name }]}
         titleIcon={<EntityIcon entity="repository" />}
-        tabs={{
-          value: activeTab,
-          onChange: setActiveTab,
-          items: tabs.map((tab) => ({
-            value: tab.value,
-            label: tab.count != null ? `${tab.label} ${tab.count}` : tab.label,
-            icon: tab.icon,
-          })),
-        }}
         actions={
           <>
             <FavoriteToggle label={repository.name} />
             <SubscribeButton />
-            <HeaderActionButton icon={RefreshCw} label={t('common.refresh')} onClick={() => refetch()} />
-            <HeaderActionButton
-              icon={Settings}
-              label={t('git.menu.settings')}
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<RefreshCw className="size-3.5" />}
+              aria-label={t('common.refresh')}
+              title={t('common.refresh')}
+              className="text-muted-foreground"
+              onClick={() => refetch()}
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Settings className="size-3.5" />}
+              aria-label={t('git.menu.settings')}
+              title={t('git.menu.settings')}
+              className="text-muted-foreground"
               onClick={() => navigate(`/app/repositories/${repoId}/settings`)}
             />
           </>
@@ -233,13 +258,34 @@ export function RepositoryDetailPage() {
         sidebar={{ open: !asideHidden, onToggle: () => setAsideHidden((v) => !v) }}
       />
 
-      {/* Body：主区 + 右栏并列 */}
-      <div className="flex flex-1 min-h-0 overflow-hidden">
+      {/* 工具行（h-10）：页签 SegmentedControl（旧 SubPageToolbar 居中 tabs 等价迁移） */}
+      <div
+        className="flex h-10 w-full shrink-0 items-center border-b border-border/60 bg-background px-5"
+        data-ai-component="git.repository-detail.tab-bar"
+        data-ai-role="nav"
+      >
+        <SegmentedControl<string>
+          variant="buttons"
+          value={activeTab}
+          onChange={setActiveTab}
+          options={tabs.map((tab) => ({
+            value: tab.value,
+            label: tab.count != null ? `${tab.label} ${tab.count}` : tab.label,
+            icon: <tab.icon className="size-3.5" />,
+          }))}
+          aria-label={t('git.title')}
+        />
+      </div>
+
+      {/* Body：主区自滚动 + 右栏 360px（screens 详情母版） */}
+      <div
+        className={asideHidden ? 'flex min-h-0 flex-1 overflow-hidden' : 'grid min-h-0 flex-1 grid-cols-[1fr_360px] overflow-hidden'}
+      >
         {/* 主区（纵向滚动） */}
-        <div className="flex flex-1 min-w-0 flex-col overflow-y-auto">
-          <div className="mx-auto w-full max-w-5xl flex-1 flex flex-col">
+        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <div className="mx-auto w-full max-w-4xl flex-1 flex flex-col">
           {/* 标题区：图标框 + 热编辑标题 + 元信息行 */}
-          <div className="shrink-0 border-b px-6 pb-3 pt-5">
+          <div className="shrink-0 border-b border-border/60 px-6 pb-3 pt-5">
             <div className="flex items-center gap-3">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent-blue/10">
                 <FolderGit2 className="size-4 text-accent-blue" />
@@ -254,9 +300,9 @@ export function RepositoryDetailPage() {
               />
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <StatusPill tone={status?.clean ? 'success' : 'warning'}>
+              <Badge tone={status?.clean ? 'success' : 'warning'}>
                 {status?.clean ? t('git.detail.clean') : t('git.detail.hasChanges')}
-              </StatusPill>
+              </Badge>
               {status?.currentBranch && (
                 <span className="flex items-center gap-1">
                   <GitBranch className="size-3" />
@@ -299,97 +345,113 @@ export function RepositoryDetailPage() {
           </div>
         </div>
 
-        {/* 右侧栏（360px，可收起） */}
-        <RightSidebar hidden={asideHidden}>
-          <SidebarButtonGroup className="px-1">
-            <SidebarButton
-              icon={RefreshCw}
-              label={t('common.refresh')}
-              onClick={() => refetch()}
-            />
-            <SidebarButton
-              icon={Settings}
-              label={t('git.menu.settings')}
-              onClick={() => navigate(`/app/repositories/${repoId}/settings`)}
-            />
-            <SidebarButton
-              icon={Trash2}
-              label={t('common.delete')}
-              onClick={handleDelete}
-              className="text-destructive hover:text-destructive"
-            />
-          </SidebarButtonGroup>
+        {/* 右栏 360px（可收起）：快捷操作 + 分支面板 + 属性卡 */}
+        {!asideHidden && (
+          <aside className="shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
+            <div className="flex flex-col gap-3 px-3 py-3">
+              {/* 快捷操作行 */}
+              <div className="flex items-center gap-1 px-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<RefreshCw className="size-3.5" />}
+                  aria-label={t('common.refresh')}
+                  title={t('common.refresh')}
+                  className="text-muted-foreground"
+                  onClick={() => refetch()}
+                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<Settings className="size-3.5" />}
+                  aria-label={t('git.menu.settings')}
+                  title={t('git.menu.settings')}
+                  className="text-muted-foreground"
+                  onClick={() => navigate(`/app/repositories/${repoId}/settings`)}
+                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<Trash2 className="size-3.5" />}
+                  aria-label={t('common.delete')}
+                  title={t('common.delete')}
+                  className="ml-auto text-destructive hover:bg-accent-red/10 hover:text-accent-red"
+                  onClick={() => void handleDelete()}
+                />
+              </div>
 
-          {/* 分支面板 */}
-          <div className="px-3">
-            <BranchList repoId={repoId} />
-          </div>
+              {/* 分支面板 */}
+              <div className="px-1">
+                <BranchList repoId={repoId} />
+              </div>
 
-          {/* 属性卡 */}
-          <PropsCard
-            title={t('git.detail.properties')}
-            collapsed={propsCollapsed}
-            onToggleCollapse={() => setPropsCollapsed((v) => !v)}
-          >
-            <PropertyRow icon={<FolderGit2 className="size-3.5" />} label={t('git.detail.project')}>
-              <span className="max-w-40 truncate text-xs text-foreground" title={repository.project?.name}>
-                {repository.project?.name ?? '—'}
-              </span>
-            </PropertyRow>
-            <PropertyRow icon={<GitMerge className="size-3.5" />} label={t('git.detail.provider')}>
-              <CapsuleSelect
-                value={repository.provider ?? ''}
-                active={!!repository.provider}
-                options={PROVIDER_OPTIONS}
-                placeholder={t('git.detail.unset')}
-                onChange={(v) => updateField({ provider: v || undefined })}
-              />
-            </PropertyRow>
-            <PropertyRow icon={<GitBranch className="size-3.5" />} label={t('git.detail.role')}>
-              <CapsuleSelect
-                value={repository.role ?? ''}
-                active={!!repository.role}
-                options={ROLE_OPTIONS}
-                placeholder={t('git.detail.unset')}
-                onChange={(v) => updateField({ role: v || undefined })}
-              />
-            </PropertyRow>
-            <PropertyRow icon={<GitBranch className="size-3.5" />} label={t('git.detail.defaultBranch')}>
-              <CapsuleSelect
-                value={repository.defaultBranch ?? ''}
-                active={!!repository.defaultBranch}
-                options={branchOptions}
-                placeholder={t('git.detail.unset')}
-                onChange={(v) => updateField({ defaultBranch: v || undefined })}
-              />
-            </PropertyRow>
-            {repository.localPath && (
-              <PropertyRow icon={<FolderGit2 className="size-3.5" />} label={t('git.detail.localPath')}>
-                <span className="max-w-40 truncate font-mono text-xs text-foreground" title={repository.localPath}>
-                  {repository.localPath}
-                </span>
-              </PropertyRow>
-            )}
-            {repository.remoteUrl && (
-              <PropertyRow icon={<GitPullRequest className="size-3.5" />} label={t('git.detail.remoteUrl')}>
-                <span className="max-w-40 truncate font-mono text-xs text-foreground" title={repository.remoteUrl}>
-                  {repository.remoteUrl}
-                </span>
-              </PropertyRow>
-            )}
-            <PropertyRow icon={<GitCommit className="size-3.5" />} label={t('git.detail.aheadBehind')}>
-              <span className="text-xs text-foreground">
-                ↑{status?.ahead ?? 0} / ↓{status?.behind ?? 0}
-              </span>
-            </PropertyRow>
-          </PropsCard>
-        </RightSidebar>
+              {/* 属性卡 */}
+              <PropsCard
+                title={t('git.detail.properties')}
+                collapsed={propsCollapsed}
+                onToggleCollapse={() => setPropsCollapsed((v) => !v)}
+              >
+                <PropertyRow icon={<FolderGit2 className="size-3.5" />} label={t('git.detail.project')}>
+                  <span className="max-w-40 truncate text-xs text-foreground" title={repository.project?.name}>
+                    {repository.project?.name ?? '—'}
+                  </span>
+                </PropertyRow>
+                <PropertyRow icon={<GitMerge className="size-3.5" />} label={t('git.detail.provider')}>
+                  <CapsuleSelect
+                    value={repository.provider ?? ''}
+                    active={!!repository.provider}
+                    options={PROVIDER_OPTIONS}
+                    placeholder={t('git.detail.unset')}
+                    onChange={(v) => updateField({ provider: v || undefined })}
+                  />
+                </PropertyRow>
+                <PropertyRow icon={<GitBranch className="size-3.5" />} label={t('git.detail.role')}>
+                  <CapsuleSelect
+                    value={repository.role ?? ''}
+                    active={!!repository.role}
+                    options={ROLE_OPTIONS}
+                    placeholder={t('git.detail.unset')}
+                    onChange={(v) => updateField({ role: v || undefined })}
+                  />
+                </PropertyRow>
+                <PropertyRow icon={<GitBranch className="size-3.5" />} label={t('git.detail.defaultBranch')}>
+                  <CapsuleSelect
+                    value={repository.defaultBranch ?? ''}
+                    active={!!repository.defaultBranch}
+                    options={branchOptions}
+                    placeholder={t('git.detail.unset')}
+                    onChange={(v) => updateField({ defaultBranch: v || undefined })}
+                  />
+                </PropertyRow>
+                {repository.localPath && (
+                  <PropertyRow icon={<FolderGit2 className="size-3.5" />} label={t('git.detail.localPath')}>
+                    <span className="max-w-40 truncate font-mono text-xs text-foreground" title={repository.localPath}>
+                      {repository.localPath}
+                    </span>
+                  </PropertyRow>
+                )}
+                {repository.remoteUrl && (
+                  <PropertyRow icon={<GitPullRequest className="size-3.5" />} label={t('git.detail.remoteUrl')}>
+                    <span className="max-w-40 truncate font-mono text-xs text-foreground" title={repository.remoteUrl}>
+                      {repository.remoteUrl}
+                    </span>
+                  </PropertyRow>
+                )}
+                <PropertyRow icon={<GitCommit className="size-3.5" />} label={t('git.detail.aheadBehind')}>
+                  <span className="text-xs text-foreground">
+                    ↑{status?.ahead ?? 0} / ↓{status?.behind ?? 0}
+                  </span>
+                </PropertyRow>
+              </PropsCard>
+            </div>
+          </aside>
+        )}
       </div>
-    </PageShell>
+    </div>
   );
 }
 
-// Diff 区块组件
+// Diff 区块组件（SectionCard 退役 → 标题 + 描述的安静分区，内容为 tree 化 DiffViewer）
 function DiffSection({
   title,
   subtitle,
@@ -404,12 +466,18 @@ function DiffSection({
   const hasChanges = (diff?.files?.length ?? 0) > 0;
 
   return (
-    <SectionCard title={title} description={subtitle}>
+    <section className="space-y-2" aria-label={title}>
+      <div className="flex items-baseline gap-2">
+        <h2 className="text-sm font-medium text-foreground">{title}</h2>
+        <p className="text-xs text-muted-foreground">{subtitle}</p>
+      </div>
       {hasChanges ? (
         <DiffViewer diff={diff} />
       ) : (
-        <div className="py-6 text-center text-sm text-muted-foreground">{emptyText}</div>
+        <div className="rounded-xl border border-border bg-card py-6 text-center text-sm text-muted-foreground shadow-xs">
+          {emptyText}
+        </div>
       )}
-    </SectionCard>
+    </section>
   );
 }
