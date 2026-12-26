@@ -13,7 +13,7 @@ import {
   SheetContent,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { StatusPill } from '@/components/semantic/status-pill';
+import { Badge } from '@/components/aui/badge';
 import { Skeleton } from '@/components/aui/skeleton';
 import { Spinner } from '@/components/aui/spinner';
 import { EmptyState } from '@/shared/components/empty-state';
@@ -54,17 +54,17 @@ import {
   type ExecTreeStatus,
 } from '@/components/semantic/exec-tree';
 
-type PillTone = 'default' | 'success' | 'warning' | 'danger' | 'info';
+type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
-const STATUS_META: Record<string, { tone: PillTone; i18n: string }> = {
-  draft: { tone: 'default', i18n: 'draft' },
-  planned: { tone: 'default', i18n: 'planned' },
+const STATUS_META: Record<string, { tone: BadgeTone; i18n: string }> = {
+  draft: { tone: 'neutral', i18n: 'draft' },
+  planned: { tone: 'neutral', i18n: 'planned' },
   in_progress: { tone: 'info', i18n: 'in_progress' },
   pending_approval: { tone: 'warning', i18n: 'pending_approval' },
   completed: { tone: 'success', i18n: 'completed' },
   failed: { tone: 'danger', i18n: 'failed' },
   blocked: { tone: 'danger', i18n: 'blocked' },
-  superseded: { tone: 'default', i18n: 'superseded' },
+  superseded: { tone: 'neutral', i18n: 'superseded' },
   approved: { tone: 'success', i18n: 'approved' },
   rejected: { tone: 'danger', i18n: 'rejected' },
 };
@@ -119,11 +119,12 @@ function runToTreeNode(data: RunDetailsData, subjectLabel: string | null): ExecT
   };
 }
 
+/** 批 9 affectui 化：StatusPill → aui Badge 换芯（tone 映射与旧 PillTone 一致），文案契约不变 */
 function StatusPillFor({ status }: { status: ExecutionRunStatus }) {
   const { t } = useTranslation();
-  const meta = STATUS_META[status] ?? { tone: 'default' as PillTone, i18n: status };
+  const meta = STATUS_META[status] ?? { tone: 'neutral' as BadgeTone, i18n: status };
   return (
-    <StatusPill tone={meta.tone}>{t(`runDetails.status.${meta.i18n}`)}</StatusPill>
+    <Badge tone={meta.tone}>{t(`runDetails.status.${meta.i18n}`)}</Badge>
   );
 }
 
@@ -311,15 +312,14 @@ export function RunDetailsDialog({
                     </span>
                   ) : null}
                   {tokens ? (
-                    <span className="flex items-center gap-1 rounded-full bg-accent-orange-light px-2 py-0.5 text-2xs font-semibold text-accent-orange">
-                      <Coins className="size-3" />
+                    <Badge tone="warning" icon={<Coins className="size-3" />} className="font-semibold whitespace-nowrap">
                       {tokens}
-                    </span>
+                    </Badge>
                   ) : null}
                   {cost ? (
-                    <span className="rounded-full bg-accent-green-light px-2 py-0.5 text-2xs font-semibold text-accent-green">
+                    <Badge tone="success" className="font-semibold whitespace-nowrap">
                       {cost}
-                    </span>
+                    </Badge>
                   ) : null}
                   <button
                     type="button"

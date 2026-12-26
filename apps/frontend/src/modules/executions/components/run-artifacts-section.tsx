@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { PackageOpen } from 'lucide-react';
-import { DetailSection } from '@/components/semantic/detail-section';
+import { ChevronRight, PackageOpen } from 'lucide-react';
+import { ODetailSection } from '@/components/aui/o-detail-section';
 import { FileTypeIcon } from '@/shared/components/file-type-icon';
-import { Button } from '@/components/aui/button';
 import { useArtifacts } from '@/modules/artifact/hooks/use-artifacts';
 import type { Artifact } from '@/modules/artifact/api/artifact-api';
 import { ArtifactPreviewDialog } from '@/shared/components/artifact/artifact-preview-dialog';
@@ -12,6 +11,9 @@ import { useTranslation } from '@/hooks/useTranslation';
 /**
  * 执行详情产出区块（CAP-A-32 批二）：本次执行自动登记的变更文件产物，
  * 点击开预览（代码/图片读执行现场源文件）。无产物不占位。
+ * 批 9 affectui 化：DetailSection（semantic 冻结件）→ o-detail-section 换壳；
+ * 行尾「预览此版本」由嵌套 Button（button 套 button 非法 DOM）改为安静文字提示，
+ * 预览动线保持整行点击不变。
  */
 
 const INTEGRATION_BADGE: Record<string, { label: string; className: string }> = {
@@ -49,11 +51,12 @@ export function RunArtifactsSection({
 
   return (
     <>
-      <DetailSection
+      <ODetailSection
         icon={<PackageOpen className="size-3.5" />}
         title={t('artifact.section.title', '产物')}
         count={items.length}
         collapsible={false}
+        headerClassName="px-4"
         action={
           integrationBadge ? (
             <span
@@ -71,27 +74,29 @@ export function RunArtifactsSection({
                 type="button"
                 onClick={() => setPreviewing(item)}
                 data-ai-component="executions.run-details.artifact-row"
-                className="flex w-full items-center gap-2.5 px-4 py-1.5 text-left transition-colors hover:bg-muted/50"
+                data-ai-action="executions.run-details.artifact-row.click"
+                className="group flex w-full items-center gap-2.5 px-4 py-1.5 text-left transition-colors hover:bg-muted/50"
               >
                 <FileTypeIcon name={item.name} mimeType={item.mimeType} />
-                <span className="font-mono text-xs text-muted-foreground">
+                <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
                   {item.logicalPath}
                 </span>
-                <span className="ml-auto flex items-center gap-2">
+                <span className="flex shrink-0 items-center gap-2">
                   {item.sizeBytes != null && (
                     <span className="font-mono text-xs tabular-nums text-muted-foreground">
                       {formatBytes(item.sizeBytes)}
                     </span>
                   )}
-                  <Button variant="ghost" size="sm" tabIndex={-1}>
+                  <span className="flex items-center text-2xs text-muted-foreground/60 transition-colors group-hover:text-muted-foreground">
                     {t('artifact.versions.preview', '预览此版本')}
-                  </Button>
+                    <ChevronRight className="size-3" />
+                  </span>
                 </span>
               </button>
             </li>
           ))}
         </ul>
-      </DetailSection>
+      </ODetailSection>
 
       <ArtifactPreviewDialog
         artifact={previewing}

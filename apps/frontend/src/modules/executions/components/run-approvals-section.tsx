@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '@/infrastructure/api-client';
 import { toast } from '@/components/aui/toaster';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/aui/badge';
 import { ApprovalCard } from '@/components/semantic/approval-card';
 import type { ConfidenceSignal } from '@/components/semantic/ai-verdict-pill';
 import type { ExecutionRunDetail } from '../api/execution-api';
@@ -49,43 +50,42 @@ const STATUS_I18N: Record<string, string> = {
 };
 
 /** AI 定级附注（CAP-A-27 advisory，原样保留的既有元素）：自报偏差提示 + AI 独立定级 + 置信百分比 + 低置信标注。
- *  低置信口径 0.7 与 decision-card 的 AI_LOW_CONFIDENCE 同尺（置信语义走黄，区别于风险档配色）。 */
+ *  低置信口径 0.7 与 decision-card 的 AI_LOW_CONFIDENCE 同尺（置信语义走黄，区别于风险档配色）。
+ *  批 9 affectui 化：手写彩底 span → aui Badge 换芯（批 8 DecisionCard 徽标同款口径），文案契约不变。 */
 function AiJudgeNote({ ai, selfRiskLevel }: { ai: AiJudgeMeta; selfRiskLevel: string }) {
   const { t } = useTranslation();
   if (!ai.advisory || !ai.riskLevel) return null;
   // 自报 vs AI 独立定级不一致（MCP/CLI 审批的 riskLevel 由被审批方自报，
   // AI 判定是系统侧第二意见）——偏差提示是双轨期的核心观察位
   const riskMismatch = !!ai.riskLevel && ai.riskLevel !== selfRiskLevel;
+  const lowConfidence = (ai.confidence ?? 1) < 0.7;
   return (
     <>
       {riskMismatch && (
-        <span
-          className="flex shrink-0 items-center gap-0.5 rounded-sm bg-accent-red-light/40 px-1.5 py-0.5 text-2xs font-medium text-accent-red"
+        <Badge
+          tone="danger"
+          icon={<Sparkles className="size-3" />}
+          className="shrink-0 font-medium"
           title={t('runApprovals.riskMismatchTitle', {
             self: t(`runApprovals.risk.${selfRiskLevel}`, selfRiskLevel),
             ai: t(`runApprovals.risk.${ai.riskLevel}`, ai.riskLevel),
           })}
         >
-          <Sparkles className="size-3" />
           {t('runApprovals.riskMismatch', {
             ai: t(`runApprovals.risk.${ai.riskLevel}`, ai.riskLevel),
           })}
-        </span>
+        </Badge>
       )}
-      <span
-        className={cn(
-          'flex shrink-0 items-center gap-1 rounded-sm px-1.5 py-0.5 text-2xs font-medium',
-          (ai.confidence ?? 1) >= 0.7
-            ? 'bg-accent-purple-light/40 text-accent-purple'
-            : 'bg-accent-yellow-light/40 text-accent-yellow',
-        )}
+      <Badge
+        tone={lowConfidence ? 'warning' : 'purple'}
+        icon={<Sparkles className="size-3" />}
+        className={cn('shrink-0 font-medium')}
         title={t('runApprovals.aiJudgeTitle')}
       >
-        <Sparkles className="size-3" />
         {`AI ${t(`runApprovals.risk.${ai.riskLevel}`, ai.riskLevel)}`}
         {typeof ai.confidence === 'number' ? ` ${Math.round(ai.confidence * 100)}%` : ''}
-        {(ai.confidence ?? 1) < 0.7 ? ` · ${t('runApprovals.lowConfidence')}` : ''}
-      </span>
+        {lowConfidence ? ` · ${t('runApprovals.lowConfidence')}` : ''}
+      </Badge>
     </>
   );
 }
@@ -108,6 +108,7 @@ async function resolveApproval(id: string, action: 'approve' | 'reject'): Promis
  * 统一收编为 ApprovalCard 操作件——待决单可单键批准/拒绝（快捷键 + 决后收场仪式），
  * 终态单渲染为凭证行；AI 风险定级 advisory（metadata.aiJudge）只展示不改变判定权；
  * 无审批单时整段不渲染。裁决走既有 resolve 契约，落库结果由详情轮询回填。
+ * 批 9 affectui 化：段头待决计数 → aui Badge count（§22.1 可计数契约 title 不变）。
  */
 export function RunApprovalsSection({ approvals }: { approvals?: ApprovalEntry[] }) {
   const { t } = useTranslation();
@@ -122,12 +123,12 @@ export function RunApprovalsSection({ approvals }: { approvals?: ApprovalEntry[]
         <ShieldAlert className="size-3.5" />
         {t('runApprovals.title')}
         {pendingCount > 0 && (
-          <span
+          <Badge
+            tone="warning"
+            count={pendingCount}
             title={`待审 ${pendingCount}`}
-            className="rounded-sm bg-accent-yellow-light px-1 font-mono text-2xs font-semibold text-accent-yellow"
-          >
-            {pendingCount}
-          </span>
+            className="font-semibold"
+          />
         )}
       </div>
       <ul className="space-y-1.5">

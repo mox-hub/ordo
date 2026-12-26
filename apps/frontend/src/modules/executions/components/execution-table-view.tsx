@@ -13,7 +13,7 @@ import { ListDate } from '@/shared/components/data-list';
 import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import { cn } from '@/lib/utils';
 import type { ExecutionRunRecord } from '../api/execution-api';
-import { RUN_STATUS_CONFIG, RunStatusBadge, formatRunDateTime } from './run-status';
+import { RUN_STATUS_CONFIG, RunStatusBadge } from './run-status';
 import { formatCost, formatRunDuration, formatTokens } from './run-details-format';
 
 export interface ExecutionTableViewProps {

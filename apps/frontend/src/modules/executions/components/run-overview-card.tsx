@@ -10,7 +10,7 @@ import {
  Dialog,
 } from '@/components/aui/dialog';
 import { CostFigure } from '@/shared/components/cost-figure';
-import { StatusPill } from '@/components/semantic/status-pill';
+import { Badge } from '@/components/aui/badge';
 import { Skeleton } from '@/components/aui/skeleton';
 import { cn } from '@/lib/utils';
 import {
@@ -147,9 +147,7 @@ export function RunOverviewCard({
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex items-center gap-2">
                 <StatusPillFor status={run.status} />
-                <span className="rounded-full bg-muted px-1.5 py-0.5 text-2xs text-content-text-muted">
-                  {t(triggerKey)}
-                </span>
+                <Badge tone="neutral">{t(triggerKey)}</Badge>
               </div>
               <p className="mt-0.5 text-xs text-content-text-muted">
                 {run.project?.name ? `${run.project.name} · ` : ''}
@@ -244,6 +242,7 @@ export function RunOverviewCard({
   );
 }
 
+/** 批 9 affectui 化：StatusPill → aui Badge 换芯（tone 映射与旧 PillTone 一致），文案契约不变 */
 function StatusPillFor({ status }: { status: ExecutionRunRecord['status'] }) {
   const { t } = useTranslation();
   const tone =
@@ -255,6 +254,6 @@ function StatusPillFor({ status }: { status: ExecutionRunRecord['status'] }) {
           ? 'info'
           : status === 'pending_approval'
             ? 'warning'
-            : 'default';
-  return <StatusPill tone={tone}>{t(`runDetails.status.${status}`)}</StatusPill>;
+            : 'neutral';
+  return <Badge tone={tone}>{t(`runDetails.status.${status}`)}</Badge>;
 }

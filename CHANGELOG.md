@@ -21,6 +21,14 @@ tags: "changelog,release"
 
 ## Unreleased
 
+### affectui 重构批 9：执行台账与产物 screens 化（2026-12-26，risky 批）
+
+- **executions 页重写**（agent-executions 中贴合）：PageShell 族全灭、自绘 flex 链（批 7 同款）；筛选迁 o-issue-filter 条件条（服务端单值契约保持+客户端多值兜底）；新建 run-waterfall 瀑布视图（buildWaterfall 纯函数全取真实字段，无完成时间运行条延伸窗口右端不造时长）（test_evidence：tsc -b 零错、eslint 0 errors、8 文件 69 用例绿、五设计门禁绿）
+- **artifact 列表/详情重写**（files 中贴合）：自绘工具行+OSubPageToolbar+360px 右栏；服务端分页/上传/预览全保
+- **参考件裁定四项不引**（有据 YAGNI）：trace-waterfall（span 树契约+渲染期时钟红线不贴合）、agent-monitor（单 Agent 实时卡≠台账页）、agent-trail（与 RunTimeline 重叠+假数据形态）、agent-recap/away-summary（裁剪版无会话回顾数据形态）
+- **run-approvals-section**：批 8 决策卡裁定延续（ApprovalCard 操作件保留+Badge 换芯）；run-artifacts-section 修非法嵌套 button（button 套 button）改整行点击
+- **裁剪登记**：瀑布无 now 蓝线（渲染期时钟红线）；artifact-source-badge 等 4 处契约 shim 留存（批 14 处置）
+
 ### affectui 重构批 7：工单与验收域 screens 化（2026-12-26，risky 批，单刀）
 
 - **6 页 screens 化重写**（D1/§5.4）：tasks/bugs 拷 agent-tasks 版式、acceptance 列表拷 files/folder、两详情页与 milestones 低贴合 aui 拼装；page-shell 族骨架领地内全灭（PageShell/PageHeader/ToolbarRow/SubPageToolbar/DetailPageFrame/DetailSection/QuickCardsToggle/HeaderActionButton/RightSidebar/AsyncState 等），主区自滚动+右栏 360px 发丝边框框架重建（test_evidence：tsc -b 零错、eslint 0 errors、领地 75+ 用例绿）

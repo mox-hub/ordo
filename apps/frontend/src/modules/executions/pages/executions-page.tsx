@@ -1,11 +1,18 @@
 /**
- * 执行记录页 - AI Agent 执行运行管理（list-page 模板骨架）
+ * 执行记录页 - AI Agent 执行运行管理（批 9 affectui screens 化重写）
  *
- * 数据源：GET /execution/runs（{runs,total}，projectId 缺省 = 用户为成员的全部项目）。
- * 快捷统计卡（页头幽灵按钮切换）+ ToolbarRow 筛选（状态/Agent/项目收进下拉）+ DataList 行原语列表。
- * 行点击 / Enter 打开 RunDetailsDialog；右键菜单承载总览、验收跳转与取消执行。
+ * 版式参考：D:/workspace/affectui/screens/agent-executions.tsx（中贴合：安静头部
+ * + 计数 + 工具行 + 瀑布时间轴列表）；数据层 hooks/api 零改动复用。
+ * 骨架清偿：PageShell / PageHeader / ToolbarRow / QuickCardsToggle / HeaderActionButton /
+ * IconStack / DataList 消费全部退役；布局 = screens 版式自绘 flex 链 + aui 件
+ * （OIssueViews / OFilterCascadeButton / OFilterChipsRow / SegmentedControl /
+ * StatsCard 适配器 / EmptyState / aui Button）。列表视图由 DataList 行升级为
+ * RunWaterfall 瀑布（参考屏 rows 版式，台账真实时间窗）；表格视图零改动。
+ * 滚动架构：页面自管滚动（主区 overflow-y-auto），与旧 PageShell flex 链等价。
+ *
+ * 裁剪登记：瀑布视图无参考屏「now 蓝线」（渲染期时钟红线 + 台账无当前时刻契约，
+ * 见 run-waterfall.tsx 裁剪段）。
  */
-
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -20,29 +27,29 @@ import {
   DollarSign,
   ExternalLink,
   FileText,
-  FolderKanban,
   List,
-  Package,
-  RotateCcw,
   SearchX,
-  SquareTerminal,
   TableProperties,
   Target,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { PageHeader, nodeToText } from '@/components/semantic/page-header';
-import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { PageShell } from '@/components/semantic/page-shell';
 import { Button } from '@/components/aui/button';
-import { DataList, ListText } from '@/shared/components/data-list';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import { EmptyState } from '@/shared/components/empty-state';
-import { IconStack } from '@/components/semantic/icon-stack';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { QuickCardsToggle } from '@/components/semantic/quick-cards-toggle';
+import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { StatsCard, type StatsCardItem } from '@/shared/components/stats-card';
-import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
-import { toast } from '@/components/aui/toaster';
+import { OIssueViews } from '@/components/aui/o-issue-views';
+import {
+  OFilterCascadeButton,
+  OFilterChipsRow,
+  filterConditionSets,
+  matchesConditionSets,
+  countBy,
+  normalizeFilterSelection,
+  type FilterCondition,
+  type FilterFieldDef,
+} from '@/components/aui/o-issue-filter';
 import {
   isTerminalRunStatus,
   executionApi,
@@ -50,19 +57,12 @@ import {
   type ExecutionRunRecord,
   type ExecutionRunStatus,
 } from '../api/execution-api';
+import { useExecutionViews } from '../hooks/use-execution-views';
 import { RunDetailsDialog } from '../components/run-details-dialog';
 import { RunOverviewCard } from '../components/run-overview-card';
+import { RunWaterfall } from '../components/run-waterfall';
 import { ExecutionTableView } from '../components/execution-table-view';
-import {
-  RUN_STATUS_CONFIG,
-  RunStatusBadge,
-  formatRunDateTime,
-} from '../components/run-status';
-import {
-  formatCost,
-  formatRunDuration,
-  formatTokens,
-} from '../components/run-details-format';
+import { RUN_STATUS_CONFIG } from '../components/run-status';
 import { projectApi } from '@/modules/project/api/project-api';
 import { api } from '@/infrastructure/api-client';
 import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
@@ -71,8 +71,10 @@ import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
 
 const STATUS_KEYS = Object.keys(RUN_STATUS_CONFIG) as ExecutionRunStatus[];
 
-/** 视图形态词表（CAP-A-29 扩展切片：执行记录 list/table 双档） */
+/** 视图形态词表（CAP-A-29 扩展切片：执行记录 waterfall(列表)/table 双档；快照键沿用 'list'） */
 type ViewMode = 'list' | 'table';
+
+const AI_PAGE = 'executions.list';
 
 /**
  * 状态视觉映射见 components/run-status.tsx（执行 run 状态 ≠ 任务状态，独立口径）。
@@ -83,11 +85,9 @@ export function ExecutionsPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  // 筛选状态
+  // 筛选状态（批 9：条件条口径，旧单选 status/agent/project 快照经 normalize 兜底迁移）
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<ExecutionRunStatus | 'all'>('all');
-  const [agentFilter, setAgentFilter] = useState<string>('all');
-  const [projectFilter, setProjectFilter] = useState<string>('all');
+  const [conditions, setConditions] = useState<FilterCondition[]>([]);
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [detailRunId, setDetailRunId] = useState<string | null>(null);
   const [overviewRun, setOverviewRun] = useState<ExecutionRunRecord | null>(null);
@@ -95,10 +95,15 @@ export function ExecutionsPage() {
   // 快捷统计卡显隐（持久化）
   const stats = usePersistentToggle('executions-page.stats');
 
-  // 数据查询（服务端状态/项目过滤，缺省跨项目）
+  // 筛选集合派生（include/exclude 双向）
+  const statusSets = useMemo(() => filterConditionSets(conditions, 'status'), [conditions]);
+  const agentSets = useMemo(() => filterConditionSets(conditions, 'agent'), [conditions]);
+  const projectSets = useMemo(() => filterConditionSets(conditions, 'project'), [conditions]);
+
+  // 数据查询（服务端单值契约：status/projectId 仅在单选时直传，多值由客户端过滤兜底）
   const { data, isLoading } = useExecutionRuns({
-    projectId: projectFilter !== 'all' ? projectFilter : undefined,
-    status: statusFilter !== 'all' ? statusFilter : undefined,
+    projectId: projectSets.include.length === 1 ? projectSets.include[0] : undefined,
+    status: statusSets.include.length === 1 ? statusSets.include[0] : undefined,
     limit: 100,
   });
 
@@ -107,7 +112,7 @@ export function ExecutionsPage() {
     queryKey: ['project-list'],
     queryFn: () => projectApi.getList({ pageSize: 100 }),
   });
-  const projects = projectsData?.items ?? [];
+  const projects = useMemo(() => projectsData?.items ?? [], [projectsData]);
 
   // 获取 AI 成员列表（V3：subjectId 即 Member.id，客户端按此过滤）
   const { data: agentsData } = useQuery({
@@ -118,26 +123,30 @@ export function ExecutionsPage() {
         { type: 'ai_agent', limit: 100 },
       ),
   });
-  const agents = agentsData?.data ?? [];
+  const agents = useMemo(() => agentsData?.data ?? [], [agentsData]);
 
   const runs = useMemo(() => data?.runs ?? [], [data]);
 
-  // 客户端补充过滤（搜索 / agent）
-  const filteredRuns = runs.filter((r) => {
-    if (agentFilter !== 'all' && r.subjectId !== agentFilter) {
-      return false;
-    }
-    if (search) {
-      const keyword = search.toLowerCase();
-      if (
-        !r.goal.toLowerCase().includes(keyword) &&
-        !r.issue?.title?.toLowerCase().includes(keyword)
-      ) {
-        return false;
-      }
-    }
-    return true;
-  });
+  // 客户端补充过滤（多值条件 / 排除算子 / 搜索；服务端单值参数之外的兜底口径）
+  const filteredRuns = useMemo(
+    () =>
+      runs.filter((r) => {
+        if (!matchesConditionSets(r.status, statusSets)) return false;
+        if (!matchesConditionSets(r.subjectId, agentSets)) return false;
+        if (!matchesConditionSets(r.project?.id, projectSets)) return false;
+        if (search) {
+          const keyword = search.toLowerCase();
+          if (
+            !r.goal.toLowerCase().includes(keyword) &&
+            !r.issue?.title?.toLowerCase().includes(keyword)
+          ) {
+            return false;
+          }
+        }
+        return true;
+      }),
+    [runs, statusSets, agentSets, projectSets, search],
+  );
 
   // 快捷统计卡（KPI 派生自当前项目/状态口径下的 runs）
   const statsItems = useMemo<StatsCardItem[]>(() => {
@@ -161,15 +170,59 @@ export function ExecutionsPage() {
     ];
   }, [runs, t]);
 
-  const clearFilters = () => {
-    setSearch('');
-    setStatusFilter('all');
-    setAgentFilter('all');
-    setProjectFilter('all');
-  };
+  // 筛选字段定义（值面板与条件条共用；hint 为各值计数）
+  const filterFields = useMemo<FilterFieldDef[]>(() => {
+    const statusCounts = countBy(runs, (r) => r.status);
+    const agentCounts = countBy(runs, (r) => r.subjectId);
+    const projectCounts = countBy(runs, (r) => r.project?.id);
+    return [
+      {
+        id: 'status',
+        label: t('execution.filter.statusGroup'),
+        icon: <Activity className="size-3.5" />,
+        operators: ['is', 'isNot'],
+        options: STATUS_KEYS.map((status) => {
+          const cfg = RUN_STATUS_CONFIG[status];
+          const Icon = cfg.icon;
+          return {
+            value: status,
+            label: t(`runDetails.status.${status}`),
+            icon: <Icon className={cn('size-3.5', cfg.color)} />,
+            hint: statusCounts.get(status)?.toString(),
+          };
+        }),
+      },
+      {
+        id: 'agent',
+        label: t('execution.filter.agentGroup'),
+        icon: <Bot className="size-3.5" />,
+        operators: ['is', 'isNot'],
+        searchable: true,
+        options: [
+          ...agents.map((a) => ({
+            value: a.id,
+            label: a.displayName,
+            hint: agentCounts.get(a.id)?.toString(),
+          })),
+        ],
+      },
+      {
+        id: 'project',
+        label: t('execution.filter.projectGroup'),
+        icon: <Target className="size-3.5 text-accent-blue" />,
+        operators: ['is', 'isNot'],
+        searchable: true,
+        options: projects.map((p) => ({
+          value: p.id,
+          label: p.name,
+          hint: projectCounts.get(p.id)?.toString(),
+        })),
+      },
+    ];
+  }, [t, runs, agents, projects]);
 
-  // 已保存视图：快照记忆当前页全部筛选 + 视图形态
-  const toolbar = useToolbarViews({
+  // 已保存视图：快照记忆当前页全部筛选 + 视图形态（useExecutionViews = 批 7 use-issue-views 同源移植）
+  const toolbar = useExecutionViews({
     key: 'executions-page',
     defaults: [
       {
@@ -177,29 +230,41 @@ export function ExecutionsPage() {
         name: t('common.all'),
         icon: 'list',
         builtIn: true,
-        snapshot: { search: '', status: 'all', agent: 'all', project: 'all', viewMode: 'list' },
+        snapshot: { search: '', conditions: [], viewMode: 'list' },
       },
     ],
     onApply: (snapshot) => {
       const snap = (snapshot ?? {}) as Partial<{
         search: string;
+        conditions: FilterCondition[];
         status: ExecutionRunStatus | 'all';
         agent: string;
         project: string;
         viewMode: ViewMode;
       }>;
       setSearch(snap.search ?? '');
-      setStatusFilter(snap.status ?? 'all');
-      setAgentFilter(snap.agent ?? 'all');
-      setProjectFilter(snap.project ?? 'all');
+      // 新快照直接恢复条件条；旧版单选快照（status/agent/project 单值）合成 is 条件兜底
+      setConditions(
+        Array.isArray(snap.conditions)
+          ? snap.conditions
+          : ([
+              ['status', normalizeFilterSelection(snap.status)],
+              ['agent', normalizeFilterSelection(snap.agent)],
+              ['project', normalizeFilterSelection(snap.project)],
+            ] as const).flatMap(([fieldId, values]) =>
+              values.length > 0
+                ? [{ id: `legacy-${fieldId}`, fieldId, operator: 'is' as const, values }]
+                : [],
+            ),
+      );
       setViewMode(snap.viewMode ?? 'list');
     },
   });
   const { updateActiveSnapshot } = toolbar;
 
   useEffect(() => {
-    updateActiveSnapshot({ search, status: statusFilter, agent: agentFilter, project: projectFilter, viewMode });
-  }, [updateActiveSnapshot, search, statusFilter, agentFilter, projectFilter, viewMode]);
+    updateActiveSnapshot({ search, conditions, viewMode });
+  }, [updateActiveSnapshot, search, conditions, viewMode]);
 
   const entity = getEntityIcon('execution');
 
@@ -227,226 +292,133 @@ export function ExecutionsPage() {
     return items;
   };
 
-  const renderLeading = (run: ExecutionRunRecord) => {
-    const cfg = RUN_STATUS_CONFIG[run.status] ?? RUN_STATUS_CONFIG.draft;
-    const StatusIcon = cfg.icon;
-    const duration = formatRunDuration(run);
-    return (
-      <>
-        <StatusIcon
-          className={cn('size-4 shrink-0', cfg.color, cfg.pulse && 'animate-pulse')}
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div className="flex min-w-0 items-center gap-2">
-            <ListText className="font-medium">{run.goal}</ListText>
-            <RunStatusBadge status={run.status} />
-          </div>
-          <div className="flex min-w-0 items-center gap-3 text-xs text-muted-foreground">
-            {run.subjectName ? (
-              <span className="flex items-center gap-1">
-                <Bot className="size-3" />
-                {run.subjectName}
-              </span>
-            ) : null}
-            {run.project?.name ? (
-              <span className="flex items-center gap-1">
-                <FolderKanban className="size-3" />
-                {run.project.name}
-              </span>
-            ) : null}
-            {run.issue?.title ? <span className="truncate">{run.issue.title}</span> : null}
-            {run.retryOfId ? (
-              <button
-                type="button"
-                className="inline-flex shrink-0 items-center gap-0.5 text-muted-foreground transition-colors hover:text-foreground"
-                title={t('execution.row.retryOf')}
-                onClick={() => setDetailRunId(run.retryOfId!)}
-              >
-                <RotateCcw className="size-3" />
-                {t('execution.row.retryOf')}
-              </button>
-            ) : null}
-            <span className="shrink-0">{formatRunDateTime(run.startedAt ?? run.createdAt)}</span>
-            {duration ? <span className="shrink-0">{duration}</span> : null}
-          </div>
-        </div>
-      </>
-    );
+  const clearFilters = () => {
+    setSearch('');
+    setConditions([]);
   };
 
-  const renderTrailing = (run: ExecutionRunRecord) => {
-    const tokens = formatTokens(run.totalTokens);
-    const cost = formatCost(run.totalCost);
-    return (
-      <>
-        {run.providerId ? (
-          <span className="rounded-full bg-muted/60 px-2 py-0.5 font-mono text-2xs text-muted-foreground">
-            {run.providerId}
-          </span>
-        ) : null}
-        {/* 步数仅在 >0 时展示：daemon 路径不落 ExecutionStep 表，列表
-            stepsCount 恒为 0，显示「0 步」会误导；真实步骤数在详情/概览卡
-            按时间线事件条目如实统计（run-overview-card stepCount） */}
-        {run.stepsCount ? (
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <SquareTerminal className="size-3" />
-            {t('execution.row.steps', { count: run.stepsCount })}
-          </span>
-        ) : null}
-        {run.artifactsCount ? (
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Package className="size-3" />
-            {t('execution.row.artifacts', { count: run.artifactsCount })}
-          </span>
-        ) : null}
-        {tokens ? <span className="text-xs text-muted-foreground">{tokens}</span> : null}
-        {cost ? (
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <DollarSign className="size-3" />
-            {cost.replace('$', '')}
-          </span>
-        ) : null}
-        <Button
-          variant="ghost"
-          size="sm"
-          className="size-7 shrink-0 p-0"
-          title={t('runDetails.viewDetail')}
-          onClick={(event) => {
-            event.stopPropagation();
-            setDetailRunId(run.id);
-          }}
-        >
-          <FileText className="size-3.5" />
-        </Button>
-      </>
-    );
-  };
+  const hasActiveFilters = search.trim() !== '' || conditions.some((c) => c.values.length > 0);
 
   return (
-    <PageShell className="overflow-hidden" aiPage="executions.list">
-      <PageHeader
-        aiId="executions.list"
-        title={t('nav.executions')}
-        favorites={<FavoriteToggle label={nodeToText(t('nav.executions')).trim()} aiId="executions.list" />}
-        icon={entity.icon}
-        iconColor={TONE_TEXT_CLASS[entity.tone]}
-        metrics={[{ id: 'total', label: t('nav.executions'), value: filteredRuns.length }]}
-        actions={
-          <>
-            <QuickCardsToggle
-              visible={stats.visible}
-              onToggle={stats.toggle}
-              label={t('execution.stats.toggle', '快捷统计')}
-              aiId="executions.list.stats-toggle"
-            />
-            <HeaderActionButton
-              variant="outline"
-              icon={Bot}
-              label={t('execution.agentConsole', 'Agent 接入')}
-              onClick={() => navigate('/app/settings/mcp')}
-            />
-          </>
-        }
-      />
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page={AI_PAGE}
+      data-ai-component={`${AI_PAGE}.shell`}
+      data-ai-role="page"
+    >
+      {/* Header（screens 安静头部：实体图标 + 标题 + 计数 + 动作） */}
+      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
+        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[entity.tone])}>
+          <entity.icon className="size-4" />
+        </span>
+        <h1 className="flex items-baseline gap-2 truncate text-sm font-medium leading-normal text-foreground">
+          <span>{t('nav.executions')}</span>
+          <span className="text-xs font-normal tabular-nums text-muted-foreground/70">
+            {hasActiveFilters ? (
+              <>
+                <span>{t('execution.header.showingFiltered', '当前显示')}</span>{' '}
+                <span className="tabular-nums">{filteredRuns.length}</span>
+              </>
+            ) : (
+              <span>{t('execution.header.total', '共 {{count}} 条', { count: filteredRuns.length })}</span>
+            )}
+          </span>
+        </h1>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('nav.executions').toString().trim()} aiId={AI_PAGE} />
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Activity className="size-3.5" />}
+            title={t('execution.stats.toggle', '快捷统计')}
+            onClick={stats.toggle}
+            className="text-muted-foreground"
+            data-ai-component={`${AI_PAGE}.stats-toggle`}
+            data-ai-action={`${AI_PAGE}.stats-toggle.click`}
+          >
+            {t('execution.stats.toggle', '快捷统计')}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Bot className="size-3.5" />}
+            onClick={() => navigate('/app/settings/mcp')}
+            data-ai-component={`${AI_PAGE}.agent-console`}
+            data-ai-action={`${AI_PAGE}.agent-console.click`}
+          >
+            {t('execution.agentConsole', 'Agent 接入')}
+          </Button>
+        </div>
+      </header>
 
       {/* 统计卡区（默认隐藏，页头幽灵按钮切换） */}
       {stats.visible ? (
-        <div className="border-b border-border bg-background px-6 py-4">
+        <div className="shrink-0 border-b border-border/60 bg-background px-5 py-4">
           <StatsCard items={statsItems} columns={6} />
         </div>
       ) : null}
 
-      <ToolbarRow
-        aiId="executions.list"
-        views={toolbar.views}
-        activeViewId={toolbar.activeViewId}
-        onSelectView={toolbar.selectView}
-        onCreateView={toolbar.createView}
-        onUpdateView={toolbar.updateView}
-        onDeleteView={toolbar.deleteView}
-        viewStyle={{
-          value: viewMode,
-          onChange: (v) => setViewMode(v as ViewMode),
-          options: [
-            { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: List },
-            { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: TableProperties },
-          ],
-        }}
-        filterMenu={{
-          badge: [
-            statusFilter !== 'all',
-            agentFilter !== 'all',
-            projectFilter !== 'all',
-          ].filter(Boolean).length,
-          search: { value: search, onChange: setSearch, placeholder: t('execution.filter.searchPlaceholder') },
-          items: [
-            { type: 'label', label: t('execution.filter.statusGroup') },
-            {
-              id: 'status-all',
-              type: 'checkbox',
-              label: t('common.all'),
-              checked: statusFilter === 'all',
-              onSelect: () => setStatusFilter('all'),
-            },
-            ...STATUS_KEYS.map((status) => {
-              const cfg = RUN_STATUS_CONFIG[status];
-              return {
-                id: `status-${status}`,
-                type: 'checkbox' as const,
-                label: t(`runDetails.status.${status}`),
-                icon: cfg.icon,
-                checked: statusFilter === status,
-                onSelect: () =>
-                  setStatusFilter(statusFilter === status ? 'all' : status),
-              };
-            }),
-            { type: 'separator' },
-            { type: 'label', label: t('execution.filter.agentGroup') },
-            {
-              id: 'agent-all',
-              type: 'checkbox',
-              label: t('common.all'),
-              checked: agentFilter === 'all',
-              onSelect: () => setAgentFilter('all'),
-            },
-            ...agents.map((a) => ({
-              id: `agent-${a.id}`,
-              type: 'checkbox' as const,
-              label: a.displayName,
-              checked: agentFilter === a.id,
-              onSelect: () => setAgentFilter(agentFilter === a.id ? 'all' : a.id),
-            })),
-            { type: 'separator' },
-            { type: 'label', label: t('execution.filter.projectGroup') },
-            {
-              id: 'project-all',
-              type: 'checkbox',
-              label: t('common.all'),
-              checked: projectFilter === 'all',
-              onSelect: () => setProjectFilter('all'),
-            },
-            ...projects.map((p) => ({
-              id: `project-${p.id}`,
-              type: 'checkbox' as const,
-              label: p.name,
-              checked: projectFilter === p.id,
-              onSelect: () => setProjectFilter(projectFilter === p.id ? 'all' : p.id),
-            })),
-          ],
-        }}
-      />
+      {/* Toolbar（screens 安静工具行：视图 pills | 视图样式 | 筛选） */}
+      <header
+        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
+        data-ai-component={`${AI_PAGE}.context-bar`}
+        data-ai-role="filter"
+      >
+        <OIssueViews
+          aiId={AI_PAGE}
+          views={toolbar.views}
+          activeViewId={toolbar.activeViewId}
+          onSelectView={toolbar.selectView}
+          onCreateView={toolbar.createView}
+          onUpdateView={toolbar.updateView}
+          onDeleteView={toolbar.deleteView}
+          isDirty={toolbar.isDirty}
+          onSaveCurrentView={toolbar.saveCurrentToActive}
+        />
+        <SegmentedControl<string>
+          size="sm"
+          variant="buttons"
+          value={viewMode}
+          onChange={(v) => setViewMode(v as ViewMode)}
+          options={[
+            { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: <List className="size-3.5" /> },
+            { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: <TableProperties className="size-3.5" /> },
+          ]}
+          aria-label={t('viewDisplay.display', 'Display')}
+        />
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <OFilterCascadeButton
+            aiId={AI_PAGE}
+            fields={filterFields}
+            conditions={conditions}
+            onChange={setConditions}
+            badge={conditions.filter((c) => c.values.length > 0).length}
+            search={{ value: search, onChange: setSearch, placeholder: t('execution.filter.searchPlaceholder') }}
+            label={t('common.filters', 'Filter')}
+          />
+        </div>
+      </header>
 
-      {/* 内容区：DataList 行原语列表；空态由页面接管（区分「无记录」与「筛选无结果」） */}
-      <div className="flex-1 overflow-auto p-6">
+      {/* 筛选条件条（Linear 形态，单开一行；有条件才占行） */}
+      {conditions.length > 0 ? (
+        <OFilterChipsRow
+          aiId={`${AI_PAGE}.filter-chips`}
+          className="mx-5 mb-2 mt-2"
+          fields={filterFields}
+          conditions={conditions}
+          onChange={setConditions}
+          onSaveToView={() => updateActiveSnapshot({ search, conditions, viewMode })}
+          onSaveAsNewView={(name) => toolbar.createView(name)}
+        />
+      ) : null}
+
+      {/* 内容区：空态由页面接管（区分「无记录」与「筛选无结果」）；瀑布 = 列表视图 */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         {!isLoading && filteredRuns.length === 0 ? (
           runs.length === 0 ? (
             <EmptyState
               variant="page"
-              visual={
-                <IconStack aria-hidden="true" className="text-accent-blue">
-                  <Activity className="size-4 text-accent-blue" />
-                </IconStack>
-              }
+              icon={Activity}
               title={t('execution.empty.none')}
               description={t('execution.empty.noneDesc')}
               action={
@@ -461,9 +433,11 @@ export function ExecutionsPage() {
               title={t('execution.empty.filtered')}
               description={t('execution.empty.filteredDesc')}
               action={
-                <Button variant="secondary" size="sm" onClick={clearFilters}>
-                  {t('common.filterClear')}
-                </Button>
+                hasActiveFilters ? (
+                  <Button variant="secondary" size="sm" onClick={clearFilters}>
+                    {t('common.filterClear')}
+                  </Button>
+                ) : undefined
               }
             />
           )
@@ -475,14 +449,12 @@ export function ExecutionsPage() {
             onRowContextMenu={rowMenuItems}
           />
         ) : (
-          <DataList
-            items={filteredRuns}
+          <RunWaterfall
+            runs={filteredRuns}
             loading={isLoading}
-            className="w-full"
-            renderLeading={renderLeading}
-            renderTrailing={renderTrailing}
-            onItemClick={(run) => setDetailRunId(run.id)}
-            onItemContextMenu={rowMenuItems}
+            onRunClick={(run) => setDetailRunId(run.id)}
+            onOpenRunId={(id) => setDetailRunId(id)}
+            onRowContextMenu={rowMenuItems}
           />
         )}
       </div>
@@ -504,6 +476,6 @@ export function ExecutionsPage() {
           }}
         />
       ) : null}
-    </PageShell>
+    </div>
   );
 }

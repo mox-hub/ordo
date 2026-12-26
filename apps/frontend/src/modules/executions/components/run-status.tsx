@@ -5,6 +5,9 @@
  * 含 pending_approval / blocked / superseded 等执行专属态），非「任务状态」，故保留独立映射；
  * 共有态里 in_progress 用 Clock+pulse（执行=有耗时的运行）而非任务态的 Loader2（进行中的活儿），
  * 属执行专属口径。收编到 status-visuals 需先为其扩「执行 run 状态」映射表。
+ *
+ * 批 9 affectui 化：StatusPill（semantic 冻结件）→ aui Badge 换芯（批 8 DecisionCard
+ * 徽标换芯同款口径）；tone 映射与旧 PillTone 一一对应，live 脉冲走 Badge live 槽。
  */
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,7 +19,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { StatusPill } from '@/components/semantic/status-pill';
+import { Badge } from '@/components/aui/badge';
 
 export const RUN_STATUS_CONFIG: Record<
   string,
@@ -35,15 +38,15 @@ export const RUN_STATUS_CONFIG: Record<
   rejected: { icon: XCircle, color: 'text-accent-red' },
 };
 
-const STATUS_PILL_TONE: Record<string, 'default' | 'success' | 'warning' | 'danger' | 'info'> = {
-  draft: 'default',
-  planned: 'default',
+const STATUS_BADGE_TONE: Record<string, 'neutral' | 'success' | 'warning' | 'danger' | 'info'> = {
+  draft: 'neutral',
+  planned: 'neutral',
   in_progress: 'info',
   pending_approval: 'warning',
   completed: 'success',
   failed: 'danger',
   blocked: 'danger',
-  superseded: 'default',
+  superseded: 'neutral',
   approved: 'success',
   rejected: 'danger',
 };
@@ -53,10 +56,14 @@ export function RunStatusBadge({ status, className }: { status: string; classNam
   const cfg = RUN_STATUS_CONFIG[status] ?? RUN_STATUS_CONFIG.draft;
   const Icon = cfg.icon;
   return (
-    <StatusPill tone={STATUS_PILL_TONE[status] ?? 'default'} className={cn('gap-1', className)}>
-      <Icon className={cn('size-3', cfg.pulse && 'animate-pulse')} />
+    <Badge
+      tone={STATUS_BADGE_TONE[status] ?? 'neutral'}
+      icon={<Icon className="size-3" />}
+      live={cfg.pulse}
+      className={cn('shrink-0 whitespace-nowrap', className)}
+    >
       {t(`runDetails.status.${status}`)}
-    </StatusPill>
+    </Badge>
   );
 }
 
