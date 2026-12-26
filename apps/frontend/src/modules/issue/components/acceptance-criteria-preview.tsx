@@ -27,7 +27,7 @@ import type {
   CriterionStatus,
 } from '@/modules/acceptance/api/acceptance-api';
 import { cn } from '@/lib/utils';
-import { ConfidenceBar } from '@/components/semantic/confidence-bar';
+import { ConfidenceBar } from '@/shared/components/confidence-bar';
 import { DetailSection } from '@/components/semantic/detail-section';
 import { readCriteriaProbability } from '@/modules/acceptance/api/acceptance-probability-api';
 

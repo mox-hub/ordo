@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { StatusPill } from '@/components/semantic/status-pill';
-import { StatsCard } from '@/components/semantic/stats-card';
+import { StatsCard } from '@/shared/components/stats-card';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';

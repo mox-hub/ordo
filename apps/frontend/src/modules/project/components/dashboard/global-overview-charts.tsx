@@ -20,9 +20,9 @@ import { Maximize02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from 'recharts';
 import { Button } from '@/components/aui/button';
-import { ChartCard } from '@/components/semantic/chart-card';
-import { DonutChart } from '@/components/semantic/donut-chart';
-import { ProportionBar } from '@/components/semantic/proportion-bar';
+import { ChartCard } from '@/shared/components/chart-card';
+import { DonutChart } from '@/shared/components/donut-chart';
+import { ProportionBar } from '@/shared/components/proportion-bar';
 import { EmptyState } from '@/shared/components/empty-state';
 import {
   ChartContainer,

@@ -12,7 +12,7 @@ import {
 } from '@/shared/components/data-list';
 import { DataTable } from '@/components/aui/o-data-table';
 import { Button } from '@/components/aui/button';
-import { FileTypeIcon } from '@/components/semantic/file-type-icon';
+import { FileTypeIcon } from '@/shared/components/file-type-icon';
 import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';
 import { ArtifactUploadDialog } from '@/shared/components/artifact/artifact-upload-dialog';
 import { useArtifacts, useDeleteArtifact } from '@/modules/artifact/hooks/use-artifacts';

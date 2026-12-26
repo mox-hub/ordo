@@ -6,7 +6,7 @@ import { DetailPageFrame } from '@/components/semantic/detail-page-frame';
 import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
 import { PropertyRow, PropsCard } from '@/shared/components/property-panel';
 import { Button } from '@/components/aui/button';
-import { FileTypeIcon } from '@/components/semantic/file-type-icon';
+import { FileTypeIcon } from '@/shared/components/file-type-icon';
 import { ArtifactSourceBadge } from '@/components/semantic/artifact-source-badge';
 import { AsyncState } from '@/components/semantic/async-state';
 import { FilePreviewer } from '@/shared/components/artifact/file-previewer';

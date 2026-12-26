@@ -5,7 +5,7 @@
  * 闭环动作：标准逐项判定（自动落证据）/ 运行审计 / 接收（聚合校验）/ 驳回 / 豁免
  */
 import { Spinner } from '@/components/aui/spinner';
-import { ConfidenceBar } from '@/components/semantic/confidence-bar';
+import { ConfidenceBar } from '@/shared/components/confidence-bar';
 import { readCriteriaProbability } from '@/modules/acceptance/api/acceptance-probability-api';
 import { AiVerdictPill } from '@/components/semantic/ai-verdict-pill';
 import { useJudgeAcceptanceProbability } from '@/modules/acceptance/hooks/use-acceptance-probability';
@@ -52,7 +52,7 @@ import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import { EmptyState } from '@/shared/components/empty-state';
 import { TextField } from '@/components/aui/text-field';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { Skeleton } from '@/components/aui/skeleton';
 import {
   Dialog,
@@ -175,6 +175,8 @@ export function AcceptanceDetailPage() {
   const [acceptFailures, setAcceptFailures] = useState<AcceptanceFailure[] | null>(null);
   const [addType, setAddType] = useState<'functional' | 'technical'>('functional');
   const [addContent, setAddContent] = useState('');
+  // 主区三段页签（aui SegmentedControl kind="tabs"；旧 radix ui/tabs 退役，批 5B）
+  const [activeTab, setActiveTab] = useState<'criteria' | 'audit' | 'executions'>('criteria');
   // 已展开证据明细的标准（CAP-B-08 回流证据在此展示）
   const [expandedCriteria, setExpandedCriteria] = useState<Set<string>>(new Set());
   const toggleCriterionEvidence = (id: string) =>
@@ -711,40 +713,67 @@ export function AcceptanceDetailPage() {
             </div>
           )}
 
-          {/* Tabs */}
+          {/* Tabs（aui SegmentedControl kind="tabs"：tablist 语义 + 面板受控切换，批 5B） */}
           <div className="px-6 pb-6 pt-4">
-            <Tabs defaultValue="criteria">
-              <TabsList className="h-8 text-xs">
-                <TabsTrigger value="criteria" className="text-xs">
-                  {t('acceptanceDetail.tabs.criteria')}
-                  <span className="ml-1.5 rounded-md bg-muted px-1 text-3xs">{criteria.length}</span>
-                </TabsTrigger>
-                <TabsTrigger value="audit" className="text-xs">
-                  {t('acceptanceDetail.tabs.audit')}
-                  {(blockedCount > 0 || suggestedCount > 0) && (
-                    <span
-                      className={cn(
-                        'ml-1.5 rounded-md px-1 text-3xs',
-                        blockedCount > 0
-                          ? 'bg-accent-red/20 text-accent-red'
-                          : 'bg-accent-yellow/20 text-accent-yellow',
+            <SegmentedControl<'criteria' | 'audit' | 'executions'>
+              kind="tabs"
+              variant="tray"
+              size="sm"
+              className="text-xs"
+              value={activeTab}
+              onChange={setActiveTab}
+              options={[
+                {
+                  value: 'criteria',
+                  controls: 'acceptance-tab-criteria',
+                  label: (
+                    <>
+                      {t('acceptanceDetail.tabs.criteria')}
+                      <span className="ml-1.5 rounded-md bg-muted px-1 text-3xs">{criteria.length}</span>
+                    </>
+                  ),
+                },
+                {
+                  value: 'audit',
+                  controls: 'acceptance-tab-audit',
+                  label: (
+                    <>
+                      {t('acceptanceDetail.tabs.audit')}
+                      {(blockedCount > 0 || suggestedCount > 0) && (
+                        <span
+                          className={cn(
+                            'ml-1.5 rounded-md px-1 text-3xs',
+                            blockedCount > 0
+                              ? 'bg-accent-red/20 text-accent-red'
+                              : 'bg-accent-yellow/20 text-accent-yellow',
+                          )}
+                        >
+                          {blockedCount + suggestedCount}
+                        </span>
                       )}
-                    >
-                      {blockedCount + suggestedCount}
-                    </span>
-                  )}
-                </TabsTrigger>
-                <TabsTrigger value="executions" className="text-xs">
-                  {t('acceptanceDetail.tabs.executions')}
-                  <span className="ml-1.5 rounded-md bg-muted px-1 text-3xs">
-                    {acceptance.executions?.length ?? 0}
-                  </span>
-                </TabsTrigger>
-              </TabsList>
+                    </>
+                  ),
+                },
+                {
+                  value: 'executions',
+                  controls: 'acceptance-tab-executions',
+                  label: (
+                    <>
+                      {t('acceptanceDetail.tabs.executions')}
+                      <span className="ml-1.5 rounded-md bg-muted px-1 text-3xs">
+                        {acceptance.executions?.length ?? 0}
+                      </span>
+                    </>
+                  ),
+                },
+              ]}
+            />
 
-              {/* 验收标准 */}
-              <TabsContent
-                value="criteria"
+            {/* 验收标准 */}
+            {activeTab === 'criteria' && (
+              <div
+                id="acceptance-tab-criteria"
+                role="tabpanel"
                 className="mt-4 space-y-5"
                 data-ai-entity={`acceptance:${id}`}
               >
@@ -795,11 +824,14 @@ export function AcceptanceDetailPage() {
                     {t('acceptanceDetail.criteria.add')}
                   </Button>
                 </div>
-              </TabsContent>
+              </div>
+            )}
 
-              {/* 审计报告 */}
-              <TabsContent
-                value="audit"
+            {/* 审计报告 */}
+            {activeTab === 'audit' && (
+              <div
+                id="acceptance-tab-audit"
+                role="tabpanel"
                 className="mt-4 space-y-4"
                 data-ai-entity={`acceptance:${id}`}
               >
@@ -870,10 +902,16 @@ export function AcceptanceDetailPage() {
                     }
                   />
                 )}
-              </TabsContent>
+              </div>
+            )}
 
-              {/* 执行历史（字段与服务端返回对齐） */}
-              <TabsContent value="executions" className="mt-4">
+            {/* 执行历史（字段与服务端返回对齐） */}
+            {activeTab === 'executions' && (
+              <div
+                id="acceptance-tab-executions"
+                role="tabpanel"
+                className="mt-4"
+              >
                 {acceptance.executions && acceptance.executions.length > 0 ? (
                   <>
                     <Card>
@@ -940,8 +978,8 @@ export function AcceptanceDetailPage() {
                     }
                   />
                 )}
-              </TabsContent>
-            </Tabs>
+              </div>
+            )}
           </div>
           </div>
         </div>

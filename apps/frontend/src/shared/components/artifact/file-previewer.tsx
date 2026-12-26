@@ -4,7 +4,7 @@ import rehypeHighlight from 'rehype-highlight';
 import { Download, FileWarning } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { artifactApi, type Artifact } from '@/modules/artifact/api/artifact-api';
-import { FileTypeIcon } from '@/components/semantic/file-type-icon';
+import { FileTypeIcon } from '@/shared/components/file-type-icon';
 import { MarkdownView } from '@/shared/components/markdown-view';
 import { formatBytes } from '@/lib/format';
 import { Button } from '@/components/aui/button';

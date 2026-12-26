@@ -40,7 +40,7 @@ import { EmptyState } from '@/shared/components/empty-state';
 import { IconStack } from '@/components/semantic/icon-stack';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { QuickCardsToggle } from '@/components/semantic/quick-cards-toggle';
-import { StatsCard, type StatsCardItem } from '@/components/semantic/stats-card';
+import { StatsCard, type StatsCardItem } from '@/shared/components/stats-card';
 import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
 import { toast } from '@/components/aui/toaster';
 import {

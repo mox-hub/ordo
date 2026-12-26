@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { CheckCircle2, FileUp, TriangleAlert, Upload } from 'lucide-react';
 import { Dialog } from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
-import { FileTypeIcon } from '@/components/semantic/file-type-icon';
+import { FileTypeIcon } from '@/shared/components/file-type-icon';
 import { useUploadArtifacts } from '@/modules/artifact/hooks/use-artifacts';
 import { useTranslation } from '@/hooks/useTranslation';
 import { cn } from '@/lib/utils';

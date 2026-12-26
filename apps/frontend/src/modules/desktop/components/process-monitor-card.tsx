@@ -18,7 +18,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/components/aui/o-table';
 import { Skeleton } from '@/components/aui/skeleton';
 /** 旧复合骨架（@mox-hub/ui SkeletonTable）等价物：表头 + rows×columns 灰条（aui Skeleton 组合） */
 function SkeletonTable({ rows, columns }: { rows: number; columns: number }) {

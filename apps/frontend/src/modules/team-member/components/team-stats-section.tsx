@@ -13,7 +13,7 @@ import {
 } from 'recharts';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/aui/o-table';
 import { Badge } from '@/components/aui/badge';
 import { MetricRow } from '@/components/semantic/metric-row';
 import { StatsCard } from '@/components/semantic/stats-card';

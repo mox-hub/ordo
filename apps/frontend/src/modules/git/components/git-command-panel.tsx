@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/aui/checkbox';
 import { TextField } from '@/components/aui/text-field';
 import { Spinner } from '@/components/aui/spinner';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { TerminalSquare } from 'lucide-react';
 
 export interface GitCommandPanelProps {
@@ -17,6 +17,8 @@ export function GitCommandPanel({ repoId }: GitCommandPanelProps) {
   const [command, setCommand] = useState('');
   const [args, setArgs] = useState('');
   const [allowDangerous, setAllowDangerous] = useState(false);
+  // aui SegmentedControl 为纯选项条（无内容面板）：原 Tabs defaultValue 受控化，内容区条件渲染
+  const [tab, setTab] = useState<'command' | 'quick' | 'history'>('command');
 
   const { data: commandResult, mutateAsync: executeCommand, isPending: executing } = useExecuteCommand();
   const { data: history, refetch } = useCommandHistory(repoId, 10);
@@ -63,14 +65,21 @@ export function GitCommandPanel({ repoId }: GitCommandPanelProps) {
           </Button>
         </div>
 
-        <Tabs defaultValue="command">
-          <TabsList>
-            <TabsTrigger value="command">Command</TabsTrigger>
-            <TabsTrigger value="quick">Quick Actions</TabsTrigger>
-            <TabsTrigger value="history">History</TabsTrigger>
-          </TabsList>
+        <SegmentedControl<'command' | 'quick' | 'history'>
+          variant="tray"
+          aria-label="Git 面板页签"
+          className="mb-3"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'command', label: 'Command' },
+            { value: 'quick', label: 'Quick Actions' },
+            { value: 'history', label: 'History' },
+          ]}
+        />
 
-          <TabsContent value="command" className="space-y-3">
+        {tab === 'command' && (
+          <div className="space-y-3">
             <div className="space-y-2">
               <div>
                 <p className="text-sm font-medium text-foreground">Command</p>
@@ -116,9 +125,11 @@ export function GitCommandPanel({ repoId }: GitCommandPanelProps) {
                 )}
               </Button>
             </div>
-          </TabsContent>
+          </div>
+        )}
 
-          <TabsContent value="quick" className="space-y-2">
+        {tab === 'quick' && (
+          <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Click a command to fill the input:</p>
             <div className="grid grid-cols-2 gap-2">
               {commonCommands.map((cmd) => (
@@ -132,9 +143,11 @@ export function GitCommandPanel({ repoId }: GitCommandPanelProps) {
                 </Button>
               ))}
             </div>
-          </TabsContent>
+          </div>
+        )}
 
-          <TabsContent value="history" className="space-y-2">
+        {tab === 'history' && (
+          <div className="space-y-2">
             {history && history.length === 0 ? (
               <p className="text-sm text-muted-foreground">No command history</p>
             ) : (
@@ -166,8 +179,8 @@ export function GitCommandPanel({ repoId }: GitCommandPanelProps) {
                 ))}
               </div>
             )}
-          </TabsContent>
-        </Tabs>
+          </div>
+        )}
 
         {commandResult && (
           <div className="space-y-2">

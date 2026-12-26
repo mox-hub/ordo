@@ -28,7 +28,6 @@ import { Badge } from '@/components/aui/badge';
 import { Checkbox } from '@/components/aui/checkbox';
 import { TextArea as Textarea } from '@/components/aui/text-area';
 import { Select } from '@/components/aui/select';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
 import {
   Dialog,
 } from '@/components/aui/dialog';
@@ -150,17 +149,10 @@ function IssueTypeDetailBody({ type }: { type: IssueTypeMeta }) {
           </div>
         </div>
 
-        <Tabs value={tab} onValueChange={setTab}>
-          <TabsContent value="basics">
-            <BasicsTab key={type.id} type={type} isDefault={isDefault} />
-          </TabsContent>
-          <TabsContent value="fields">
-            <FieldsTab key={type.id} type={type} />
-          </TabsContent>
-          <TabsContent value="statuses">
-            <StatusesTab />
-          </TabsContent>
-        </Tabs>
+        {/* 页签条由上方 ToolbarRow viewStyle 承担；内容区条件渲染（原 ui/tabs 仅作面板开关，非激活即卸载） */}
+        {tab === 'basics' && <BasicsTab key={type.id} type={type} isDefault={isDefault} />}
+        {tab === 'fields' && <FieldsTab key={type.id} type={type} />}
+        {tab === 'statuses' && <StatusesTab />}
       </div>
     </div>
   );

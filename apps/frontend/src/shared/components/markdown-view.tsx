@@ -12,7 +12,7 @@ import ReactMarkdown, { defaultUrlTransform, type Components } from 'react-markd
 import remarkGfm from 'remark-gfm';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from '@/components/ui/table';
+} from '@/components/aui/o-table';
 import { cn } from '@/lib/utils';
 import { isOrdoRef } from '@ordo/shared/ordo-ref';
 import { OrdoRefLink } from '@/shared/ordo-ref/ordo-ref-chip';

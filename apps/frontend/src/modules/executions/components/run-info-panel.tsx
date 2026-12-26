@@ -4,7 +4,7 @@
  */
 import { useTranslation } from 'react-i18next';
 import { Hourglass, X } from 'lucide-react';
-import { CostFigure } from '@/components/semantic/cost-figure';
+import { CostFigure } from '@/shared/components/cost-figure';
 import { cn } from '@/lib/utils';
 import { isTerminalRunStatus } from '../api/execution-api';
 import type { RunDetailsData } from './run-details-format';

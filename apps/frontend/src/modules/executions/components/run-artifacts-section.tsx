@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PackageOpen } from 'lucide-react';
 import { DetailSection } from '@/components/semantic/detail-section';
-import { FileTypeIcon } from '@/components/semantic/file-type-icon';
+import { FileTypeIcon } from '@/shared/components/file-type-icon';
 import { Button } from '@/components/aui/button';
 import { useArtifacts } from '@/modules/artifact/hooks/use-artifacts';
 import type { Artifact } from '@/modules/artifact/api/artifact-api';

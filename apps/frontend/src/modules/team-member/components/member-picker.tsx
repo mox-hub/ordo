@@ -1,6 +1,6 @@
 import { useRef, useState, useMemo } from 'react';
 import { TextField as Input } from '@/components/aui/text-field';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { Popover } from '@/components/aui/popover';
 import { MemberAvatar } from './member-avatar';
 import { MemberChip } from './member-chip';
@@ -139,22 +139,19 @@ export function MemberPicker({
               />
             </div>
             {filterType === 'all' && (
-              <Tabs
+              <SegmentedControl<'all' | 'human' | 'ai_agent'>
+                variant="tray"
+                size="sm"
+                fullWidth
+                aria-label="成员类型筛选"
                 value={tab}
-                onValueChange={(v) => setTab(v as 'all' | 'human' | 'ai_agent')}
-              >
-                <TabsList className="h-7 w-full">
-                  <TabsTrigger value="all" className="h-5 text-xs flex-1">
-                    全部
-                  </TabsTrigger>
-                  <TabsTrigger value="human" className="h-5 text-xs flex-1">
-                    人类
-                  </TabsTrigger>
-                  <TabsTrigger value="ai_agent" className="h-5 text-xs flex-1">
-                    AI
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
+                onChange={setTab}
+                options={[
+                  { value: 'all', label: '全部' },
+                  { value: 'human', label: '人类' },
+                  { value: 'ai_agent', label: 'AI' },
+                ]}
+              />
             )}
           </div>
 

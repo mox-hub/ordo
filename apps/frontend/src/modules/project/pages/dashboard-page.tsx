@@ -25,7 +25,7 @@ import { AsyncState } from '@/components/semantic/async-state';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { Skeleton } from '@/components/aui/skeleton';
 import { StatTile } from '@/components/semantic/stat-tile';
-import { StatsCard } from '@/components/semantic/stats-card';
+import { StatsCard } from '@/shared/components/stats-card';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDashboardOverview } from '../hooks/use-dashboard-overview';
 import { GlobalOverviewPanels } from '../components/dashboard/global-overview-charts';

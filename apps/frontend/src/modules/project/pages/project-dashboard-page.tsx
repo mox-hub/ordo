@@ -18,7 +18,7 @@ import { Badge } from '@/components/aui/badge';
 import { TextField } from '@/components/aui/text-field';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { StatsCard } from '@/components/semantic/stats-card';
+import { StatsCard } from '@/shared/components/stats-card';
 import { Progress } from '@/components/aui/o-progress';
 import { useCreateTask } from '@/modules/issue/hooks/use-project-tasks';
 import { useProjectDashboardSummary } from '../hooks/use-project-dashboard-summary';

@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
+} from '@/components/aui/o-table';
 import { DataTableShell } from '@/components/semantic/data-table-shell';
 import { AsyncState } from '@/components/semantic/async-state';
 import { toast } from '@/components/aui/toaster';

@@ -9,7 +9,7 @@ import { Bot, Link2 } from 'lucide-react';
 import {
  Dialog,
 } from '@/components/aui/dialog';
-import { CostFigure } from '@/components/semantic/cost-figure';
+import { CostFigure } from '@/shared/components/cost-figure';
 import { StatusPill } from '@/components/semantic/status-pill';
 import { Skeleton } from '@/components/aui/skeleton';
 import { cn } from '@/lib/utils';

@@ -35,7 +35,7 @@ import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
 import { Card, CardContent } from '@/components/ui/card';
 import { Select } from '@/components/aui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/aui/o-table';
 import { EmptyState } from '@/shared/components/empty-state';
 import {
   AutoSizeTextarea,

@@ -19,7 +19,7 @@ import { QuickCardsToggle } from '@/components/semantic/quick-cards-toggle';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
 import { useAppStore } from '@/infrastructure/store/app-store';
 import { PageShell } from '@/components/semantic/page-shell';
-import { StatsCard } from '@/components/semantic/stats-card';
+import { StatsCard } from '@/shared/components/stats-card';
 import { ToolbarRow, useToolbarViews, normalizeFilterSelection } from '@/components/semantic/toolbar-row';
 import {
   FilterChipsRow,

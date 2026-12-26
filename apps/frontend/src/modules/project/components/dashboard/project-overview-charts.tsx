@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ChartCard } from '@/components/semantic/chart-card';
+import { ChartCard } from '@/shared/components/chart-card';
 import {
   ChartContainer,
   ChartTooltip,

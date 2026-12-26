@@ -20,7 +20,7 @@ import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { PageShell } from '@/components/semantic/page-shell';
 import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { QuickCardsToggle } from '@/components/semantic/quick-cards-toggle';
-import { StatsCard } from '@/components/semantic/stats-card';
+import { StatsCard } from '@/shared/components/stats-card';
 import {
   ToolbarRow,
   useToolbarViews,

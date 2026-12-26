@@ -18,7 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Github, AlertCircle } from 'lucide-react';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/aui/o-table';
 
 export function GithubIntegrationSection() {
   const { t } = useTranslation();
