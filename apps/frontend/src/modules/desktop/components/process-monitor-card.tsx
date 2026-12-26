@@ -2,13 +2,15 @@
  * 本机进程监控卡片（CAP-A-14 可观测性切片，桌面模式专属）。
  * 壳托管进程的角色化清单：监听端口 + 内存占用，5s 自动轮询 + 手动刷新。
  * web 模式渲染 null（与 LocalDaemonCard 同门槛）。
+ * 批 13 aui 化：SectionCard/StatusPill（semantic）→ 本地 QuietCard（clean 发丝卡）+
+ * aui Badge（tone 语义档）。
  */
 import { useTranslation } from 'react-i18next';
 import { AppWindow, Bot, Cpu, Monitor, RefreshCw, Server } from 'lucide-react';
 import { isDesktopShellAvailable, type DesktopProcessStat } from '@/shared/types/electron-api';
 import { useProcessStats } from '../hooks/use-process-stats';
-import { SectionCard } from '@/components/semantic/section-card';
-import { StatusPill } from '@/components/semantic/status-pill';
+import { QuietCard } from './quiet-card';
+import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import { Alert } from '@/components/aui/o-alert';
 import {
@@ -64,7 +66,7 @@ export function ProcessMonitorCard() {
   }
 
   return (
-    <SectionCard
+    <QuietCard
       icon={Cpu}
       iconColor="text-accent-blue"
       title={t('settings.desktopProcessTitle')}
@@ -114,9 +116,9 @@ export function ProcessMonitorCard() {
                       {proc.memoryMB != null ? `${proc.memoryMB} MB` : '—'}
                     </TableCell>
                     <TableCell>
-                      <StatusPill tone={proc.running ? 'success' : 'default'}>
+                      <Badge tone={proc.running ? 'success' : 'neutral'} dot>
                         {proc.running ? t('settings.runtimeOnline') : t('settings.runtimeOffline')}
-                      </StatusPill>
+                      </Badge>
                     </TableCell>
                   </TableRow>
                 );
@@ -129,6 +131,6 @@ export function ProcessMonitorCard() {
         <Monitor className="size-4" />
         {t('settings.desktopProcessTip')}
       </Alert>
-    </SectionCard>
+    </QuietCard>
   );
 }

@@ -129,9 +129,14 @@ describe('WorkflowListPage', () => {
     renderWithProviders(<WorkflowListPage />);
 
     fireEvent.click(screen.getByRole('button', { name: /Run/ }));
-    const textarea = (await waitFor(() =>
-      screen.getByRole('textbox'),
-    )) as HTMLTextAreaElement;
+    // 批 13：工具行常驻搜索框使页面上出现第二个 textbox——对话框 textarea 按
+    // dialog[open] 作用域取（aui Dialog 语义，见 README 批 4 裁定）
+    const textarea = (await waitFor(() => {
+      const dlg = document.querySelector('dialog[open]');
+      const ta = dlg?.querySelector('textarea');
+      if (!ta) throw new Error('trigger dialog textarea not visible yet');
+      return ta;
+    })) as HTMLTextAreaElement;
     fireEvent.change(textarea, { target: { value: '{"topic":"看板"}' } });
 
     // 提交（对话框 Footer 的 Run 按钮）

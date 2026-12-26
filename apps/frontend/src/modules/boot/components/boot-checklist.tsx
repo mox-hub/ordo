@@ -1,15 +1,6 @@
 import { Check, CircleAlert, SkipForward } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Spinner } from '@/components/aui/spinner';
-import {
-  Stepper,
-  StepperDescription,
-  StepperIndicator,
-  StepperItem,
-  StepperNav,
-  StepperSeparator,
-  StepperTitle,
-} from '@/components/ui/stepper';
 import type { BootRuntimeState } from '../types';
 
 export interface BootChecklistProps {
@@ -18,74 +9,79 @@ export interface BootChecklistProps {
 }
 
 /**
- * 启动自检清单（纵向步骤条，纯展示不导航）：
- * success/skipped→completed（skipped 用 muted 底+跳过图标）、running→loading 旋转、
- * error→红色活动步、pending→序号；连接线随步状态点亮。
+ * 启动自检清单（纵向步骤条，纯展示不导航；批 13 aui 化）：
+ * ui/stepper（旧复合件）退役 → 自绘纵向步链（批 11 release-detail 步链同语言：
+ * 圆点 + 连接线；success/skipped→绿点（skipped 用 muted 底+跳过图标）、
+ * running→Spinner 旋转、error→红点、pending→序号；连接线随步状态点亮）。
  */
 export function BootChecklist({ steps, className }: BootChecklistProps) {
   const passed = (s: BootRuntimeState) => s.status === 'success' || s.status === 'skipped';
   const currentIdx = steps.findIndex((s) => !passed(s));
-  const activeStep = currentIdx === -1 ? steps.length : currentIdx + 1;
 
   return (
-    <Stepper orientation="vertical" value={activeStep} className={className}>
-      <StepperNav>
-        {steps.map((step, i) => {
-          const isError = step.status === 'error';
-          const isSkipped = step.status === 'skipped';
-          const isLast = i === steps.length - 1;
-          return (
-            <StepperItem
-              key={step.id}
-              step={i + 1}
-              completed={passed(step)}
-              loading={step.status === 'running'}
-              className="w-full"
-            >
-              <div className="flex w-full items-start gap-3">
-                <div className="flex flex-col items-center self-stretch">
-                  <StepperIndicator
-                    className={cn(
-                      isError &&
-                        'data-[state=active]:bg-destructive data-[state=active]:text-destructive-foreground',
-                      isSkipped &&
-                        'border-border data-[state=completed]:bg-muted data-[state=completed]:text-muted-foreground',
-                    )}
-                  >
-                    {step.status === 'success' ? (
-                      <Check className="size-3.5" />
-                    ) : step.status === 'skipped' ? (
-                      <SkipForward className="size-3.5" />
-                    ) : step.status === 'running' ? (
-                      <Spinner size={16} className="size-3.5 text-primary-foreground" />
-                    ) : isError ? (
-                      <CircleAlert className="size-3.5" />
-                    ) : (
-                      i + 1
-                    )}
-                  </StepperIndicator>
-                  {!isLast && (
-                    <StepperSeparator
-                      className={cn('m-0 w-0.5 flex-1 rounded-full', isSkipped && 'data-[state=completed]:bg-border')}
-                    />
+    <ol className={cn('flex flex-col', className)} aria-label="启动自检清单">
+      {steps.map((step, i) => {
+        const isError = step.status === 'error';
+        const isSkipped = step.status === 'skipped';
+        const isRunning = step.status === 'running';
+        const isLast = i === steps.length - 1;
+        const active = i === currentIdx;
+        return (
+          <li key={step.id} className="flex w-full items-start gap-3">
+            {/* 圆点 + 连接线列 */}
+            <div className="flex flex-col items-center self-stretch">
+              <span
+                className={cn(
+                  'flex size-6 shrink-0 items-center justify-center rounded-full border text-3xs font-medium',
+                  passed(step) && !isSkipped && 'border-transparent bg-accent-green text-primary-foreground',
+                  isSkipped && 'border-border bg-muted text-muted-foreground',
+                  isRunning && 'border-primary/50 bg-background text-primary',
+                  isError && 'border-transparent bg-destructive text-destructive-foreground',
+                  !passed(step) && !isRunning && !isError && 'border-border bg-background text-muted-foreground',
+                  !isRunning && active && 'border-primary',
+                )}
+                aria-current={isRunning ? 'step' : undefined}
+              >
+                {step.status === 'success' ? (
+                  <Check className="size-3.5" />
+                ) : step.status === 'skipped' ? (
+                  <SkipForward className="size-3.5" />
+                ) : isRunning ? (
+                  <Spinner className="size-3.5 text-primary" />
+                ) : isError ? (
+                  <CircleAlert className="size-3.5" />
+                ) : (
+                  i + 1
+                )}
+              </span>
+              {!isLast && (
+                <span
+                  className={cn(
+                    'my-1 w-0.5 flex-1 rounded-full',
+                    passed(step) && !isSkipped ? 'bg-accent-green/50' : 'bg-border',
                   )}
-                </div>
-                <div className={cn('min-w-0 flex-1', !isLast && 'pb-6')}>
-                  <StepperTitle
-                    className={cn(isError && 'data-[state=active]:text-destructive')}
-                  >
-                    {step.title}
-                  </StepperTitle>
-                  <StepperDescription className="mt-1 text-xs leading-snug">
-                    {step.detail ?? step.description}
-                  </StepperDescription>
-                </div>
-              </div>
-            </StepperItem>
-          );
-        })}
-      </StepperNav>
-    </Stepper>
+                  aria-hidden="true"
+                />
+              )}
+            </div>
+            {/* 标题 + 描述 */}
+            <div className={cn('min-w-0 flex-1', !isLast && 'pb-5')}>
+              <p
+                className={cn(
+                  'text-sm font-medium',
+                  isError ? 'text-destructive' : passed(step) ? 'text-muted-foreground' : 'text-foreground',
+                )}
+              >
+                {step.title}
+              </p>
+              <p className="mt-1 text-xs leading-snug text-muted-foreground">
+                {step.detail ?? step.description}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 

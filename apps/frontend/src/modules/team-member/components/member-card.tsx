@@ -7,7 +7,7 @@
 import { Link } from 'react-router-dom';
 import { Bot } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import type { Member } from '../types';
@@ -23,14 +23,17 @@ export interface MemberCardProps {
   onDeactivate?: (member: Member) => void;
 }
 
+/** clean 卡壳（批 8 口径：0.5px 发丝描边由 border 承载 + 柔和抬升 shadow-xs） */
+const QUIET_CARD = 'rounded-xl border border-border bg-card shadow-xs';
+
 export function MemberCard({ member, isAdmin, onDeactivate }: MemberCardProps) {
   const { t } = useTranslation();
 
-  // 悬停反馈用 ring 而非阴影（宪法 §3.6：全站唯一阴影档 shadow-xs）：
-  // Card 自带 ring-1 ring-border/50，悬停把环色加深即可，无需新增阴影。
+  // 悬停反馈用描边加深而非阴影（宪法 §3.6：全站唯一阴影档 shadow-xs）：
+  // clean 发丝卡默认 border-border，悬停把边色加深即可，无需新增阴影。
   return (
-    <Card className="gap-0 py-0 transition-shadow hover:ring-border" data-ai-entity={`member:${member.id}`}>
-      <CardContent className="px-3.5 py-2.5">
+    <div className={cn(QUIET_CARD, 'transition-colors hover:border-border/80')} data-ai-entity={`member:${member.id}`}>
+      <div className="px-3.5 py-2.5">
         <div className="flex items-start gap-3">
           <MemberCardPopover
             memberId={member.id}
@@ -108,7 +111,7 @@ export function MemberCard({ member, isAdmin, onDeactivate }: MemberCardProps) {
             </Button>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

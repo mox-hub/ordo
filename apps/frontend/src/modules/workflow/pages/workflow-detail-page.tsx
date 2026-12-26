@@ -9,15 +9,14 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check, CircleDashed, Clock, Pencil, Play, XCircle, CheckCircle2, PauseCircle } from 'lucide-react';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { RightSidebar } from '@/shared/components/right-sidebar';
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
-import { Card, CardContent } from '@/components/ui/card';
+import { OSubPageToolbar } from '@/components/aui/o-subpage-toolbar';
 import { Skeleton } from '@/components/aui/skeleton';
 import { cn } from '@/lib/utils';
+
+/** clean 卡壳（批 8 口径：0.5px 发丝描边由 border 承载 + 柔和抬升 shadow-xs） */
+const QUIET_CARD = 'rounded-xl border border-border bg-card shadow-xs';
 import {
   useUpdateWorkflow,
   useWorkflow,
@@ -218,9 +217,15 @@ export function WorkflowDetailPage() {
   ).size;
 
   return (
-    <PageShell className="overflow-hidden" aiPage="workflow.detail">
-      <SubPageToolbar
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page="workflow.detail"
+      data-ai-component="workflow.detail.shell"
+      data-ai-role="page"
+    >
+      <OSubPageToolbar
         aiId="workflow.detail"
+        backLabel={t('common.back', '返回')}
         onBack={() => navigate('/app/workflows')}
         breadcrumbs={[
           { label: t('workflow.title'), to: '/app/workflows' },
@@ -247,10 +252,8 @@ export function WorkflowDetailPage() {
                 >
                   {t('workflow.editor.cancel')}
                 </Button>
-                <HeaderActionButton
-                  icon={Check}
-                  label={t('workflow.editor.save')}
-                  variant="primary"
+                <Button
+                  size="sm"
                   disabled={
                     updateMutation.isPending ||
                     (!isV2Doc && editSteps.length === 0)
@@ -258,26 +261,34 @@ export function WorkflowDetailPage() {
                   onClick={saveEditing}
                   data-ai-component="workflow.detail.save-definition"
                   data-ai-action="workflow.detail.save-definition.click"
-                />
+                >
+                  <Check className="mr-1 size-3.5" />
+                  {t('workflow.editor.save')}
+                </Button>
               </>
             ) : (
               <>
-                <HeaderActionButton
-                  icon={Play}
-                  label={t('workflow.run')}
+                <Button
+                  size="sm"
+                  icon={<Play className="size-3.5" />}
                   disabled={!workflow}
                   onClick={() => setTriggerOpen(true)}
                   data-ai-component="workflow.detail.run-toggle"
                   data-ai-action="workflow.detail.run-toggle.click"
-                />
-                <HeaderActionButton
-                  icon={Pencil}
-                  label={t('workflow.editor.edit')}
+                >
+                  {t('workflow.run')}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Pencil className="size-3.5" />}
                   disabled={!workflow}
                   onClick={startEditing}
                   data-ai-component="workflow.detail.edit-toggle"
                   data-ai-action="workflow.detail.edit-toggle.click"
-                />
+                >
+                  {t('workflow.editor.edit')}
+                </Button>
               </>
             )}
           </>
@@ -290,14 +301,19 @@ export function WorkflowDetailPage() {
           <Skeleton height="100%" width="100%" radius={8} />
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 gap-0">
-          {/* 主区分态：选中 run → 运行面板；v2 定义 → 静态阶段预览；v1 → 定义画布（编辑模式浮出节点库/JSON） */}
-          <div className="flex min-w-0 flex-1 flex-col gap-2 px-4 pb-3">
+        <div
+          className={
+            asideHidden
+              ? 'flex min-h-0 flex-1 overflow-hidden'
+              : 'grid min-h-0 flex-1 grid-cols-[1fr_360px] overflow-hidden'
+          }
+        >
+          {/* 主区分态：选中 run → 运行面板；v2 定义 → 静态阶段预览；v1 → 定义画布（编辑模式浮出节点库/JSON；画布/节点/连线代码零触碰） */}
+          <div className="flex min-w-0 flex-1 flex-col gap-2 overflow-y-auto px-4 pb-3">
             {!editing && activeRunId ? (
               <WorkflowRunPanel runId={activeRunId} onClose={closeRun} />
             ) : !editing && isV2Doc ? (
-              <Card className="min-h-0 flex-1 overflow-y-auto">
-                <CardContent className="flex flex-col gap-3 p-4">
+              <section className={cn(QUIET_CARD, 'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4')}>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-medium text-muted-foreground">
                       {t('workflow.runPanel.previewTitle')}
@@ -322,8 +338,7 @@ export function WorkflowDetailPage() {
                   <p className="text-2xs leading-relaxed text-muted-foreground">
                     {t('workflow.runPanel.previewHint')}
                   </p>
-                </CardContent>
-              </Card>
+              </section>
             ) : (
               <>
                 <p className="line-clamp-1 text-xs text-muted-foreground">
@@ -377,8 +392,9 @@ export function WorkflowDetailPage() {
             )}
           </div>
 
-          {/* 右侧栏：非编辑=运行历史；编辑=选中步骤属性面板 */}
-          <RightSidebar hidden={asideHidden} className="overflow-hidden">
+          {/* 右栏 360px（screens 详情母版）：非编辑=运行历史；编辑=选中步骤属性面板 */}
+          {!asideHidden && (
+          <aside className="shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
             {editing ? (
               <div className="flex h-full min-h-0 flex-col p-3">
                 {selectedStep && selectedIndex >= 0 ? (
@@ -415,7 +431,8 @@ export function WorkflowDetailPage() {
                 }}
               />
             )}
-          </RightSidebar>
+          </aside>
+          )}
         </div>
       )}
       <WorkflowTriggerDialog
@@ -434,7 +451,7 @@ export function WorkflowDetailPage() {
         }
         onClose={() => setTriggerOpen(false)}
       />
-    </PageShell>
+    </div>
   );
 }
 

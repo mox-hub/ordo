@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Folder, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 
-import { SectionCard } from '@/components/semantic/section-card';
+import { QuietCardSection } from './quiet-card';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import { api } from '@/infrastructure/api-client';
@@ -54,7 +54,7 @@ export function MemberTeamProjectSection({ memberId }: { memberId: string }) {
 
   return (
     <>
-      <SectionCard
+      <QuietCardSection
         title={t('memberDetail.teamProjects.teams', '所属团队与项目')}
         description={t(
           'memberDetail.teamProjects.teamsDesc',
@@ -108,9 +108,9 @@ export function MemberTeamProjectSection({ memberId }: { memberId: string }) {
             ))}
           </ul>
         )}
-      </SectionCard>
+      </QuietCardSection>
 
-      <SectionCard title={t('memberDetail.boundProjects', '直绑项目')}>
+      <QuietCardSection title={t('memberDetail.boundProjects', '直绑项目')}>
         {direct.length === 0 ? (
           <p className="py-4 text-center text-sm text-muted-foreground">
             {t('memberDetail.teamProjects.noDirect', '无直绑项目（项目经团队参与）')}
@@ -146,10 +146,10 @@ export function MemberTeamProjectSection({ memberId }: { memberId: string }) {
             ))}
           </ul>
         )}
-      </SectionCard>
+      </QuietCardSection>
 
       {availableProjects.length > 0 && (
-        <SectionCard title={t('memberDetail.bindNewProject', '绑定到新项目')}>
+        <QuietCardSection title={t('memberDetail.bindNewProject', '绑定到新项目')}>
           <ul className="space-y-1">
             {availableProjects.slice(0, 10).map((p) => (
               <li
@@ -171,7 +171,7 @@ export function MemberTeamProjectSection({ memberId }: { memberId: string }) {
               </li>
             ))}
           </ul>
-        </SectionCard>
+        </QuietCardSection>
       )}
 
       {teams.length === 0 && direct.length === 0 && (

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/aui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TextField as Input } from '@/components/aui/text-field';
 import { toast } from '@/components/aui/toaster';
 import { updateTeam } from '../api/team-member-api';
 import type { Team } from '../types';
+
+/** clean 卡壳（批 8 口径：0.5px 发丝描边由 border 承载 + 柔和抬升 shadow-xs） */
+const QUIET_CARD = 'rounded-xl border border-border bg-card shadow-xs';
 
 /**
  * 团队标签编辑。原与「团队提示词」同处一个分页（TeamPromptSection）；团队提示词随派发链
@@ -37,11 +40,11 @@ export function TeamTagsSection({ team }: { team: Team }) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-sm">团队标签</CardTitle>
-      </CardHeader>
-      <CardContent className="p-4 space-y-3">
+    <section className={cn(QUIET_CARD, 'p-4')}>
+      <div className="mb-3 border-b border-border/60 pb-2">
+        <h3 className="text-sm font-medium text-foreground">团队标签</h3>
+      </div>
+      <div className="space-y-3">
         <div className="space-y-1.5">
           <p className="text-xs font-medium">团队标签（逗号分隔）</p>
           <Input
@@ -54,7 +57,7 @@ export function TeamTagsSection({ team }: { team: Team }) {
         <Button size="sm" onClick={save} disabled={saving}>
           {saving ? '保存中…' : '保存'}
         </Button>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

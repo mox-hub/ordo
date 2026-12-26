@@ -11,7 +11,6 @@ import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
 import { TextArea as Textarea } from '@/components/aui/text-area';
 import { Select } from '@/components/aui/select';
-import { Label } from '@/components/ui/label';
 import type { WorkflowActionInfo } from '../api/workflow-api';
 
 /** 步骤对象（definition.steps[] 成员的宽松视角） */
@@ -108,9 +107,9 @@ export function WorkflowStepEditor({
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-2xs text-content-text-muted">
+        <label className="block text-2xs text-content-text-muted">
           {t('workflow.editor.stepId')}
-        </Label>
+        </label>
         <Input
           value={String(step.id ?? '')}
           onChange={(e) => onChange(setField(step, 'id', e.target.value))}
@@ -119,9 +118,9 @@ export function WorkflowStepEditor({
         />
       </div>
       <div className="space-y-1.5">
-        <Label className="text-2xs text-content-text-muted">
+        <label className="block text-2xs text-content-text-muted">
           {t('workflow.editor.stepName')}
-        </Label>
+        </label>
         <Input
           value={String(step.title ?? '')}
           onChange={(e) => onChange(setField(step, 'title', e.target.value))}
@@ -133,9 +132,9 @@ export function WorkflowStepEditor({
       {type === 'llm' ? (
         <>
           <div className="space-y-1.5">
-            <Label className="text-2xs text-content-text-muted">
+            <label className="block text-2xs text-content-text-muted">
               {t('workflow.editor.system')}
-            </Label>
+            </label>
             <Textarea
               value={String(step.system ?? '')}
               onChange={(e) => onChange(setField(step, 'system', e.target.value))}
@@ -144,9 +143,9 @@ export function WorkflowStepEditor({
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-2xs text-content-text-muted">
+            <label className="block text-2xs text-content-text-muted">
               {t('workflow.editor.prompt')}
-            </Label>
+            </label>
             <Textarea
               value={String(step.prompt ?? '')}
               onChange={(e) => onChange(setField(step, 'prompt', e.target.value))}
@@ -160,9 +159,9 @@ export function WorkflowStepEditor({
       {type === 'http' ? (
         <>
           <div className="space-y-1.5">
-            <Label className="text-2xs text-content-text-muted">
+            <label className="block text-2xs text-content-text-muted">
               {t('workflow.editor.url')}
-            </Label>
+            </label>
             <Input
               value={String(step.url ?? '')}
               onChange={(e) => onChange(setField(step, 'url', e.target.value))}
@@ -171,9 +170,9 @@ export function WorkflowStepEditor({
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-2xs text-content-text-muted">
+            <label className="block text-2xs text-content-text-muted">
               {t('workflow.editor.method')}
-            </Label>
+            </label>
             <Select
               value={String(step.method ?? 'GET')}
               onChange={(v) => onChange(setField(step, 'method', v))}
@@ -182,9 +181,9 @@ export function WorkflowStepEditor({
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-2xs text-content-text-muted">
+            <label className="block text-2xs text-content-text-muted">
               {t('workflow.editor.bodyJson')}
-            </Label>
+            </label>
             <Textarea
               value={jsonOf(step.body)}
               onChange={(e) => editJson('body', e.target.value)}
@@ -197,9 +196,9 @@ export function WorkflowStepEditor({
 
       {type === 'human-confirm' ? (
         <div className="space-y-1.5">
-          <Label className="text-2xs text-content-text-muted">
+          <label className="block text-2xs text-content-text-muted">
             {t('workflow.editor.message')}
-          </Label>
+          </label>
           <Textarea
             value={String(step.message ?? '')}
             onChange={(e) => onChange(setField(step, 'message', e.target.value))}
@@ -212,9 +211,9 @@ export function WorkflowStepEditor({
       {type === 'condition' ? (
         <>
           <div className="space-y-1.5">
-            <Label className="text-2xs text-content-text-muted">
+            <label className="block text-2xs text-content-text-muted">
               {t('workflow.editor.left')}
-            </Label>
+            </label>
             <Input
               value={String(step.left ?? '')}
               onChange={(e) => onChange(setField(step, 'left', e.target.value))}
@@ -224,9 +223,9 @@ export function WorkflowStepEditor({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1.5">
-              <Label className="text-2xs text-content-text-muted">
+              <label className="block text-2xs text-content-text-muted">
                 {t('workflow.editor.op')}
-              </Label>
+              </label>
               <Select
                 value={String(step.op ?? 'eq')}
                 onChange={(v) => onChange(setField(step, 'op', v))}
@@ -235,9 +234,9 @@ export function WorkflowStepEditor({
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-2xs text-content-text-muted">
+              <label className="block text-2xs text-content-text-muted">
                 {t('workflow.editor.right')}
-              </Label>
+              </label>
               <Input
                 value={String(step.right ?? '')}
                 onChange={(e) => onChange(setField(step, 'right', e.target.value))}
@@ -252,9 +251,9 @@ export function WorkflowStepEditor({
       {type === 'action' ? (
         <>
           <div className="space-y-1.5">
-            <Label className="text-2xs text-content-text-muted">
+            <label className="block text-2xs text-content-text-muted">
               {t('workflow.editor.action')}
-            </Label>
+            </label>
             <Select
               value={String(step.action ?? '')}
               onChange={(v) => onChange(setField(step, 'action', v))}
@@ -268,9 +267,9 @@ export function WorkflowStepEditor({
             ) : null}
           </div>
           <div className="space-y-1.5">
-            <Label className="text-2xs text-content-text-muted">
+            <label className="block text-2xs text-content-text-muted">
               {t('workflow.editor.paramsJson')}
-            </Label>
+            </label>
             <Textarea
               value={jsonOf(step.params)}
               onChange={(e) => editJson('params', e.target.value)}

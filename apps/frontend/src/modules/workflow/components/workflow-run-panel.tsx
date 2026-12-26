@@ -23,7 +23,6 @@ import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
 import { Skeleton } from '@/components/aui/skeleton';
-import { StatusPill } from '@/components/semantic/status-pill';
 import { cn } from '@/lib/utils';
 import {
   useCancelWorkflow,
@@ -154,9 +153,9 @@ export function WorkflowRunPanel({
         <span className="min-w-0 truncate text-xs text-muted-foreground">
           {run.workflow?.name ?? ''}
         </span>
-        <StatusPill tone="default">
-          <code className="text-3xs">{run.id.slice(0, 12)}…</code>
-        </StatusPill>
+        <Badge tone="neutral" className="shrink-0 font-mono text-3xs">
+          {run.id.slice(0, 12)}…
+        </Badge>
         {isV2Run ? (
           <Badge tone="neutral" className="shrink-0 text-3xs">
             {t('workflow.engineV2')}

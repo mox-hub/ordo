@@ -1,17 +1,24 @@
 /**
- * 活动记录（个人页「活动」tab，2026-09-30 真实数据流重构）
+ * 活动记录（个人页「活动」tab，2026-09-30 真实数据流重构；批 13 affectui screens 化）
  * - 成本预览：GET /members/:id/usage-summary（AI 成员 = Execution subject 聚合；
  *   人类成员无 CLI 执行口径，诚实空态）
+ * - 调用分布：aui tool-activity 点阵（预期首消费方）——按日聚合真实 run 记录
+ *   （单行「CLI 调用」，无按模型分日数据，不做假分列）
  * - CLI 调用记录：GET /execution/runs?subjectType=platform_ai_member&subjectId=
  * - 成员活动流：member card recentActivities（MemberActivity 最近条目）
+ *
+ * 批 13 骨架清偿：SectionCard（semantic）→ QuietCardSection（clean 发丝卡）、
+ * StatsCard（semantic）→ shared 适配器（API 同形只改 import）。
  */
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Activity, Bot, Clock } from 'lucide-react';
 
-import { SectionCard } from '@/components/semantic/section-card';
+import { QuietCardSection } from './quiet-card';
 import { EmptyState } from '@/shared/components/empty-state';
-import { StatsCard } from '@/components/semantic/stats-card';
+import { StatsCard } from '@/shared/components/stats-card';
 import { Badge } from '@/components/aui/badge';
+import { ToolActivity, type ActivityDay, type ActivityTool } from '@/components/aui/tool-activity';
 import {
   useExecutionRuns,
   isTerminalRunStatus,
@@ -21,6 +28,10 @@ import {
   formatCost,
 } from '@/modules/executions/components/run-details-format';
 import { useMemberCard, useMemberUsageSummary } from '../hooks';
+
+/** 点阵分布窗口（天）：API 侧 limit 上限内按日聚合真实 run */
+const CHART_DAYS = 28;
+const CHART_RUNS_LIMIT = 200;
 
 function statusToneClass(status: string): string {
   if (status === 'completed') return 'bg-accent-green';
@@ -37,11 +48,42 @@ export function MemberActivitySection({ memberId }: { memberId: string }) {
     subjectId: memberId,
     limit: 10,
   });
+  // 分布图数据源：拉宽窗口（limit 200）按日聚合——列表仍用上面 limit 10 的查询
+  const { data: chartRunsData } = useExecutionRuns({
+    subjectType: 'platform_ai_member',
+    subjectId: memberId,
+    limit: CHART_RUNS_LIMIT,
+  });
   const { data: card } = useMemberCard(memberId);
 
   const runs = runsData?.runs ?? [];
   const activities = card?.recentActivities ?? [];
   const isAI = usage?.scope === 'ai_agent';
+
+  // 真实 run 按日聚合 → tool-activity 单行点阵（无按模型分日数据，不做假分列）
+  const chartTools = useMemo<ActivityTool[]>(
+    () => [{ id: 'cli', name: t('memberDetail.activity.cliRuns', 'CLI 调用') }],
+    [t],
+  );
+  const chartDays = useMemo<ActivityDay[]>(() => {
+    const dayRuns = chartRunsData?.runs ?? [];
+    const byDay = new Map<string, number>();
+    for (const run of dayRuns) {
+      const key = new Date(run.createdAt).toDateString();
+      byDay.set(key, (byDay.get(key) ?? 0) + 1);
+    }
+    const days: ActivityDay[] = [];
+    const today = new Date();
+    for (let i = CHART_DAYS - 1; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      days.push({
+        label: String(d.getDate()),
+        counts: { cli: byDay.get(d.toDateString()) ?? 0 },
+      });
+    }
+    return days;
+  }, [chartRunsData]);
 
   return (
     <>
@@ -82,8 +124,16 @@ export function MemberActivitySection({ memberId }: { memberId: string }) {
               },
             ]}
           />
+          {/* 调用分布点阵（真实 run 按日聚合，近 28 天） */}
+          <ToolActivity
+            tools={chartTools}
+            days={chartDays}
+            unit={t('memberDetail.activity.unit', '次')}
+            title={t('memberDetail.activity.distributionTitle', '调用分布')}
+            icon={<Bot className="size-4" />}
+          />
           {usage.byModel.length > 0 && (
-            <SectionCard title={t('memberDetail.usage.byModel', '按模型分解')}>
+            <QuietCardSection title={t('memberDetail.usage.byModel', '按模型分解')}>
               <ul className="space-y-1">
                 {usage.byModel.map((row) => (
                   <li
@@ -97,22 +147,22 @@ export function MemberActivitySection({ memberId }: { memberId: string }) {
                   </li>
                 ))}
               </ul>
-            </SectionCard>
+            </QuietCardSection>
           )}
         </>
       ) : (
-        <SectionCard title={t('memberDetail.usage.title', '成本预览')}>
+        <QuietCardSection title={t('memberDetail.usage.title', '成本预览')}>
           <p className="py-3 text-center text-xs text-muted-foreground">
             {t(
               'memberDetail.usage.humanNote',
               '人类成员无 CLI 执行用量；成本口径为日费率（工时），见右侧属性栏',
             )}
           </p>
-        </SectionCard>
+        </QuietCardSection>
       )}
 
       {/* CLI 调用记录（真实执行数据流） */}
-      <SectionCard
+      <QuietCardSection
         title={t('memberDetail.activity.cliRuns', 'CLI 调用记录')}
         description={t(
           'memberDetail.activity.cliRunsDesc',
@@ -173,10 +223,10 @@ export function MemberActivitySection({ memberId }: { memberId: string }) {
             ))}
           </ul>
         )}
-      </SectionCard>
+      </QuietCardSection>
 
       {/* 成员活动流 */}
-      <SectionCard title={t('memberDetail.recentActivities', '活动记录')}>
+      <QuietCardSection title={t('memberDetail.recentActivities', '活动记录')}>
         {activities.length === 0 ? (
           <EmptyState
             variant="card"
@@ -201,7 +251,7 @@ export function MemberActivitySection({ memberId }: { memberId: string }) {
             ))}
           </ul>
         )}
-      </SectionCard>
+      </QuietCardSection>
     </>
   );
 }

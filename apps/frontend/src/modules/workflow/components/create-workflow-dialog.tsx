@@ -2,7 +2,8 @@
  * CreateWorkflowDialog - 新建工作流（批四·FormDialog 标准化迁移件 6/8）
  *
  * 从 workflow-list-page 内联定义抽出；裸 useState → semantic/form-dialog
- * （RHF+Zod §13.1）。AI 草拟步骤（workflow-draft 静默通道）保留：草拟产物
+ * （RHF+Zod §13.1）。批 13 aui 化：OFormDialog（合同保持，字段区改 RHF 原生
+ * label/error 直绘）。AI 草拟步骤（workflow-draft 静默通道）保留：草拟产物
  * steps 是表单外伴随状态（提交必需），name/description 经 form 实例回填。
  */
 import { useState } from 'react';
@@ -13,15 +14,8 @@ import { z } from 'zod';
 import { Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/aui/button';
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
 import { TextField as Input } from '@/components/aui/text-field';
-import { FormDialog } from '@/components/semantic/form-dialog';
+import { OFormDialog } from '@/components/aui/o-form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useCreateWorkflow } from '../hooks/use-workflows';
 import { useWorkflowDraft } from '../hooks/use-workflow-draft';
@@ -68,7 +62,7 @@ export function CreateWorkflowDialog({ open, onClose }: CreateWorkflowDialogProp
   };
 
   return (
-    <FormDialog<CreateWorkflowValues>
+    <OFormDialog<CreateWorkflowValues>
       open={open}
       onOpenChange={(next) => {
         if (!next) {
@@ -142,45 +136,29 @@ export function CreateWorkflowDialog({ open, onClose }: CreateWorkflowDialogProp
             </div>
           </div>
 
-          <FormField
-            control={form.control}
-            name="key"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('workflow.createDialog.keyLabel')}</FormLabel>
-                <FormControl>
-                  <Input placeholder="weekly-report" className="h-8 font-mono text-xs" {...field} value={field.value ?? ''} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('workflow.createDialog.nameLabel')}</FormLabel>
-                <FormControl>
-                  <Input className="h-8 text-xs" {...field} value={field.value ?? ''} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="description"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('workflow.createDialog.descLabel')}</FormLabel>
-                <FormControl>
-                  <Input className="h-8 text-xs" {...field} value={field.value ?? ''} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">
+              {t('workflow.createDialog.keyLabel')}
+            </label>
+            <Input
+              placeholder="weekly-report"
+              inputClassName="font-mono text-xs"
+              error={form.formState.errors.key?.message}
+              {...form.register('key')}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">
+              {t('workflow.createDialog.nameLabel')}
+            </label>
+            <Input inputClassName="text-xs" {...form.register('name')} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">
+              {t('workflow.createDialog.descLabel')}
+            </label>
+            <Input inputClassName="text-xs" {...form.register('description')} />
+          </div>
         </>
       )}
     />

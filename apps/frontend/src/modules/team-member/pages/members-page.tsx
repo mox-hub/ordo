@@ -1,28 +1,52 @@
+/**
+ * 成员列表页（批 13 affectui screens 化重写）。
+ *
+ * 版式参考：D:/workspace/affectui/screens/settings-members.tsx（高贴合：页标题 +
+ * 统计瓦片 + 搜索/筛选 + 成员表）。骨架清偿：PageShell / PageHeader / ToolbarRow /
+ * HeaderActionButton / QuickCardsToggle / IconStack / StatsCard(semantic) 消费退役；
+ * 布局 = screens 安静头部（h-12）+ 工具行（h-10）+ 主区自滚动。
+ * 筛选从旧 ToolbarRow 下拉菜单迁移为条件条口径（OFilterCascadeButton /
+ * OFilterChipsRow，单字段 type is 算子）；已保存视图持久化键 `toolbar-views:members-page`
+ * 保持——旧快照（q/tab/viewMode）读取兼容，新快照（search/conditions/viewMode）。
+ * 卡/列表/表格三视图与批量停用、创建对话框等业务零改动。
+ */
 import { useEffect, useMemo, useState } from 'react';
-import { EmptyState } from '@/shared/components/empty-state';
-import { IconStack } from '@/components/semantic/icon-stack';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Bot, LayoutGrid, List, Plus, TableProperties, User, Users } from 'lucide-react';
+import { BarChart3, Bot, LayoutGrid, List, Plus, TableProperties, User, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { PageHeader, nodeToText } from '@/components/semantic/page-header';
+import { Button } from '@/components/aui/button';
+import { OIssueViews } from '@/components/aui/o-issue-views';
+import {
+  OFilterCascadeButton,
+  OFilterChipsRow,
+  filterConditionSets,
+  matchesConditionSets,
+  normalizeFilterSelection,
+  type FilterCondition,
+  type FilterFieldDef,
+} from '@/components/aui/o-issue-filter';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { QuickCardsToggle } from '@/components/semantic/quick-cards-toggle';
-import { PageShell } from '@/components/semantic/page-shell';
-import { StatsCard, type StatsCardItem } from '@/components/semantic/stats-card';
-import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
-import { ListActionButton } from '@/shared/components/data-list';
+import { EmptyState } from '@/shared/components/empty-state';
+import { StatsCard } from '@/shared/components/stats-card';
+import { DataListSkeleton, ListActionButton } from '@/shared/components/data-list';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
+import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
+import { TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
 import { useMembers, useDeactivateMember } from '../hooks';
+import { useTeamViews } from '../hooks/use-team-views';
 import { MemberCard } from '../components/member-card';
 import { MemberList, type MemberListItem } from '../components/member-list';
 import { MemberTableView } from '../components/member-table-view';
 import { MemberCreateDialog } from '../components/member-create-dialog';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
+import { cn } from '@/lib/utils';
 
 type ViewMode = 'grid' | 'list' | 'table';
-type TypeFilter = 'all' | 'human' | 'ai_agent';
+
+const AI_PAGE = 'member-list';
+const MEMBER_ENTITY = getEntityIcon('member');
 
 export default function MembersPage() {
   const { t } = useTranslation();
@@ -30,8 +54,8 @@ export default function MembersPage() {
   const confirmDialog = useConfirm();
   const { roles } = useAuth();
 
-  const [q, setQ] = useState('');
-  const [tab, setTab] = useState<TypeFilter>('all');
+  const [search, setSearch] = useState('');
+  const [conditions, setConditions] = useState<FilterCondition[]>([]);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [showCreate, setShowCreate] = useState(false);
   const stats = usePersistentToggle('members-page.stats');
@@ -70,8 +94,13 @@ export default function MembersPage() {
 
   const isAdmin = roles.some((r) => r.role === 'admin' || r.role === 'maintainer');
 
-  // 已保存视图：快照记忆搜索 + 类型筛选 + 视图样式
-  const toolbar = useToolbarViews({
+  // 类型条件聚合（include/exclude；单值时直达服务端，多值/排除仅客户端兜底）
+  const typeSets = useMemo(() => filterConditionSets(conditions, 'type'), [conditions]);
+  const serverType =
+    typeSets.include.length === 1 && typeSets.exclude.length === 0 ? typeSets.include[0] : undefined;
+
+  // 已保存视图：快照记忆搜索 + 类型筛选 + 视图样式（持久化键与旧件一致）
+  const toolbar = useTeamViews({
     key: 'members-page',
     defaults: [
       {
@@ -79,44 +108,73 @@ export default function MembersPage() {
         name: t('members.filter.all', '全部'),
         icon: 'user',
         builtIn: true,
-        snapshot: { q: '', tab: 'all', viewMode: 'grid' },
+        snapshot: { search: '', conditions: [] as FilterCondition[], viewMode: 'grid' as ViewMode },
       },
     ],
     onApply: (snapshot) => {
       const snap = (snapshot ?? {}) as Partial<{
+        search: string;
+        conditions: FilterCondition[];
         q: string;
-        tab: TypeFilter;
+        tab: 'all' | 'human' | 'ai_agent';
         viewMode: ViewMode;
       }>;
-      setQ(snap.q ?? '');
-      setTab(snap.tab ?? 'all');
+      setSearch(snap.search ?? snap.q ?? '');
+      // 新快照直接恢复条件条；旧版快照（tab 单值）合成 is 条件兜底
+      setConditions(
+        Array.isArray(snap.conditions)
+          ? snap.conditions
+          : normalizeFilterSelection(snap.tab).length > 0
+            ? [{ id: 'legacy-type', fieldId: 'type', operator: 'is' as const, values: normalizeFilterSelection(snap.tab) }]
+            : [],
+      );
       setViewMode(snap.viewMode ?? 'grid');
     },
   });
   const { updateActiveSnapshot } = toolbar;
 
   useEffect(() => {
-    updateActiveSnapshot({ q, tab, viewMode });
-  }, [updateActiveSnapshot, q, tab, viewMode]);
+    updateActiveSnapshot({ search, conditions, viewMode });
+  }, [updateActiveSnapshot, search, conditions, viewMode]);
 
   const { data, isLoading } = useMembers({
-    q: q || undefined,
-    type: tab === 'all' ? undefined : tab,
+    q: search || undefined,
+    type: serverType as 'human' | 'ai_agent' | undefined,
     limit: 200,
   });
   const deactivate = useDeactivateMember();
 
-  const members = useMemo(() => (data?.items ?? []) as MemberListItem[], [data]);
+  const members = useMemo(() => {
+    const list = (data?.items ?? []) as MemberListItem[];
+    // 多值/排除条件仅客户端兜底（单值已下推服务端）
+    return list.filter((m) => matchesConditionSets(m.type, typeSets));
+  }, [data, typeSets]);
 
   // 快捷统计卡：全部 / 人类 / AI / 在线
-  const statsItems = useMemo<StatsCardItem[]>(
+  const statsItems = useMemo(
     () => [
       { key: 'total', value: members.length, label: t('members.stats.total', '全部'), icon: Users },
-      { key: 'human', value: members.filter((m) => m.type === 'human').length, label: t('members.stats.human', '人类'), icon: User, tone: 'blue' },
-      { key: 'ai', value: members.filter((m) => m.type === 'ai_agent').length, label: t('members.stats.ai', 'AI'), icon: Bot, tone: 'purple' },
-      { key: 'online', value: members.filter((m) => m.isOnline && m.status === 'active').length, label: t('members.stats.online', '在线'), icon: Users, tone: 'green' },
+      { key: 'human', value: members.filter((m) => m.type === 'human').length, label: t('members.stats.human', '人类'), icon: User, tone: 'blue' as const },
+      { key: 'ai', value: members.filter((m) => m.type === 'ai_agent').length, label: t('members.stats.ai', 'AI'), icon: Bot, tone: 'purple' as const },
+      { key: 'online', value: members.filter((m) => m.isOnline && m.status === 'active').length, label: t('members.stats.online', '在线'), icon: Users, tone: 'green' as const },
     ],
     [members, t],
+  );
+
+  // 筛选字段定义（值面板与条件条共用；单选字段，计数 hint 不造假——省略）
+  const filterFields = useMemo<FilterFieldDef[]>(
+    () => [
+      {
+        id: 'type',
+        label: t('members.filter.type', '类型'),
+        operators: ['is' as const],
+        options: [
+          { value: 'human', label: t('members.filter.human', '人类') },
+          { value: 'ai_agent', label: 'AI' },
+        ],
+      },
+    ],
+    [t],
   );
 
   const handleDeactivate = async (member: MemberListItem) => {
@@ -146,36 +204,49 @@ export default function MembersPage() {
   };
 
   return (
-    <PageShell aiPage="member-list" className="overflow-hidden">
-      <PageHeader
-        aiId="team-member.members"
-        title={t('members.title', '成员管理')}
-        favorites={<FavoriteToggle label={nodeToText(t('members.title', '成员管理')).trim()} aiId="team-member.members" />}
-        icon={Users}
-        iconColor="text-accent-blue"
-        metrics={[{ id: 'total', label: t('members.title', '成员'), value: members.length }]}
-        actions={
-          <>
-            <QuickCardsToggle
-              visible={stats.visible}
-              onToggle={stats.toggle}
-              label={t('members.statsToggle', '统计')}
-              aiId="team-member.members.stats-toggle"
-            />
-            {/* 「创建 AI 同事」入口已随内置 AI 退役下线（2026-12） */}
-            {isAdmin && (
-              <HeaderActionButton
-                icon={Plus}
-                label={t('members.create', '新建成员')}
-                onClick={() => setShowCreate(true)}
-                data-ai-component="team-member.members.new-button"
-                data-ai-action="team-member.members.new-button.click"
-                data-ai-role="submit"
-              />
-            )}
-          </>
-        }
-      />
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page={AI_PAGE}
+      data-ai-component={`${AI_PAGE}.shell`}
+      data-ai-role="page"
+    >
+      {/* Header（screens 安静头部：实体图标 + 标题 + 总数 + 动作） */}
+      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
+        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[MEMBER_ENTITY.tone])}>
+          <MEMBER_ENTITY.icon className="size-4" />
+        </span>
+        <h1 className="flex items-baseline gap-2 truncate text-sm font-medium leading-normal text-foreground">
+          <span>{t('members.title', '成员管理')}</span>
+          <span className="text-xs font-normal tabular-nums text-muted-foreground/70">{members.length}</span>
+        </h1>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('members.title', '成员管理').toString().trim()} aiId="team-member.members" />
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={stats.visible}
+            title={t('members.statsToggle', '统计')}
+            data-ai-component="team-member.members.stats-toggle"
+            data-ai-action="team-member.members.stats-toggle.click"
+            onClick={stats.toggle}
+          >
+            <BarChart3 className="size-3.5" />
+            {t('members.statsToggle', '统计')}
+          </Button>
+          {isAdmin && (
+            <Button
+              size="sm"
+              icon={<Plus className="size-3.5" />}
+              data-ai-component="team-member.members.new-button"
+              data-ai-action="team-member.members.new-button.click"
+              data-ai-role="submit"
+              onClick={() => setShowCreate(true)}
+            >
+              {t('members.create', '新建成员')}
+            </Button>
+          )}
+        </div>
+      </header>
 
       {isAdmin && (
         <MemberCreateDialog
@@ -195,60 +266,70 @@ export default function MembersPage() {
         </div>
       ) : null}
 
-      {/* 工具栏：左-已保存视图 / 中-视图样式切换 / 右-筛选·显示·下载下拉 */}
-      <ToolbarRow
-        aiId="team-member.members"
-        views={toolbar.views}
-        activeViewId={toolbar.activeViewId}
-        onSelectView={toolbar.selectView}
-        onCreateView={toolbar.createView}
-        onUpdateView={toolbar.updateView}
-        onDeleteView={toolbar.deleteView}
-        viewStyle={{
-          value: viewMode,
-          onChange: (v) => setViewMode(v as ViewMode),
-          options: [
-            { value: 'grid', label: t('members.view.grid', '卡片'), icon: LayoutGrid },
-            { value: 'list', label: t('members.view.list', '列表'), icon: List },
-            { value: 'table', label: t('members.view.table', '表格'), icon: TableProperties },
-          ],
-        }}
-        filterMenu={{
-          badge: [tab !== 'all', !!q].filter(Boolean).length,
-          search: { value: q, onChange: setQ, placeholder: t('members.searchPlaceholder', '搜索 displayName / handle / email...') },
-          items: [
-            { type: 'label', label: t('members.filter.type', '类型') },
-            ...(['all', 'human', 'ai_agent'] as const).map((value) => ({
-              id: `type-${value}`,
-              type: 'checkbox' as const,
-              label: value === 'all' ? t('members.filter.all', '全部') : value === 'human' ? t('members.filter.human', '人类') : 'AI',
-              checked: tab === value,
-              onSelect: () => setTab(value),
-            })),
-          ],
-        }}
-        displayMenu={{ items: [] }}
-        downloadMenu={{
-          items: [
-            { id: 'export-label', type: 'label' as const, label: t('members.export', '导出') },
-            { id: 'csv', type: 'item' as const, label: 'CSV', disabled: true },
-          ],
-        }}
-      />
+      {/* Toolbar（screens 安静工具行：视图 pills | 视图样式 | 筛选/搜索） */}
+      <header
+        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
+        data-ai-component="team-member.members.context-bar"
+        data-ai-role="filter"
+      >
+        <OIssueViews
+          aiId="team-member.members"
+          views={toolbar.views}
+          activeViewId={toolbar.activeViewId}
+          onSelectView={toolbar.selectView}
+          onCreateView={toolbar.createView}
+          onUpdateView={toolbar.updateView}
+          onDeleteView={toolbar.deleteView}
+          isDirty={toolbar.isDirty}
+          onSaveCurrentView={toolbar.saveCurrentToActive}
+        />
+        <SegmentedControl<string>
+          size="sm"
+          variant="buttons"
+          value={viewMode}
+          onChange={(v) => setViewMode(v as ViewMode)}
+          options={[
+            { value: 'grid', label: t('members.view.grid', '卡片'), icon: <LayoutGrid className="size-3.5" /> },
+            { value: 'list', label: t('members.view.list', '列表'), icon: <List className="size-3.5" /> },
+            { value: 'table', label: t('members.view.table', '表格'), icon: <TableProperties className="size-3.5" /> },
+          ]}
+          aria-label={t('viewDisplay.display', 'Display')}
+        />
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <OFilterCascadeButton
+            aiId="team-member.members"
+            fields={filterFields}
+            conditions={conditions}
+            onChange={setConditions}
+            badge={(typeSets.include.length > 0 || typeSets.exclude.length > 0 ? 1 : 0) + (search.trim() ? 1 : 0)}
+            search={{ value: search, onChange: setSearch, placeholder: t('members.searchPlaceholder', '搜索 displayName / handle / email...') }}
+            label={t('common.filters', 'Filter')}
+          />
+        </div>
+      </header>
+
+      {/* 筛选条件条（单开一行；有条件才占行） */}
+      {conditions.length > 0 ? (
+        <OFilterChipsRow
+          aiId="team-member.members.filter-chips"
+          className="mx-5 mb-2 mt-2"
+          fields={filterFields}
+          conditions={conditions}
+          onChange={setConditions}
+          onSaveToView={() => updateActiveSnapshot({ search, conditions, viewMode })}
+          onSaveAsNewView={(name) => toolbar.createView(name)}
+        />
+      ) : null}
 
       {/* 内容区：卡片/列表/表格三视图 */}
       <div className="min-h-0 flex-1 overflow-y-auto p-6">
         {viewMode === 'grid' ? (
           isLoading ? (
-            <div className="py-12 text-center text-muted-foreground">{t('common.loading', '加载中…')}</div>
+            <DataListSkeleton />
           ) : members.length === 0 ? (
             <EmptyState
               variant="page"
-              visual={
-                <IconStack aria-hidden="true" className="text-accent-blue">
-                  <Users className="size-4 text-accent-blue" />
-                </IconStack>
-              }
+              icon={Users}
               title={t('members.empty', '暂无成员')}
             />
           ) : (
@@ -281,7 +362,7 @@ export default function MembersPage() {
           <MemberList
             members={members}
             loading={isLoading}
-            emptyMessage={q || tab !== 'all' ? t('members.emptyFiltered', '没有符合条件的成员') : t('members.empty', '暂无成员')}
+            emptyMessage={search || conditions.length > 0 ? t('members.emptyFiltered', '没有符合条件的成员') : t('members.empty', '暂无成员')}
             onMemberClick={(m) => navigate(`/app/members/${m.id}`)}
             isAdmin={isAdmin}
             onDeactivate={handleDeactivate}
@@ -299,6 +380,6 @@ export default function MembersPage() {
           />
         )}
       </div>
-    </PageShell>
+    </div>
   );
 }

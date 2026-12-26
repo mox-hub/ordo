@@ -1,9 +1,12 @@
 /**
- * 团队详情页 — 按 detail-page 模板重写
+ * 团队详情页 — 按 detail-page 模板重写（批 13 affectui screens 化重写）
  *
- * 骨架：PageShell > SubPageToolbar(返回/面包屑/居中页签/翻页/侧栏开关)
- *      > Body(主区纵向滚动 + RightSidebar)
- * 主区：标题热编辑 > 描述热编辑 > 页签内容（成员/项目/层级/提示词/统计/邀请）
+ * 骨架清偿：PageShell / SubPageToolbar / DetailPageFrame / ui-card 消费退役。
+ * 布局 = screens 详情母版自绘（批 9 artifact-detail / 批 11 release-detail 同款）：
+ * OSubPageToolbar + 页签条（aui SegmentedControl underline）+ 主区自滚动 max-w-4xl
+ * + 右栏 360px 发丝边框（双栏走白名单 grid-cols-[1fr_360px]）；卡壳 = clean 发丝描边卡
+ * （批 8 口径）。
+ * 主区：标题热编辑 > 描述热编辑 > 页签内容（成员/项目/层级/标签/统计/邀请）
  * 右栏：SidebarButtonGroup(添加成员/归档) + PropsCard(属性胶囊)
  */
 import { useMemo, useState } from 'react';
@@ -23,17 +26,15 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
 import { EntityIcon } from '@/shared/entity-icons/entity-icons';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SubscribeButton } from '@/shared/subscription/subscribe-button';
 import { SidebarButton, SidebarButtonGroup } from '@/shared/components/right-sidebar';
-import { DetailPageFrame } from '@/components/semantic/detail-page-frame';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
-import { Card, CardContent } from '@/components/ui/card';
+import { SegmentedControl } from '@/components/aui/segmented-control';
+import { OSubPageToolbar } from '@/components/aui/o-subpage-toolbar';
 import { Select } from '@/components/aui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/aui/o-table';
 import { EmptyState } from '@/shared/components/empty-state';
@@ -74,6 +75,10 @@ import { MemberPicker } from '../components/member-picker';
 import { TeamStatsSection } from '../components/team-stats-section';
 import { TeamHierarchySection } from '../components/team-hierarchy-section';
 import { TeamTagsSection } from '../components/team-tags-section';
+import { cn } from '@/lib/utils';
+
+/** clean 卡壳（批 8 口径：0.5px 发丝描边由 border 承载 + 柔和抬升 shadow-xs） */
+const QUIET_CARD = 'rounded-xl border border-border bg-card shadow-xs';
 
 type DetailTab = 'members' | 'projects' | 'hierarchy' | 'tags' | 'stats' | 'invites';
 
@@ -123,6 +128,7 @@ export default function TeamDetailPage() {
   }, [teamsData, teamId, navigate]);
 
   const [activeTab, setActiveTab] = useState<DetailTab>('members');
+  const [asideHidden, setAsideHidden] = useState(false);
   const [propsCollapsed, setPropsCollapsed] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
 
@@ -234,22 +240,20 @@ export default function TeamDetailPage() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || !team) {
     return (
-      <PageShell aiPage="team-detail">
+      <div
+        className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+        data-ai-page="team-detail"
+        data-ai-component="team-detail.shell"
+        data-ai-role="page"
+      >
         <div className="flex flex-1 items-center justify-center text-muted-foreground">
-          {t('common.loading', '加载中…')}
+          {isLoading
+            ? t('common.loading', '加载中…')
+            : t('teamDetail.notFound', '未找到团队')}
         </div>
-      </PageShell>
-    );
-  }
-  if (!team) {
-    return (
-      <PageShell aiPage="team-detail">
-        <div className="flex flex-1 items-center justify-center text-muted-foreground">
-          {t('teamDetail.notFound', '未找到团队')}
-        </div>
-      </PageShell>
+      </div>
     );
   }
 
@@ -263,111 +267,136 @@ export default function TeamDetailPage() {
   ];
 
   return (
-    <>
-      <DetailPageFrame
-        aiPage="team-detail"
-        toolbar={({ sidebar }) => (
-          <SubPageToolbar
-            aiId="team-member.team-detail"
-            onBack={() => navigate('/app/teams')}
-            backLabel={t('common.back', '返回')}
-            breadcrumbs={[
-              { label: t('teams.title', '团队'), to: '/app/teams' },
-              { label: team.name },
-            ]}
-            titleIcon={<EntityIcon entity="team" />}
-            tabs={{ value: activeTab, onChange: (v) => setActiveTab(v as DetailTab), items: tabItems }}
-            actions={<>
-              <FavoriteToggle label={team.name} />
-              <SubscribeButton />
-            </>}
-            pager={pager}
-            sidebar={sidebar}
-          />
-        )}
-        main={
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page="team-detail"
+      data-ai-component="team-detail.shell"
+      data-ai-role="page"
+    >
+      <OSubPageToolbar
+        aiId="team-member.team-detail"
+        backLabel={t('common.back', '返回')}
+        onBack={() => navigate('/app/teams')}
+        breadcrumbs={[
+          { label: t('teams.title', '团队'), to: '/app/teams' },
+          { label: team.name },
+        ]}
+        titleIcon={<EntityIcon entity="team" />}
+        actions={
           <>
-          {mutationError && (
-            <div className="mx-6 mt-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {mutationError}
-            </div>
-          )}
+            <FavoriteToggle label={team.name} />
+            <SubscribeButton />
+          </>
+        }
+        pager={pager}
+        sidebar={{ open: !asideHidden, onToggle: () => setAsideHidden((v) => !v) }}
+      />
 
-          {/* 标题区：团队色块 + 热编辑名称 + 元信息行 */}
-          <div className="shrink-0 border-b px-6 pb-3 pt-5">
-            <div className="flex items-start gap-3">
-              {team.avatarUrl ? (
-                <img
-                  src={team.avatarUrl}
-                  alt={team.name}
-                  className="size-10 shrink-0 rounded-full object-cover"
+      {/* 页签条（旧 SubPageToolbar 中段页签迁移为 underline 分段控件） */}
+      <div className="flex h-9 shrink-0 items-center border-b border-border/60 px-6">
+        <SegmentedControl<DetailTab>
+          size="sm"
+          variant="underline"
+          kind="tabs"
+          value={activeTab}
+          onChange={(v) => setActiveTab(v)}
+          options={tabItems.map((tab) => ({ value: tab.value, label: tab.label }))}
+          aria-label={t('teamDetail.tabs.members', '成员')}
+        />
+      </div>
+
+      {/* 双栏：主区自滚动 + 居中宽档；右栏 360px 发丝边框（screens 详情母版） */}
+      <div
+        className={
+          asideHidden
+            ? 'flex min-h-0 flex-1 overflow-hidden'
+            : 'grid min-h-0 flex-1 grid-cols-[1fr_360px] overflow-hidden'
+        }
+      >
+        {/* 主区：标题热编辑 + 描述热编辑 + 页签内容 */}
+        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-6 py-4">
+            {mutationError && (
+              <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                {mutationError}
+              </div>
+            )}
+
+            {/* 标题区：团队色块 + 热编辑名称 + 元信息行 */}
+            <section className="rounded-xl border border-border bg-card shadow-xs px-4 py-3">
+              <div className="flex items-start gap-3">
+                {team.avatarUrl ? (
+                  <img
+                    src={team.avatarUrl}
+                    alt={team.name}
+                    className="size-10 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <div
+                    className="flex size-10 shrink-0 items-center justify-center rounded-full font-semibold text-white"
+                    style={{ backgroundColor: team.color || 'var(--color-brand-linear)' }}
+                  >
+                    {team.name.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <AutoSizeTextarea
+                  key={`title-${team.id}`}
+                  defaultValue={team.name}
+                  rows={1}
+                  placeholder={t('teamDetail.unnamedTitle', '未命名团队')}
+                  onChange={(e) => persistTitle(e.target.value)}
+                  className="w-full text-2xl font-semibold leading-tight placeholder:text-muted-foreground/40 focus-visible:ring-0"
                 />
-              ) : (
-                <div
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full font-semibold text-white"
-                  style={{ backgroundColor: team.color || 'var(--color-brand-linear)' }}
-                >
-                  {team.name.slice(0, 2).toUpperCase()}
-                </div>
-              )}
-              <AutoSizeTextarea
-                key={`title-${team.id}`}
-                defaultValue={team.name}
-                rows={1}
-                placeholder={t('teamDetail.unnamedTitle', '未命名团队')}
-                onChange={(e) => persistTitle(e.target.value)}
-                className="w-full text-2xl font-semibold leading-tight placeholder:text-muted-foreground/40 focus-visible:ring-0"
-              />
-            </div>
-            <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="font-mono">@{team.slug}</span>
-              <span className="opacity-50">•</span>
-              {team.status === 'archived' ? (
-                <Badge tone="neutral" className="text-3xs">
-                  {t('teams.status.archived', '已归档')}
-                </Badge>
-              ) : (
-                <span className="inline-flex items-center gap-1">
-                  <span className="size-1.5 rounded-full bg-accent-green" />
-                  {t('teams.status.active', '活跃')}
-                </span>
-              )}
-              {team.ownerName && (
-                <>
-                  <span className="opacity-50">•</span>
-                  <span>
-                    {t('teams.owner', '创始人')} {team.ownerName}
+              </div>
+              <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                <span className="font-mono">@{team.slug}</span>
+                <span className="opacity-50">•</span>
+                {team.status === 'archived' ? (
+                  <Badge tone="neutral" className="text-3xs">
+                    {t('teams.status.archived', '已归档')}
+                  </Badge>
+                ) : (
+                  <span className="inline-flex items-center gap-1">
+                    <span className="size-1.5 rounded-full bg-accent-green" />
+                    {t('teams.status.active', '活跃')}
                   </span>
-                </>
-              )}
-              {(team.tags ?? []).length > 0 && (
-                <span className="flex flex-wrap items-center gap-1">
-                  {(team.tags ?? []).map((tag) => (
-                    <Badge key={tag} tone="neutral" className="px-1.5 py-0 text-3xs">
-                      {tag}
-                    </Badge>
-                  ))}
-                </span>
-              )}
-            </div>
-          </div>
+                )}
+                {team.ownerName && (
+                  <>
+                    <span className="opacity-50">•</span>
+                    <span>
+                      {t('teams.owner', '创始人')} {team.ownerName}
+                    </span>
+                  </>
+                )}
+                {(team.tags ?? []).length > 0 && (
+                  <span className="flex flex-wrap items-center gap-1">
+                    {(team.tags ?? []).map((tag) => (
+                      <Badge key={tag} tone="neutral" className="px-1.5 py-0 text-3xs">
+                        {tag}
+                      </Badge>
+                    ))}
+                  </span>
+                )}
+              </div>
+            </section>
 
-          {/* 描述区：热编辑 */}
-          <div className="shrink-0 border-b px-6 pb-4 pt-4">
-            <label className="mb-2 block text-3xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {t('teamDetail.description', '描述')}
-            </label>
-            <AutoSizeTextarea
-              rows={2}
-              defaultValue={team.description ?? ''}
-              onChange={(e) => persistDescription(e.target.value)}
-              placeholder={t('teamDetail.addDescription', '添加描述…')}
-              className="w-full text-sm leading-relaxed placeholder:text-muted-foreground/40"
-            />
-          </div>
+            {/* 描述区：热编辑 */}
+            <section className="rounded-xl border border-border bg-card shadow-xs px-4 py-3">
+              <label className="mb-2 block text-xs font-medium text-muted-foreground">
+                {t('teamDetail.description', '描述')}
+              </label>
+              <AutoSizeTextarea
+                rows={2}
+                defaultValue={team.description ?? ''}
+                onChange={(e) => persistDescription(e.target.value)}
+                placeholder={t('teamDetail.addDescription', '添加描述…')}
+                className="w-full text-sm leading-relaxed placeholder:text-muted-foreground/40"
+              />
+            </section>
 
-          {/* 页签内容 */}
-          <div className="flex min-h-0 flex-1 flex-col gap-4 px-6 py-4">
+            {/* 页签内容 */}
+            <div className="flex flex-col gap-4">
             {activeTab === 'members' && (
               <>
                 <div className="flex items-center justify-between">
@@ -380,8 +409,7 @@ export default function TeamDetailPage() {
                 </div>
 
                 {pickerOpen && (
-                  <Card>
-                    <CardContent className="space-y-2 py-3">
+                  <section className={cn(QUIET_CARD, 'space-y-2 p-3')}>
                       <MemberPicker
                         value={selectedMembers}
                         onChange={setSelectedMembers}
@@ -409,12 +437,10 @@ export default function TeamDetailPage() {
                           </Button>
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
+                  </section>
                 )}
 
-                <Card>
-                  <CardContent className="p-0">
+                <section className={cn(QUIET_CARD, 'overflow-hidden')}>
                     <Table className="w-full text-sm">
                       <TableHeader className="text-xs text-muted-foreground">
                         <TableRow>
@@ -491,14 +517,12 @@ export default function TeamDetailPage() {
                         )}
                       </TableBody>
                     </Table>
-                  </CardContent>
-                </Card>
+                </section>
               </>
             )}
 
             {activeTab === 'projects' && (
-              <Card>
-                <CardContent className="p-0">
+              <section className={cn(QUIET_CARD, 'overflow-hidden')}>
                   <div className="flex items-center justify-between gap-2 px-3 py-2">
                     <span className="text-xs text-muted-foreground">
                       {t('teamDetail.projects.hint', '绑定后全体团队成员自动获得项目成员身份')}
@@ -613,8 +637,7 @@ export default function TeamDetailPage() {
                       )}
                     </TableBody>
                   </Table>
-                </CardContent>
-              </Card>
+              </section>
             )}
 
             {activeTab === 'hierarchy' && <TeamHierarchySection teamId={team.id} />}
@@ -624,8 +647,7 @@ export default function TeamDetailPage() {
             {activeTab === 'invites' && (
               <>
                 {/* 邮件邀请 */}
-                <Card>
-                  <CardContent className="space-y-2 p-3">
+                <section className={cn(QUIET_CARD, 'space-y-2 p-3')}>
                     <div className="flex items-center gap-2">
                       <Mail className="size-4 text-accent-blue" />
                       <span className="text-sm font-medium">{t('teamDetail.invite.mailTitle', '邮件邀请')}</span>
@@ -652,13 +674,11 @@ export default function TeamDetailPage() {
                         {inviteBusy ? t('teamDetail.invite.pending', '创建中…') : t('teamDetail.invite.create', '创建邀请')}
                       </Button>
                     </div>
-                  </CardContent>
-                </Card>
+                </section>
 
                 {/* 本地部署直邀 */}
                 {isLocalMode && (
-                  <Card>
-                    <CardContent className="space-y-2 p-3">
+                  <section className={cn(QUIET_CARD, 'space-y-2 p-3')}>
                       <div className="flex items-center gap-2">
                         <HardDriveDownload className="size-4 text-accent-green" />
                         <span className="text-sm font-medium">
@@ -696,13 +716,11 @@ export default function TeamDetailPage() {
                           {t('teamDetail.invite.directEmpty', '未检索到匹配用户')}
                         </p>
                       )}
-                    </CardContent>
-                  </Card>
+                  </section>
                 )}
 
                 {/* 邀请列表 */}
-                <Card>
-                  <CardContent className="p-0">
+                <section className={cn(QUIET_CARD, 'overflow-hidden')}>
                     <Table className="w-full text-sm">
                       <TableHeader className="text-xs text-muted-foreground">
                         <TableRow>
@@ -788,12 +806,10 @@ export default function TeamDetailPage() {
                         )}
                       </TableBody>
                     </Table>
-                  </CardContent>
-                </Card>
+                </section>
 
                 {/* 发件箱（最新 20 封） */}
-                <Card>
-                  <CardContent className="space-y-2 p-3">
+                <section className={cn(QUIET_CARD, 'space-y-2 p-3')}>
                     <div className="text-sm font-medium">
                       {t('teamDetail.invites.outbox', '邮件发件箱（Outbox）')}
                     </div>
@@ -838,15 +854,16 @@ export default function TeamDetailPage() {
                         ))}
                       </ul>
                     )}
-                  </CardContent>
-                </Card>
+                </section>
               </>
             )}
+            </div>
           </div>
-          </>
-        }
-        aside={
-          <>
+        </div>
+
+        {/* 右栏 360px：操作钮 + 属性 */}
+        <aside className="shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
+          <div className="flex flex-col gap-3 px-3 py-3">
           <SidebarButtonGroup className="px-1">
             <SidebarButton
               variant="capsule"
@@ -898,9 +915,9 @@ export default function TeamDetailPage() {
             </PropertyRow>
           </PropsCard>
 
-          </>
-        }
-      />
-    </>
+          </div>
+        </aside>
+      </div>
+    </div>
   );
 }

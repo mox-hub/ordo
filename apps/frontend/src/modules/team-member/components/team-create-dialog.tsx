@@ -1,16 +1,16 @@
 /**
- * TeamCreateDialog - 新建团队弹窗（批四·FormDialog 标准化迁移件 1/8）
+ * TeamCreateDialog - 新建团队弹窗（批四·FormDialog 标准化迁移件 1/8；批 13 aui 化：OFormDialog）
  *
  * 从 teams-page 抽出：名称（自动生成 slug）+ Slug 双字段表单。
  * 批四迁移：裸 useState 手写校验 → semantic/form-dialog（RHF+Zod §13.1 +
  * 提交态 §10.6 + 脏确认 §20.1 + §10.8 尺寸档），业务逻辑（slug 自动生成、
- * 错误 toast）保持不变。
+ * 错误 toast）保持不变。批 13：semantic/form-dialog + ui/form 复合件退役 →
+ * o-form-dialog（RHF+Zod 合同保持，字段区改 RHF 原生 label/error 直绘）。
  */
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { TextField as Input } from '@/components/aui/text-field';
-import { FormDialog } from '@/components/semantic/form-dialog';
+import { OFormDialog } from '@/components/aui/o-form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useCreateTeam } from '../hooks';
 
@@ -34,7 +34,7 @@ export function TeamCreateDialog({ open, onOpenChange }: TeamCreateDialogProps) 
   const createTeam = useCreateTeam();
 
   return (
-    <FormDialog<CreateTeamValues>
+    <OFormDialog<CreateTeamValues>
       open={open}
       onOpenChange={onOpenChange}
       title={t('teams.create.title', '新建团队')}
@@ -51,55 +51,43 @@ export function TeamCreateDialog({ open, onOpenChange }: TeamCreateDialogProps) 
           type ApiError = { response?: { data?: { error?: { message?: string } } } };
           const apiError = err as ApiError;
           toast.error(apiError.response?.data?.error?.message || t('teams.create.failed', '创建团队失败'));
-          throw err; // 阻断 FormDialog 关窗（失败不假装成功）
+          throw err; // 阻断 OFormDialog 关窗（失败不假装成功）
         }
       }}
       fields={(form) => (
         <>
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('teams.create.name', '团队名称')} *</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder={t('teams.create.namePlaceholder', '如: 核心研发团队')}
-                    {...field}
-                    onChange={(e) => {
-                      field.onChange(e);
-                      // 名称 → slug 自动生成（用户已手改 slug 时不再覆盖）
-                      if (!form.getValues('slug')) {
-                        const auto = e.target.value
-                          .toLowerCase()
-                          .replace(/[^a-z0-9]+/g, '-')
-                          .replace(/^-+|-+$/g, '');
-                        form.setValue('slug', auto, { shouldValidate: form.formState.isSubmitted });
-                      }
-                    }}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="slug"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Slug *</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder={t('teams.create.slugPlaceholder', '如: core-team')}
-                    {...field}
-                    onChange={(e) => field.onChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">
+              {t('teams.create.name', '团队名称')} *
+            </label>
+            <Input
+              placeholder={t('teams.create.namePlaceholder', '如: 核心研发团队')}
+              error={form.formState.errors.name?.message}
+              {...form.register('name', {
+                onChange: (e) => {
+                  // 名称 → slug 自动生成（用户已手改 slug 时不再覆盖）
+                  if (!form.getValues('slug')) {
+                    const auto = e.target.value
+                      .toLowerCase()
+                      .replace(/[^a-z0-9]+/g, '-')
+                      .replace(/^-+|-+$/g, '');
+                    form.setValue('slug', auto, { shouldValidate: form.formState.isSubmitted });
+                  }
+                },
+              })}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Slug *</label>
+            <Input
+              placeholder={t('teams.create.slugPlaceholder', '如: core-team')}
+              error={form.formState.errors.slug?.message}
+              {...form.register('slug', {
+                onChange: (e) =>
+                  form.setValue('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')),
+              })}
+            />
+          </div>
         </>
       )}
     />

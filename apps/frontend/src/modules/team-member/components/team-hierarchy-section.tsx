@@ -2,13 +2,16 @@ import { useMemo } from 'react';
 import { EmptyState } from '@/shared/components/empty-state';
 import { useQuery } from '@tanstack/react-query';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/components/aui/badge';
 import { Bot, User } from 'lucide-react';
 import { listTeamMembers } from '../api/team-member-api';
 import { MemberAvatar } from './member-avatar';
 import { MemberCardPopover } from './member-card-popover';
 import { TrustLevelBadge } from './trust-level-badge';
+
+/** clean 卡壳（批 8 口径：0.5px 发丝描边由 border 承载 + 柔和抬升 shadow-xs） */
+const QUIET_CARD = 'rounded-xl border border-border bg-card shadow-xs';
 
 const ROLE_ORDER = ['owner', 'maintainer', 'member', 'guest'] as const;
 const ROLE_LABEL: Record<string, string> = {
@@ -66,14 +69,14 @@ export function TeamHierarchySection({ teamId }: { teamId: string }) {
   return (
     <div className="space-y-3">
       {groups.map(([role, rows]) => (
-        <Card key={role}>
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm">
+        <section key={role} className={cn(QUIET_CARD, 'p-4')}>
+          <div className="mb-3 flex items-center gap-2 border-b border-border/60 pb-2">
+            <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
               {ROLE_LABEL[role] ?? role}
               <Badge tone="neutral" className="text-3xs">{rows.length}</Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </h3>
+          </div>
+          <div>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
               {rows.map((row) => (
                 <div
@@ -121,8 +124,8 @@ export function TeamHierarchySection({ teamId }: { teamId: string }) {
                 </div>
               ))}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       ))}
       {groups.length === 0 && (
         <EmptyState title="暂无成员" description="先在「成员」页签添加" />

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowDown, Copy, ScrollText, Search, Trash2 } from 'lucide-react';
 import { isDesktopShellAvailable } from '@/shared/types/electron-api';
 import { useDesktopLogs, type LogLevelFilter } from '../hooks/use-desktop-logs';
-import { SectionCard } from '@/components/semantic/section-card';
+import { QuietCard } from './quiet-card';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
 import { Switch } from '@/components/aui/switch';
@@ -80,7 +80,7 @@ export function DesktopLogCard() {
   };
 
   return (
-    <SectionCard
+    <QuietCard
       icon={ScrollText}
       iconColor="text-accent-purple"
       title={t('settings.desktopLogTitle')}
@@ -175,6 +175,6 @@ export function DesktopLogCard() {
           {t('settings.desktopLogJumpLatest')}
         </Button>
       </div>
-    </SectionCard>
+    </QuietCard>
   );
 }

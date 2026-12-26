@@ -7,7 +7,7 @@
 import { Link } from 'react-router-dom';
 import { Archive, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import type { Team } from '../types';
@@ -17,47 +17,48 @@ export interface TeamCardProps {
   onArchive?: (team: Team) => void;
 }
 
+/** clean 卡壳（批 8 口径：0.5px 发丝描边由 border 承载 + 柔和抬升 shadow-xs） */
+const QUIET_CARD = 'rounded-xl border border-border bg-card shadow-xs';
+
 export function TeamCard({ team, onArchive }: TeamCardProps) {
   const { t } = useTranslation();
   const memberCount = team.memberCount ?? team._count?.members ?? 0;
 
-  // 悬停反馈用 ring 而非阴影（宪法 §3.6：全站唯一阴影档 shadow-xs）：
-  // Card 自带 ring-1 ring-border/50，悬停把环色加深即可，无需新增阴影。
+  // 悬停反馈用描边加深而非阴影（宪法 §3.6：全站唯一阴影档 shadow-xs）：
+  // clean 发丝卡默认 border-border，悬停把边色加深即可，无需新增阴影。
   return (
-    <Card className="group transition-shadow hover:ring-border" data-ai-entity={`team:${team.id}`}>
-      <CardHeader>
-        <div className="flex items-start justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            {team.avatarUrl ? (
-              <img
-                src={team.avatarUrl}
-                alt={team.name}
-                className="size-10 shrink-0 rounded-full object-cover"
-              />
-            ) : (
-              <div
-                className="flex size-10 shrink-0 items-center justify-center rounded-full font-semibold text-white"
-                style={{ backgroundColor: team.color || 'var(--color-brand-linear)' }}
-              >
-                {team.name.slice(0, 2).toUpperCase()}
-              </div>
-            )}
-            <div className="min-w-0">
-              <CardTitle className="truncate text-base">{team.name}</CardTitle>
-              <CardDescription className="truncate text-xs">
-                @{team.slug}
-                {team.ownerName ? ` · ${t('teams.owner', '创始人')} ${team.ownerName}` : ''}
-              </CardDescription>
+    <div className={cn(QUIET_CARD, 'p-4 transition-colors hover:border-border/80')} data-ai-entity={`team:${team.id}`}>
+      <div className="mb-3 flex items-start justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          {team.avatarUrl ? (
+            <img
+              src={team.avatarUrl}
+              alt={team.name}
+              className="size-10 shrink-0 rounded-full object-cover"
+            />
+          ) : (
+            <div
+              className="flex size-10 shrink-0 items-center justify-center rounded-full font-semibold text-white"
+              style={{ backgroundColor: team.color || 'var(--color-brand-linear)' }}
+            >
+              {team.name.slice(0, 2).toUpperCase()}
             </div>
-          </div>
-          {team.status === 'archived' && (
-            <Badge tone="neutral" className="text-3xs">
-              {t('teams.status.archived', '已归档')}
-            </Badge>
           )}
+          <div className="min-w-0">
+            <p className="truncate text-base font-semibold text-foreground">{team.name}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              @{team.slug}
+              {team.ownerName ? ` · ${t('teams.owner', '创始人')} ${team.ownerName}` : ''}
+            </p>
+          </div>
         </div>
-      </CardHeader>
-      <CardContent>
+        {team.status === 'archived' && (
+          <Badge tone="neutral" className="text-3xs">
+            {t('teams.status.archived', '已归档')}
+          </Badge>
+        )}
+      </div>
+      <div>
         {team.description && (
           <p className="mb-2 line-clamp-2 text-sm text-muted-foreground">{team.description}</p>
         )}
@@ -99,7 +100,7 @@ export function TeamCard({ team, onArchive }: TeamCardProps) {
             </Link>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

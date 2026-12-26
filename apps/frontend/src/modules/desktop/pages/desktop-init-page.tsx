@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StatusPill } from '@/components/semantic/status-pill';
+import { Badge } from '@/components/aui/badge';
 import { useNavigate } from 'react-router-dom';
 import { useDesktop } from '@/modules/desktop';
 import { Spinner } from '@/components/aui/spinner';
@@ -64,14 +64,14 @@ export function DesktopInitPage() {
           <div className="rounded-lg border border-border bg-muted/30 p-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-sm font-medium text-foreground">后端状态</span>
-              <StatusPill tone={backendStatus?.running ? 'success' : 'default'} className="gap-1.5">
+              <Badge tone={backendStatus?.running ? 'success' : 'neutral'} dot className="gap-1.5">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
                     backendStatus?.running ? 'bg-accent-green' : 'bg-muted-foreground/40'
                   }`}
                 />
                 {backendStatus?.running ? '运行中' : '已停止'}
-              </StatusPill>
+              </Badge>
             </div>
 
             {backendStatus?.running && backendStatus?.info && (

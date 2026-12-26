@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ListTodo } from 'lucide-react';
 
-import { SectionCard } from '@/components/semantic/section-card';
+import { QuietCardSection } from './quiet-card';
 import { EmptyState } from '@/shared/components/empty-state';
 import { Badge } from '@/components/aui/badge';
 import { useMemberTasks } from '../hooks';
@@ -29,18 +29,18 @@ export function MemberTasksSection({ memberId }: { memberId: string }) {
 
   if (isLoading) {
     return (
-      <SectionCard title={t('memberDetail.tasks.title', '参与的任务')}>
+      <QuietCardSection title={t('memberDetail.tasks.title', '参与的任务')}>
         <p className="py-4 text-center text-sm text-muted-foreground">
           {t('common.loading', '加载中…')}
         </p>
-      </SectionCard>
+      </QuietCardSection>
     );
   }
 
   const items = tasks ?? [];
   if (items.length === 0) {
     return (
-      <SectionCard title={t('memberDetail.tasks.title', '参与的任务')}>
+      <QuietCardSection title={t('memberDetail.tasks.title', '参与的任务')}>
         <EmptyState
           variant="card"
           icon={ListTodo}
@@ -51,12 +51,12 @@ export function MemberTasksSection({ memberId }: { memberId: string }) {
           )}
           className="min-h-0 border-0"
         />
-      </SectionCard>
+      </QuietCardSection>
     );
   }
 
   return (
-    <SectionCard
+    <QuietCardSection
       title={t('memberDetail.tasks.title', '参与的任务')}
       description={t('memberDetail.tasks.desc', '{{count}} 个任务（按指派关系）', {
         count: items.length,
@@ -105,6 +105,6 @@ export function MemberTasksSection({ memberId }: { memberId: string }) {
           );
         })}
       </ul>
-    </SectionCard>
+    </QuietCardSection>
   );
 }

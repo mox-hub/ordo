@@ -14,7 +14,7 @@ import {
   type DesktopPersistentState,
   type DesktopUpdateStatus,
 } from '@/shared/types/electron-api';
-import { SectionCard } from '@/components/semantic/section-card';
+import { QuietCard } from './quiet-card';
 import { Button } from '@/components/aui/button';
 import { Progress } from '@/components/aui/o-progress';
 import { Switch } from '@/components/aui/switch';
@@ -109,7 +109,7 @@ export function DesktopPreferencesCard() {
       : null;
 
   return (
-    <SectionCard
+    <QuietCard
       icon={Settings2}
       iconColor="text-accent-blue"
       title={t('settings.desktopPrefsTitle')}
@@ -178,6 +178,6 @@ export function DesktopPreferencesCard() {
           </details>
         ) : null}
       </div>
-    </SectionCard>
+    </QuietCard>
   );
 }
