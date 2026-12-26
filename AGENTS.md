@@ -91,7 +91,7 @@ ordo/
 | 层 | 技术 | 状态 |
 |----|------|------|
 | 后端 | NestJS 10 · Prisma 6 · SQLite（每工作区一库）| 主线 |
-| 前端 | React 19 · Vite 7 · Tailwind 4 · **`@base-ui/react`** | radix / kibo-ui 已退场 |
+| 前端 | React 19 · Vite 7 · Tailwind 4 · **affectui 组件层（`components/aui/`，ADR-024）** | base-ui / radix / kibo-ui / @mox-hub 均已退场（`ui/` 仅存 3 件 vendored：sortable/chart/sheet） |
 | 前端状态 | **Zustand 5**（唯一全局状态库）| 无 jotai |
 | 异步 | TanStack Query v5 + TanStack Table | 主线 |
 | 表单/校验 | React Hook Form + Zod | 主线 |
