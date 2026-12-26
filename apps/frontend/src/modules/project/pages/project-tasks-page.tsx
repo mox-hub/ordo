@@ -1,13 +1,19 @@
 /**
- * ProjectTasksPage - 项目内任务页（原 Board tab）
- * 复刻全局任务页（modules/issue/pages/tasks-page.tsx）的全部能力，限定当前项目：
- * 列表/看板双视图 + 筛选/分组/搜索 + 多选批量（指派 AI/删除）+ 统一创建
- * （Linear 同步 UI/逻辑已上移至 shell 层 ProjectContextBar，全项目 tab 可用）
+ * ProjectTasksPage - 项目内任务页（原 Board tab，批 10 affectui screens 化重写）
+ *
+ * 复刻全局任务页（modules/issue/pages/tasks-page.tsx，批 7 母版）的全部能力，限定当前项目：
+ * 列表/看板/表格三视图 + 筛选/分组/搜索 + 多选批量（删除）+ 统一创建
+ * （Linear 同步 UI/逻辑已上移至 shell 层 ProjectContextBar，全项目 tab 可用）。
+ *
+ * 骨架清偿：ToolbarRow / useToolbarViews / FilterChipsRow / FilterCascadeMenu
+ * （semantic）全部退役——工具行 = 批 7 o- 件拼装（OIssueViews + OFilterCascadeButton +
+ * OFilterChipsRow + OIssueDisplayPopover + SegmentedControl + DropdownMenu），
+ * useToolbarViews → use-issue-views 逐字移植（持久化键 `toolbar-views:project-tasks:<id>`
+ * 不变——既有用户已存视图无缝延续）。data-ai 协议：projectBoard / new-task 值逐字保留。
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Bot as BotIcon,
   Kanban,
   List,
   ListTodo,
@@ -16,18 +22,25 @@ import {
   CircleDashed,
   AlertTriangle,
   TableProperties,
+  Download,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { ToolbarRow, useToolbarViews, normalizeFilterSelection } from '@/components/semantic/toolbar-row';
+import { Button } from '@/components/aui/button';
+import { SegmentedControl } from '@/components/aui/segmented-control';
+import { DropdownMenu } from '@/components/aui/dropdown-menu';
+import { OIssueViews } from '@/components/aui/o-issue-views';
+import { OIssueDisplayPopover } from '@/components/aui/o-issue-display';
 import {
-  FilterChipsRow,
-  FilterCascadeMenu,
+  OFilterCascadeButton,
+  OFilterChipsRow,
   filterConditionSets,
   matchesConditionSets,
   countBy,
+  normalizeFilterSelection,
   type FilterCondition,
   type FilterFieldDef,
-} from '@/components/semantic/filter-chips';
+} from '@/components/aui/o-issue-filter';
+import { useIssueViews } from '@/modules/issue/hooks/use-issue-views';
 import { TASK_STATUS_VISUALS, TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
 import { useCreateDialogDeepLink } from '@/shared/components/create-dialog';
 import { useAppStore } from '@/infrastructure/store/app-store';
@@ -91,11 +104,13 @@ function restoreConditions(snap: {
   );
 }
 
-export function ProjectTasksPage() {  const { t } = useTranslation();
+export function ProjectTasksPage() {
+  const { t } = useTranslation();
   const openCreateDialog = useAppStore((s) => s.openCreateDialog);
   useCreateDialogDeepLink({ type: 'task' });
   const navigate = useNavigate();
   const { projectId } = useParams<{ projectId: string }>();
+  const AI_PAGE = CORE_AI_PAGE_IDS.projectBoard;
 
   const [viewMode, setViewMode] = useState<ViewMode>('board');
   // 默认即 board 视图：board 不支持 no grouping，默认按状态分组
@@ -110,8 +125,8 @@ export function ProjectTasksPage() {  const { t } = useTranslation();
   const updateTask = useUpdateTask();
   const confirmAction = useConfirm();
 
-  // 已保存视图：每项目独立快照（key 含 projectId）
-  const toolbar = useToolbarViews({
+  // 已保存视图：每项目独立快照（key 含 projectId；useIssueViews = 旧 useToolbarViews 移植）
+  const toolbar = useIssueViews({
     key: `project-tasks:${projectId}`,
     defaults: [{
       id: 'all',
@@ -185,7 +200,7 @@ export function ProjectTasksPage() {  const { t } = useTranslation();
       {
         id: 'status',
         label: t('task.status.group', 'Status'),
-        icon: CircleDashed,
+        icon: <CircleDashed className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: (['todo', 'in_progress', 'in_review', 'done', 'canceled'] as const).map((value) => {
           const visual = TASK_STATUS_VISUALS[value];
@@ -201,7 +216,7 @@ export function ProjectTasksPage() {  const { t } = useTranslation();
       {
         id: 'severity',
         label: t('task.severity.group', 'Severity'),
-        icon: AlertTriangle,
+        icon: <AlertTriangle className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: (['critical', 'high', 'medium', 'low'] as const).map((value) => ({
           value,
@@ -235,77 +250,99 @@ export function ProjectTasksPage() {  const { t } = useTranslation();
       hideBreadcrumb
       contextBar={
         <>
-          <ToolbarRow
-            views={toolbar.views}
-            activeViewId={toolbar.activeViewId}
-            onSelectView={toolbar.selectView}
-            onCreateView={toolbar.createView}
-            onUpdateView={toolbar.updateView}
-            onDeleteView={toolbar.deleteView}
-            viewStyle={{
-              value: viewMode,
-              onChange: (v) => {
+          {/* 工具行（批 7 tasks-page 母版：视图 pills | 视图样式 | 筛选/显示/下载 + 新建） */}
+          <header
+            className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-1"
+            data-ai-component={`${AI_PAGE}.context-bar`}
+            data-ai-role="filter"
+          >
+            <OIssueViews
+              aiId={AI_PAGE}
+              views={toolbar.views}
+              activeViewId={toolbar.activeViewId}
+              onSelectView={toolbar.selectView}
+              onCreateView={toolbar.createView}
+              onUpdateView={toolbar.updateView}
+              onDeleteView={toolbar.deleteView}
+              isDirty={toolbar.isDirty}
+              onSaveCurrentView={toolbar.saveCurrentToActive}
+            />
+            <SegmentedControl<string>
+              size="sm"
+              variant="buttons"
+              value={viewMode}
+              onChange={(v) => {
                 setViewMode(v as ViewMode);
                 // board 视图不支持 no grouping，切入时兜底为按状态分组
                 if (v === 'board' && groupBy === 'none') setGroupBy('status');
-              },
-              options: [
-                { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: List },
-                { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: Kanban },
-                { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: TableProperties },
-              ],
-            }}
-            filterMenu={{
-              render: () => (
-                <FilterCascadeMenu
-                  fields={filterFields}
-                  conditions={conditions}
-                  onChange={setConditions}
-                  badge={conditions.filter((c) => c.values.length > 0).length}
-                  search={{ value: search, onChange: setSearch, placeholder: t('task.filter.searchPlaceholder') }}
-                />
-              ),
-            }}
-          displayMenu={{
-            items: [
-              { type: 'label', label: t('task.groupBy.label', 'Group by') },
-              // board 视图不支持 no grouping，仅 list 视图提供该项
-              ...(viewMode === 'list' ? [{
-                id: 'groupby-none',
-                type: 'checkbox' as const,
-                label: t('task.groupBy.none', 'No grouping'),
-                checked: groupBy === 'none',
-                onSelect: () => setGroupBy('none'),
-              }] : []),
-              ...(['status', 'severity'] as const).map((value) => ({
-                id: `groupby-${value}`,
-                type: 'checkbox' as const,
-                label: t(`task.groupBy.${value}`),
-                checked: groupBy === value,
-                onSelect: () => setGroupBy(value),
-              })),
-            ],
-          }}
-          downloadMenu={{
-            items: [
-              { type: 'label', label: t('task.export.label', 'Export') },
-              { id: 'csv', type: 'item', label: 'CSV', disabled: true },
-              { id: 'json', type: 'item', label: 'JSON', disabled: true },
-            ],
-          }}
-          extraActions={[
-            {
-              id: 'project.project-board.header.new-task',
-              icon: Plus,
-              label: t('task.create'),
-              onClick: () => openCreateDialog({ type: 'task', projectId }),
-            },
-          ]}
-          />
+              }}
+              options={[
+                { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: <List className="size-3.5" /> },
+                { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: <Kanban className="size-3.5" /> },
+                { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: <TableProperties className="size-3.5" /> },
+              ]}
+              aria-label={t('viewDisplay.display', 'Display')}
+            />
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              <OFilterCascadeButton
+                aiId={AI_PAGE}
+                fields={filterFields}
+                conditions={conditions}
+                onChange={setConditions}
+                badge={conditions.filter((c) => c.values.length > 0).length}
+                search={{ value: search, onChange: setSearch, placeholder: t('task.filter.searchPlaceholder') }}
+                label={t('common.filters', 'Filter')}
+              />
+              <OIssueDisplayPopover
+                aiId={AI_PAGE}
+                title={t('viewDisplay.display', 'Display')}
+                label={t('viewDisplay.display', 'Display')}
+                groupBy={groupBy}
+                onGroupByChange={(g) => setGroupBy(g as GroupBy)}
+                groupByOptions={[
+                  // board 视图不支持 no grouping，仅 list 视图提供该项
+                  ...(viewMode === 'list' ? [{ value: 'none', label: t('task.groupBy.none', 'No grouping') }] : []),
+                  { value: 'status', label: t('task.groupBy.status', 'Status') },
+                  { value: 'severity', label: t('task.groupBy.severity', 'Severity') },
+                ]}
+              />
+              <DropdownMenu
+                align="end"
+                aria-label={t('common.download', 'Download')}
+                trigger={({ open: menuOpen, toggle }) => (
+                  <button
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={menuOpen}
+                    onClick={toggle}
+                    className="flex h-7 items-center gap-1.5 rounded-full border border-border/60 bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors select-none hover:border-border hover:text-foreground"
+                  >
+                    <Download className="size-3.5" />
+                    {t('common.download', 'Download')}
+                  </button>
+                )}
+                items={[
+                  { label: 'CSV', disabled: true },
+                  { label: 'JSON', disabled: true },
+                ]}
+              />
+              <Button
+                size="sm"
+                icon={<Plus className="size-3.5" />}
+                onClick={() => openCreateDialog({ type: 'task', projectId })}
+                data-ai-component="project.project-board.header.new-task"
+                data-ai-action="project.project-board.header.new-task.click"
+                data-ai-role="submit"
+              >
+                {t('task.create')}
+              </Button>
+            </div>
+          </header>
           {/* 筛选条件条（Linear 形态，单开一行；有条件才占行） */}
           {conditions.length > 0 ? (
-            <FilterChipsRow
-              className="mx-6 mb-2 md:mx-7"
+            <OFilterChipsRow
+              aiId={`${AI_PAGE}.filter-chips`}
+              className="mx-1 mb-2 mt-2"
               fields={filterFields}
               conditions={conditions}
               onChange={setConditions}

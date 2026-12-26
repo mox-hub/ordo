@@ -1,8 +1,11 @@
 /**
- * ProjectRightSidebar - 项目详情右侧栏（基于共享右侧栏组件）
+ * ProjectRightSidebar - 项目详情右侧栏（批 10 affectui screens 化重写）
+ *
  * 布局与任务详情页一致：与主内容区完全左右并列，用 `hidden` 整体收起。
- * 头部按钮操作区（SidebarButtonGroup）承载 Linear 来源/同步状态徽章；
- * 属性面板复用 ProjectPropertyPanel（支持下拉选择），Related/Activity 用共享 SidebarPanel。
+ * 骨架清偿：semantic SidebarPanel 消费退役——三块面板（Properties / Related /
+ * Activity）改用 project-property-panel 导出的 SidebarQuietPanel（批 7 AsidePanel
+ * 口径：发丝边框 + 小节标题行 + grid-rows 收展过渡，行为零回退）。
+ * 头部按钮操作区承载来源徽章的旧职责已随 Linear 集成退役（2026-12）。
  */
 
 import { useState } from 'react';
@@ -18,7 +21,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RightSidebar } from '@/shared/components/right-sidebar';
-import { SidebarPanel } from '@/components/semantic/sidebar-panel';
+import { SidebarQuietPanel } from '../project-property-panel';
 import { ProjectPropertyPanel } from '../project-property-panel';
 import { useProjectDashboardSummary } from '../../hooks/use-project-dashboard-summary';
 import { useProjectDetail } from '../../hooks/use-project-detail';
@@ -48,7 +51,7 @@ export function ProjectRightSidebarContent({ projectId }: { projectId: string })
 
       {/* 2. Related — 项目关联数据 */}
       {!meta || !integrations ? (
-        <SidebarPanel
+        <SidebarQuietPanel
           title={t('project.sidebar.related')}
           icon={<Link2 className="size-3" />}
           iconClassName="text-muted-foreground"
@@ -56,9 +59,9 @@ export function ProjectRightSidebarContent({ projectId }: { projectId: string })
           <p className="px-2 py-2 text-xs text-muted-foreground">
             {isLoading ? t('project.sidebar.loading') : error ? t('project.sidebar.loadFailed') : t('project.sidebar.noData')}
           </p>
-        </SidebarPanel>
+        </SidebarQuietPanel>
       ) : (
-        <SidebarPanel
+        <SidebarQuietPanel
           title={t('project.sidebar.related')}
           icon={<Link2 className="size-3" />}
           iconClassName="text-muted-foreground"
@@ -121,11 +124,11 @@ export function ProjectRightSidebarContent({ projectId }: { projectId: string })
               ))}
             </div>
           ) : null}
-        </SidebarPanel>
+        </SidebarQuietPanel>
       )}
 
       {/* 3. Activity — 项目版本动态 */}
-      <SidebarPanel
+      <SidebarQuietPanel
         title={t('project.sidebar.activity')}
         icon={<Sparkles className="size-3" />}
         iconClassName="text-accent-purple"
@@ -152,7 +155,7 @@ export function ProjectRightSidebarContent({ projectId }: { projectId: string })
             ))}
           </div>
         )}
-      </SidebarPanel>
+      </SidebarQuietPanel>
     </div>
   );
 }
@@ -197,7 +200,7 @@ function SidebarLinkRow({
 
 interface ProjectRightSidebarProps {
   projectId: string;
-  /** 是否隐藏（收起）侧边栏 */
+  /** 是否隐藏（收起）侧边栏——收起时由 Frame 整体不挂载 */
   hidden?: boolean;
   /** 宽度，默认与任务详情页一致 */
   width?: number;

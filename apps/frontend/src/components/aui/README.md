@@ -85,6 +85,15 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 | o-issue-filter | 筛选级联按钮+值胶囊行（字段→值两段，is/notInclude 算子，值搜索，计数 hint） | 7 已建 | filter-chips + FilterCascadeMenu 替代 |
 | o-issue-display | Linear 显示选项弹层（排序用原生 select 紧凑行） | 7 已建 | ViewDisplayPopover 替代 |
 | o-subpage-toolbar | 子页工具条（面包屑 react-router Link 化/页码器/侧栏开关） | 7 已建 | SubPageToolbar 替代 |
+| o-path-input | 路径选择输入（patterns PathInput 直挂 + Electron pick/i18n 注入，与 semantic/path-input 同构；git 域已改挂） | 10 已建 | CAP-A-28 路径选择语义组件延续 |
+| commit-trail | commit-trail-clean（零分叉，中文走 labels prop；commit-list 接线首消费） | 11 已拷 | 方案批 11 commit-trail 语义 |
+
+## 批 10/11 主线程裁定与登记
+
+- **批 10 project/workspace/search/help**：dashboard 两页 analytics 高贴合（KPI=aui StatCard 行+下钻保位；图卡族消费 shared 适配器，recharts 内核与数据契约零改动）；project-list crm 中贴合（OIssueViews+DropdownMenu 等价 ContextMenu：menuitemcheckbox keepOpen 多选+候选过滤）；project-detail-frame 自绘详情母版（顶栏+主区/右栏并列各自滚动）；SidebarQuietPanel 共用口径（批 7 AsidePanel 同构：发丝边框+grid-rows 收展）。
+- **批 10 登记缺口（留批 12）**：project-settings-page 的 ui/form×45 装配 + ui/card×7——settings 域统一工程强改风险不成比例，本批行为零变化跳过；图表内核 carve-out：global/project-overview-charts 保留 ui/chart（ChartContainer）——与冻结适配器 donut-chart 同源消费，豁免字面零残留。
+- **批 11 contract/release/git/github**：release-list agent-releases 高贴合（`?q/?status/?project` 深链契约保持，多值仅客户端——登记）；release-detail 详情母版+右栏操作台（ui/stepper→自绘步链，SectionScrubber 退役）；git 三页重写；**tree-view 首个消费方**（diff-viewer 文件树：分组建树+折叠+FileTypeIcon+A/D/M/R 徽标）；**commit-trail 新拷即接线**（commit-list：conventional 前缀诚实推导 kind，旧 Date.now() 相对时间函数退役）；bind-repository/create-release→OFormDialog；PathInput 3 处改挂 o-path-input（semantic/path-input 消费清零）。
+- **批 11 能力缺口登记**：条件条多值时 URL 深链不表达（旧 UI 本为单选，多值为增强）；repository-settings 无右栏（有意避免双编辑入口）。
 
 ## 批 7 主线程裁定与登记（工单与验收域 screens 化，单刀）
 

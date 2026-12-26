@@ -21,6 +21,19 @@ tags: "changelog,release"
 
 ## Unreleased
 
+### affectui 重构批 11：契约/发版/Git/集成（2026-12-26）
+
+- **release-list agent-releases 高贴合重写**：六态统计行+OIssueViews+条件条筛选（深链契约保持）；release-detail 详情母版+360px 右栏操作台（ui/stepper→自绘步链、SectionScrubber 退役）（test_evidence：tsc -b 零错、eslint 0 errors、领地 54+下游 72 用例绿、四设计门禁绿）
+- **commit-trail 新拷即接线**：commit-list 提交流时间线（conventional 前缀诚实推导，旧 Date.now() 相对时间函数退役）；**tree-view 首个消费方**：diff-viewer 文件树（分组建树+折叠+A/D/M/R 徽标）
+- **git 三页重写**（list/detail/settings）+ github 发丝卡 + bind-repository/create-release→OFormDialog；PathInput 3 处改挂批 10 o-path-input（semantic/path-input 消费清零）
+- **能力缺口登记**：条件条多值 URL 深链不表达（旧为单选，多值客户端增强）；contract/integration/mcp-server 核实零残留跳过
+
+### affectui 重构批 10：项目与仪表盘（2026-12-26）
+
+- **project-list/dashboard/project-tasks/init/settings/team 页 + workspace/search/help screens 化**：analytics 高贴合（KPI=aui StatCard 下钻保位）、crm 中贴合（OIssueViews+DropdownMenu 等价菜单）、project-detail-frame 自绘详情母版（主区/右栏各自滚动）、SidebarQuietPanel 共用口径（test_evidence：tsc -b 零错、eslint 0 errors、51 用例绿、四设计门禁绿）
+- **新建 o-path-input**（D3）：patterns PathInput 直挂+Electron pick/i18n 注入；图表族卡壳换 shared 适配器（recharts 内核零改动）
+- **登记缺口（留批 12）**：project-settings-page ui/form×45+ui/card×7 等 settings 域统一工程；图表内核 ui/chart carve-out（与冻结适配器同源消费豁免）
+
 ### affectui 重构批 9：执行台账与产物 screens 化（2026-12-26，risky 批）
 
 - **executions 页重写**（agent-executions 中贴合）：PageShell 族全灭、自绘 flex 链（批 7 同款）；筛选迁 o-issue-filter 条件条（服务端单值契约保持+客户端多值兜底）；新建 run-waterfall 瀑布视图（buildWaterfall 纯函数全取真实字段，无完成时间运行条延伸窗口右端不造时长）（test_evidence：tsc -b 零错、eslint 0 errors、8 文件 69 用例绿、五设计门禁绿）

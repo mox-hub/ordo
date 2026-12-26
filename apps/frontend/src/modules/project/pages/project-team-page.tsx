@@ -6,14 +6,12 @@ import { Alert, AlertDescription } from '@/components/aui/o-alert';
 import { SkeletonListFallback } from '@/shared/components/skeleton-list-fallback';
 import { TextField as Input } from '@/components/aui/text-field';
 import { Avatar } from '@/components/aui/avatar';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ODetailSection } from '@/components/aui/o-detail-section';
 import { Progress } from '@/components/aui/o-progress';
-import { SectionCard } from '@/components/semantic/section-card';
 import { EmptyState } from '@/shared/components/empty-state';
 import { cn } from '@/lib/utils';
 import { useProjectDashboardSummary } from '../hooks/use-project-dashboard-summary';
 import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame';
-import { useProjectDetail } from '../hooks/use-project-detail';
 // CAP-P-01 五期 IA 裁决（2026-09-22）：项目-角色关联解除，ProjectRolesSection 摘除
 // （ProjectRoleDefinition 无成员绑定外键、无权限实效，模块 UI 撤离，API 与表暂留）
 import { ProjectTeamBindings } from '../components/project-team-bindings';
@@ -69,19 +67,20 @@ export function ProjectTeamPage() {
       <div className="space-y-4">
         <ProjectTeamBindings projectId={projectId} />
 
-        <SectionCard
+        <section className="rounded-lg border border-border bg-card">
+        <ODetailSection
           title={t('project.team.title')}
-          actions={
-            <div className="relative w-full sm:w-64">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                size={14}
-              />
+          collapsible={false}
+          headerClassName="px-4 pt-2.5"
+          contentClassName="px-4 pb-4 pt-1"
+          action={
+            <div className="w-full sm:w-64">
               <Input
                 value={searchKeyword}
                 onChange={(event) => setSearchKeyword(event.target.value)}
                 placeholder={t('project.team.searchMembers')}
-                className="h-8 pl-9 text-xs"
+                size="sm"
+                prefix={<Search className="size-3.5 text-muted-foreground" />}
               />
             </div>
           }
@@ -99,56 +98,52 @@ export function ProjectTeamPage() {
             <>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {filteredMembers.map((member) => (
-                  <Card key={member.memberId} size="sm" className="gap-3">
-                    <CardHeader>
-                      <div className="flex items-center gap-3">
-                        <Avatar size={40} name={member.memberName} src={member.avatarUrl} />
-                        <div className="min-w-0">
-                          <CardTitle className="truncate leading-tight">
-                            {member.memberName}
-                          </CardTitle>
-                          <CardDescription className="truncate">
-                            {member.memberId}
-                          </CardDescription>
-                        </div>
+                  <div key={member.memberId} className="flex flex-col gap-3 rounded-lg border border-border/60 bg-background p-3">
+                    <div className="flex items-center gap-3">
+                      <Avatar size={40} name={member.memberName} src={member.avatarUrl} />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium leading-tight text-foreground">
+                          {member.memberName}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {member.memberId}
+                        </p>
                       </div>
-                    </CardHeader>
-                    <CardContent className="gap-3">
-                      <div className="grid grid-cols-3 gap-2">
-                        <div className="rounded-lg bg-muted/50 p-2 text-center">
-                          <p className="text-lg font-semibold leading-none text-foreground">
-                            {member.taskCount}
-                          </p>
-                          <p className="mt-1 text-xs text-muted-foreground">{t('project.team.total')}</p>
-                        </div>
-                        <div className="rounded-lg bg-accent-blue-light/30 p-2 text-center">
-                          <p className="text-lg font-semibold leading-none text-accent-blue">
-                            {Math.max(0, Math.round((member.taskCount * member.percentage) / 100))}
-                          </p>
-                          <p className="mt-1 text-xs text-muted-foreground">{t('project.team.activeTask')}</p>
-                        </div>
-                        <div className="rounded-lg bg-accent-green-light/30 p-2 text-center">
-                          <p className="text-lg font-semibold leading-none text-accent-green">
-                            {Math.max(0, member.taskCount - Math.round((member.taskCount * member.percentage) / 100))}
-                          </p>
-                          <p className="mt-1 text-xs text-muted-foreground">{t('project.team.doneTask')}</p>
-                        </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="rounded-lg bg-muted/50 p-2 text-center">
+                        <p className="text-lg font-semibold leading-none text-foreground">
+                          {member.taskCount}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">{t('project.team.total')}</p>
                       </div>
+                      <div className="rounded-lg bg-accent-blue-light/30 p-2 text-center">
+                        <p className="text-lg font-semibold leading-none text-accent-blue">
+                          {Math.max(0, Math.round((member.taskCount * member.percentage) / 100))}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">{t('project.team.activeTask')}</p>
+                      </div>
+                      <div className="rounded-lg bg-accent-green-light/30 p-2 text-center">
+                        <p className="text-lg font-semibold leading-none text-accent-green">
+                          {Math.max(0, member.taskCount - Math.round((member.taskCount * member.percentage) / 100))}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">{t('project.team.doneTask')}</p>
+                      </div>
+                    </div>
 
-                      <div>
-                        <div className="mb-1 flex items-center justify-between">
-                          <span className="text-xs text-muted-foreground">{t('project.team.workload')}</span>
-                          <span className={cn('text-xs font-medium', workloadColor(member.percentage))}>
-                            {member.percentage}%
-                          </span>
-                        </div>
-                        <Progress
-                          value={member.percentage}
-                          style={workloadIndicatorStyle(member.percentage)}
-                        />
+                    <div>
+                      <div className="mb-1 flex items-center justify-between">
+                        <span className="text-xs text-muted-foreground">{t('project.team.workload')}</span>
+                        <span className={cn('text-xs font-medium', workloadColor(member.percentage))}>
+                          {member.percentage}%
+                        </span>
                       </div>
-                    </CardContent>
-                  </Card>
+                      <Progress
+                        value={member.percentage}
+                        style={workloadIndicatorStyle(member.percentage)}
+                      />
+                    </div>
+                  </div>
                 ))}
               </div>
 
@@ -163,7 +158,8 @@ export function ProjectTeamPage() {
               ) : null}
             </>
           )}
-        </SectionCard>
+        </ODetailSection>
+        </section>
       </div>
     </ProjectDetailFrame>
   );

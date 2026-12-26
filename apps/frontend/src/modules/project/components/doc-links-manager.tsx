@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useDocLinks, useAddDocLink, useDeleteDocLink } from '../hooks/use-project-links';
 import type { ProjectDocLinkRequest } from '../api/project-api';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { Checkbox } from '@/components/aui/checkbox';
 import { TextField } from '@/components/aui/text-field';
@@ -58,8 +57,8 @@ export function DocLinksManager({ projectId }: DocLinksManagerProps) {
       </div>
 
       {isAdding && (
-        <Card className="mb-4 bg-muted/50">
-          <CardContent className="flex flex-col gap-4 pt-4">
+        <div className="mb-4 flex flex-col gap-4 rounded-lg border border-border bg-muted/50 p-4">
+          
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="mb-1 block text-sm text-muted-foreground font-medium">Label</label>
@@ -111,8 +110,7 @@ export function DocLinksManager({ projectId }: DocLinksManagerProps) {
                 {addLink.isPending ? 'Adding...' : 'Add'}
               </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
       )}
 
       {links.length === 0 && !isAdding ? (

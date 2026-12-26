@@ -10,9 +10,8 @@ import { useTranslation } from 'react-i18next';
 import { type ColumnDef } from '@tanstack/react-table';
 import { FolderKanban, Rocket, Sparkles, Target, Wrench } from 'lucide-react';
 import { DataTable } from '@/components/aui/o-data-table';
-import { StatusPill } from '@/components/semantic/status-pill';
+import { Badge } from '@/components/aui/badge';
 import { ListAvatar, ListDate } from '@/shared/components/data-list';
-import { buildProjectRowMenu } from '@/shared/context-menu/row-context-menu';
 import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import {
   HEALTH_VISUALS,
@@ -130,14 +129,14 @@ export function ProjectTableView({
               ?? { ...(PROJECT_WORKFLOW_VISUALS[workflowKey] ?? PROJECT_WORKFLOW_VISUALS.planned) };
             const WorkflowIcon = workflowVisual.icon;
             return (
-              <StatusPill tone={workflowVisual.tone}>
+              <Badge tone={workflowVisual.tone === 'default' ? 'neutral' : workflowVisual.tone} className="gap-1">
                 <WorkflowIcon
                   strokeWidth={2.5}
                   className="size-3"
                   style={workflowVisual.color ? { color: workflowVisual.color } : undefined}
                 />
                 {t(workflowVisual.labelKey)}
-              </StatusPill>
+              </Badge>
             );
           },
         },

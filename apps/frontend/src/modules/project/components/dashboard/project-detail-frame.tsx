@@ -1,8 +1,16 @@
+/**
+ * ProjectDetailFrame - 项目详情页框架（批 10 affectui screens 化重写）
+ *
+ * 版式参考：affectui screens 详情母版（批 7 task-detail-page / 批 9 artifact-detail-page
+ * 同款）：h-12 安静顶栏（面包屑 + 详情页签 + 侧栏开关）+ 主区/右栏左右并列、各自独立
+ * 滚动。骨架清偿：semantic PageShell 消费退役——data-ai 协议（aiPage/shell/page 三件）
+ * 原值迁到自绘外层容器。滚动架构（功能零损失红线）：主区 overflow-y-auto +
+ * 右栏独立 overflow-y-auto，与旧 PageShell flex 链等价。
+ */
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/aui/badge';
-import { PageShell } from '@/components/semantic/page-shell';
 import { SidebarToggle } from '@/shared/components/right-sidebar';
 import { cn } from '@/lib/utils';
 import { ProjectDetailNav } from './project-detail-nav';
@@ -15,7 +23,7 @@ import { ProjectRightSidebar } from './project-right-sidebar';
 
 interface ProjectDetailFrameProps {
   projectId: string;
-  /** AI 就绪页面标识（宪法 §12.2），透传给 PageShell 输出 data-ai-page */
+  /** AI 就绪页面标识（宪法 §12.2），透传给自绘外层容器输出 data-ai-page */
   aiPage: string;
   projectName?: string | null;
   title: string;
@@ -59,42 +67,47 @@ export function ProjectDetailFrame({
   const sidebarWidth = sidebarCtx?.width ?? localWidth;
 
   const showSidebar = enableSharedSidebar;
+  const sidebarMounted = showSidebar && !sidebarHidden;
   const toggleSidebar = () => {
     if (sidebarCtx) sidebarCtx.toggle();
     else setLocalHidden((v) => !v);
   };
 
   return (
-    <PageShell className={cn('overflow-hidden bg-content-bg', className)} aiPage={aiPage}>
+    <div
+      className={cn('flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text', className)}
+      data-ai-page={aiPage}
+      data-ai-component={`${aiPage}.shell`}
+      data-ai-role="page"
+    >
       {!hideBreadcrumb && (
-        <div className="shrink-0 border-b border-border bg-background">
-          <div className="mx-auto flex h-12 w-full max-w-7xl items-center justify-between gap-3 px-6 sm:px-8 lg:px-10">
-            <div className="flex min-w-0 items-center gap-2">
-              <div className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
-                <Link to="/app/projects" className="no-underline transition-colors hover:text-foreground/90">
-                  Projects
-                </Link>
-                <ChevronRight size={12} />
-                <span className="truncate font-semibold text-foreground">{safeProjectName}</span>
-              </div>
-              <span className="mx-1 h-3.5 w-px bg-border" />
-              <ProjectDetailNav projectId={projectId} />
+        /* 安静顶栏：面包屑 + 详情页签 | topActions + 侧栏开关 + 信任徽章 */
+        <div className="flex h-12 shrink-0 items-center justify-between gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+              <Link to="/app/projects" className="no-underline transition-colors hover:text-foreground/90">
+                Projects
+              </Link>
+              <ChevronRight size={12} />
+              <span className="truncate font-semibold text-foreground">{safeProjectName}</span>
             </div>
-            <div className="flex items-center gap-2">
-              {topActions}
-              {showSidebar ? <SidebarToggle open={!sidebarHidden} onToggle={toggleSidebar} /> : null}
-              <Badge className="h-6 rounded-full border border-accent-green/30 bg-accent-green-light px-2.5 text-sm font-semibold text-accent-green">
-                {trackingScore !== undefined ? `${trackingScore} · ` : ''}
-                {trackingLabel}
-              </Badge>
-            </div>
+            <span className="mx-1 h-3.5 w-px bg-border" />
+            <ProjectDetailNav projectId={projectId} />
+          </div>
+          <div className="flex items-center gap-2">
+            {topActions}
+            {showSidebar ? <SidebarToggle open={!sidebarHidden} onToggle={toggleSidebar} /> : null}
+            <Badge tone="success">
+              {trackingScore !== undefined ? `${trackingScore} · ` : ''}
+              {trackingLabel}
+            </Badge>
           </div>
         </div>
       )}
 
-      <div className="flex flex-1 min-h-0 overflow-hidden">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* ── Main（可独立滚动） ── */}
-        <div className="flex-1 min-w-0 overflow-y-auto">
+        <div className="min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-7xl px-6 pb-8 pt-5 sm:px-8 lg:px-10">
             {!hideHeader ? (
               /* sticky 头部卡片：负 margin 抵消容器左右 padding，背景铺满横向防止内容穿缝 */
@@ -109,11 +122,11 @@ export function ProjectDetailFrame({
           </div>
         </div>
 
-        {/* ── Right sidebar：与主区域完全左右并列 ── */}
-        {showSidebar ? (
-          <ProjectRightSidebar projectId={projectId} hidden={sidebarHidden} width={sidebarWidth} />
+        {/* ── Right sidebar：与主区域完全左右并列（width 样式由共享件注入，收起时整体不挂载） ── */}
+        {sidebarMounted ? (
+          <ProjectRightSidebar projectId={projectId} width={sidebarWidth} />
         ) : null}
       </div>
-    </PageShell>
+    </div>
   );
 }

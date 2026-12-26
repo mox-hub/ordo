@@ -5,7 +5,7 @@ import { ExternalLink, Users } from 'lucide-react';
 import { Avatar } from '@/components/aui/avatar';
 import { Button } from '@/components/aui/button';
 import { Progress } from '@/components/aui/o-progress';
-import { SectionCard } from '@/components/semantic/section-card';
+import { ODetailSection } from '@/components/aui/o-detail-section';
 import { SkeletonListFallback } from '@/shared/components/skeleton-list-fallback';
 import { cn } from '@/lib/utils';
 import { useProjectDashboardSummary } from '../../hooks/use-project-dashboard-summary';
@@ -39,17 +39,20 @@ export function ProjectTeamSettingsPanel({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-5">
-      <SectionCard
+      <ODetailSection
         title={t('projectSettings.team.bindingsTitle')}
-        description={t('projectSettings.team.bindingsDesc')}
+        collapsible={false}
+        contentClassName="pt-2"
       >
+        <p className="pb-2 text-xs text-muted-foreground">{t('projectSettings.team.bindingsDesc')}</p>
         <ProjectTeamBindings projectId={projectId} />
-      </SectionCard>
+      </ODetailSection>
 
-      <SectionCard
+      <ODetailSection
         title={t('projectSettings.team.membersTitle')}
-        description={t('projectSettings.team.membersDesc', { count: members.length })}
-        actions={
+        collapsible={false}
+        contentClassName="pt-2"
+        action={
           <Button
             variant="secondary"
             size="sm"
@@ -61,6 +64,9 @@ export function ProjectTeamSettingsPanel({ projectId }: { projectId: string }) {
           </Button>
         }
       >
+        <p className="pb-2 text-xs text-muted-foreground">
+          {t('projectSettings.team.membersDesc', { count: members.length })}
+        </p>
         {isLoading ? (
           <SkeletonListFallback count={3} avatar />
         ) : members.length === 0 ? (
@@ -98,7 +104,7 @@ export function ProjectTeamSettingsPanel({ projectId }: { projectId: string }) {
             ))}
           </div>
         )}
-      </SectionCard>
+      </ODetailSection>
     </div>
   );
 }

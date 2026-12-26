@@ -21,7 +21,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DataList, ListActionButton, ListChip, ListText, ListAvatar, ListDate } from '@/shared/components/data-list';
-import { StatusPill } from '@/components/semantic/status-pill';
+import { Badge } from '@/components/aui/badge';
 import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import { buildProjectRowMenu } from '@/shared/context-menu/row-context-menu';
 import {
@@ -217,7 +217,7 @@ export function ProjectSimpleList({
         const rowUpdatedAt = project.lastActivityAt || project.updatedAt;
         return (
           <>
-            {/* 工作流状态（StatusPill 统一 tone；点击即改） */}
+            {/* 工作流状态（aui Badge 统一 tone；点击即改） */}
             <ProjectEnumCell
               project={project}
               field="workflowStatus"
@@ -225,14 +225,14 @@ export function ProjectSimpleList({
               order={['backlog', 'planned', 'in_progress', 'completed', 'canceled']}
               title={t('project.menu.workflowStatus')}
             >
-              <StatusPill tone={workflowVisual.tone}>
+              <Badge tone={workflowVisual.tone === 'default' ? 'neutral' : workflowVisual.tone} className="gap-1">
                 <WorkflowIcon
                   strokeWidth={2.5}
                   className="size-3"
                   style={workflowVisual.color ? { color: workflowVisual.color } : undefined}
                 />
                 {t(workflowVisual.labelKey)}
-              </StatusPill>
+              </Badge>
             </ProjectEnumCell>
             {/* 健康度（点击即改；健康分在详情侧计算，此处改 healthStatus 枚举） */}
             <ProjectEnumCell

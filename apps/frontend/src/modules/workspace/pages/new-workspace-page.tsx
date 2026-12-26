@@ -19,10 +19,9 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/aui/o-alert';
 import { Spinner } from '@/components/aui/spinner';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormField } from '@/components/aui/form-field';
 import { TextField as Input } from '@/components/aui/text-field';
-import { PathInput } from '@/components/semantic/path-input';
+import { OPathInput } from '@/components/aui/o-path-input';
 import { Progress } from '@/components/aui/o-progress';
 import { ScrollArea } from '@/components/aui/scroll-area';
 import { toast } from '@/components/aui/toaster';
@@ -304,14 +303,7 @@ function NewWorkspaceContent() {
                 </div>
 
                 {step === 0 ? (
-                  <Card className="border-border shadow-none">
-                    <CardHeader>
-                      <CardTitle>{t('workspace.step1Title', '基本信息')}</CardTitle>
-                      <CardDescription>
-                        {t('workspace.step1Desc', '为工作区命名，便于在切换列表中识别。')}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
+                  <StepCard title={t('workspace.step1Title', '基本信息')} description={t('workspace.step1Desc', '为工作区命名，便于在切换列表中识别。')}>
                       <FormField label={t('workspace.nameLabel', '工作区名称')} hint={t('workspace.nameHint', '1-40 个字符')}>
                         <Input
                           id="workspace-name"
@@ -322,20 +314,9 @@ function NewWorkspaceContent() {
                           autoFocus
                         />
                       </FormField>
-                    </CardContent>
-                  </Card>
+                  </StepCard>
                 ) : step === 1 ? (
-                  <Card className="border-border shadow-none">
-                    <CardHeader>
-                      <CardTitle>{t('workspace.step2Title', '存储位置')}</CardTitle>
-                      <CardDescription>
-                        {t(
-                          'workspace.step2Desc',
-                          '指定工作区数据目录，系统将在此初始化独立数据库。',
-                        )}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
+                  <StepCard title={t('workspace.step2Title', '存储位置')} description={t('workspace.step2Desc', '指定工作区数据目录，系统将在此初始化独立数据库。')}>
                       <FormField
                         label={t('workspace.pathLabel', '数据目录（绝对路径）')}
                         hint={t(
@@ -348,7 +329,7 @@ function NewWorkspaceContent() {
                         ) : undefined}
                       >
                         {/* 无项目域 validate/create 端点（admin 建工作区在提交时自建子目录）——仅选择器+手输+页面自身绝对路径校验 */}
-                        <PathInput
+                        <OPathInput
                           id="workspace-path"
                           value={pathInput}
                           onChange={setPathInput}
@@ -356,17 +337,10 @@ function NewWorkspaceContent() {
                           inputClassName="font-mono text-xs"
                         />
                       </FormField>
-                    </CardContent>
-                  </Card>
+                  </StepCard>
                 ) : (
-                  <Card className="border-border shadow-none">
-                    <CardHeader>
-                      <CardTitle>{t('workspace.step3Title', '确认创建')}</CardTitle>
-                      <CardDescription>
-                        {t('workspace.step3Desc', '请核对以下信息，创建后立即生效。')}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
+                  <StepCard title={t('workspace.step3Title', '确认创建')} description={t('workspace.step3Desc', '请核对以下信息，创建后立即生效。')}>
+                    <div className="space-y-4">
                       <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3 text-sm">
                         <div className="flex items-center justify-between gap-3">
                           <span className="text-xs text-muted-foreground">
@@ -402,8 +376,8 @@ function NewWorkspaceContent() {
                           <AlertDescription>{error}</AlertDescription>
                         </Alert>
                       ) : null}
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </StepCard>
                 )}
 
                 {/* 步骤导航 */}
@@ -449,6 +423,32 @@ function NewWorkspaceContent() {
 }
 
 /** 完成卡片：工作区信息 + 切换/停留 */
+
+/**
+ * StepCard —— 向导步骤卡壳（ui/Card 退役替代）：标题 + 描述头 + 内容区，
+ * 安静卡壳（发丝边框、无投影）与旧 Card className="border-border shadow-none" 等价。
+ */
+function StepCard({
+  title,
+  description,
+  children,
+  ...rest
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  children: React.ReactNode;
+} & Omit<React.HTMLAttributes<HTMLElement>, 'title' | 'children'>) {
+  return (
+    <section className="rounded-lg border border-border bg-card" {...rest}>
+      <div className="px-4 pt-4">
+        <div className="text-sm font-medium text-foreground">{title}</div>
+        {description ? <div className="mt-1 text-xs text-muted-foreground">{description}</div> : null}
+      </div>
+      <div className="px-4 pb-4 pt-3">{children}</div>
+    </section>
+  );
+}
+
 function CreatedCard({
   record,
   onBack,
@@ -459,17 +459,17 @@ function CreatedCard({
   const { t } = useTranslation();
 
   return (
-    <Card className="border-border shadow-none" data-ai-component="workspace.new.done">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+    <StepCard
+      data-ai-component="workspace.new.done"
+      title={
+        <span className="flex items-center gap-2">
           <CheckCircle2 size={16} className="text-accent-green" />
           {t('workspace.doneTitle', '创建完成')}
-        </CardTitle>
-        <CardDescription>
-          {t('workspace.doneDesc', '工作区已初始化完成，可立即切换过去登录使用。')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+        </span>
+      }
+      description={t('workspace.doneDesc', '工作区已初始化完成，可立即切换过去登录使用。')}
+    >
+      <div className="space-y-4">
         <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3 text-sm">
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs text-muted-foreground">
@@ -509,7 +509,7 @@ function CreatedCard({
             {t('workspace.switchNow', '切换到新工作区并登录')}
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </StepCard>
   );
 }

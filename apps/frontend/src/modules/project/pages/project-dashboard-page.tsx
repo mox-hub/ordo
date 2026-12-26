@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangleIcon,
@@ -16,8 +16,7 @@ import { Alert, AlertDescription } from '@/components/aui/o-alert';
 import { Skeleton } from '@/components/aui/skeleton';
 import { Badge } from '@/components/aui/badge';
 import { TextField } from '@/components/aui/text-field';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ODetailSection } from '@/components/aui/o-detail-section';
 import { StatsCard } from '@/shared/components/stats-card';
 import { Progress } from '@/components/aui/o-progress';
 import { useCreateTask } from '@/modules/issue/hooks/use-project-tasks';
@@ -29,6 +28,7 @@ import { toast } from '@/hooks/use-toast';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Avatar } from '@/components/aui/avatar';
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
+import { cn } from '@/lib/utils';
 
 // 负荷语义色：o-progress 填充色走 --aui-primary（CSS 变量继承，根元素覆盖即着色）。
 // 旧 [&>div]:bg-* Tailwind 覆盖对 o-progress 不生效（aui 运行时注入样式未分层，
@@ -72,7 +72,7 @@ export function ProjectDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-8">
+      <div className="flex min-h-0 flex-1 items-center justify-center bg-background p-8">
         <div className="w-full max-w-xl space-y-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="flex items-center gap-3">
@@ -92,7 +92,7 @@ export function ProjectDashboardPage() {
 
   if (isError || !summary || !project || !taskStats) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-8">
+      <div className="flex min-h-0 flex-1 items-center justify-center bg-background p-8">
         <Alert variant="destructive" className="max-w-md">
           <AlertTriangleIcon className="size-4" />
           <AlertDescription>
@@ -127,26 +127,32 @@ export function ProjectDashboardPage() {
             <Badge tone="neutral" className="capitalize">
               {project.status}
             </Badge>
-            <HeaderActionButton
-              variant="outline"
-              icon={Settings}
-              label={t('project.detail.editProject')}
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Settings className="size-3.5" />}
               onClick={() => navigate(`/app/projects/${projectId}/settings`)}
-            />
-            <HeaderActionButton
-              variant="outline"
-              icon={Copy}
-              label={t('project.detail.share')}
+            >
+              {t('project.detail.editProject')}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Copy className="size-3.5" />}
               onClick={handleCopyLink}
-            />
-            <HeaderActionButton
-              icon={Plus}
-              label={t('project.detail.addTask')}
+            >
+              {t('project.detail.share')}
+            </Button>
+            <Button
+              size="sm"
+              icon={<Plus className="size-3.5" />}
               onClick={() => setShowCreateInline(true)}
               data-ai-component="project.project-dashboard.header.new-task"
               data-ai-action="project.project-dashboard.header.new-task.click"
               data-ai-role="submit"
-            />
+            >
+              {t('project.detail.addTask')}
+            </Button>
           </>
         )}
       >
@@ -238,84 +244,76 @@ export function ProjectDashboardPage() {
           <ProjectOverviewCharts summary={summary} />
         </div>
 
-        {/* ── Recent Activity（AI 洞察卡已随定位重审下线）────────────── */}
-        <section className="mb-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between p-4">
-              <CardTitle className="text-sm font-medium">
-                {t('project.detail.recentActivity')}
-              </CardTitle>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-xs text-muted-foreground"
-                onClick={() => navigate(`/app/projects/${projectId}/issues`)}
-              >
-                {t('project.detail.viewAll')}
-              </Button>
-            </CardHeader>
-            <CardContent className="space-y-2.5 px-4 pb-4">
-              {summary.activityFeed.length === 0 ? (
-                <p className="text-xs text-muted-foreground">{t('project.detail.noRecentActivity')}</p>
-              ) : (
-                summary.activityFeed.slice(0, 4).map((activity) => (
-                  <div key={activity.id} className="min-w-0">
-                    <p className="truncate text-xs text-foreground">{activity.summary}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(activity.timestamp).toLocaleDateString()} · {activity.source}
-                    </p>
-                  </div>
-                ))
-              )}
-            </CardContent>
-          </Card>
-        </section>
+        {/* ── Recent Activity（AI 洞察卡已随定位重审下线；ui/card → ODetailSection 安静分区）── */}
+        <DetailSectionCard
+          className="mb-4"
+          title={t('project.detail.recentActivity')}
+          action={
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-xs text-muted-foreground"
+              onClick={() => navigate(`/app/projects/${projectId}/issues`)}
+            >
+              {t('project.detail.viewAll')}
+            </Button>
+          }
+        >
+          {summary.activityFeed.length === 0 ? (
+            <p className="text-xs text-muted-foreground">{t('project.detail.noRecentActivity')}</p>
+          ) : (
+            summary.activityFeed.slice(0, 4).map((activity) => (
+              <div key={activity.id} className="min-w-0">
+                <p className="truncate text-xs text-foreground">{activity.summary}</p>
+                <p className="text-xs text-muted-foreground">
+                  {new Date(activity.timestamp).toLocaleDateString()} · {activity.source}
+                </p>
+              </div>
+            ))
+          )}
+        </DetailSectionCard>
 
-        {/* ── Team Workload (compact) ────────────────────────────────── */}
-        <section className="mb-4">
-          <Card>
-            <CardHeader className="flex items-center justify-between p-4">
-              <CardTitle className="flex items-center gap-2 text-sm font-medium">
-                <Users className="h-4 w-4" />
-                {t('project.detail.teamWorkload')}
-              </CardTitle>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-xs text-muted-foreground"
-                onClick={() => navigate(`/app/projects/${projectId}/team`)}
-              >
-                {t('project.detail.viewTeam')} <ChevronRight className="ml-0.5 h-3 w-3" />
-              </Button>
-            </CardHeader>
-            <CardContent className="px-4 pb-4">
-              {summary.teamWorkload.length === 0 ? (
-                <p className="text-xs text-muted-foreground">{t('project.detail.noTeamData')}</p>
-              ) : (
-                <div className="space-y-3">
-                  {summary.teamWorkload.slice(0, 5).map((member) => (
-                    <div key={member.memberId} className="flex items-center gap-3">
-                      <Avatar size={24} name={member.memberName} src={member.avatarUrl} />
-                      <div className="min-w-0 flex-1">
-                        <div className="mb-1 flex items-center justify-between">
-                          <span className="text-xs font-medium text-foreground">{member.memberName}</span>
-                          <span className="text-xs text-muted-foreground">
-                            {member.taskCount} {t('project.detail.tasksCount')} · {member.percentage}%
-                          </span>
-                        </div>
-                        <Progress
-                          value={member.percentage}
-                          className="h-1.5"
-                          style={workloadIndicatorStyle(member.percentage)}
-                        />
-                      </div>
+        {/* ── Team Workload (compact；ui/card → ODetailSection 安静分区) ── */}
+        <DetailSectionCard
+          className="mb-4"
+          title={t('project.detail.teamWorkload')}
+          icon={<Users className="size-4" />}
+          action={
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-xs text-muted-foreground"
+              onClick={() => navigate(`/app/projects/${projectId}/team`)}
+            >
+              {t('project.detail.viewTeam')} <ChevronRight className="ml-0.5 size-3" />
+            </Button>
+          }
+        >
+          {summary.teamWorkload.length === 0 ? (
+            <p className="text-xs text-muted-foreground">{t('project.detail.noTeamData')}</p>
+          ) : (
+            <div className="space-y-3">
+              {summary.teamWorkload.slice(0, 5).map((member) => (
+                <div key={member.memberId} className="flex items-center gap-3">
+                  <Avatar size={24} name={member.memberName} src={member.avatarUrl} />
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex items-center justify-between">
+                      <span className="text-xs font-medium text-foreground">{member.memberName}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {member.taskCount} {t('project.detail.tasksCount')} · {member.percentage}%
+                      </span>
                     </div>
-                  ))}
+                    <Progress
+                      value={member.percentage}
+                      className="h-1.5"
+                      style={workloadIndicatorStyle(member.percentage)}
+                    />
+                  </div>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </section>
+              ))}
+            </div>
+          )}
+        </DetailSectionCard>
 
         {/* ── Integration Status ─────────────────────────────────────── */}
         <section className="mb-4">
@@ -330,5 +328,39 @@ export function ProjectDashboardPage() {
         </section>
       </ProjectDetailFrame>
     </>
+  );
+}
+
+/**
+ * ODetailSection 卡片化包装（ui/Card 退役替代）：安静分区标题行 + 内容内距，
+ * 卡壳（发丝边框 + 圆角）由本包装提供，分区头/内容间距走 o-detail-section 基线。
+ * title 收敛为 string：o-detail-section props 与 div 原生 title 属性相交，只收 string。
+ */
+function DetailSectionCard({
+  title,
+  icon,
+  action,
+  className,
+  children,
+}: {
+  title: string;
+  icon?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={cn('rounded-lg border border-border bg-card', className)}>
+      <ODetailSection
+        title={title}
+        icon={icon}
+        action={action}
+        collapsible={false}
+        headerClassName="px-4 pt-2.5"
+        contentClassName="px-4 pb-4 pt-1"
+      >
+        <div className="space-y-2.5">{children}</div>
+      </ODetailSection>
+    </section>
   );
 }

@@ -1,14 +1,16 @@
 /**
- * HelpPage - 帮助中心页面
- * 参考: refers/Ordo/SETTINGS_AND_HELP.md
- * 按照 Figma 设计实现
+ * HelpPage - 帮助中心页面（批 10 affectui screens 化重写）
  *
- * 内容原则（help 不说谎，P2-26 重写）：
+ * 版式参考：D:/workspace/affectui/screens/files.tsx（低贴合拼装：安静头部 + 左目录右
+ * 内容双栏，各自独立滚动）。内容原则不变（help 不说谎，P2-26）：
  * - 章节与文章只描述真实存在的功能，入口路径与 router.tsx / 侧边导航 /
  *   命令面板注册表（shared/command-palette/commands.ts）对齐；
- * - 快捷键全部来自 hotkeys 注册表（CAP-A-17 单一真相源），历史占位里
- *   宣传过的 Slack 集成、Ctrl+N / Ctrl+/ 等从未实现的条目已清除；
+ * - 快捷键全部来自 hotkeys 注册表（CAP-A-17 单一真相源）；
  * - 全部文案走 help.* i18n（zh-CN 完整、en 同步），组件只持 id 不持文案。
+ *
+ * 骨架清偿：PageShell / PageHeader（nodeToText）/ IconStack / ui/card 全部退役——
+ * 布局 = screens 版式 flex 链自绘（h-12 安静头部 + 双栏自滚动），文章卡 = 安静卡壳
+ * 自绘，搜索空态图标直入 EmptyState icon 槽。data-ai 协议：aiPage="help" 保留。
  */
 
 import { useState } from 'react';
@@ -28,8 +30,6 @@ import {
 import { cn } from '@/lib/utils';
 import { TextField } from '@/components/aui/text-field';
 import { Button } from '@/components/aui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PageHeader, nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import {
   Table,
@@ -39,14 +39,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/aui/o-table';
-import { PageShell } from '@/components/semantic/page-shell';
 import { EmptyState } from '@/shared/components/empty-state';
-import { IconStack } from '@/components/semantic/icon-stack';
 import { Kbd } from '@/components/aui/kbd';
 import { useTranslation } from '@/hooks/useTranslation';
 import { HOTKEY_DEFINITIONS } from '@/shared/hotkeys/hotkey-definitions';
 import { getEffectiveCombo } from '@/shared/hotkeys/hotkey-store';
 import { formatComboForDisplay } from '@/shared/hotkeys/hotkey-utils';
+
+const AI_PAGE = 'help';
 
 interface HelpArticleRef {
   id: string;
@@ -65,7 +65,6 @@ const articleKey = (sectionId: string, articleId: string, field: 'title' | 'summ
 /**
  * 快捷键表（CAP-A-17 注册表驱动）：全部组（含只读的场景键）从 hotkey 注册表
  * 取当前生效键（含用户自定义），另补真实存在的 Esc 关闭行为。
- * 历史上宣传过但从未实现的键位（Ctrl+N/P/B、Ctrl+Shift+A、Ctrl+/）已删除——help 不说谎。
  */
 function getKeyboardShortcuts(t: ReturnType<typeof useTranslation>['t']) {
   const registryRows = HOTKEY_DEFINITIONS.map((def) => ({
@@ -83,22 +82,22 @@ function getKeyboardShortcuts(t: ReturnType<typeof useTranslation>['t']) {
 const HELP_SECTIONS: HelpSectionDef[] = [
   {
     id: 'getting-started',
-    icon: <Book className="w-5 h-5" />,
+    icon: <Book className="size-4" />,
     articles: [{ id: 'what-is-ordo' }, { id: 'quick-start' }, { id: 'navigation' }],
   },
   {
     id: 'projects-issues',
-    icon: <ListTodo className="w-5 h-5" />,
+    icon: <ListTodo className="size-4" />,
     articles: [{ id: 'projects' }, { id: 'issues' }, { id: 'batch' }, { id: 'iterations' }],
   },
   {
     id: 'ai',
-    icon: <Bot className="w-5 h-5" />,
+    icon: <Bot className="size-4" />,
     articles: [{ id: 'what-ai-can-do' }, { id: 'configure-ai' }, { id: 'executions' }],
   },
   {
     id: 'governance',
-    icon: <ShieldCheck className="w-5 h-5" />,
+    icon: <ShieldCheck className="size-4" />,
     articles: [
       { id: 'acceptance' },
       { id: 'decisions' },
@@ -108,7 +107,7 @@ const HELP_SECTIONS: HelpSectionDef[] = [
   },
   {
     id: 'tools',
-    icon: <Plug className="w-5 h-5" />,
+    icon: <Plug className="size-4" />,
     articles: [
       { id: 'integrations' },
       { id: 'search' },
@@ -118,12 +117,12 @@ const HELP_SECTIONS: HelpSectionDef[] = [
   },
   {
     id: 'keyboard-shortcuts',
-    icon: <Keyboard className="w-5 h-5" />,
+    icon: <Keyboard className="size-4" />,
     articles: [{ id: 'overview' }, { id: 'customize' }],
   },
   {
     id: 'faq',
-    icon: <MessageCircle className="w-5 h-5" />,
+    icon: <MessageCircle className="size-4" />,
     articles: [{ id: 'where-is-data' }, { id: 'ai-not-responding' }, { id: 'web-vs-desktop' }],
   },
 ];
@@ -155,32 +154,41 @@ export function HelpPage() {
   });
 
   return (
-    <PageShell aiPage="help" className="overflow-hidden">
-<div className="flex flex-col h-full overflow-hidden">
-      {/* Header - 使用 PageHeader 组件 */}
-      <PageHeader
-        title={t('help.title')}
-        favorites={<FavoriteToggle label={nodeToText(t('help.title')).trim()} />}
-        icon={HelpCircle}
-        iconColor="text-accent-blue"
-      />
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page={AI_PAGE}
+      data-ai-component={`${AI_PAGE}.shell`}
+      data-ai-role="page"
+    >
+      {/* Header（screens 安静头部：实体图标 + 标题 + 收藏） */}
+      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md text-accent-blue">
+          <HelpCircle className="size-4" />
+        </span>
+        <h1 className="truncate text-[13px] font-medium leading-normal text-foreground">
+          {t('help.title')}
+        </h1>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('help.title').toString().trim()} aiId={AI_PAGE} />
+        </div>
+      </header>
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar */}
-        <div className="w-80 border-r flex flex-col shrink-0">
+        {/* Sidebar（目录自滚动） */}
+        <div className="w-80 shrink-0 flex-col border-r border-border/60 bg-background flex">
           {/* Search */}
-          <div className="p-4 border-b">
-            {/* 搜索图标走 aui TextField 的 prefix 槽（旧实现是 absolute 覆盖裸 input） */}
+          <div className="border-b border-border/60 p-4">
+            {/* 搜索图标走 aui TextField 的 prefix 槽 */}
             <TextField
               placeholder={t('help.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              prefix={<Search className="w-4 h-4 text-muted-foreground" />}
+              prefix={<Search className="size-4 text-muted-foreground" />}
             />
           </div>
 
           {/* Sections */}
-          <div className="flex-1 overflow-auto p-4">
+          <div className="flex-1 overflow-y-auto p-4">
             {filteredSections.map((section) => (
               <div key={section.id} className="mb-4">
                 <button
@@ -189,10 +197,10 @@ export function HelpPage() {
                     setSelectedArticle(null);
                   }}
                   className={cn(
-                    'flex items-center gap-2 w-full px-3 py-2 rounded-lg text-left text-sm font-medium transition-colors',
+                    'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors',
                     selectedSection === section.id
                       ? 'bg-primary/10 text-primary'
-                      : 'hover:bg-muted'
+                      : 'hover:bg-muted',
                   )}
                 >
                   {section.icon}
@@ -205,13 +213,13 @@ export function HelpPage() {
                         key={article.id}
                         onClick={() => setSelectedArticle(article.id)}
                         className={cn(
-                          'flex items-center gap-2 w-full px-3 py-1.5 rounded-md text-left text-xs transition-colors',
+                          'flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-xs transition-colors',
                           selectedArticle === article.id
                             ? 'bg-primary/5 text-primary'
-                            : 'text-muted-foreground hover:text-foreground'
+                            : 'text-muted-foreground hover:text-foreground',
                         )}
                       >
-                        <ChevronRight className="w-3 h-3" />
+                        <ChevronRight className="size-3" />
                         {t(articleKey(section.id, article.id, 'title'))}
                       </button>
                     ))}
@@ -222,70 +230,66 @@ export function HelpPage() {
           </div>
         </div>
 
-        {/* Content */}
-        <div className="flex-1 overflow-auto px-6 py-6 sm:px-8 sm:py-8 w-full">
+        {/* Content（自滚动 + 居中宽档） */}
+        <div className="w-full flex-1 overflow-y-auto px-6 py-6 sm:px-8 sm:py-8">
           <div className="mx-auto w-full max-w-4xl space-y-6">
           {currentArticle ? (
             <div>
               <button
                 onClick={() => setSelectedArticle(null)}
-                className="text-sm text-muted-foreground hover:text-foreground mb-4"
+                className="mb-4 text-sm text-muted-foreground hover:text-foreground"
               >
                 ← {t('help.backTo', { section: currentSection ? t(`help.sections.${currentSection.id}`) : '' })}
               </button>
-              <h2 className="text-2xl font-semibold mb-2">
+              <h2 className="mb-2 text-2xl font-semibold leading-tight">
                 {t(articleKey(currentSection?.id ?? '', currentArticle.id, 'title'))}
               </h2>
-              <p className="text-muted-foreground mb-6">
+              <p className="mb-6 text-muted-foreground">
                 {t(articleKey(currentSection?.id ?? '', currentArticle.id, 'summary'))}
               </p>
               <div className="prose prose-sm max-w-none">
-                <p className="text-muted-foreground whitespace-pre-line">
+                <p className="whitespace-pre-line text-muted-foreground">
                   {t(articleKey(currentSection?.id ?? '', currentArticle.id, 'content'))}
                 </p>
               </div>
             </div>
           ) : currentSection ? (
             <div>
-              <h2 className="text-xl font-semibold mb-2">{t(`help.sections.${currentSection.id}`)}</h2>
-              <p className="text-muted-foreground mb-6">
+              <h2 className="mb-2 text-xl font-semibold leading-tight">{t(`help.sections.${currentSection.id}`)}</h2>
+              <p className="mb-6 text-muted-foreground">
                 {t(`help.sectionDescriptions.${currentSection.id}`)}
               </p>
               <div className="grid gap-4">
                 {currentSection.articles.map((article) => (
-                  <Card
+                  <article
                     key={article.id}
-                    className="cursor-pointer hover:border-primary/50 transition-colors"
+                    className="cursor-pointer rounded-lg border border-border bg-card transition-colors hover:border-primary/50"
                     onClick={() => setSelectedArticle(article.id)}
                   >
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-base">
+                    <div className="px-4 pt-3">
+                      <h3 className="text-base font-medium leading-snug">
                         {t(articleKey(currentSection.id, article.id, 'title'))}
-                      </CardTitle>
-                      <CardDescription>
+                      </h3>
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {t(articleKey(currentSection.id, article.id, 'summary'))}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
+                      </p>
+                    </div>
+                    <div className="px-4 pb-3 pt-1">
                       <p className="text-sm text-muted-foreground">
                         {t(articleKey(currentSection.id, article.id, 'content'))}
                       </p>
                       <Button variant="ghost" size="sm" className="mt-2 p-0">
-                        {t('help.readMore')} <ExternalLink className="w-3 h-3 ml-1" />
+                        {t('help.readMore')} <ExternalLink className="ml-1 size-3" />
                       </Button>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </article>
                 ))}
               </div>
             </div>
           ) : (
             <EmptyState
               variant="page"
-              visual={
-                <IconStack aria-hidden="true" className="text-accent-blue">
-                  <Book className="size-4 text-accent-blue" />
-                </IconStack>
-              }
+              icon={Book}
               title={t('help.searchTitle')}
               description={t('help.searchHint')}
             />
@@ -294,8 +298,8 @@ export function HelpPage() {
           {/* Keyboard Shortcuts Section */}
           {selectedSection === 'keyboard-shortcuts' && !selectedArticle && (
             <div className="mt-8">
-              <h3 className="text-lg font-semibold mb-4">{t('help.shortcuts.title')}</h3>
-              <div className="border rounded-lg overflow-hidden">
+              <h3 className="mb-4 text-lg font-semibold leading-tight">{t('help.shortcuts.title')}</h3>
+              <div className="overflow-hidden rounded-lg border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -342,7 +346,5 @@ export function HelpPage() {
         </div>
       </div>
     </div>
-    </PageShell>
-
   );
 }

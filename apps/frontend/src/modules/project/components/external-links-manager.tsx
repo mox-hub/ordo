@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useExternalLinks, useAddExternalLink, useDeleteExternalLink } from '../hooks/use-project-links';
 import type { ExternalProjectLinkRequest } from '../api/project-api';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
 import { Select } from '@/components/aui/select';
@@ -54,8 +53,8 @@ export function ExternalLinksManager({ projectId }: ExternalLinksManagerProps) {
       </div>
 
       {isAdding && (
-        <Card className="mb-4 bg-muted/50">
-          <CardContent className="flex flex-col gap-4 pt-4">
+        <div className="mb-4 flex flex-col gap-4 rounded-lg border border-border bg-muted/50 p-4">
+          
             <div>
               <label className="mb-1 block text-sm text-muted-foreground font-medium">Provider</label>
               <Select
@@ -91,8 +90,7 @@ export function ExternalLinksManager({ projectId }: ExternalLinksManagerProps) {
                 {addLink.isPending ? 'Adding...' : 'Add'}
               </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
       )}
 
       {links.length === 0 && !isAdding ? (

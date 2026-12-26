@@ -9,14 +9,13 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { Activity, Calendar, CircleDot, Flag, Folder, Lock, Tag, User as UserIcon } from 'lucide-react';
+import { Activity, Calendar, ChevronDown, CircleDot, Flag, Folder, Lock, Tag, User as UserIcon } from 'lucide-react';
 import { Avatar } from '@/components/aui/avatar';
 import {
   CapsuleSelect,
   DateCapsuleField,
   PropertyRow,
 } from '@/shared/components/property-panel';
-import { SidebarPanel } from '@/components/semantic/sidebar-panel';
 import { useProjectDetail } from '../hooks/use-project-detail';
 import { useUpdateProject } from '../hooks/use-project-mutations';
 import { useMembers } from '@/modules/team-member/hooks';
@@ -26,6 +25,63 @@ import type {
   ProjectType,
   ProjectVisibility,
 } from '../api/project-api';
+
+/**
+ * SidebarQuietPanel —— 右栏安静小卡（semantic SidebarPanel 替代，批 10）。
+ *
+ * 来源：批 7 task-detail-page AsidePanel 同款口径（发丝边框 + 小节标题行），
+ * 收展机制沿用旧件 grid-rows 过渡（行为零回退）。项目域三处右栏面板
+ * （属性 / Related / Activity）共用。
+ */
+export function SidebarQuietPanel({
+  title,
+  icon,
+  iconClassName,
+  collapsed,
+  onToggle,
+  children,
+}: {
+  title: string;
+  icon?: React.ReactNode;
+  iconClassName?: string;
+  collapsed?: boolean;
+  onToggle?: () => void;
+  children: React.ReactNode;
+}) {
+  const isCollapsed = collapsed ?? false;
+  return (
+    <section className="rounded-lg border border-border/60 bg-card">
+      <button
+        type="button"
+        onClick={onToggle}
+        disabled={!onToggle}
+        aria-expanded={!isCollapsed}
+        className={cnQuietHead(Boolean(onToggle))}
+      >
+        {icon ? <span className={iconClassName}>{icon}</span> : null}
+        <span className="min-w-0 flex-1 truncate text-left">{title}</span>
+        {onToggle ? (
+          <ChevronDown className={`size-3.5 shrink-0 text-muted-foreground/70 transition-transform ${isCollapsed ? '-rotate-90' : ''}`} />
+        ) : null}
+      </button>
+      <div
+        className="grid transition-[grid-template-rows] duration-normal"
+        style={{ gridTemplateRows: isCollapsed ? '0fr' : '1fr' }}
+      >
+        <div className="overflow-hidden">
+          <div className="px-1.5 pb-1.5">{children}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function cnQuietHead(interactive: boolean): string {
+  return [
+    'flex w-full items-center gap-1.5 px-3 pt-2.5 text-xs font-medium text-muted-foreground',
+    interactive ? 'cursor-pointer select-none hover:text-foreground' : 'cursor-default',
+  ].join(' ');
+}
 
 const STATUS_COLOR: Record<string, string> = {
   active: 'hsl(var(--accent-green))',
@@ -67,13 +123,13 @@ export function ProjectPropertyPanel({ projectId, collapsed, onToggleCollapse }:
 
   if (!project) {
     return (
-      <SidebarPanel
+      <SidebarQuietPanel
         title={t('project.sidebar.properties')}
         icon={<Tag className="size-3" />}
         iconClassName="text-muted-foreground"
       >
         <p className="px-2 py-2 text-xs text-muted-foreground">{t('project.sidebar.noData')}</p>
-      </SidebarPanel>
+      </SidebarQuietPanel>
     );
   }
 
@@ -123,7 +179,7 @@ export function ProjectPropertyPanel({ projectId, collapsed, onToggleCollapse }:
   };
 
   return (
-    <SidebarPanel
+    <SidebarQuietPanel
       title={t('project.sidebar.properties')}
       icon={<Tag className="size-3" />}
       iconClassName="text-muted-foreground"
@@ -207,7 +263,7 @@ export function ProjectPropertyPanel({ projectId, collapsed, onToggleCollapse }:
           />
         </div>
       </PropertyRow>
-    </SidebarPanel>
+    </SidebarQuietPanel>
   );
 }
 

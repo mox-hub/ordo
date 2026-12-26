@@ -5,15 +5,38 @@ import { useProjectDetail } from '../hooks/use-project-detail';
 import { WorkspaceConfig } from '@/modules/git/components/workspace-config';
 import { useWorkspace } from '@/modules/git/hooks/use-workspace';
 import { ContractBindingsPanel } from '@/modules/contract/components/contract-bindings-panel';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame';
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
+
+/**
+ * 安静卡壳（ui/Card 退役替代）：图标标题 + 描述头（发丝下边）+ 内容区。
+ * 与批 10 dashboard-page QuietCard 同款口径，data-ai 协议原位保留。
+ */
+function InitCard({
+  icon,
+  title,
+  description,
+  children,
+  ...rest
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+} & React.HTMLAttributes<HTMLElement>) {
+  return (
+    <section className="overflow-hidden rounded-lg border border-border bg-card" {...rest}>
+      <div className="border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+          {icon}
+          {title}
+        </div>
+        {description ? <p className="mt-1 text-xs text-muted-foreground">{description}</p> : null}
+      </div>
+      <div className="px-4 py-4">{children}</div>
+    </section>
+  );
+}
 
 /**
  * 项目初始化页（v2 纪要三期：种生实机入口）。
@@ -57,51 +80,38 @@ export function ProjectInitPage() {
       description={t('project.detail.initDesc')}
     >
       <div className="mx-auto max-w-3xl space-y-6 px-8 py-6">
-        <Card
+        <InitCard
           data-ai-component="project.init.workspace"
           data-ai-role="content"
+          icon={<GitBranch className="size-4" />}
+          title={t('project.init.workspace.title')}
+          description={t('project.init.workspace.desc')}
         >
-          <CardHeader className="border-b border-border">
-            <CardTitle className="flex items-center gap-2">
-              <GitBranch className="h-4 w-4" />
-              {t('project.init.workspace.title')}
-            </CardTitle>
-            <CardDescription>{t('project.init.workspace.desc')}</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <WorkspaceConfig projectId={projectId} />
-          </CardContent>
-        </Card>
+          <WorkspaceConfig projectId={projectId} />
+        </InitCard>
 
-        <Card
+        <InitCard
           data-ai-component="project.init.contract"
           data-ai-role="content"
+          icon={<ScrollText className="size-4" />}
+          title={t('project.init.contract.title')}
+          description={t('project.init.contract.desc')}
         >
-          <CardHeader className="border-b border-border">
-            <CardTitle className="flex items-center gap-2">
-              <ScrollText className="h-4 w-4" />
-              {t('project.init.contract.title')}
-            </CardTitle>
-            <CardDescription>{t('project.init.contract.desc')}</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <ContractBindingsPanel
-              key={contractPanelKey}
-              projectId={projectId}
-              hintWorkspace={false}
-            />
-          </CardContent>
-        </Card>
+          <ContractBindingsPanel
+            key={contractPanelKey}
+            projectId={projectId}
+            hintWorkspace={false}
+          />
+        </InitCard>
 
-        <Card
+        <InitCard
           data-ai-component="project.init.next"
           data-ai-role="content"
+          icon={null}
+          title={t('project.init.next.title')}
+          description={t('project.init.next.desc')}
         >
-          <CardHeader className="border-b border-border">
-            <CardTitle>{t('project.init.next.title')}</CardTitle>
-            <CardDescription>{t('project.init.next.desc')}</CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-2 pt-4">
+          <div className="grid gap-2">
             {nextSteps.map((step) => {
               const Icon = step.icon;
               return (
@@ -113,7 +123,7 @@ export function ProjectInitPage() {
                   data-ai-action={`project.init.next.item.${step.title}.click`}
                   data-ai-role="action"
                 >
-                  <Icon className="h-4 w-4 text-muted-foreground" />
+                  <Icon className="size-4 text-muted-foreground" />
                   <span className="flex-1">
                     <span className="block text-sm font-medium">
                       {step.title}
@@ -122,12 +132,12 @@ export function ProjectInitPage() {
                       {step.desc}
                     </span>
                   </span>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                 </Link>
               );
             })}
-          </CardContent>
-        </Card>
+          </div>
+        </InitCard>
       </div>
     </ProjectDetailFrame>
   );

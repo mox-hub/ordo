@@ -104,10 +104,11 @@ describe('ProjectListPage', () => {
     expect(await screen.findByRole('heading', { name: 'Projects' })).toBeTruthy();
     expect(screen.getByTestId('project-view-list')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Board' }));
+    // 批 10：视图样式改 aui SegmentedControl（radiogroup 形态，radio 可点名）
+    fireEvent.click(screen.getByRole('radio', { name: 'Board' }));
     expect(screen.getByTestId('project-view-board')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Gantt' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Gantt' }));
     expect(screen.getByTestId('project-view-gantt')).toBeTruthy();
   });
 });

@@ -13,7 +13,7 @@ import { Plus, Search, X } from 'lucide-react';
 import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
 import { Popover } from '@/components/aui/popover';
-import { SectionCard } from '@/components/semantic/section-card';
+import { ODetailSection } from '@/components/aui/o-detail-section';
 import { EmptyState } from '@/shared/components/empty-state';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -75,10 +75,13 @@ export function ProjectTeamBindings({ projectId }: { projectId: string }) {
   };
 
   return (
-    <SectionCard
-      title={t('project.team.bindings.title')}
-      description={t('project.team.bindings.desc')}
-      actions={
+    <section className="rounded-lg border border-border bg-card">
+      <ODetailSection
+        title={t('project.team.bindings.title')}
+        collapsible={false}
+        headerClassName="px-4 pt-2.5"
+        contentClassName="px-4 pb-3 pt-1"
+        action={
         /* aui Popover：受控 + 锚点取父元素（触发钮与浮层同包裹层） */
         <span className="inline-flex">
           <Button
@@ -130,8 +133,9 @@ export function ProjectTeamBindings({ projectId }: { projectId: string }) {
             </div>
           </Popover>
         </span>
-      }
-    >
+        }
+      >
+      <p className="text-xs text-muted-foreground">{t('project.team.bindings.desc')}</p>
       {isLoading ? (
         <p className="px-1 py-2 text-xs text-muted-foreground">{t('common.loading')}</p>
       ) : boundTeams.length === 0 ? (
@@ -171,6 +175,7 @@ export function ProjectTeamBindings({ projectId }: { projectId: string }) {
           ))}
         </div>
       )}
-    </SectionCard>
+      </ODetailSection>
+    </section>
   );
 }

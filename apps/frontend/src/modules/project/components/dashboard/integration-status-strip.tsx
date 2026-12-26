@@ -1,6 +1,5 @@
 import { ArrowUpRight, BookOpen, FileText, GitBranch, Link2, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
 import { IconMetric } from '@/shared/components/icon-metric';
 
@@ -61,8 +60,8 @@ export function IntegrationStatusStrip({
   ];
 
   return (
-    <Card className="border-border">
-      <CardContent className="space-y-3">
+    <section className="rounded-lg border border-border bg-card">
+      <div className="space-y-3 p-4">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           {items.map((item) => (
             <IconMetric key={item.key} icon={item.icon} label={item.label} value={item.value} />
@@ -72,7 +71,7 @@ export function IntegrationStatusStrip({
           {t('project.detail.manageIntegrations')}
           <ArrowUpRight size={14} />
         </Button>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
