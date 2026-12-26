@@ -1,10 +1,13 @@
 /**
- * BugDetailPage - Bug 详情页（与 TaskDetailPage 同一套 Linear 风格改版）
+ * BugDetailPage - Bug 详情页（与 TaskDetailPage 同一套改版；批 7 affectui screens 化重写）
  *
- * - Header: SubPageToolbar（面包屑 + prev/next 导航 + 收藏 + 侧栏开关）
+ * - Header: OSubPageToolbar（面包屑 + prev/next 导航 + 收藏 + 侧栏开关；screens 安静语言）
  * - Main: 底框状态图标 + 标题(热编辑) + 元信息 + 描述(markdown 查看/热编辑)
  *         + Bug 专属信息 + 关联文档 + Activity 动态(评论/表情)
- * - Right (320px): 操作条(删除) + Properties(含 Severity) + 关联文档
+ * - Right (360px): 操作条(删除) + Properties(含 Severity) + 关联文档
+ * 骨架清偿：DetailPageFrame / SubPageToolbar / SidebarButton* / PageShell 全部退役——
+ * 双栏框架以 screens 版式 flex 内联重建（主区自滚动 + max-w-4xl 居中 + 右栏 360px
+ * 发丝边框，滚动行为零回退）；分区改 hairline + 安静小节标题。
  */
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -21,14 +24,11 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { Spinner } from '@/components/aui/spinner';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
+import { OSubPageToolbar } from '@/components/aui/o-subpage-toolbar';
 import { EntityIcon } from '@/shared/entity-icons/entity-icons';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SubscribeButton } from '@/shared/subscription/subscribe-button';
 import { MarkdownView } from '@/shared/components/markdown-view';
-import { DetailPageFrame } from '@/components/semantic/detail-page-frame';
-import { SidebarButtonGroup, SidebarButton } from '@/components/semantic/right-sidebar';
 import { Button } from '@/components/aui/button';
 import {
   Dialog,
@@ -65,6 +65,8 @@ import { ActivityFeed } from '@/modules/activity';
 import { useSetViewingContext } from '@/shared/viewing-context';
 import { useTranslation } from 'react-i18next';
 
+const AI_PAGE = 'bugs.bug-detail';
+
 const SEVERITY_LABEL_KEYS = {
   critical: 'bugDetail.severityS0',
   high: 'bugDetail.severityS1',
@@ -79,6 +81,22 @@ const SEVERITY_TONES: Record<BugSeverity, string> = {
   low: 'text-accent-green',
 };
 
+/** 页面级居中提示（PageShell 守卫态替代：自管滚动骨架同构） */
+function DetailGuard({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page={AI_PAGE}
+      data-ai-component={`${AI_PAGE}.shell`}
+      data-ai-role="page"
+    >
+      <div className="flex min-h-0 flex-1 items-center justify-center text-sm text-muted-foreground">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function BugDetailPage() {
   const navigate = useNavigate();
   const { bugId } = useParams<{ bugId: string }>();
@@ -88,6 +106,8 @@ export function BugDetailPage() {
   const [propsCollapsed, setPropsCollapsed] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
+  // 右栏隐藏态受控（Frame 双模）
+  const [asideHidden, setAsideHidden] = useState(false);
 
   const { data: bug, isLoading: bugLoading } = useTaskDetail(bugId);
   // 向 AI 助手侧边栏上报「正在查看」上下文（卸载自动清除）
@@ -162,28 +182,18 @@ export function BugDetailPage() {
   }
 
   if (!bugId) {
-    return (
-      <PageShell>
-        <div className="flex flex-1 items-center justify-center text-muted-foreground">{t('bugDetail.notExists')}</div>
-      </PageShell>
-    );
+    return <DetailGuard>{t('bugDetail.notExists')}</DetailGuard>;
   }
   if (bugLoading) {
     return (
-      <PageShell>
-        <div className="flex flex-1 items-center justify-center text-muted-foreground">
-          <Spinner className="size-4 mr-2 text-inherit" />
-          {t('common.loading')}
-        </div>
-      </PageShell>
+      <DetailGuard>
+        <Spinner className="mr-2 size-4 text-inherit" />
+        {t('common.loading')}
+      </DetailGuard>
     );
   }
   if (!bug) {
-    return (
-      <PageShell>
-        <div className="flex flex-1 items-center justify-center text-muted-foreground">{t('bugDetail.notFound')}</div>
-      </PageShell>
-    );
+    return <DetailGuard>{t('bugDetail.notFound')}</DetailGuard>;
   }
 
   const statusVisual = TASK_STATUS_VISUALS[bug.status] ?? TASK_STATUS_VISUALS.todo;
@@ -249,254 +259,263 @@ export function BugDetailPage() {
 
   return (
     <>
-      <DetailPageFrame
-        aiPage="bugs.bug-detail"
-        toolbar={({ sidebar }) => (
-          <SubPageToolbar
-            aiId="bugs.bug-detail"
-            backLabel={t('common.back')}
-            breadcrumbs={[
-              { label: t('task.bug.title'), to: '/app/bugs' },
-              ...(project ? [{ label: project.name, to: `/app/projects/${bug.projectId}` }] : []),
-              { label: shortId },
-            ]}
-            titleIcon={<EntityIcon entity="bug" />}
-            actions={<>
-              <FavoriteToggle label={bug?.title ?? ''} />
-              <SubscribeButton />
-            </>}
-            pager={
-              bug.projectId
-                ? {
-                    hasPrev: nav.hasPrev && !nav.isLoading,
-                    hasNext: nav.hasNext && !nav.isLoading,
-                    onPrev: () => nav.prevId && navigate(`/app/bugs/${nav.prevId}`),
-                    onNext: () => nav.nextId && navigate(`/app/bugs/${nav.nextId}`),
-                    position: nav.currentPosition > 0 ? `${nav.currentPosition}/${nav.total}` : '—',
-                  }
-                : undefined
-            }
-            sidebar={sidebar}
-          />
-        )}
-        main={
-          <>
-          {mutationError && (
-            <div className="mx-6 mt-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {mutationError}
+      <div
+        className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+        data-ai-page={AI_PAGE}
+        data-ai-component={`${AI_PAGE}.shell`}
+        data-ai-role="page"
+      >
+        <OSubPageToolbar
+          aiId={AI_PAGE}
+          backLabel={t('common.back')}
+          breadcrumbs={[
+            { label: t('task.bug.title'), to: '/app/bugs' },
+            ...(project ? [{ label: project.name, to: `/app/projects/${bug.projectId}` }] : []),
+            { label: shortId },
+          ]}
+          titleIcon={<EntityIcon entity="bug" />}
+          actions={<>
+            <FavoriteToggle label={bug?.title ?? ''} />
+            <SubscribeButton />
+          </>}
+          pager={
+            bug.projectId
+              ? {
+                  hasPrev: nav.hasPrev && !nav.isLoading,
+                  hasNext: nav.hasNext && !nav.isLoading,
+                  onPrev: () => nav.prevId && navigate(`/app/bugs/${nav.prevId}`),
+                  onNext: () => nav.nextId && navigate(`/app/bugs/${nav.nextId}`),
+                  position: nav.currentPosition > 0 ? `${nav.currentPosition}/${nav.total}` : '—',
+                }
+              : undefined
+          }
+          sidebar={{ open: !asideHidden, onToggle: () => setAsideHidden((v) => !v) }}
+        />
+
+        {/* 双栏：主区自滚动 + 居中宽档；右栏 360px 发丝边框（screens 详情母版） */}
+        <div className="flex min-h-0 flex-1 overflow-hidden">
+          <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+            <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
+              {mutationError && (
+                <div className="mx-6 mt-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                  {mutationError}
+                </div>
+              )}
+
+              {/* Title：状态框 + 热编辑标题 + 来源行 + 元信息行（Heading 件收编） */}
+              <IssueDetailHeading
+                title={bug.title}
+                titleKey={`bug-title-${bug.id}`}
+                placeholder={t('bugDetail.unnamedTitle')}
+                onTitleChange={persistTitle}
+                statusVisual={statusVisual}
+                parentIssue={
+                  bug.parentIssueId
+                    ? { id: bug.parentIssueId, title: parentTask?.title }
+                    : undefined
+                }
+                meta={
+                  <>
+                    <span className="font-mono">{shortId}</span>
+                    <span className="opacity-50">•</span>
+                    <span>{t('common.createdAt')} {formatDate(bug.createdAt)}</span>
+                  </>
+                }
+              />
+
+              {/* Description: 块级所见即所得（点哪编哪、输入与渲染同屏，与任务详情页一致） */}
+              <section className="shrink-0 border-t border-border/60 px-6 pb-4 pt-3">
+                <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <AlignLeft className="size-3.5" />
+                  <span>{t('bugDetail.description')}</span>
+                </div>
+                <MarkdownLiveEditor
+                  value={descriptionDraft ?? bug.description ?? ''}
+                  onChange={(v) => {
+                    setDescriptionDraft(v);
+                    persistDescription(v);
+                  }}
+                  placeholder={t('bugDetail.addDescription')}
+                  className="w-full"
+                  maxHeight={320}
+                />
+              </section>
+
+              {/* Bug specific info（hairline 分区 + 安静小节标题） */}
+              <section className="shrink-0 border-t border-border/60 px-6 py-4">
+                <h3 className="mb-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <FileText className="size-3.5" />
+                  {t('bugDetail.infoTitle')}
+                </h3>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('bugDetail.expectedResult')}</label>
+                    <MarkdownView
+                      content={bug.bugExpectedResult || `*${t('bugDetail.emptyValue')}*`}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('bugDetail.actualResult')}</label>
+                    <MarkdownView
+                      content={bug.bugActualResult || `*${t('bugDetail.emptyValue')}*`}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('bugDetail.environment')}</label>
+                    <p className="text-sm">{bug.bugEnvironment || '-'}</p>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('bugDetail.reproducibility')}</label>
+                    <p className="text-sm">{bug.bugReproducibility || '-'}</p>
+                  </div>
+                </div>
+              </section>
+
+              {/* 产物区块（CAP-A-32）：上传附件 + AI 执行产出自动纳管，标准嵌入件 */}
+              {bug.projectId && <ArtifactSection projectId={bug.projectId} issueId={bug.id} />}
+
+              {/* Linked documents 已移至右侧栏 */}
+              <div className="flex min-h-0 flex-1 flex-col px-6 py-4">
+                <ActivityFeed entityType="bug" entityId={bugId} />
+              </div>
             </div>
+          </div>
+
+          {!asideHidden && (
+            <aside className="w-[360px] shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
+              <div className="flex flex-col gap-3 px-3 py-3">
+                {/* Top action bar — 靠右对齐 */}
+                <div className="flex justify-end">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    data-ai-action="bug.bug-detail.delete.click"
+                    onClick={() => setShowDeleteDialog(true)}
+                    className="text-destructive hover:text-destructive"
+                  >
+                    <Trash2 className="size-3.5" />
+                    {t('common.delete')}
+                  </Button>
+                </div>
+
+                <PropsCard
+                  title={t('bugDetail.propertiesLabel')}
+                  icon={<SlidersHorizontal className="size-3" />}
+                  collapsed={propsCollapsed}
+                  onToggleCollapse={() => setPropsCollapsed((v) => !v)}
+                >
+                  <PropertyRow
+                    icon={<StatusIconFrame icon={statusVisual.icon} tone={statusVisual.tone} size="xs" spin={statusVisual.icon === TASK_STATUS_VISUALS.in_progress.icon} />}
+                    label={t('common.status')}
+                  >
+                    <CapsuleSelect
+                      value={bug.status}
+                      active
+                      placeholder={t('common.none')}
+                      options={statusOptions}
+                      onChange={(v) => updateField({ status: v || 'todo' })}
+                    />
+                  </PropertyRow>
+
+                  <PropertyRow
+                    icon={<span className={cn('inline-block size-2.5 rounded-full bg-current', SEVERITY_TONES[severity])} />}
+                    label={t('bugDetail.severityLabel')}
+                  >
+                    <CapsuleSelect
+                      value={severity}
+                      active
+                      options={severityOptions}
+                      onChange={(v) => updateField({ severity: (v || 'medium') as BugSeverity })}
+                    />
+                  </PropertyRow>
+
+                  <PropertyRow
+                    icon={<priorityVisual.icon className={cn('size-3.5', TONE_TEXT_CLASS[priorityVisual.tone])} />}
+                    label={t('bugDetail.priorityLabel')}
+                  >
+                    <CapsuleSelect
+                      value={bug.priority}
+                      active
+                      placeholder={t('common.none')}
+                      options={priorityOptions}
+                      onChange={(v) => updateField({ priority: (v || 'medium') as TaskPriority })}
+                    />
+                  </PropertyRow>
+
+                  <PropertyRow icon={<UserIcon className="size-3.5" />} label={t('bugDetail.assigneeLabel')}>
+                    <CapsuleSelect
+                      value={currentAssigneeId}
+                      active={!!assigneeSync.primary}
+                      placeholder={t('bugDetail.unassigned')}
+                      contentClassName="w-60"
+                      options={members.map((m) => ({
+                        value: m.id,
+                        label: m.type === 'ai_agent' ? `${m.displayName || m.handle} (AI)` : m.displayName || m.handle,
+                        icon: <MemberAvatar name={m.displayName || m.handle} avatarUrl={m.avatarUrl} />,
+                      }))}
+                      onChange={(v) => void assigneeSync.assignTo(v || undefined)}
+                    />
+                  </PropertyRow>
+
+                  <PropertyRow icon={<DiamondIcon className="size-3.5 text-accent-yellow" />} label={t('bugDetail.milestoneLabel')}>
+                    <CapsuleSelect
+                      value={currentMilestoneId}
+                      active={!!currentMilestoneId}
+                      placeholder={t('common.none')}
+                      options={milestones.map((m) => ({
+                        value: m.id,
+                        label: m.name,
+                      }))}
+                      onChange={(v) => updateField({ milestoneId: v || null })}
+                    />
+                  </PropertyRow>
+
+                  <PropertyRow icon={<Flag className="size-3.5" />} label={t('bugDetail.projectLabel')}>
+                    <CapsuleSelect
+                      value={currentProjectId}
+                      active={!!currentProjectId}
+                      placeholder={t('bugDetail.inbox')}
+                      options={projectList.map((p) => ({
+                        value: p.id,
+                        label: p.name,
+                        icon: <Flag className="size-3.5 text-accent-blue" />,
+                      }))}
+                      onChange={(v) => updateField({ projectId: v || null })}
+                    />
+                  </PropertyRow>
+
+                  <PropertyRow icon={<Tag className="size-3.5" />} label={t('bugDetail.labelsLabel')}>
+                    <CapsuleSelect
+                      value={currentTagId}
+                      active={currentLabelIds.length > 0}
+                      placeholder={currentLabelIds.length > 0 ? `${currentTag?.name}${currentLabelIds.length > 1 ? ` +${currentLabelIds.length - 1}` : ''}` : t('common.none')}
+                      options={tags.map((tg) => ({
+                        value: tg.id,
+                        label: tg.name,
+                        icon: tg.color ? <span className="inline-block size-2.5 rounded-full" style={{ backgroundColor: tg.color }} /> : undefined,
+                      }))}
+                      onChange={(v) => updateField({ tags: v ? [v] : [] })}
+                    />
+                  </PropertyRow>
+
+                  <PropertyRow icon={<CalendarIcon className="size-3.5" />} label={t('bugDetail.dueDateLabel')}>
+                    <DateCapsuleField
+                      value={dueDate}
+                      placeholder={t('common.none')}
+                      clearLabel={t('bugDetail.clearDueDate')}
+                      onChange={(v) => updateField({ dueDate: v || null })}
+                    />
+                  </PropertyRow>
+                </PropsCard>
+              </div>
+            </aside>
           )}
-
-          {/* Title：状态框 + 热编辑标题 + 来源行 + 元信息行（Heading 件收编） */}
-          <IssueDetailHeading
-            title={bug.title}
-            titleKey={`bug-title-${bug.id}`}
-            placeholder={t('bugDetail.unnamedTitle')}
-            onTitleChange={persistTitle}
-            statusVisual={statusVisual}
-            parentIssue={
-              bug.parentIssueId
-                ? { id: bug.parentIssueId, title: parentTask?.title }
-                : undefined
-            }
-            meta={
-              <>
-                <span className="font-mono">{shortId}</span>
-                <span className="opacity-50">•</span>
-                <span>{t('common.createdAt')} {formatDate(bug.createdAt)}</span>
-              </>
-            }
-          />
-
-          {/* Description: 块级所见即所得（点哪编哪、输入与渲染同屏，与任务详情页一致） */}
-          <div className="px-6 pt-4 pb-4 shrink-0">
-            <div className="mb-2 flex items-center gap-2">
-              <AlignLeft className="size-3.5 text-muted-foreground" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {t('bugDetail.description')}
-              </span>
-            </div>
-            <MarkdownLiveEditor
-              value={descriptionDraft ?? bug.description ?? ''}
-              onChange={(v) => {
-                setDescriptionDraft(v);
-                persistDescription(v);
-              }}
-              placeholder={t('bugDetail.addDescription')}
-              className="w-full"
-              maxHeight={320}
-            />
-          </div>
-
-          {/* Bug specific info */}
-          <div className="px-6 py-4 space-y-4 shrink-0">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <FileText className="size-3.5" />
-              {t('bugDetail.infoTitle')}
-            </h3>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground block mb-1">{t('bugDetail.expectedResult')}</label>
-                <MarkdownView
-                  content={bug.bugExpectedResult || `*${t('bugDetail.emptyValue')}*`}
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground block mb-1">{t('bugDetail.actualResult')}</label>
-                <MarkdownView
-                  content={bug.bugActualResult || `*${t('bugDetail.emptyValue')}*`}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground block mb-1">{t('bugDetail.environment')}</label>
-                <p className="text-sm">{bug.bugEnvironment || '-'}</p>
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground block mb-1">{t('bugDetail.reproducibility')}</label>
-                <p className="text-sm">{bug.bugReproducibility || '-'}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* 产物区块（CAP-A-32）：上传附件 + AI 执行产出自动纳管，标准嵌入件 */}
-          {bug.projectId && <ArtifactSection projectId={bug.projectId} issueId={bug.id} />}
-
-          {/* Linked documents 已移至右侧栏 */}
-          <div className="px-6 py-4 flex-1 min-h-0 flex flex-col">
-            <ActivityFeed entityType="bug" entityId={bugId} />
-          </div>
-          </>
-        }
-        aside={
-          <>
-          {/* Top action bar — 靠右对齐 */}
-          <SidebarButtonGroup className="justify-end">
-            <SidebarButton
-              icon={Trash2}
-              label={t('common.delete')}
-              data-ai-action="bug.bug-detail.delete.click"
-              onClick={() => setShowDeleteDialog(true)}
-              className="text-destructive hover:text-destructive"
-            />
-          </SidebarButtonGroup>
-
-          <PropsCard
-            title={t('bugDetail.propertiesLabel')}
-            icon={<SlidersHorizontal className="size-3" />}
-            collapsed={propsCollapsed}
-            onToggleCollapse={() => setPropsCollapsed((v) => !v)}
-          >
-            <PropertyRow
-              icon={<StatusIconFrame icon={statusVisual.icon} tone={statusVisual.tone} size="xs" spin={statusVisual.icon === TASK_STATUS_VISUALS.in_progress.icon} />}
-              label={t('common.status')}
-            >
-              <CapsuleSelect
-                value={bug.status}
-                active
-                placeholder={t('common.none')}
-                options={statusOptions}
-                onChange={(v) => updateField({ status: v || 'todo' })}
-              />
-            </PropertyRow>
-
-            <PropertyRow
-              icon={<span className={cn('inline-block size-2.5 rounded-full bg-current', SEVERITY_TONES[severity])} />}
-              label={t('bugDetail.severityLabel')}
-            >
-              <CapsuleSelect
-                value={severity}
-                active
-                options={severityOptions}
-                onChange={(v) => updateField({ severity: (v || 'medium') as BugSeverity })}
-              />
-            </PropertyRow>
-
-            <PropertyRow
-              icon={<priorityVisual.icon className={cn('size-3.5', TONE_TEXT_CLASS[priorityVisual.tone])} />}
-              label={t('bugDetail.priorityLabel')}
-            >
-              <CapsuleSelect
-                value={bug.priority}
-                active
-                placeholder={t('common.none')}
-                options={priorityOptions}
-                onChange={(v) => updateField({ priority: (v || 'medium') as TaskPriority })}
-              />
-            </PropertyRow>
-
-            <PropertyRow icon={<UserIcon className="size-3.5" />} label={t('bugDetail.assigneeLabel')}>
-              <CapsuleSelect
-                value={currentAssigneeId}
-                active={!!assigneeSync.primary}
-                placeholder={t('bugDetail.unassigned')}
-                contentClassName="w-60"
-                options={members.map((m) => ({
-                  value: m.id,
-                  label: m.type === 'ai_agent' ? `${m.displayName || m.handle} (AI)` : m.displayName || m.handle,
-                  icon: <MemberAvatar name={m.displayName || m.handle} avatarUrl={m.avatarUrl} />,
-                }))}
-                onChange={(v) => void assigneeSync.assignTo(v || undefined)}
-              />
-            </PropertyRow>
-
-            <PropertyRow icon={<DiamondIcon className="size-3.5 text-accent-yellow" />} label={t('bugDetail.milestoneLabel')}>
-              <CapsuleSelect
-                value={currentMilestoneId}
-                active={!!currentMilestoneId}
-                placeholder={t('common.none')}
-                options={milestones.map((m) => ({
-                  value: m.id,
-                  label: m.name,
-                }))}
-                onChange={(v) => updateField({ milestoneId: v || null })}
-              />
-            </PropertyRow>
-
-            <PropertyRow icon={<Flag className="size-3.5" />} label={t('bugDetail.projectLabel')}>
-              <CapsuleSelect
-                value={currentProjectId}
-                active={!!currentProjectId}
-                placeholder={t('bugDetail.inbox')}
-                options={projectList.map((p) => ({
-                  value: p.id,
-                  label: p.name,
-                  icon: <Flag className="size-3.5 text-accent-blue" />,
-                }))}
-                onChange={(v) => updateField({ projectId: v || null })}
-              />
-            </PropertyRow>
-
-            <PropertyRow icon={<Tag className="size-3.5" />} label={t('bugDetail.labelsLabel')}>
-              <CapsuleSelect
-                value={currentTagId}
-                active={currentLabelIds.length > 0}
-                placeholder={currentLabelIds.length > 0 ? `${currentTag?.name}${currentLabelIds.length > 1 ? ` +${currentLabelIds.length - 1}` : ''}` : t('common.none')}
-                options={tags.map((tg) => ({
-                  value: tg.id,
-                  label: tg.name,
-                  icon: tg.color ? <span className="inline-block size-2.5 rounded-full" style={{ backgroundColor: tg.color }} /> : undefined,
-                }))}
-                onChange={(v) => updateField({ tags: v ? [v] : [] })}
-              />
-            </PropertyRow>
-
-            <PropertyRow icon={<CalendarIcon className="size-3.5" />} label={t('bugDetail.dueDateLabel')}>
-              <DateCapsuleField
-                value={dueDate}
-                placeholder={t('common.none')}
-                clearLabel={t('bugDetail.clearDueDate')}
-                onChange={(v) => updateField({ dueDate: v || null })}
-              />
-            </PropertyRow>
-          </PropsCard>
-
-          </>
-        }
-      />
+        </div>
+      </div>
 
       {/* Delete dialog */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}
@@ -504,10 +523,10 @@ export function BugDetailPage() {
         description={t('bugDetail.deleteConfirm', { title: bug.title })}
         footer={
           <>
-                      <Button variant="secondary" onClick={() => setShowDeleteDialog(false)}>{t('common.cancel')}</Button>
-                      <Button variant="destructive" onClick={handleDelete} disabled={deleteTask.isPending}>
-                        {deleteTask.isPending ? <Spinner className="size-3 text-inherit" /> : t('common.delete')}
-                      </Button>
+            <Button variant="secondary" onClick={() => setShowDeleteDialog(false)}>{t('common.cancel')}</Button>
+            <Button variant="destructive" onClick={handleDelete} disabled={deleteTask.isPending}>
+              {deleteTask.isPending ? <Spinner className="size-3 text-inherit" /> : t('common.delete')}
+            </Button>
           </>
         }>
       </Dialog>

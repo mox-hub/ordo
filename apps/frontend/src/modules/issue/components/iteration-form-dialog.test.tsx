@@ -24,15 +24,13 @@ vi.mock('../api/issue-api', () => ({
 
 const asApi = <T,>(value: object) => value as T;
 
-/** ui/form 的 FormLabel 经 FormControl slot 关联（label for 指向容器 div），
- * getByLabelText 不可用；按 FormLabel 文本定位 FormItem 容器内的 input */
+/** 批 7 aui 化后字段为原生 label(htmlFor)+input(id) 关联，getByLabelText 直取 */
 function inputByLabel(label: string): HTMLInputElement {
-  const item = screen
-    .getByText(label)
-    .closest('[data-slot="form-item"]');
-  const input = item?.querySelector('input');
-  if (!input) throw new Error(`input not found for label: ${label}`);
-  return input as HTMLInputElement;
+  const input = screen.getByLabelText(label);
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error(`input not found for label: ${label}`);
+  }
+  return input;
 }
 
 function renderDialog(ui: React.ReactElement) {

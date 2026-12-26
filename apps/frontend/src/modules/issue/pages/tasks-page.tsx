@@ -1,35 +1,41 @@
 /**
- * TasksPage - 全局任务管理页面
- * 使用真实 API 获取任务数据
+ * TasksPage - 全局任务管理页面（批 7 affectui screens 化重写）
+ *
+ * 版式参考：D:/workspace/affectui/screens/agent-tasks.tsx（中贴合：安静头部
+ * + 计数 + 工具行 + 列表区）；数据层 hooks/api 零改动复用。
+ * 骨架清偿：PageShell / PageHeader / QuickCardsToggle / HeaderActionButton /
+ * ToolbarRow / FilterChipsRow / FilterCascadeMenu / AsyncState / IconStack
+ * 全部退役，布局 = screens 版式 flex/grid + aui 件（OIssueViews /
+ * OFilterCascadeButton / OFilterChipsRow / OIssueDisplayPopover / aui Button /
+ * SegmentedControl / DropdownMenu）。滚动架构：页面自管滚动（主区
+ * overflow-y-auto 容器保留），与旧 PageShell flex 链等价。
  */
-
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Plus, AlertCircle, ListTodo, Bot as BotIcon, List, Kanban, CalendarRange, TableProperties, Trash2, CircleDashed, SearchX, Flag, Users, Target, Upload, SlidersHorizontal, Tag as TagIcon,
+  Plus, AlertCircle, ListTodo, Bot as BotIcon, List, Kanban, CalendarRange, TableProperties, Trash2, CircleDashed, SearchX, Flag, Users, Target, Upload, Tag as TagIcon, SlidersHorizontal,
 } from 'lucide-react';
 import { Button } from '@/components/aui/button';
-import { AsyncState } from '@/components/semantic/async-state';
+import { SegmentedControl } from '@/components/aui/segmented-control';
+import { DropdownMenu } from '@/components/aui/dropdown-menu';
 import { EmptyState } from '@/shared/components/empty-state';
-import { IconStack } from '@/components/semantic/icon-stack';
-import { PageHeader, nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { QuickCardsToggle } from '@/components/semantic/quick-cards-toggle';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
 import { useAppStore } from '@/infrastructure/store/app-store';
-import { PageShell } from '@/components/semantic/page-shell';
 import { StatsCard } from '@/shared/components/stats-card';
-import { ToolbarRow, useToolbarViews, normalizeFilterSelection } from '@/components/semantic/toolbar-row';
+import { OIssueViews } from '@/components/aui/o-issue-views';
+import { OIssueDisplayPopover } from '@/components/aui/o-issue-display';
 import {
-  FilterChipsRow,
-  FilterCascadeMenu,
+  OFilterCascadeButton,
+  OFilterChipsRow,
   filterConditionSets,
   matchesConditionSets,
   countBy,
+  normalizeFilterSelection,
   type FilterCondition,
   type FilterFieldDef,
-} from '@/components/semantic/filter-chips';
+} from '@/components/aui/o-issue-filter';
+import { useIssueViews } from '../hooks/use-issue-views';
 import { TASK_STATUS_VISUALS, TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
 import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
 import { useAllTasks, useDeleteTask, useUpdateTask } from '../hooks/use-project-tasks';
@@ -82,6 +88,8 @@ const SEVERITY_CONFIG: Record<Severity, { label: string; color: string; dotColor
 const severityOf = (task: Task): Severity =>
   task.severity ||
   (task.priority === 'critical' ? 'critical' : task.priority === 'high' ? 'high' : task.priority === 'medium' ? 'medium' : 'low');
+
+const AI_PAGE = 'task.tasks-list';
 
 /* ───────── P1-16：筛选状态 ↔ URL query 同步 ─────────
  * 参数约定：q=搜索；completed=完成度（active/completed）；f_<fieldId>=v1,v2（条件条，
@@ -230,8 +238,8 @@ export function TasksPage() {
   // 深链检测已收敛为共享 hook（走 app-store 全局实例，页面不再本地挂载面板）。
   useCreateDialogDeepLink({ type: 'task' });
 
-  // 已保存视图：快照记忆当前页全部筛选 + 显示样式 + 分组
-  const toolbar = useToolbarViews({
+  // 已保存视图：快照记忆当前页全部筛选 + 显示样式 + 分组（useIssueViews = 旧 useToolbarViews 移植）
+  const toolbar = useIssueViews({
     key: 'tasks-page',
     defaults: [{
       id: 'all',
@@ -361,7 +369,7 @@ export function TasksPage() {
     return [...byId.entries()].map(([value, label]) => ({ value, label }));
   }, [allTasks]);
 
-  // 筛选字段定义（级联菜单与条件条共用；hint 为各值计数）
+  // 筛选字段定义（值选取面板与条件条共用；hint 为各值计数）
   const { types: issueTypeOptions, byKey: issueTypesByKey } = useIssueTypes();
 
   // 类型筛选的口径：typeId 为事实源；遗留行 typeId 为空时按旧 type 字符串解析
@@ -392,7 +400,7 @@ export function TasksPage() {
       {
         id: 'type',
         label: t('task.filter.typeGroup', '类型'),
-        icon: getEntityIcon('issue').icon,
+        icon: <ListTodo className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: issueTypeOptions.map((ty) => ({
           value: ty.id,
@@ -403,7 +411,7 @@ export function TasksPage() {
       {
         id: 'status',
         label: t('task.status.group', 'Status'),
-        icon: CircleDashed,
+        icon: <CircleDashed className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: (['todo', 'in_progress', 'in_review', 'done', 'canceled'] as const).map((value) => {
           const visual = TASK_STATUS_VISUALS[value];
@@ -419,7 +427,7 @@ export function TasksPage() {
       {
         id: 'aiExecution',
         label: t('task.filter.aiExecutionGroup', 'AI 执行态'),
-        icon: BotIcon,
+        icon: <BotIcon className="size-3.5" />,
         operators: ['is'],
         options: [
           {
@@ -432,7 +440,7 @@ export function TasksPage() {
       {
         id: 'severity',
         label: t('task.severity.group', 'Severity'),
-        icon: AlertCircle,
+        icon: <AlertCircle className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: (['critical', 'high', 'medium', 'low'] as const).map((value) => ({
           value,
@@ -444,7 +452,7 @@ export function TasksPage() {
       {
         id: 'priority',
         label: t('viewDisplay.properties.priority', 'Priority'),
-        icon: Flag,
+        icon: <Flag className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: (['critical', 'high', 'medium', 'low'] as const).map((value) => ({
           value,
@@ -455,7 +463,7 @@ export function TasksPage() {
       {
         id: 'assignee',
         label: t('viewDisplay.properties.assignee', 'Assignee'),
-        icon: Users,
+        icon: <Users className="size-3.5" />,
         operators: ['is', 'isNot'],
         searchable: true,
         options: [
@@ -474,7 +482,7 @@ export function TasksPage() {
       {
         id: 'iteration',
         label: t('task.filter.iterationGroup', 'Iteration'),
-        icon: Target,
+        icon: <Target className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: iterationIds.map((id) => ({
           value: id,
@@ -485,7 +493,7 @@ export function TasksPage() {
       {
         id: 'tag',
         label: t('task.filter.tagGroup', '标签'),
-        icon: TagIcon,
+        icon: <TagIcon className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: tagOptions.map((tag) => ({
           value: tag.value,
@@ -496,7 +504,7 @@ export function TasksPage() {
       {
         id: 'project',
         label: t('task.filter.projectGroup', 'Project'),
-        icon: getEntityIcon('project').icon,
+        icon: <Flag className="size-3.5 text-accent-blue" />,
         operators: ['is', 'isNot'],
         searchable: true,
         options: projects.map((p) => ({
@@ -667,52 +675,68 @@ export function TasksPage() {
     [t, confirmAction, deleteTask, refetch],
   );
 
+  const headerCount = hasActiveFilters ? filteredTasks.length : totalCount;
+
   return (
-    <PageShell aiPage="task.tasks-list" className="overflow-hidden">
-      {/* Header */}
-      <PageHeader
-        aiId="task.tasks-list"
-        title={t("task.title")}
-        favorites={<FavoriteToggle label={nodeToText(t("task.title")).trim()} aiId="task.tasks-list" />}
-        icon={ISSUE_ENTITY.icon}
-        iconColor={TONE_TEXT_CLASS[ISSUE_ENTITY.tone]}
-        // 计数如实标注——筛选生效时为「当前显示」（筛选命中数）；无筛选时为服务端全量总数
-        metrics={[{
-          id: 'total',
-          label: hasActiveFilters ? t('task.stats.showingFiltered', '当前显示') : t('task.title'),
-          value: hasActiveFilters
-            ? filteredTasks.length
-            : totalCount > 0
-              ? t('task.pagination.total', '共 {{total}} 条', { total: totalCount })
-              : 0,
-        }]}
-        actions={
-          <>
-            <QuickCardsToggle
-              visible={statsCards.visible}
-              onToggle={statsCards.toggle}
-              label={t('task.showStats', 'Stats')}
-              activeLabel={t('task.hideStats', 'Hide stats')}
-              aiId="task.tasks-list.stats-toggle"
-            />
-            <HeaderActionButton
-              variant="outline"
-              icon={Upload}
-              label={t('task.import.action', '导入')}
-              title={t('task.import.actionTitle', '从 CSV 导入工单（未限定项目时导入收件箱）')}
-              onClick={() => setImportOpen(true)}
-            />
-            <HeaderActionButton
-              icon={Plus}
-              label={t("task.create")}
-              onClick={() => openCreateDialog({ type: 'task' })}
-              data-ai-component="task.tasks-list.new-button"
-              data-ai-action="task.tasks-list.new-button.click"
-              data-ai-role="submit"
-            />
-          </>
-        }
-      />
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page={AI_PAGE}
+      data-ai-component={`${AI_PAGE}.shell`}
+      data-ai-role="page"
+    >
+      {/* Header（screens 安静头部：实体图标 + 标题 + 计数 + 动作） */}
+      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
+        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[ISSUE_ENTITY.tone])}>
+          <ISSUE_ENTITY.icon className="size-4" />
+        </span>
+        <h1 className="flex items-baseline gap-2 truncate text-[13px] font-medium leading-normal text-foreground">
+          <span>{t('task.title')}</span>
+          <span className="text-xs font-normal tabular-nums text-muted-foreground/70">
+            {hasActiveFilters ? (
+              <>
+                <span>{t('task.stats.showingFiltered', '当前显示')}</span>{' '}
+                <span className="tabular-nums">{filteredTasks.length}</span>
+              </>
+            ) : (
+              <span>{t('task.pagination.total', '共 {{total}} 条', { total: headerCount })}</span>
+            )}
+          </span>
+        </h1>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('task.title').toString().trim()} aiId={AI_PAGE} />
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={statsCards.visible}
+            title={statsCards.visible ? t('task.hideStats', 'Hide stats') : t('task.showStats', 'Stats')}
+            onClick={statsCards.toggle}
+            className="text-muted-foreground"
+            data-ai-component="task.tasks-list.stats-toggle"
+          >
+            <ListTodo className="size-3.5" />
+            {statsCards.visible ? t('task.hideStats', 'Hide stats') : t('task.showStats', 'Stats')}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Upload className="size-3.5" />}
+            title={t('task.import.actionTitle', '从 CSV 导入工单（未限定项目时导入收件箱）')}
+            onClick={() => setImportOpen(true)}
+          >
+            {t('task.import.action', '导入')}
+          </Button>
+          <Button
+            size="sm"
+            icon={<Plus className="size-3.5" />}
+            onClick={() => openCreateDialog({ type: 'task' })}
+            data-ai-component="task.tasks-list.new-button"
+            data-ai-action="task.tasks-list.new-button.click"
+            data-ai-role="submit"
+          >
+            {t('task.create')}
+          </Button>
+        </div>
+      </header>
 
       {/* Batch Update Dialog（P1-12：批量改状态/优先级/负责人，逐条 PATCH + 汇总 toast） */}
       {batchUpdateIssues && (
@@ -743,149 +767,171 @@ export function TasksPage() {
 
       {/* Stats Cards（默认隐藏，header 幽灵按钮切换） */}
       {statsCards.visible ? (
-        <div className="border-b border-border bg-background px-6 py-4">
+        <div className="shrink-0 border-b border-border/60 bg-background px-5 py-4">
           <StatsCard
           items={[
-            { key: 'total', value: (tasksData?.meta?.total ?? filteredTasks.length), label: t("task.stats.total"), icon: ListTodo, tone: 'blue' },
+            { key: 'total', value: (tasksData?.meta?.total ?? filteredTasks.length), label: t('task.stats.total'), icon: ListTodo, tone: 'blue' },
             // 状态图标统一取 status-visuals.TASK_STATUS_VISUALS（唯一映射源，规范 v0 对齐）
-            { key: 'todo', value: allTasks.filter(task => task.status === 'todo').length, label: t("task.stats.todo"), icon: TASK_STATUS_VISUALS.todo.icon },
-            { key: 'inProgress', value: allTasks.filter(task => task.status === 'in_progress').length, label: t("task.stats.inProgress"), icon: TASK_STATUS_VISUALS.in_progress.icon, tone: 'yellow' },
-            { key: 'inReview', value: allTasks.filter(task => task.status === 'in_review').length, label: t("task.stats.inReview") , icon: TASK_STATUS_VISUALS.in_review.icon, tone: 'purple' },
-            { key: 'done', value: allTasks.filter(task => task.status === 'done').length, label: t("task.stats.done"), icon: TASK_STATUS_VISUALS.done.icon, tone: 'green' },
-            { key: 'canceled', value: allTasks.filter(task => task.status === 'canceled').length, label: t("task.stats.canceled") , icon: TASK_STATUS_VISUALS.canceled.icon, tone: 'gray' },
+            { key: 'todo', value: allTasks.filter(task => task.status === 'todo').length, label: t('task.stats.todo'), icon: TASK_STATUS_VISUALS.todo.icon },
+            { key: 'inProgress', value: allTasks.filter(task => task.status === 'in_progress').length, label: t('task.stats.inProgress'), icon: TASK_STATUS_VISUALS.in_progress.icon, tone: 'yellow' },
+            { key: 'inReview', value: allTasks.filter(task => task.status === 'in_review').length, label: t('task.stats.inReview') , icon: TASK_STATUS_VISUALS.in_review.icon, tone: 'purple' },
+            { key: 'done', value: allTasks.filter(task => task.status === 'done').length, label: t('task.stats.done'), icon: TASK_STATUS_VISUALS.done.icon, tone: 'green' },
+            { key: 'canceled', value: allTasks.filter(task => task.status === 'canceled').length, label: t('task.stats.canceled') , icon: TASK_STATUS_VISUALS.canceled.icon, tone: 'gray' },
           ]}
           columns={6}
         />
         </div>
       ) : null}
 
-      {/* Toolbar: 已保存视图 + 视图样式 + 筛选/显示/下载 */}
-      <ToolbarRow
-        aiId="task.tasks-list"
-        views={toolbar.views}
-        activeViewId={toolbar.activeViewId}
-        onSelectView={toolbar.selectView}
-        onCreateView={toolbar.createView}
-        onUpdateView={toolbar.updateView}
-        onDeleteView={toolbar.deleteView}
-        isDirty={toolbar.isDirty}
-        onSaveCurrentView={toolbar.saveCurrentToActive}
-        viewStyle={{
-          value: viewMode,
-          layout: 'centered',
-          onChange: (v) => {
-            setViewMode(v as ViewMode);
-            // board 视图不支持 no grouping，切入时兜底为按状态分组
-            if (v === 'board' && groupBy === 'none') setGroupBy('status');
-          },
-          options: [
-            { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: List },
-            { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: Kanban },
-            { value: 'gantt', label: t('viewDisplay.views.gantt', 'Gantt'), icon: CalendarRange },
-            { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: TableProperties },
-          ],
-        }}
-        filterMenu={{
-          render: () => (
-            <FilterCascadeMenu
-              aiId="task.tasks-list.filter-menu"
-              fields={filterFields}
-              conditions={conditions}
-              onChange={setConditions}
-              badge={conditions.filter((c) => c.values.length > 0).length}
-              search={{ value: search, onChange: setSearch, placeholder: t('task.filter.searchPlaceholder') }}
-            />
-          ),
-        }}
-        actions={
+      {/* Toolbar（screens 安静工具行：视图 pills | 视图样式 | 筛选/显示/下载） */}
+      <header
+        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
+        data-ai-component={`${AI_PAGE}.context-bar`}
+        data-ai-role="filter"
+      >
+        <OIssueViews
+          aiId={AI_PAGE}
+          views={toolbar.views}
+          activeViewId={toolbar.activeViewId}
+          onSelectView={toolbar.selectView}
+          onCreateView={toolbar.createView}
+          onUpdateView={toolbar.updateView}
+          onDeleteView={toolbar.deleteView}
+          isDirty={toolbar.isDirty}
+          onSaveCurrentView={toolbar.saveCurrentToActive}
+        />
+        <div className="justify-self-center">
+          <SegmentedControl<string>
+            size="sm"
+            variant="buttons"
+            value={viewMode}
+            onChange={(v) => {
+              setViewMode(v as ViewMode);
+              // board 视图不支持 no grouping，切入时兜底为按状态分组
+              if (v === 'board' && groupBy === 'none') setGroupBy('status');
+            }}
+            options={[
+              { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: <List className="size-3.5" /> },
+              { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: <Kanban className="size-3.5" /> },
+              { value: 'gantt', label: t('viewDisplay.views.gantt', 'Gantt'), icon: <CalendarRange className="size-3.5" /> },
+              { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: <TableProperties className="size-3.5" /> },
+            ]}
+            aria-label={t('viewDisplay.display', 'Display')}
+          />
+        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={toggleAiFilter}
             aria-pressed={isAiFiltering}
             className={cn(
-              "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-all select-none shadow-xs",
+              'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-all select-none shadow-xs',
               isAiFiltering
-                ? "border border-accent-purple bg-accent-purple text-white shadow-xs font-semibold"
+                ? 'border border-accent-purple bg-accent-purple text-white shadow-xs font-semibold'
                 : totalActiveAiCount > 0
-                  ? "border border-accent-purple/40 bg-accent-purple/10 text-accent-purple hover:bg-accent-purple/20"
-                  : "border border-border/60 bg-card text-muted-foreground hover:border-accent-purple/30 hover:text-foreground",
+                  ? 'border border-accent-purple/40 bg-accent-purple/10 text-accent-purple hover:bg-accent-purple/20'
+                  : 'border border-border/60 bg-card text-muted-foreground hover:border-accent-purple/30 hover:text-foreground',
             )}
             title={
               isAiFiltering
-                ? t("viewDisplay.aiFilter.cancelFilterTooltip", "点击取消筛选 AI 执行任务")
-                : t("viewDisplay.aiFilter.filterTooltip", "点击一键筛选正在 AI 执行的任务")
+                ? t('viewDisplay.aiFilter.cancelFilterTooltip', '点击取消筛选 AI 执行任务')
+                : t('viewDisplay.aiFilter.filterTooltip', '点击一键筛选正在 AI 执行的任务')
             }
           >
-            <BotIcon className={cn("size-3.5", totalActiveAiCount > 0 && !isAiFiltering && "animate-pulse")} />
+            <BotIcon className={cn('size-3.5', totalActiveAiCount > 0 && !isAiFiltering && 'animate-pulse')} />
             <span>
               {totalActiveAiCount > 0
-                ? t("viewDisplay.aiFilter.executingCount", { count: totalActiveAiCount })
-                : t("viewDisplay.aiFilter.executing", "AI 执行中")}
-              {isAiFiltering ? ` (${t("viewDisplay.aiFilter.filtered", "已筛选")})` : ""}
+                ? t('viewDisplay.aiFilter.executingCount', { count: totalActiveAiCount })
+                : t('viewDisplay.aiFilter.executing', 'AI 执行中')}
+              {isAiFiltering ? ` (${t('viewDisplay.aiFilter.filtered', '已筛选')})` : ''}
             </span>
           </button>
-        }
-        displayMenu={{
-          displayConfig: {
-            viewMode,
-            onViewModeChange: (v) => {
+          <OFilterCascadeButton
+            aiId={AI_PAGE}
+            fields={filterFields}
+            conditions={conditions}
+            onChange={setConditions}
+            badge={conditions.filter((c) => c.values.length > 0).length}
+            search={{ value: search, onChange: setSearch, placeholder: t('task.filter.searchPlaceholder') }}
+            label={t('common.filters', 'Filter')}
+          />
+          <OIssueDisplayPopover
+            aiId={AI_PAGE}
+            title={t('viewDisplay.display', 'Display')}
+            label={t('viewDisplay.display', 'Display')}
+            viewMode={viewMode}
+            onViewModeChange={(v) => {
               setViewMode(v as ViewMode);
               if (v === 'board' && groupBy === 'none') setGroupBy('status');
-            },
-            viewOptions: [
-              { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: List },
-              { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: Kanban },
-              { value: 'gantt', label: t('viewDisplay.views.gantt', 'Gantt'), icon: CalendarRange },
-              { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: TableProperties },
-            ],
-            groupBy,
-            onGroupByChange: (g) => setGroupBy(g as GroupBy),
-            groupByOptions: [
+            }}
+            viewOptions={[
+              { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: <List className="size-3.5" /> },
+              { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: <Kanban className="size-3.5" /> },
+              { value: 'gantt', label: t('viewDisplay.views.gantt', 'Gantt'), icon: <CalendarRange className="size-3.5" /> },
+              { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: <TableProperties className="size-3.5" /> },
+            ]}
+            groupBy={groupBy}
+            onGroupByChange={(g) => setGroupBy(g as GroupBy)}
+            groupByOptions={[
               ...(viewMode !== 'board' ? [{ value: 'none', label: t('viewDisplay.groupOptions.none', 'No grouping') }] : []),
               { value: 'status', label: t('viewDisplay.groupOptions.status', 'Status') },
               { value: 'severity', label: t('viewDisplay.groupOptions.severity', 'Severity') },
               { value: 'project', label: t('viewDisplay.groupOptions.project', 'Project') },
-            ],
-            orderBy,
-            onOrderByChange: setOrderBy,
+            ]}
+            orderBy={orderBy}
+            onOrderByChange={setOrderBy}
             // P1-14：Ordering 选项与表格可排序列同源（表头点击会写入同一状态）
-            orderByOptions: Object.entries(SORTABLE_COLUMN_LABELS).map(([value, fallback]) => ({
+            orderByOptions={Object.entries(SORTABLE_COLUMN_LABELS).map(([value, fallback]) => ({
               value,
               label: t(`viewDisplay.orderOptions.${value}`, fallback),
-            })),
-            orderDirection,
-            onOrderDirectionToggle: () => setOrderDirection((prev) => (prev === 'asc' ? 'desc' : 'asc')),
-            completedFilter,
-            onCompletedFilterChange: setCompletedFilter,
-            showSubIssues,
-            onShowSubIssuesChange: setShowSubIssues,
-            showEmptyGroups,
-            onShowEmptyGroupsChange: setShowEmptyGroups,
-            displayProperties,
-            onToggleDisplayProperty: (key) =>
-              setDisplayProperties((prev) => ({ ...prev, [key]: !prev[key] })),
+            }))}
+            orderDirection={orderDirection}
+            onOrderDirectionToggle={() => setOrderDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
+            completedFilter={completedFilter}
+            onCompletedFilterChange={setCompletedFilter}
+            showSubIssues={showSubIssues}
+            onShowSubIssuesChange={setShowSubIssues}
+            showEmptyGroups={showEmptyGroups}
+            onShowEmptyGroupsChange={setShowEmptyGroups}
+            displayProperties={displayProperties}
+            onToggleDisplayProperty={(key) =>
+              setDisplayProperties((prev) => ({ ...prev, [key]: !prev[key] }))
+            }
             // P1-14：chips 键集与表格列映射对齐（milestone/links/timeInStatus 无对应列，不再展示假开关）
-            availableProperties: TASK_TABLE_PROPERTY_KEYS.map((key) => ({
+            availableProperties={TASK_TABLE_PROPERTY_KEYS.map((key) => ({
               key,
               label: DISPLAY_PROPERTY_LABELS[key] ?? key,
-            })),
-          },
-        }}
-        downloadMenu={{
-          items: [
-            { type: 'label', label: t('task.export.label', 'Export') },
-            // P1-15：导出真正可用——范围 = 当前筛选结果（对话框内明示条数与口径）
-            { id: 'csv', type: 'item', label: 'CSV', onSelect: () => setExportOpen(true) },
-            { id: 'json', type: 'item', label: 'JSON', onSelect: () => setExportOpen(true) },
-          ],
-        }}
-      />
+            }))}
+          />
+          <DropdownMenu
+            align="end"
+            aria-label={t('common.download', 'Download')}
+            trigger={({ open: menuOpen, toggle }) => (
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                onClick={toggle}
+                className="flex h-7 items-center gap-1.5 rounded-full border border-border/60 bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors select-none hover:border-border hover:text-foreground"
+              >
+                {t('common.download', 'Download')}
+              </button>
+            )}
+            items={[
+              { label: t('task.export.label', 'Export'), disabled: true },
+              // P1-15：导出真正可用——范围 = 当前筛选结果（对话框内明示条数与口径）
+              { label: 'CSV', onSelect: () => setExportOpen(true) },
+              { label: 'JSON', onSelect: () => setExportOpen(true) },
+            ]}
+          />
+        </div>
+      </header>
 
       {/* 筛选条件条（Linear 形态，单开一行；有条件才占行） */}
       {conditions.length > 0 ? (
-        <FilterChipsRow
-          aiId="task.tasks-list.filter-chips"
-          className="mx-6 mb-2 md:mx-7"
+        <OFilterChipsRow
+          aiId={`${AI_PAGE}.filter-chips`}
+          className="mx-5 mb-2 mt-2"
           fields={filterFields}
           conditions={conditions}
           onChange={setConditions}
@@ -897,22 +943,21 @@ export function TasksPage() {
       {/* Content：空态由页面统一接管（页面层级标准）——工单池为空走 A 类整页空态，
           筛选后为空走 C 类紧凑空态；四视图不再各自维护空态形态。
           错误态优先于一切空态：请求失败时不得渲染「暂无任务」误导用户（与 bugs-page 同形态） */}
-      <div className="flex-1 overflow-auto px-6 py-4">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         {isError ? (
-          <AsyncState
-            error={error instanceof Error ? error.message : String(error)}
-            onRetry={() => refetch()}
-          >
-            {null}
-          </AsyncState>
+          <EmptyState
+            title={t('common.loadFailed', '加载失败')}
+            description={error instanceof Error ? error.message : String(error)}
+            action={
+              <Button size="sm" variant="secondary" onClick={() => refetch()}>
+                {t('common.retry', '重试')}
+              </Button>
+            }
+          />
         ) : !isLoading && allTasks.length === 0 ? (
           <EmptyState
             variant="page"
-            visual={
-              <IconStack aria-hidden="true" className={TONE_TEXT_CLASS[ISSUE_ENTITY.tone]}>
-                <ISSUE_ENTITY.icon className={cn('size-4', TONE_TEXT_CLASS[ISSUE_ENTITY.tone])} />
-              </IconStack>
-            }
+            icon={ISSUE_ENTITY.icon}
             title={t('task.empty.none', '暂无任务')}
             description={t('task.empty.noneDesc', '创建第一个任务，或从需求承接管道拆解生成')}
             action={
@@ -1003,8 +1048,7 @@ export function TasksPage() {
         </div>
         )}
       </div>
-
-      </PageShell>
+    </div>
   );
 }
 

@@ -6,7 +6,7 @@
  * 治理结论没有出口就锁死在账号里，这是「能证明做成了」的出口侧。
  */
 import { useTranslation } from 'react-i18next';
-import { AiVerdictPill } from '@/components/semantic/ai-verdict-pill';
+import { OAiVerdictBadge } from '@/components/aui/o-ai-verdict-badge';
 import { AlertTriangle, Download } from 'lucide-react';
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
@@ -255,12 +255,13 @@ function AuditItemCard({
               <span className="text-xs text-muted-foreground">{item.source}</span>
             )}
             {aiHint && aiHint.covered >= 0.8 && (
-              <AiVerdictPill
-                size="xs"
+              <OAiVerdictBadge
                 label={t('aiJudge.coverageHint', {
                   pct: Math.round(aiHint.covered * 100),
                 })}
                 confidence={aiHint.confidence}
+                advisory={t('aiJudge.advisoryTooltip')}
+                lowConfidence={t('aiJudge.lowConfidence')}
               />
             )}
           </div>

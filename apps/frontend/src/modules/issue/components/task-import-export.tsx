@@ -4,7 +4,7 @@ import {
   Dialog,
 } from '@/components/aui/dialog';
 import { TextField } from '@/components/aui/text-field';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { useImportTasks, useExportTasks } from '../hooks/use-project-tasks';
 import { useTranslation } from 'react-i18next';
 import type { CreateTaskRequest, TaskPriority } from '../api/issue-api';
@@ -313,18 +313,20 @@ function ExportModal({
         </>
       }
     >
+        {/* 格式单选（ui/radio-group 退役 → aui SegmentedControl 等价交互） */}
         <fieldset className="space-y-3">
           <legend className="sr-only">Export format</legend>
-          <RadioGroup value={format} onValueChange={(v) => setFormat(v as typeof format)}>
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
-              <RadioGroupItem value="csv" />
-              CSV
-            </label>
-            <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-foreground">
-              <RadioGroupItem value="json" />
-              JSON
-            </label>
-          </RadioGroup>
+          <SegmentedControl<ExportFormat>
+            size="sm"
+            variant="buttons"
+            value={format}
+            onChange={(v) => setFormat(v)}
+            options={[
+              { value: 'csv', label: 'CSV' },
+              { value: 'json', label: 'JSON' },
+            ]}
+            aria-label="Export format"
+          />
         </fieldset>
     </Dialog>
   );

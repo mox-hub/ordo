@@ -1,15 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { CalendarRange } from 'lucide-react';
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
 import { TextField } from '@/components/aui/text-field';
-import { FormDialog } from '@/components/semantic/form-dialog';
+import { OFormDialog } from '@/components/aui/o-form-dialog';
 import {
   useCreateIteration,
   useUpdateIteration,
@@ -45,10 +38,10 @@ function toInputDate(value?: string | null): string {
 }
 
 /**
- * 迭代创建/编辑对话框（P1-19；批四·FormDialog 标准化迁移件 5/8）。
- * 表单：名称 + 起止日期；RHF rules → Zod schema（§13.1），缓存失效与错误 toast
- * 仍收敛在 hooks（use-project-tasks.ts）。父组件以 `key={iteration?.id ?? 'new'}`
- * 挂载保证创建/编辑切换时表单重置（FormDialog 打开即 reset 同效兜底）。
+ * 迭代创建/编辑对话框（P1-19；批 7 aui 化：FormDialog → OFormDialog，
+ * RHF + Zod 契约保持，字段区改 RHF 原生 label/error 直绘）。
+ * 缓存失效与错误 toast 仍收敛在 hooks（use-project-tasks.ts）。父组件以
+ * `key={iteration?.id ?? 'new'}` 挂载保证创建/编辑切换时表单重置兜底。
  */
 export function IterationFormDialog({
   open,
@@ -65,7 +58,7 @@ export function IterationFormDialog({
   const isPending = createIteration.isPending || updateIteration.isPending;
 
   return (
-    <FormDialog<IterationFormValues>
+    <OFormDialog<IterationFormValues>
       open={open}
       onOpenChange={onOpenChange}
       title={
@@ -99,58 +92,52 @@ export function IterationFormDialog({
           const saved = await request;
           onSuccess?.(saved);
         } catch {
-          // 错误已由 hooks toast；抛出阻断 FormDialog 关窗
+          // 错误已由 hooks toast；抛出阻断 OFormDialog 关窗
           throw new Error('iteration-submit-failed');
         }
       }}
       fields={(form) => (
         <>
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('project.milestonesPage.iterationName', '迭代名称')}</FormLabel>
-                <FormControl>
-                  <TextField
-                    placeholder={t('project.milestonesPage.iterationNamePlaceholder', '例如：Sprint 1')}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="iteration-name" className="text-xs font-medium text-muted-foreground">
+              {t('project.milestonesPage.iterationName', '迭代名称')}
+            </label>
+            <TextField
+              id="iteration-name"
+              placeholder={t('project.milestonesPage.iterationNamePlaceholder', '例如：Sprint 1')}
+              error={form.formState.errors.name?.message}
+              {...form.register('name')}
+            />
+          </div>
           <div className="grid grid-cols-2 gap-3">
-            <FormField
-              control={form.control}
-              name="startDate"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('project.milestonesPage.iterationStartDate', '开始日期')}</FormLabel>
-                  <FormControl>
-                    <TextField type="date" size="lg" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="endDate"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('project.milestonesPage.iterationEndDate', '结束日期')}</FormLabel>
-                  <FormControl>
-                    <TextField type="date" size="lg" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="iteration-start" className="text-xs font-medium text-muted-foreground">
+                {t('project.milestonesPage.iterationStartDate', '开始日期')}
+              </label>
+              <TextField
+                id="iteration-start"
+                type="date"
+                size="lg"
+                error={form.formState.errors.startDate?.message}
+                {...form.register('startDate')}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="iteration-end" className="text-xs font-medium text-muted-foreground">
+                {t('project.milestonesPage.iterationEndDate', '结束日期')}
+              </label>
+              <TextField
+                id="iteration-end"
+                type="date"
+                size="lg"
+                error={form.formState.errors.endDate?.message}
+                {...form.register('endDate')}
+              />
+            </div>
           </div>
         </>
       )}
     />
   );
 }
+

@@ -5,7 +5,7 @@ import {
   Dialog,
 } from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import type { Task } from '../api/issue-api';
 
 type ExportFormat = 'csv' | 'json';
@@ -155,18 +155,20 @@ export function GlobalTaskExportDialog({
         </>
       }
     >
+        {/* 格式单选（ui/radio-group 退役 → aui SegmentedControl 等价交互） */}
         <fieldset className="space-y-3">
           <legend className="sr-only">{t('task.export.formatLegend', '导出格式')}</legend>
-          <RadioGroup value={format} onValueChange={(v) => setFormat(v as ExportFormat)}>
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
-              <RadioGroupItem value="csv" />
-              CSV
-            </label>
-            <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-foreground">
-              <RadioGroupItem value="json" />
-              JSON
-            </label>
-          </RadioGroup>
+          <SegmentedControl<ExportFormat>
+            size="sm"
+            variant="buttons"
+            value={format}
+            onChange={(v) => setFormat(v)}
+            options={[
+              { value: 'csv', label: 'CSV' },
+              { value: 'json', label: 'JSON' },
+            ]}
+            aria-label={t('task.export.formatLegend', '导出格式')}
+          />
         </fieldset>
     </Dialog>
   );

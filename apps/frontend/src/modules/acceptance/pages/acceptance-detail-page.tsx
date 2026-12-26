@@ -1,13 +1,17 @@
 /**
- * 验收详情页 — 按 detail 模板骨架
+ * 验收详情页（批 7 affectui screens 化重写）
  * 主区：状态标题区 + 审计横幅 + Tabs（验收标准 / 审计报告 / 执行历史）
  * 右栏：操作组（删除）+ 属性卡 + 完成证据卡
  * 闭环动作：标准逐项判定（自动落证据）/ 运行审计 / 接收（聚合校验）/ 驳回 / 豁免
+ * 骨架清偿：PageShell / SubPageToolbar / RightSidebar / SidebarButton* /
+ * HeaderActionButton / ui/card / AiVerdictPill 全部退役——双栏框架以 screens 版式
+ * flex 内联重建（主区自滚动 + max-w-5xl 居中 + 右栏 360px 发丝边框，滚动行为零回退）；
+ * AI 判定换 o-ai-verdict-badge（aui Badge 淡紫 + A4 档位置信）。
  */
 import { Spinner } from '@/components/aui/spinner';
 import { ConfidenceBar } from '@/shared/components/confidence-bar';
 import { readCriteriaProbability } from '@/modules/acceptance/api/acceptance-probability-api';
-import { AiVerdictPill } from '@/components/semantic/ai-verdict-pill';
+import { OAiVerdictBadge } from '@/components/aui/o-ai-verdict-badge';
 import { useJudgeAcceptanceProbability } from '@/modules/acceptance/hooks/use-acceptance-probability';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -38,16 +42,9 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { PageShell } from '@/components/semantic/page-shell';
-import { SubPageToolbar } from '@/components/semantic/sub-page-toolbar';
+import { OSubPageToolbar } from '@/components/aui/o-subpage-toolbar';
 import { EntityIcon } from '@/shared/entity-icons/entity-icons';
-import {
-  RightSidebar,
-  SidebarButton,
-  SidebarButtonGroup,
-} from '@/components/semantic/right-sidebar';
 import { PropsCard, PropertyRow } from '@/shared/components/property-panel';
-import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import { EmptyState } from '@/shared/components/empty-state';
@@ -61,7 +58,6 @@ import { toast } from '@/components/aui/toaster';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SubscribeButton } from '@/shared/subscription/subscribe-button';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import {
   useAcceptanceDetail,
   useAudit,
@@ -90,6 +86,8 @@ import {
   hasStaleEvidenceOnly,
   isStaleEvidence,
 } from '../lib/evidence';
+
+const AI_PAGE = 'acceptance.acceptance-detail';
 
 const STATUS_TONE: Record<AcceptanceStatus, string> = {
   draft: 'text-muted-foreground border-border',
@@ -136,6 +134,19 @@ function nextCriterionStatus(s: CriterionStatus): CriterionStatus {
   return 'pending';
 }
 
+/** 页面级骨架 / 空态容器（PageShell 守卫态替代：自管滚动骨架同构） */
+function DetailGuard({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page={AI_PAGE}
+      data-ai-component={`${AI_PAGE}.shell`}
+      data-ai-role="page"
+    >
+      {children}
+    </div>
+  );
+}
 
 export function AcceptanceDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -175,7 +186,7 @@ export function AcceptanceDetailPage() {
   const [acceptFailures, setAcceptFailures] = useState<AcceptanceFailure[] | null>(null);
   const [addType, setAddType] = useState<'functional' | 'technical'>('functional');
   const [addContent, setAddContent] = useState('');
-  // 主区三段页签（aui SegmentedControl kind="tabs"；旧 radix ui/tabs 退役，批 5B）
+  // 主区三段页签（aui SegmentedControl kind="tabs"）
   const [activeTab, setActiveTab] = useState<'criteria' | 'audit' | 'executions'>('criteria');
   // 已展开证据明细的标准（CAP-B-08 回流证据在此展示）
   const [expandedCriteria, setExpandedCriteria] = useState<Set<string>>(new Set());
@@ -189,23 +200,23 @@ export function AcceptanceDetailPage() {
 
   if (isLoading) {
     return (
-      <PageShell>
-        <div className="mx-auto max-w-screen-lg space-y-4 p-6">
+      <DetailGuard>
+        <div className="mx-auto w-full max-w-5xl space-y-4 p-6">
           <Skeleton className="h-8 w-64" />
           <Skeleton className="h-48" />
           <Skeleton className="h-32" />
         </div>
-      </PageShell>
+      </DetailGuard>
     );
   }
 
   if (!acceptance) {
     return (
-      <PageShell>
-        <div className="flex flex-1 items-center justify-center text-muted-foreground">
+      <DetailGuard>
+        <div className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground">
           {t('acceptanceDetail.notFound')}
         </div>
-      </PageShell>
+      </DetailGuard>
     );
   }
 
@@ -334,7 +345,7 @@ export function AcceptanceDetailPage() {
   ) => (
     <div>
       <div className="mb-2 flex items-center gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <h3 className="text-xs font-medium text-muted-foreground">
           {title}
         </h3>
         <span className="text-3xs text-muted-foreground">
@@ -517,9 +528,9 @@ export function AcceptanceDetailPage() {
   );
 
   return (
-    <PageShell aiPage="acceptance.acceptance-detail" className="overflow-hidden">
-      <SubPageToolbar
-        aiId="acceptance.acceptance-detail"
+    <DetailGuard>
+      <OSubPageToolbar
+        aiId={AI_PAGE}
         onBack={() => navigate('/app/acceptance')}
         breadcrumbs={[
           { label: t('acceptance.title'), to: '/app/acceptance' },
@@ -532,35 +543,45 @@ export function AcceptanceDetailPage() {
             <SubscribeButton />
             {active && (
               <>
-                <HeaderActionButton
-                  variant="primary"
-                  icon={ThumbsUp}
-                  label={t('acceptanceDetail.actions.approve')}
+                <Button
+                  size="sm"
+                  icon={<ThumbsUp className="size-3.5" />}
                   onClick={handleAccept}
-                />
+                  data-ai-component={`${AI_PAGE}.approve`}
+                  data-ai-action={`${AI_PAGE}.approve.click`}
+                >
+                  {t('acceptanceDetail.actions.approve')}
+                </Button>
                 {canReview && (
-                  <HeaderActionButton
-                    variant="danger"
-                    icon={ThumbsDown}
-                    label={t('acceptanceDetail.actions.reject')}
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    icon={<ThumbsDown className="size-3.5" />}
                     onClick={() => setShowRejectDialog(true)}
-                  />
+                    data-ai-component={`${AI_PAGE}.reject`}
+                    data-ai-action={`${AI_PAGE}.reject.click`}
+                  >
+                    {t('acceptanceDetail.actions.reject')}
+                  </Button>
                 )}
-                <HeaderActionButton
-                  icon={Ban}
-                  label={t('acceptanceDetail.actions.waive')}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Ban className="size-3.5" />}
                   onClick={() => setShowWaiveDialog(true)}
-                />
+                >
+                  {t('acceptanceDetail.actions.waive')}
+                </Button>
               </>
             )}
           </>
         }
       />
 
-      <div className="flex flex-1 min-h-0 overflow-hidden">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* 主区 */}
-        <div className="flex flex-1 min-w-0 flex-col overflow-y-auto">
-          <div className="mx-auto w-full max-w-5xl flex-1 flex flex-col">
+        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col">
           {/* 接收失败清单（聚合校验逐条展示） */}
           {acceptFailures && (
             <div className="mx-6 mt-3 rounded-lg border border-accent-red/40 bg-accent-red/10 p-3">
@@ -616,14 +637,15 @@ export function AcceptanceDetailPage() {
                     )
                       return null;
                     return (
-                      <AiVerdictPill
-                        size="xs"
+                      <OAiVerdictBadge
                         label={t('aiJudge.completionTypeMismatch', {
                           type: t(
                             `acceptance.completionType.${COMPLETION_TYPE_I18N[ai.type as keyof typeof COMPLETION_TYPE_I18N]}`,
                           ),
                         })}
                         confidence={ai.confidence ?? null}
+                        advisory={t('aiJudge.advisoryTooltip')}
+                        lowConfidence={t('aiJudge.lowConfidence')}
                       />
                     );
                   })()}
@@ -713,7 +735,7 @@ export function AcceptanceDetailPage() {
             </div>
           )}
 
-          {/* Tabs（aui SegmentedControl kind="tabs"：tablist 语义 + 面板受控切换，批 5B） */}
+          {/* Tabs（aui SegmentedControl kind="tabs"：tablist 语义 + 面板受控切换） */}
           <div className="px-6 pb-6 pt-4">
             <SegmentedControl<'criteria' | 'audit' | 'executions'>
               kind="tabs"
@@ -790,22 +812,17 @@ export function AcceptanceDetailPage() {
 
                 {/* 内联添加 */}
                 <div className="flex items-center gap-2">
-                  <div className="flex overflow-hidden rounded-md border">
-                    {(['functional', 'technical'] as const).map((ty) => (
-                      <button
-                        key={ty}
-                        className={cn(
-                          'px-2.5 py-1.5 text-xs transition-colors',
-                          addType === ty
-                            ? 'bg-primary text-primary-foreground'
-                            : 'text-muted-foreground hover:bg-accent',
-                        )}
-                        onClick={() => setAddType(ty)}
-                      >
-                        {t(`acceptanceDetail.criteria.${ty === 'functional' ? 'functional' : 'technical'}`)}
-                      </button>
-                    ))}
-                  </div>
+                  <SegmentedControl<'functional' | 'technical'>
+                    size="sm"
+                    variant="buttons"
+                    value={addType}
+                    onChange={setAddType}
+                    options={[
+                      { value: 'functional', label: t('acceptanceDetail.criteria.functional') },
+                      { value: 'technical', label: t('acceptanceDetail.criteria.technical') },
+                    ]}
+                    aria-label={t('acceptanceDetail.criteria.functional')}
+                  />
                   <TextField
                     value={addContent}
                     onChange={(e) => setAddContent(e.target.value)}
@@ -814,7 +831,7 @@ export function AcceptanceDetailPage() {
                     disabled={addCriterion.isPending}
                   />
                   <Button
-                    variant="ghost"
+                    variant="secondary"
                     size="sm"
                     className="shrink-0 text-xs"
                     onClick={handleAddCriterion}
@@ -914,47 +931,45 @@ export function AcceptanceDetailPage() {
               >
                 {acceptance.executions && acceptance.executions.length > 0 ? (
                   <>
-                    <Card>
-                      <CardContent className="divide-y divide-border p-2">
-                        {acceptance.executions.map((e) => (
-                          <div key={e.id} className="flex items-start gap-3 p-3 hover:bg-accent/40">
-                            {e.status === 'completed' ? (
-                              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent-green" />
-                            ) : e.status === 'failed' ? (
-                              <XCircle className="mt-0.5 size-4 shrink-0 text-accent-red" />
-                            ) : (
-                              <Clock className="mt-0.5 size-4 shrink-0 text-accent-blue" />
-                            )}
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2">
-                                <span className="truncate text-xs font-medium">
-                                  {e.goal || e.id}
-                                </span>
-                                <span className="text-3xs text-muted-foreground">
-                                  {e.createdAt
-                                    ? new Date(e.createdAt).toLocaleString()
-                                    : ''}
-                                </span>
-                                <span className="ml-auto flex items-center gap-2 text-3xs text-muted-foreground">
-                                  {typeof e.totalCost === 'number' && e.totalCost > 0 && (
-                                    <span className="flex items-center gap-0.5">
-                                      <DollarSign className="size-3" />
-                                      {e.totalCost.toFixed(2)}
-                                    </span>
-                                  )}
-                                  {typeof e.totalTokens === 'number' && e.totalTokens > 0 && (
-                                    <span className="flex items-center gap-0.5">
-                                      <Coins className="size-3" />
-                                      {e.totalTokens}
-                                    </span>
-                                  )}
-                                </span>
-                              </div>
+                    <section className="divide-y divide-border rounded-lg border border-border/60 bg-card p-2">
+                      {acceptance.executions.map((e) => (
+                        <div key={e.id} className="flex items-start gap-3 p-3 hover:bg-accent/40">
+                          {e.status === 'completed' ? (
+                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent-green" />
+                          ) : e.status === 'failed' ? (
+                            <XCircle className="mt-0.5 size-4 shrink-0 text-accent-red" />
+                          ) : (
+                            <Clock className="mt-0.5 size-4 shrink-0 text-accent-blue" />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className="truncate text-xs font-medium">
+                                {e.goal || e.id}
+                              </span>
+                              <span className="text-3xs text-muted-foreground">
+                                {e.createdAt
+                                  ? new Date(e.createdAt).toLocaleString()
+                                  : ''}
+                              </span>
+                              <span className="ml-auto flex items-center gap-2 text-3xs text-muted-foreground">
+                                {typeof e.totalCost === 'number' && e.totalCost > 0 && (
+                                  <span className="flex items-center gap-0.5">
+                                    <DollarSign className="size-3" />
+                                    {e.totalCost.toFixed(2)}
+                                  </span>
+                                )}
+                                {typeof e.totalTokens === 'number' && e.totalTokens > 0 && (
+                                  <span className="flex items-center gap-0.5">
+                                    <Coins className="size-3" />
+                                    {e.totalTokens}
+                                  </span>
+                                )}
+                              </span>
                             </div>
                           </div>
-                        ))}
-                      </CardContent>
-                    </Card>
+                        </div>
+                      ))}
+                    </section>
                     <div className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">
                       {t('acceptanceDetail.executions.total', {
                         count: acceptance.executions.length,
@@ -984,201 +999,206 @@ export function AcceptanceDetailPage() {
           </div>
         </div>
 
-        {/* 右栏 */}
-        <RightSidebar hidden={false}>
-          <SidebarButtonGroup className="px-1">
-            <SidebarButton
-              icon={Trash2}
-              label={t('common.delete')}
-              onClick={handleDeleteAcceptance}
-              className="text-destructive hover:text-destructive"
-            />
-          </SidebarButtonGroup>
-
-          <PropsCard title={t('acceptanceDetail.props.title')} collapsed={propsCollapsed} onToggleCollapse={() => setPropsCollapsed((v) => !v)}>
-            <PropertyRow
-              icon={<Flag className="size-3.5" />}
-              label={t('acceptanceDetail.props.status')}
-            >
-              <Badge tone="neutral" className={STATUS_TONE[acceptance.status]}>
-                {t(`acceptance.status.${acceptance.status}`)}
-              </Badge>
-            </PropertyRow>
-            <PropertyRow
-              icon={<TypeIcon className="size-3.5" />}
-              label={t('acceptanceDetail.props.completionType')}
-            >
-              <span className="text-xs">
-                {t(`acceptance.completionType.${acceptance.completionType}`)}
-              </span>
-            </PropertyRow>
-            <PropertyRow
-              icon={<FolderKanban className="size-3.5" />}
-              label={t('acceptanceDetail.props.project')}
-            >
-              {acceptance.issue?.project ? (
-                <Link
-                  to={`/app/projects/${acceptance.issue.project.id}`}
-                  className="text-xs hover:underline"
-                >
-                  {acceptance.issue.project.name}
-                </Link>
-              ) : (
-                <span className="text-xs text-muted-foreground">—</span>
-              )}
-            </PropertyRow>
-            <PropertyRow
-              icon={<Link2 className="size-3.5" />}
-              label={t('acceptanceDetail.props.task')}
-            >
-              {acceptance.issue ? (
-                <Link
-                  to={`/app/issues/${acceptance.issueId}`}
-                  className="text-xs hover:underline"
-                >
-                  {acceptance.issue.title}
-                </Link>
-              ) : (
-                <span className="text-xs text-muted-foreground">—</span>
-              )}
-            </PropertyRow>
-            <PropertyRow
-              icon={<ListChecks className="size-3.5" />}
-              label={t('acceptanceDetail.props.criteriaCount')}
-            >
-              <span className="text-xs">
-                {t('acceptanceDetail.criteria.progress', {
-                  passed: passedCount,
-                  total: criteria.length,
-                })}
-              </span>
-            </PropertyRow>
-            <PropertyRow
-              icon={<DollarSign className="size-3.5" />}
-              label={t('acceptanceDetail.props.cost')}
-            >
-              <span className="text-xs">${(acceptance.totalCost ?? 0).toFixed(2)}</span>
-            </PropertyRow>
-            <PropertyRow
-              icon={<Coins className="size-3.5" />}
-              label={t('acceptanceDetail.props.tokens')}
-            >
-              <span className="text-xs">{acceptance.totalTokens ?? 0}</span>
-            </PropertyRow>
-          </PropsCard>
-
-          {/* 时间线卡 */}
-          <PropsCard title={t('acceptanceDetail.props.createdAt')} collapsed={propsCollapsed} onToggleCollapse={() => setPropsCollapsed((v) => !v)}>
-            <div className="space-y-1.5 text-xs text-muted-foreground">
-              <p>
-                {acceptance.createdAt
-                  ? new Date(acceptance.createdAt).toLocaleString()
-                  : '—'}
-              </p>
-              {acceptance.completedAt && (
-                <p className="text-accent-green">
-                  {t('acceptanceDetail.props.completedAt')}:
-                  {' '}
-                  {new Date(acceptance.completedAt).toLocaleString()}
-                </p>
-              )}
-              {acceptance.rejectedAt && (
-                <p className="text-accent-red">
-                  {t('acceptanceDetail.props.rejectedAt')}:
-                  {' '}
-                  {new Date(acceptance.rejectedAt).toLocaleString()}
-                </p>
-              )}
-              {acceptance.waivedAt && (
-                <p>
-                  {t('acceptanceDetail.props.waivedAt')}:
-                  {' '}
-                  {new Date(acceptance.waivedAt).toLocaleString()}
-                </p>
-              )}
-              {acceptance.rejectionReason && (
-                <p className="text-accent-red">
-                  {t('acceptanceDetail.props.rejectionReason')}: {acceptance.rejectionReason}
-                </p>
-              )}
-              {acceptance.waiverReason && (
-                <p>
-                  {t('acceptanceDetail.props.waiverReason')}: {acceptance.waiverReason}
-                </p>
-              )}
+        {/* 右栏（RightSidebar 替代：360px 发丝边框） */}
+        <aside className="w-[360px] shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
+          <div className="flex flex-col gap-3 px-3 py-3">
+            <div className="flex justify-end px-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleDeleteAcceptance}
+                className="text-destructive hover:text-destructive"
+              >
+                <Trash2 className="size-3.5" />
+                {t('common.delete')}
+              </Button>
             </div>
-          </PropsCard>
 
-          {/* 完成证据卡 */}
-          <PropsCard title={t('acceptanceDetail.evidence.title')} collapsed={propsCollapsed} onToggleCollapse={() => setPropsCollapsed((v) => !v)}>
-            {acceptance.completionEvidence ? (
-              <div className="space-y-1.5 text-xs text-muted-foreground">
-                {acceptance.completionEvidence.artifacts &&
-                  acceptance.completionEvidence.artifacts.length > 0 && (
-                    <p>
-                      {t('acceptanceDetail.evidence.artifacts', {
-                        count: acceptance.completionEvidence.artifacts.length,
-                      })}
-                    </p>
-                  )}
-                {acceptance.completionEvidence.autoChecks && (
-                  <p
-                    className={
-                      acceptance.completionEvidence.autoChecks.valid
-                        ? 'text-accent-green'
-                        : 'text-accent-red'
-                    }
+            <PropsCard title={t('acceptanceDetail.props.title')} collapsed={propsCollapsed} onToggleCollapse={() => setPropsCollapsed((v) => !v)}>
+              <PropertyRow
+                icon={<Flag className="size-3.5" />}
+                label={t('acceptanceDetail.props.status')}
+              >
+                <Badge tone="neutral" className={STATUS_TONE[acceptance.status]}>
+                  {t(`acceptance.status.${acceptance.status}`)}
+                </Badge>
+              </PropertyRow>
+              <PropertyRow
+                icon={<TypeIcon className="size-3.5" />}
+                label={t('acceptanceDetail.props.completionType')}
+              >
+                <span className="text-xs">
+                  {t(`acceptance.completionType.${acceptance.completionType}`)}
+                </span>
+              </PropertyRow>
+              <PropertyRow
+                icon={<FolderKanban className="size-3.5" />}
+                label={t('acceptanceDetail.props.project')}
+              >
+                {acceptance.issue?.project ? (
+                  <Link
+                    to={`/app/projects/${acceptance.issue.project.id}`}
+                    className="text-xs hover:underline"
                   >
-                    {acceptance.completionEvidence.autoChecks.valid
-                      ? t('acceptanceDetail.evidence.autoChecks.valid')
-                      : t('acceptanceDetail.evidence.autoChecks.invalid')}
-                    {' '}({acceptance.completionEvidence.autoChecks.passed}/
-                    {acceptance.completionEvidence.autoChecks.total})
+                    {acceptance.issue.project.name}
+                  </Link>
+                ) : (
+                  <span className="text-xs text-muted-foreground">—</span>
+                )}
+              </PropertyRow>
+              <PropertyRow
+                icon={<Link2 className="size-3.5" />}
+                label={t('acceptanceDetail.props.task')}
+              >
+                {acceptance.issue ? (
+                  <Link
+                    to={`/app/issues/${acceptance.issueId}`}
+                    className="text-xs hover:underline"
+                  >
+                    {acceptance.issue.title}
+                  </Link>
+                ) : (
+                  <span className="text-xs text-muted-foreground">—</span>
+                )}
+              </PropertyRow>
+              <PropertyRow
+                icon={<ListChecks className="size-3.5" />}
+                label={t('acceptanceDetail.props.criteriaCount')}
+              >
+                <span className="text-xs">
+                  {t('acceptanceDetail.criteria.progress', {
+                    passed: passedCount,
+                    total: criteria.length,
+                  })}
+                </span>
+              </PropertyRow>
+              <PropertyRow
+                icon={<DollarSign className="size-3.5" />}
+                label={t('acceptanceDetail.props.cost')}
+              >
+                <span className="text-xs">${(acceptance.totalCost ?? 0).toFixed(2)}</span>
+              </PropertyRow>
+              <PropertyRow
+                icon={<Coins className="size-3.5" />}
+                label={t('acceptanceDetail.props.tokens')}
+              >
+                <span className="text-xs">{acceptance.totalTokens ?? 0}</span>
+              </PropertyRow>
+            </PropsCard>
+
+            {/* 时间线卡 */}
+            <PropsCard title={t('acceptanceDetail.props.createdAt')} collapsed={propsCollapsed} onToggleCollapse={() => setPropsCollapsed((v) => !v)}>
+              <div className="space-y-1.5 text-xs text-muted-foreground">
+                <p>
+                  {acceptance.createdAt
+                    ? new Date(acceptance.createdAt).toLocaleString()
+                    : '—'}
+                </p>
+                {acceptance.completedAt && (
+                  <p className="text-accent-green">
+                    {t('acceptanceDetail.props.completedAt')}:
+                    {' '}
+                    {new Date(acceptance.completedAt).toLocaleString()}
                   </p>
                 )}
-                {acceptance.completionEvidence.prUrl && (
-                  <p className="flex items-center gap-1.5">
-                    <GitPullRequest className="size-3.5 shrink-0" />
-                    <a
-                      href={acceptance.completionEvidence.prUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="truncate text-accent-blue hover:underline"
-                    >
-                      {acceptance.completionEvidence.prRepo
-                        ? `${acceptance.completionEvidence.prRepo}#${acceptance.completionEvidence.prNumber ?? ''}`
-                        : acceptance.completionEvidence.prUrl}
-                    </a>
-                    {acceptance.completionEvidence.state && (
-                      <Badge
-                        tone="neutral"
-                        className={cn(
-                          'text-3xs py-0 shrink-0',
-                          acceptance.completionEvidence.state === 'merged' && 'text-accent-green',
-                          acceptance.completionEvidence.state === 'closed' && 'text-accent-red',
-                          acceptance.completionEvidence.state === 'open' && 'text-accent-blue',
-                        )}
-                      >
-                        {acceptance.completionEvidence.state}
-                      </Badge>
-                    )}
-                    {acceptance.completionEvidence.prSyncedAt && (
-                      <span className="shrink-0">
-                        {t('acceptanceDetail.evidence.pr.syncedAt', {
-                          time: new Date(acceptance.completionEvidence.prSyncedAt).toLocaleString(),
-                        })}
-                      </span>
-                    )}
+                {acceptance.rejectedAt && (
+                  <p className="text-accent-red">
+                    {t('acceptanceDetail.props.rejectedAt')}:
+                    {' '}
+                    {new Date(acceptance.rejectedAt).toLocaleString()}
+                  </p>
+                )}
+                {acceptance.waivedAt && (
+                  <p>
+                    {t('acceptanceDetail.props.waivedAt')}:
+                    {' '}
+                    {new Date(acceptance.waivedAt).toLocaleString()}
+                  </p>
+                )}
+                {acceptance.rejectionReason && (
+                  <p className="text-accent-red">
+                    {t('acceptanceDetail.props.rejectionReason')}: {acceptance.rejectionReason}
+                  </p>
+                )}
+                {acceptance.waiverReason && (
+                  <p>
+                    {t('acceptanceDetail.props.waiverReason')}: {acceptance.waiverReason}
                   </p>
                 )}
               </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                {t('acceptanceDetail.evidence.none')}
-              </p>
-            )}
-          </PropsCard>
-        </RightSidebar>
+            </PropsCard>
+
+            {/* 完成证据卡 */}
+            <PropsCard title={t('acceptanceDetail.evidence.title')} collapsed={propsCollapsed} onToggleCollapse={() => setPropsCollapsed((v) => !v)}>
+              {acceptance.completionEvidence ? (
+                <div className="space-y-1.5 text-xs text-muted-foreground">
+                  {acceptance.completionEvidence.artifacts &&
+                    acceptance.completionEvidence.artifacts.length > 0 && (
+                      <p>
+                        {t('acceptanceDetail.evidence.artifacts', {
+                          count: acceptance.completionEvidence.artifacts.length,
+                        })}
+                      </p>
+                    )}
+                  {acceptance.completionEvidence.autoChecks && (
+                    <p
+                      className={
+                        acceptance.completionEvidence.autoChecks.valid
+                          ? 'text-accent-green'
+                          : 'text-accent-red'
+                      }
+                    >
+                      {acceptance.completionEvidence.autoChecks.valid
+                        ? t('acceptanceDetail.evidence.autoChecks.valid')
+                        : t('acceptanceDetail.evidence.autoChecks.invalid')}
+                      {' '}({acceptance.completionEvidence.autoChecks.passed}/
+                      {acceptance.completionEvidence.autoChecks.total})
+                    </p>
+                  )}
+                  {acceptance.completionEvidence.prUrl && (
+                    <p className="flex items-center gap-1.5">
+                      <GitPullRequest className="size-3.5 shrink-0" />
+                      <a
+                        href={acceptance.completionEvidence.prUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="truncate text-accent-blue hover:underline"
+                      >
+                        {acceptance.completionEvidence.prRepo
+                          ? `${acceptance.completionEvidence.prRepo}#${acceptance.completionEvidence.prNumber ?? ''}`
+                          : acceptance.completionEvidence.prUrl}
+                      </a>
+                      {acceptance.completionEvidence.state && (
+                        <Badge
+                          tone="neutral"
+                          className={cn(
+                            'text-3xs py-0 shrink-0',
+                            acceptance.completionEvidence.state === 'merged' && 'text-accent-green',
+                            acceptance.completionEvidence.state === 'closed' && 'text-accent-red',
+                            acceptance.completionEvidence.state === 'open' && 'text-accent-blue',
+                          )}
+                        >
+                          {acceptance.completionEvidence.state}
+                        </Badge>
+                      )}
+                      {acceptance.completionEvidence.prSyncedAt && (
+                        <span className="shrink-0">
+                          {t('acceptanceDetail.evidence.pr.syncedAt', {
+                            time: new Date(acceptance.completionEvidence.prSyncedAt).toLocaleString(),
+                          })}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {t('acceptanceDetail.evidence.none')}
+                </p>
+              )}
+            </PropsCard>
+          </div>
+        </aside>
       </div>
 
       {/* 驳回弹窗 */}
@@ -1259,6 +1279,6 @@ export function AcceptanceDetailPage() {
             className="min-h-25 w-full rounded-md border border-border bg-background p-2 text-sm outline-hidden focus:ring-1 focus:ring-primary"
           />
       </Dialog>
-    </PageShell>
+    </DetailGuard>
   );
 }

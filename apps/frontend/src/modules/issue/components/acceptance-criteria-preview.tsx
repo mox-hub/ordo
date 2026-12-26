@@ -28,7 +28,7 @@ import type {
 } from '@/modules/acceptance/api/acceptance-api';
 import { cn } from '@/lib/utils';
 import { ConfidenceBar } from '@/shared/components/confidence-bar';
-import { DetailSection } from '@/components/semantic/detail-section';
+import { ODetailSection } from '@/components/aui/o-detail-section';
 import { readCriteriaProbability } from '@/modules/acceptance/api/acceptance-probability-api';
 
 /** 标准状态视觉：与 acceptance-detail-page 保持同口径（只读回显不引入新形态） */
@@ -77,7 +77,7 @@ export function AcceptanceCriteriaPreview({
   );
 
   return (
-    <DetailSection
+    <ODetailSection
       icon={<CheckCircle2 className="size-3.5" />}
       title={t('taskDetail.acceptanceContract')}
       count={`${passedCount}/${totalCount}`}
@@ -149,6 +149,6 @@ export function AcceptanceCriteriaPreview({
           </ul>
         </div>
       ))}
-    </DetailSection>
+    </ODetailSection>
   );
 }

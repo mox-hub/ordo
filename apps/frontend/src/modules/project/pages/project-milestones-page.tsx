@@ -14,12 +14,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Badge } from '@/components/aui/badge';
+import { Button } from '@/components/aui/button';
+import { EmptyState } from '@/shared/components/empty-state';
 import { Progress } from '@/components/aui/o-progress';
 import { SkeletonListFallback } from '@/shared/components/skeleton-list-fallback';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
 import { useTranslation } from 'react-i18next';
-import { SectionCard } from '@/components/semantic/section-card';
-import { AsyncState } from '@/components/semantic/async-state';
 import { cn } from '@/lib/utils';
 import { useProjectDashboardSummary } from '../hooks/use-project-dashboard-summary';
 import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame';
@@ -107,6 +106,33 @@ type TimelineEntry =
   | { kind: 'iteration'; at: string; iteration: IterationRef }
   | { kind: 'milestone'; at: string; milestone: MilestoneRef };
 
+/** hairline 安静卡（SectionCard 替代：screens 视觉语言直绘） */
+function QuietCard({
+  title,
+  description,
+  children,
+  className,
+}: {
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn('rounded-lg border border-border/60 bg-card', className)}>
+      {title ? (
+        <div className="px-4 pb-2 pt-3.5">
+          <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+          {description ? (
+            <p className="mt-0.5 text-3xs text-muted-foreground/70">{description}</p>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="px-4 py-3.5">{children}</div>
+    </section>
+  );
+}
+
 export function ProjectMilestonesPage() {
   const openCreateDialog = useAppStore((s) => s.openCreateDialog);
   useCreateDialogDeepLink({ type: 'milestone' });
@@ -187,9 +213,10 @@ export function ProjectMilestonesPage() {
       })}
       actions={
         <>
-          <HeaderActionButton
-            icon={CalendarRange}
-            label={t('project.milestonesPage.newIteration', '新建迭代')}
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<CalendarRange className="size-3.5" />}
             onClick={() => {
               setEditingIteration(null);
               setFormOpen(true);
@@ -197,19 +224,23 @@ export function ProjectMilestonesPage() {
             data-ai-component="project.project-milestones.header.new-iteration"
             data-ai-action="project.project-milestones.header.new-iteration.click"
             data-ai-role="submit"
-          />
-          <HeaderActionButton
-            icon={Plus}
-            label={t('project.detail.newMilestone')}
+          >
+            {t('project.milestonesPage.newIteration', '新建迭代')}
+          </Button>
+          <Button
+            size="sm"
+            icon={<Plus className="size-3.5" />}
             onClick={() => openCreateDialog({ type: 'milestone', projectId })}
             data-ai-component="project.project-milestones.header.new-milestone"
             data-ai-action="project.project-milestones.header.new-milestone.click"
             data-ai-role="submit"
-          />
+          >
+            {t('project.detail.newMilestone')}
+          </Button>
         </>
       }
       contextBar={
-        <SectionCard className="py-0" contentClassName="gap-0 px-4 py-3">
+        <QuietCard className="py-0">
           <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays size={13} />
@@ -231,25 +262,28 @@ export function ProjectMilestonesPage() {
               {timelineCompletion}%
             </span>
           </div>
-        </SectionCard>
+        </QuietCard>
       }
     >
-      <AsyncState
-        isLoading={isLoading}
-        error={isError ? error?.message || t('project.milestonesPage.loadFailed') : null}
-        isEmpty={
-          scheduled.length === 0 && unscheduled.length === 0
-        }
-        emptyTitle={t('project.milestonesPage.empty')}
-        loadingFallback={
-          <SectionCard className="py-0" contentClassName="px-4 py-4">
-            <SkeletonListFallback count={4} avatar />
-          </SectionCard>
-        }
-      >
+      {/* 异步三态内联（AsyncState 替代）：加载 → 骨架；错误 → 空态卡；真空 → 整页空态 */}
+      {isLoading ? (
+        <QuietCard className="py-0">
+          <SkeletonListFallback count={4} avatar />
+        </QuietCard>
+      ) : isError ? (
+        <EmptyState
+          title={t('common.loadFailed', '加载失败')}
+          description={error?.message || t('project.milestonesPage.loadFailed')}
+        />
+      ) : scheduled.length === 0 && unscheduled.length === 0 ? (
+        <EmptyState
+          title={t('project.milestonesPage.empty')}
+          variant="page"
+        />
+      ) : (
         <div className="space-y-6">
           {scheduled.length > 0 && (
-            <SectionCard className="py-0" contentClassName="px-4 py-4">
+            <QuietCard className="py-0">
               <div className="flex flex-col">
                 {scheduled.map((entry, index) =>
                   entry.kind === 'iteration' ? (
@@ -269,15 +303,14 @@ export function ProjectMilestonesPage() {
                   ),
                 )}
               </div>
-            </SectionCard>
+            </QuietCard>
           )}
 
           {unscheduled.length > 0 && (
-            <SectionCard
+            <QuietCard
+              className="py-0"
               title={t('project.milestonesPage.unscheduled')}
               description={t('project.milestonesPage.unscheduledDesc')}
-              className="py-0"
-              contentClassName="px-4 py-3"
             >
               <div className="space-y-2">
                 {unscheduled.map((milestone) => {
@@ -299,11 +332,10 @@ export function ProjectMilestonesPage() {
                   );
                 })}
               </div>
-            </SectionCard>
+            </QuietCard>
           )}
         </div>
-      </AsyncState>
-
+      )}
 
       {/* P1-19：迭代详情（卡片点击）+ 创建/编辑表单；key 保证创建/编辑切换时表单重置 */}
       <IterationDetailDialog

@@ -13,7 +13,6 @@ import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ListAvatar, ListChip, ListDate, ListText, DataList } from '@/shared/components/data-list';
 import { useIssueRowMenu } from '@/shared/context-menu/use-issue-row-menu';
-import { SubtaskBadge } from '@/components/semantic/subtask-badge';
 import { PRIORITY_VISUALS, TASK_STATUS_VISUALS, TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
 import { useStatusVisualMap, type StatusVisualEntry } from '@/modules/core-config/hooks/use-status-visual-map';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
@@ -28,6 +27,42 @@ import { IssueCellDataProvider, StatusCell, PriorityCell, AssigneeCell, Mileston
 type TaskStatus = 'todo' | 'in_progress' | 'in_review' | 'done' | 'canceled';
 type RowPriority = 'urgent' | 'high' | 'medium' | 'low';
 type Severity = 'critical' | 'high' | 'medium' | 'low';
+
+/** 子任务胶囊（批 7 aui 化：semantic/subtask-badge 退役，视觉合同原样保留——
+ *  进度小环 + done/total 等宽数字，发丝边框灰底） */
+function SubtaskBadge({ done, total }: { done: number; total: number }) {
+  const r = 5;
+  const c = 2 * Math.PI * r;
+  const ratio = total > 0 ? done / total : 0;
+  return (
+    <span
+      title={`子任务 ${done}/${total}`}
+      className={cn(
+        'inline-flex shrink-0 items-center gap-1.5 h-5.5 ps-0.5 pe-2 ms-1.5',
+        'rounded-md border border-border/80 bg-muted/50 font-mono font-medium text-muted-foreground',
+      )}
+    >
+      <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
+        <circle cx="7" cy="7" r={r} fill="none" stroke="currentColor" strokeWidth="2" opacity="0.25" />
+        {ratio > 0 && (
+          <circle
+            cx="7"
+            cy="7"
+            r={r}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeDasharray={`${c * ratio} ${c}`}
+            transform="rotate(-90 7 7)"
+          />
+        )}
+      </svg>
+      <span className="text-xs">
+        {done}/{total}
+      </span>
+    </span>
+  );
+}
 
 const STATUS_ORDER: TaskStatus[] = ['todo', 'in_progress', 'in_review', 'done', 'canceled'];
 

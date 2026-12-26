@@ -1,24 +1,27 @@
 /**
- * 验收中心列表页 — 按 list 模板骨架
- * PageHeader(新建入口) > QuickCards(KPI/状态分布/审计风险) > ToolbarRow(视图+筛选) > 行列表 + 分页
+ * 验收中心列表页（批 7 affectui screens 化重写）
+ * 版式参考：D:/workspace/affectui/screens/files.tsx（中贴合：SectionHead 安静段头
+ * + 卡网格 + 空态）；数据层 hooks/api 零改动复用。
+ * 骨架清偿：PageShell / PageHeader / QuickCardsToggle / HeaderActionButton /
+ * ToolbarRow / StatusPill / IconStack / ui/card 全部退役——头部为 screens 安静
+ * 头部（实体图标 + 标题 + 计数 + 动作），工具行为 OIssueViews + SegmentedControl +
+ * OFilterPopover（状态/风险勾选 + 内容搜索）；统计卡复用 shared 适配器
+ * （批 5 已 aui 化），分布/风险卡以 hairline 卡片直绘。
  */
 import { useEffect, useMemo, useState } from 'react';
-import { StatusPill } from '@/components/semantic/status-pill';
-import { StatsCard } from '@/shared/components/stats-card';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
-import { PageHeader, nodeToText } from '@/components/semantic/page-header';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { PageShell } from '@/components/semantic/page-shell';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/aui/button';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { QuickCardsToggle } from '@/components/semantic/quick-cards-toggle';
-import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
-import { ToolbarRow, useToolbarViews } from '@/components/semantic/toolbar-row';
 import { Badge } from '@/components/aui/badge';
+import { SegmentedControl } from '@/components/aui/segmented-control';
+import { Popover } from '@/components/aui/popover';
+import { TextField } from '@/components/aui/text-field';
+import { Checkbox } from '@/components/aui/checkbox';
+import { OIssueViews } from '@/components/aui/o-issue-views';
+import { useIssueViews } from '@/modules/issue/hooks/use-issue-views';
 import { Progress } from '@/components/aui/o-progress';
 import { Skeleton } from '@/components/aui/skeleton';
 import { DataTable, type ColumnDef } from '@/components/aui/o-data-table';
@@ -43,9 +46,10 @@ import {
   Eye,
   ArrowUpRight,
   SearchX,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { EmptyState } from '@/shared/components/empty-state';
-import { IconStack } from '@/components/semantic/icon-stack';
+import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
 import { useAcceptanceList } from '../hooks/use-acceptance';
 import { AcceptanceFormDialog } from '../components/acceptance-form-dialog';
 import { DataList, ListActionButton } from '@/shared/components/data-list';
@@ -59,48 +63,50 @@ import {
 } from '../api/acceptance-api';
 import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
 
+const AI_PAGE = 'acceptance.acceptance-list';
+
 type AuditRisk = 'green' | 'yellow' | 'red';
 type ViewMode = 'list' | 'table';
 
 const STATUS_CONFIG: Record<
   AcceptanceStatus,
-  { labelKey: string; icon: typeof Clock; color: string; bg: string }
+  { labelKey: string; icon: typeof Clock; color: string; tone: 'neutral' | 'info' | 'success' | 'danger' }
 > = {
   draft: {
     labelKey: 'acceptance.status.draft',
     icon: Circle,
     color: 'text-muted-foreground',
-    bg: 'bg-muted/60',
+    tone: 'neutral',
   },
   pending: {
     labelKey: 'acceptance.status.pending',
     icon: Circle,
     color: 'text-muted-foreground',
-    bg: 'bg-muted/60',
+    tone: 'neutral',
   },
   in_review: {
     labelKey: 'acceptance.status.in_review',
     icon: Clock,
     color: 'text-accent-blue',
-    bg: 'bg-accent-blue/10',
+    tone: 'info',
   },
   passed: {
     labelKey: 'acceptance.status.passed',
     icon: CheckCircle2,
     color: 'text-accent-green',
-    bg: 'bg-accent-green/10',
+    tone: 'success',
   },
   failed: {
     labelKey: 'acceptance.status.failed',
     icon: XCircle,
     color: 'text-accent-red',
-    bg: 'bg-accent-red/10',
+    tone: 'danger',
   },
   waived: {
     labelKey: 'acceptance.status.waived',
     icon: Ban,
     color: 'text-muted-foreground',
-    bg: 'bg-muted/60',
+    tone: 'neutral',
   },
 };
 
@@ -131,29 +137,20 @@ const STATUS_ORDER: AcceptanceStatus[] = [
   'waived',
 ];
 
-// 状态徽章
-const ACCEPTANCE_TONE: Record<AcceptanceStatus, 'default' | 'info' | 'success' | 'danger'> = {
-  draft: 'default',
-  pending: 'default',
-  in_review: 'info',
-  passed: 'success',
-  failed: 'danger',
-  waived: 'default',
-};
-
+// 状态徽章（StatusPill → aui Badge，语义 tone 映射保持）
 function StatusBadge({ status }: { status: AcceptanceStatus }) {
   const { t } = useTranslation();
   const cfg = STATUS_CONFIG[status] ?? STATUS_CONFIG.pending;
   const Icon = cfg.icon;
   return (
-    <StatusPill tone={ACCEPTANCE_TONE[status]} className="gap-1">
+    <Badge tone={cfg.tone} className="gap-1">
       <Icon className="size-3" />
       {t(cfg.labelKey)}
-    </StatusPill>
+    </Badge>
   );
 }
 
-// KPI 统计卡
+// KPI 统计卡（shared 适配器复用，批 5 已 aui 化）
 function KPIStats({ acceptances }: { acceptances: Acceptance[] }) {
   const { t } = useTranslation();
   const passedCount = acceptances.filter((a) => a.status === 'passed').length;
@@ -164,74 +161,48 @@ function KPIStats({ acceptances }: { acceptances: Acceptance[] }) {
   ).length;
   const totalCost = acceptances.reduce((sum, a) => sum + (a.totalCost ?? 0), 0);
 
-  // 2026-09-29 统计卡归一批：内联裸 JSX 退役换 semantic/stats-card compact；
-  // 数值随 tone 着色（coloredValue），圆角/字号随基线统一（rounded-xl→lg、2xl→xl mono）
   return (
-    <StatsCard
-      columns={6}
-      items={[
-        {
-          key: 'total',
-          label: t('acceptance.metrics.total'),
-          value: acceptances.length,
-          icon: ShieldCheck,
-        },
-        {
-          key: 'active',
-          label: t('acceptance.metrics.active'),
-          value: activeCount,
-          icon: Clock,
-          tone: 'blue',
-          coloredValue: true,
-        },
-        {
-          key: 'inReview',
-          label: t('acceptance.metrics.inReview'),
-          value: inReviewCount,
-          icon: Eye,
-          tone: 'blue',
-          coloredValue: true,
-        },
-        {
-          key: 'passed',
-          label: t('acceptance.metrics.passed'),
-          value: passedCount,
-          icon: CheckCircle2,
-          tone: 'green',
-          coloredValue: true,
-        },
-        {
-          key: 'failedOrWaived',
-          label: t('acceptance.metrics.failedOrWaived'),
-          value: failedOrWaivedCount,
-          icon: ShieldAlert,
-          tone: 'red',
-          coloredValue: true,
-        },
-        {
-          key: 'cost',
-          label: t('acceptanceDetail.props.cost'),
-          value: `$${totalCost.toFixed(1)}`,
-          icon: DollarSign,
-          tone: 'purple',
-          coloredValue: true,
-        },
-      ]}
-    />
+    <StatsGrid>
+      <StatsTile label={t('acceptance.metrics.total')} value={acceptances.length} icon={<ShieldCheck className="size-3.5" />} />
+      <StatsTile label={t('acceptance.metrics.active')} value={activeCount} icon={<Clock className="size-3.5 text-accent-blue" />} />
+      <StatsTile label={t('acceptance.metrics.inReview')} value={inReviewCount} icon={<Eye className="size-3.5 text-accent-blue" />} />
+      <StatsTile label={t('acceptance.metrics.passed')} value={passedCount} icon={<CheckCircle2 className="size-3.5 text-accent-green" />} />
+      <StatsTile label={t('acceptance.metrics.failedOrWaived')} value={failedOrWaivedCount} icon={<ShieldAlert className="size-3.5 text-accent-red" />} />
+      <StatsTile label={t('acceptanceDetail.props.cost')} value={`$${totalCost.toFixed(1)}`} icon={<DollarSign className="size-3.5 text-accent-purple" />} />
+    </StatsGrid>
   );
 }
 
-// 状态分布卡
+/** screens 语言统计瓦片（label 上安静、值下 24px tabular） */
+function StatsGrid({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border/60 bg-border/60 md:grid-cols-6">
+      {children}
+    </div>
+  );
+}
+
+function StatsTile({ label, value, icon }: { label: string; value: number | string; icon?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1 bg-card px-3.5 py-3">
+      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        {icon}
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+      </span>
+      <span className="text-2xl font-medium leading-tight tabular-nums text-foreground">{value}</span>
+    </div>
+  );
+}
+
+// 状态分布卡（ui/card → hairline 卡片直绘）
 function StatusDistributionCard({ acceptances }: { acceptances: Acceptance[] }) {
   const { t } = useTranslation();
   return (
-    <Card size="sm">
-      <CardHeader className="px-4 pb-2 pt-4">
-        <CardTitle className="text-sm font-medium">
-          {t('acceptance.filter.status')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2 px-4 pb-4">
+    <section className="rounded-lg border border-border/60 bg-card">
+      <h3 className="px-4 pb-2 pt-3.5 text-xs font-medium text-muted-foreground">
+        {t('acceptance.filter.status')}
+      </h3>
+      <div className="space-y-2 px-4 pb-3.5">
         {STATUS_ORDER.map((status) => {
           const count = acceptances.filter((a) => a.status === status).length;
           const cfg = STATUS_CONFIG[status];
@@ -243,18 +214,18 @@ function StatusDistributionCard({ acceptances }: { acceptances: Acceptance[] }) 
               <Icon className={cn('size-3.5 shrink-0', cfg.color)} />
               <span className="w-20 shrink-0 text-xs">{t(cfg.labelKey)}</span>
               <Progress value={pct} className="h-1.5 flex-1" />
-              <span className="w-6 shrink-0 text-right text-xs text-muted-foreground">
+              <span className="w-6 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
                 {count}
               </span>
             </div>
           );
         })}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
-// 审计风险卡
+// 审计风险卡（ui/card → hairline 卡片直绘）
 function AuditRiskCard({
   acceptances,
   onShowBlocking,
@@ -267,19 +238,17 @@ function AuditRiskCard({
   const redCount = acceptances.filter((a) => a.auditReport?.riskLevel === 'red').length;
 
   return (
-    <Card size="sm">
-      <CardHeader className="px-4 pb-2 pt-4">
-        <CardTitle className="flex items-center gap-2 text-sm font-medium">
-          {t('acceptance.filter.risk')}
-          {redCount > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-accent-red/40 bg-accent-red/10 px-1.5 py-0.5 text-3xs font-medium text-accent-red">
-              <AlertTriangle className="size-2.5" />
-              {redCount}
-            </span>
-          )}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3 px-4 pb-4">
+    <section className="rounded-lg border border-border/60 bg-card">
+      <h3 className="flex items-center gap-2 px-4 pb-2 pt-3.5 text-xs font-medium text-muted-foreground">
+        {t('acceptance.filter.risk')}
+        {redCount > 0 && (
+          <span className="inline-flex items-center gap-1 rounded-full border border-accent-red/40 bg-accent-red/10 px-1.5 py-0.5 text-3xs font-medium text-accent-red">
+            <AlertTriangle className="size-2.5" />
+            {redCount}
+          </span>
+        )}
+      </h3>
+      <div className="space-y-3 px-4 pb-3.5">
         {risks.map((risk) => {
           const count = acceptances.filter((a) => a.auditReport?.riskLevel === risk).length;
           const cfg = RISK_CONFIG[risk];
@@ -292,7 +261,7 @@ function AuditRiskCard({
                 {t(cfg.labelKey)}
               </span>
               <Progress value={pct} className="h-1.5 flex-1" />
-              <span className="w-6 shrink-0 text-right text-xs text-muted-foreground">
+              <span className="w-6 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
                 {count}
               </span>
             </div>
@@ -307,8 +276,8 @@ function AuditRiskCard({
             {t('acceptance.risk.red')} × {redCount}
           </button>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -328,8 +297,9 @@ export function AcceptanceListPage() {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
 
-  const toolbar = useToolbarViews({
+  const toolbar = useIssueViews({
     key: 'acceptance-list',
     defaults: [
       {
@@ -385,6 +355,9 @@ export function AcceptanceListPage() {
   // 空态接管判定：搜索 / 状态 / 风险任一生效时，空态提供「清除筛选」入口
   const hasActiveFilters =
     search.trim() !== '' || statusFilter !== 'all' || riskFilter !== 'all';
+  const activeFilterCount = [statusFilter !== 'all', riskFilter !== 'all', !!search].filter(
+    Boolean,
+  ).length;
 
   const handleStatusChange = (value: AcceptanceStatus | 'all') => {
     setStatusFilter(value);
@@ -534,34 +507,51 @@ export function AcceptanceListPage() {
     [t],
   );
 
+  const ACCEPTANCE_ENTITY = getEntityIcon('acceptance');
+
   return (
-    <PageShell aiPage="acceptance-list">
-      <PageHeader
-        title={t('acceptance.title')}
-        favorites={<FavoriteToggle label={nodeToText(t('acceptance.title')).trim()} aiId="acceptance.acceptance-list.stats-toggle" />}
-        icon={getEntityIcon('acceptance').icon}
-        iconColor="text-accent-green"
-        metrics={[
-          { id: 'total', label: t('acceptance.title'), value: meta?.total ?? 0 },
-        ]}
-        actions={
-          <>
-            <QuickCardsToggle
-              visible={cardsVisible.visible}
-              onToggle={cardsVisible.toggle}
-              aiId="acceptance.acceptance-list.stats-toggle"
-            />
-            <HeaderActionButton
-              icon={Plus}
-              label={t('acceptance.new')}
-              onClick={() => setShowCreateDialog(true)}
-              data-ai-component="acceptance.acceptance-list.new-button"
-              data-ai-action="acceptance.acceptance-list.new-button.click"
-              data-ai-role="submit"
-            />
-          </>
-        }
-      />
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page={AI_PAGE}
+      data-ai-component={`${AI_PAGE}.shell`}
+      data-ai-role="page"
+    >
+      {/* Header（screens 安静头部） */}
+      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-md text-accent-green">
+          <ACCEPTANCE_ENTITY.icon className="size-4" />
+        </span>
+        <h1 className="flex items-baseline gap-2 truncate text-[13px] font-medium leading-normal text-foreground">
+          <span>{t('acceptance.title')}</span>
+          <span className="text-xs font-normal tabular-nums text-muted-foreground/70">
+            {meta?.total ?? 0}
+          </span>
+        </h1>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={t('acceptance.title').toString().trim()} aiId={`${AI_PAGE}.stats-toggle`} />
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={cardsVisible?.visible}
+            onClick={cardsVisible?.toggle}
+            className="text-muted-foreground"
+            data-ai-component={`${AI_PAGE}.stats-toggle`}
+          >
+            <Eye className="size-3.5" />
+            {cardsVisible?.visible ? t('task.hideStats', 'Hide stats') : t('task.showStats', 'Stats')}
+          </Button>
+          <Button
+            size="sm"
+            icon={<Plus className="size-3.5" />}
+            onClick={() => setShowCreateDialog(true)}
+            data-ai-component="acceptance.acceptance-list.new-button"
+            data-ai-action="acceptance.acceptance-list.new-button.click"
+            data-ai-role="submit"
+          >
+            {t('acceptance.new')}
+          </Button>
+        </div>
+      </header>
 
       <AcceptanceFormDialog
         open={showCreateDialog}
@@ -569,67 +559,107 @@ export function AcceptanceListPage() {
         onSuccess={(id) => navigate(`/app/acceptance/${id}`)}
       />
 
-      <ToolbarRow
-        aiId="acceptance.acceptance-list"
-        views={toolbar.views}
-        activeViewId={toolbar.activeViewId}
-        onSelectView={toolbar.selectView}
-        onCreateView={toolbar.createView}
-        onUpdateView={toolbar.updateView}
-        onDeleteView={toolbar.deleteView}
-        viewStyle={{
-          value: viewMode,
-          onChange: (v) => setViewMode(v as ViewMode),
-          options: [
-            { value: 'list', label: t('acceptance.view.list'), icon: Rows3 },
-            { value: 'table', label: t('acceptance.view.table'), icon: Table2 },
-          ],
-        }}
-        filterMenu={{
-          badge: [statusFilter !== 'all', riskFilter !== 'all', !!search].filter(
-            Boolean,
-          ).length,
-          search: {
-            value: search,
-            onChange: setSearch,
-            placeholder: t('acceptance.searchPlaceholder'),
-          },
-          items: [
-            { type: 'label', label: t('acceptance.filter.status') },
-            ...(['all', ...STATUS_ORDER] as const).map((value) => ({
-              id: `status-${value}`,
-              type: 'checkbox' as const,
-              label:
-                value === 'all'
-                  ? t('common.all')
-                  : t(STATUS_CONFIG[value as AcceptanceStatus].labelKey),
-              checked: statusFilter === value,
-              onSelect: () => handleStatusChange(value),
-            })),
-            { type: 'separator' },
-            { type: 'label', label: t('acceptance.filter.risk') },
-            ...(['all', 'red', 'yellow', 'green'] as const).map((value) => ({
-              id: `risk-${value}`,
-              type: 'checkbox' as const,
-              label:
-                value === 'all'
-                  ? t('common.all')
-                  : t(RISK_CONFIG[value as AuditRisk].labelKey),
-              checked: riskFilter === value,
-              onSelect: () => setRiskFilter(value),
-            })),
-          ],
-        }}
-        displayMenu={false}
-        downloadMenu={false}
-      />
+      {/* Toolbar（screens 安静工具行） */}
+      <header
+        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
+        data-ai-component={`${AI_PAGE}.context-bar`}
+        data-ai-role="filter"
+      >
+        <OIssueViews
+          aiId={AI_PAGE}
+          views={toolbar.views}
+          activeViewId={toolbar.activeViewId}
+          onSelectView={toolbar.selectView}
+          onCreateView={toolbar.createView}
+          onUpdateView={toolbar.updateView}
+          onDeleteView={toolbar.deleteView}
+          isDirty={toolbar.isDirty}
+          onSaveCurrentView={toolbar.saveCurrentToActive}
+        />
+        <div className="justify-self-center">
+          <SegmentedControl<string>
+            size="sm"
+            variant="buttons"
+            value={viewMode}
+            onChange={(v) => setViewMode(v as ViewMode)}
+            options={[
+              { value: 'list', label: t('acceptance.view.list'), icon: <Rows3 className="size-3.5" /> },
+              { value: 'table', label: t('acceptance.view.table'), icon: <Table2 className="size-3.5" /> },
+            ]}
+            aria-label={t('viewDisplay.display', 'Display')}
+          />
+        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {/* 筛选（状态/风险勾选 + 内容搜索，aui Popover+Checkbox 组合） */}
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setFilterOpen((v) => !v)}
+              aria-haspopup="dialog"
+              aria-expanded={filterOpen}
+              aria-label={t('common.filters', 'Filter')}
+              title={t('common.filters', 'Filter')}
+              data-ai-component={`${AI_PAGE}.filter-menu`}
+              className={cn(
+                'flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors select-none',
+                activeFilterCount
+                  ? 'border-primary/40 bg-primary/5 text-primary hover:bg-primary/10'
+                  : 'border-border/60 bg-card text-muted-foreground hover:border-border hover:text-foreground',
+              )}
+            >
+              <SlidersHorizontal className="size-3.5" strokeWidth={1.75} />
+              <span>{t('common.filters', 'Filter')}</span>
+              {activeFilterCount ? (
+                <span className="flex size-4 items-center justify-center rounded-full bg-primary text-3xs font-semibold text-primary-foreground">
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </button>
+            <Popover open={filterOpen} onClose={() => setFilterOpen(false)} title={t('common.filters', 'Filter')} width={264} side="bottom" align="end">
+              <div className="flex flex-col gap-2">
+                <TextField
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={t('acceptance.searchPlaceholder')}
+                  size="sm"
+                  aria-label={t('acceptance.searchPlaceholder')}
+                />
+                <div className="text-3xs font-medium text-muted-foreground/70">{t('acceptance.filter.status')}</div>
+                {(['all', ...STATUS_ORDER] as const).map((value) => (
+                  <label key={`status-${value}`} className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-xs text-foreground transition-colors hover:bg-muted/50">
+                    <Checkbox
+                      checked={statusFilter === value}
+                      onChange={() => handleStatusChange(value)}
+                      aria-label={value === 'all' ? t('common.all') : t(STATUS_CONFIG[value as AcceptanceStatus].labelKey)}
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {value === 'all' ? t('common.all') : t(STATUS_CONFIG[value as AcceptanceStatus].labelKey)}
+                    </span>
+                  </label>
+                ))}
+                <div className="border-t border-border/60 pt-2 text-3xs font-medium text-muted-foreground/70">{t('acceptance.filter.risk')}</div>
+                {(['all', 'red', 'yellow', 'green'] as const).map((value) => (
+                  <label key={`risk-${value}`} className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-xs text-foreground transition-colors hover:bg-muted/50">
+                    <Checkbox
+                      checked={riskFilter === value}
+                      onChange={() => setRiskFilter(value)}
+                      aria-label={value === 'all' ? t('common.all') : t(RISK_CONFIG[value as AuditRisk].labelKey)}
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {value === 'all' ? t('common.all') : t(RISK_CONFIG[value as AuditRisk].labelKey)}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </Popover>
+          </div>
+        </div>
+      </header>
 
       {/* 主体：空态由页面统一接管（页面层级标准）——契约池为空走 A 类整页空态，
-          筛选后为空走 C 类紧凑空态；双视图不再各自维护空态形态。
-          EmptyState 必须直挂 flex-1 素块容器（本页走 shell ScrollArea fill，
-          中间套 flex-col 包装会使 h-full 解析失败回落 min-h-100） */}
+          筛选后为空走 C 类紧凑空态；双视图不再各自维护空态形态。 */}
       {!isLoading && acceptances.length === 0 ? (
-        <div className="flex-1 overflow-auto px-6 py-4 sm:px-8 sm:py-5 lg:px-10">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           {hasActiveFilters ? (
             <EmptyState
               icon={SearchX}
@@ -653,11 +683,7 @@ export function AcceptanceListPage() {
           ) : (
             <EmptyState
               variant="page"
-              visual={
-                <IconStack aria-hidden="true" className="text-accent-green">
-                  <ShieldCheck className="size-4 text-accent-green" />
-                </IconStack>
-              }
+              icon={ACCEPTANCE_ENTITY.icon}
               title={t('acceptance.empty')}
               description={t('acceptance.emptyHint')}
               action={
@@ -670,9 +696,9 @@ export function AcceptanceListPage() {
           )}
         </div>
       ) : (
-      <div className="flex-1 overflow-auto space-y-4 px-6 py-4 sm:px-8 sm:py-5 lg:px-10">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         {/* KPI + 概览卡（页头切换） */}
-        {cardsVisible.visible ? (
+        {cardsVisible?.visible ? (
           isLoading ? (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
               {[...Array(6)].map((_, i) => (
@@ -682,7 +708,7 @@ export function AcceptanceListPage() {
           ) : (
             <>
               <KPIStats acceptances={acceptances} />
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <StatusDistributionCard acceptances={acceptances} />
                 <AuditRiskCard
                   acceptances={acceptances}
@@ -695,7 +721,7 @@ export function AcceptanceListPage() {
 
         {/* 结果计数 + 分页（table 视图 footer 自带，仅卡片视图显示） */}
         {viewMode === 'list' && (
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="mb-3 mt-1 flex items-center justify-between text-xs text-muted-foreground">
             <span>{t('acceptance.results', { count: filteredAcceptances.length })}</span>
             {meta && meta.totalPages > 1 && (
               <span className="flex items-center gap-2">
@@ -873,6 +899,6 @@ export function AcceptanceListPage() {
         )}
       </div>
       )}
-    </PageShell>
+    </div>
   );
 }

@@ -19,7 +19,7 @@ import {
 import { Spinner } from '@/components/aui/spinner';
 import { toast } from '@/components/aui/toaster';
 import { EmptyState } from '@/shared/components/empty-state';
-import { DetailSection } from '@/components/semantic/detail-section';
+import { ODetailSection } from '@/components/aui/o-detail-section';
 import { eventClient } from '@/infrastructure/event-client';
 import { cn } from '@/lib/utils';
 import { RunDetailsDialog } from '@/modules/executions/components/run-details-dialog';
@@ -287,7 +287,7 @@ export function ExecutionItemsPanel({ issueId, projectId }: ExecutionItemsPanelP
   return (
     <>
     {/* 主栏区块：与子任务区（SubTaskSection）同层级同形态 */}
-    <DetailSection
+    <ODetailSection
       icon={<ListChecks className="size-3.5" />}
       title={t('taskDetail.executionItemsSection')}
       count={executions.length > 0 ? `(${executions.length})` : undefined}
@@ -395,7 +395,7 @@ export function ExecutionItemsPanel({ issueId, projectId }: ExecutionItemsPanelP
               ))}
             </div>
           )}
-    </DetailSection>
+    </ODetailSection>
 
     {/* 执行记录弹窗：状态/派发详情/时间线/事件日志（复用执行中心 RunDetailsDialog） */}
     <RunDetailsDialog

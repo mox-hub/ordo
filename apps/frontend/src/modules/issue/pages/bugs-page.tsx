@@ -1,35 +1,37 @@
 /**
- * BugsPage - 全局 Bug 追踪页面
- * @author mox
- * @description 全局 Bug 追踪页面
- * @version 1.0.0
+ * BugsPage - 全局 Bug 追踪页面（批 7 affectui screens 化重写）
+ *
+ * 版式参考：D:/workspace/affectui/screens/agent-tasks.tsx（中贴合，与 tasks-page
+ * 同一族安静头部 + 工具行 + 列表区版式）；数据层 hooks/api 零改动复用。
+ * 骨架清偿：PageShell / PageHeader / QuickCardsToggle / HeaderActionButton /
+ * ToolbarRow / FilterChipsRow / FilterCascadeMenu / AsyncState 全部退役，
+ * 布局 = screens 版式 flex/grid + aui 件（OIssueViews / OFilterCascadeButton /
+ * OFilterChipsRow / OIssueDisplayPopover / aui Button / SegmentedControl）。
  */
-
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Plus, CheckCircle2, Bug, AlertTriangle, List, Kanban, CalendarRange, TableProperties, Bot, Trash2, CircleDashed,
 } from 'lucide-react';
-import { PageShell } from '@/components/semantic/page-shell';
-import { PageHeader, nodeToText } from '@/components/semantic/page-header';
+import { SegmentedControl } from '@/components/aui/segmented-control';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { HeaderActionButton } from '@/components/semantic/header-action-button';
-import { QuickCardsToggle } from '@/components/semantic/quick-cards-toggle';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
 import { StatsCard } from '@/shared/components/stats-card';
-import { ToolbarRow, useToolbarViews, normalizeFilterSelection } from '@/components/semantic/toolbar-row';
+import { OIssueViews } from '@/components/aui/o-issue-views';
+import { OIssueDisplayPopover } from '@/components/aui/o-issue-display';
 import {
-  FilterChipsRow,
-  FilterCascadeMenu,
+  OFilterCascadeButton,
+  OFilterChipsRow,
   filterConditionSets,
   matchesConditionSets,
   countBy,
+  normalizeFilterSelection,
   type FilterCondition,
   type FilterFieldDef,
-} from '@/components/semantic/filter-chips';
+} from '@/components/aui/o-issue-filter';
+import { useIssueViews } from '../hooks/use-issue-views';
 import { TASK_STATUS_VISUALS, TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
 import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
-import { AsyncState } from '@/components/semantic/async-state';
 import { useAllBugs, useDeleteTask, useUpdateTask } from '../hooks/use-project-tasks';
 import { useProjectList } from '@/modules/project/hooks/use-project-list';
 import type { Task } from '../api/issue-api';
@@ -54,6 +56,8 @@ import {
   getSeverityColumns,
   getTaskStatusColumns,
 } from '../components/board-presets';
+import { EmptyState } from '@/shared/components/empty-state';
+import { Button } from '@/components/aui/button';
 
 type ViewMode = 'list' | 'board' | 'gantt' | 'table';
 type GroupBy = 'none' | 'status' | 'severity' | 'project';
@@ -73,6 +77,8 @@ const severityOf = (bug: Task): Severity =>
 
 /** 页头实体图标：统一从 entity-icons 注册表取（规范 v0） */
 const BUG_ENTITY = getEntityIcon('bug');
+
+const AI_PAGE = 'bugs.bugs-list';
 
 export function BugsPage() {
   const { t } = useTranslation();
@@ -117,8 +123,8 @@ export function BugsPage() {
     }
   };
 
-  // 已保存视图：快照记忆当前页全部筛选 + 显示样式 + 分组
-  const toolbar = useToolbarViews({
+  // 已保存视图：快照记忆当前页全部筛选 + 显示样式 + 分组（useIssueViews = 旧 useToolbarViews 移植）
+  const toolbar = useIssueViews({
     key: 'bugs-page',
     defaults: [{
       id: 'all',
@@ -172,7 +178,7 @@ export function BugsPage() {
 
   const allBugs = useMemo(() => bugsData?.data ?? [], [bugsData]);
 
-  // 筛选字段定义（级联菜单与条件条共用；hint 为各值计数）
+  // 筛选字段定义（值选取面板与条件条共用；hint 为各值计数）
   const filterFields = useMemo<FilterFieldDef[]>(() => {
     const statusCounts = countBy(allBugs, (bug) => bug.status);
     const severityCounts = countBy(allBugs, severityOf);
@@ -182,7 +188,7 @@ export function BugsPage() {
       {
         id: 'status',
         label: t('task.status.group', 'Status'),
-        icon: CircleDashed,
+        icon: <CircleDashed className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: (['todo', 'in_progress', 'in_review', 'done', 'canceled'] as const).map((value) => {
           const visual = TASK_STATUS_VISUALS[value];
@@ -198,7 +204,7 @@ export function BugsPage() {
       {
         id: 'aiExecution',
         label: t('task.filter.aiExecutionGroup', 'AI 执行态'),
-        icon: Bot,
+        icon: <Bot className="size-3.5" />,
         operators: ['is'],
         options: [
           {
@@ -211,7 +217,7 @@ export function BugsPage() {
       {
         id: 'severity',
         label: t('task.severity.group', 'Severity'),
-        icon: AlertTriangle,
+        icon: <AlertTriangle className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: (['critical', 'high', 'medium', 'low'] as const).map((value) => ({
           value,
@@ -223,7 +229,7 @@ export function BugsPage() {
       {
         id: 'project',
         label: t('task.filter.projectGroup', 'Project'),
-        icon: getEntityIcon('project').icon,
+        icon: <Bug className="size-3.5" />,
         operators: ['is', 'isNot'],
         searchable: true,
         options: projects.map((p) => ({
@@ -316,59 +322,102 @@ export function BugsPage() {
   const openCreateDialog = useAppStore((s) => s.openCreateDialog);
   useCreateDialogDeepLink({ type: 'bug' });
 
-  return (
-    <PageShell aiPage="bugs.bugs-list" className="overflow-hidden">
-      {/* Header */}
-      <PageHeader
-        title={t("task.bug.title") || "All Bugs"}
-        favorites={<FavoriteToggle label={nodeToText(t("task.bug.title") || "All Bugs").trim()} aiId="bugs.bugs-list.stats-toggle" />}
-        icon={BUG_ENTITY.icon}
-        iconColor={TONE_TEXT_CLASS[BUG_ENTITY.tone]}
-        metrics={[
-          { id: 'total', label: t("task.bug.title"), value: filteredBugs.length },
-          { id: 'open', label: t("task.bug.open") || 'open', value: stats.open, tone: 'warning' },
-          { id: 'critical', label: t("task.bug.critical") || 'critical', value: stats.critical, tone: 'danger' },
-          { id: 'resolved', label: t("task.bug.resolved") || 'resolved', value: stats.resolved, tone: 'success' },
-          ...(stats.aiExecuting > 0 ? [{ id: 'ai', label: t('viewDisplay.aiFilter.executing', 'AI 执行中'), value: stats.aiExecuting, tone: 'default' as const }] : []),
-        ]}
-        actions={
-          <>
-            <QuickCardsToggle
-              visible={statsCards.visible}
-              onToggle={statsCards.toggle}
-              label={t('task.showStats', 'Stats')}
-              activeLabel={t('task.hideStats', 'Hide stats')}
-              aiId="bugs.bugs-list.stats-toggle"
-            />
-            <HeaderActionButton icon={Plus} label={t("task.bug.report")} onClick={() => openCreateDialog({ type: 'bug' })} />
-          </>
-        }
-      />
+  const deleteSelection = async (selected: Task[], close: () => void) => {
+    const ok = await confirmAction({
+      title: t('task.selection.confirmTitle', { count: selected.length }),
+      description: t('task.bug.selection.confirmDescription'),
+      confirmText: t('task.selection.confirmText'),
+      cancelText: t('task.selection.cancelText'),
+      variant: 'destructive',
+    });
+    if (!ok) return;
+    await Promise.allSettled(selected.map((bug) => deleteTask.mutateAsync(bug.id)));
+    close();
+    queryClient.invalidateQueries({ queryKey: ['bugs'] });
+    refetch();
+  };
 
+  return (
+    <div
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      data-ai-page={AI_PAGE}
+      data-ai-component={`${AI_PAGE}.shell`}
+      data-ai-role="page"
+    >
+      {/* Header（screens 安静头部：实体图标 + 标题 + 指标 + 动作） */}
+      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
+        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[BUG_ENTITY.tone])}>
+          <BUG_ENTITY.icon className="size-4" />
+        </span>
+        <h1 className="flex items-baseline gap-2 truncate text-[13px] font-medium leading-normal text-foreground">
+          <span>{t('task.bug.title') || 'All Bugs'}</span>
+          <span className="hidden items-baseline gap-2 text-xs font-normal tabular-nums text-muted-foreground md:flex">
+            <span className="tabular-nums">{filteredBugs.length}</span>
+            <span>{t('task.bug.title')}</span>
+            <span className="tabular-nums">{stats.open}</span>
+            <span>{t('task.bug.open') || 'open'}</span>
+            <span className="tabular-nums text-accent-red">{stats.critical}</span>
+            <span>{t('task.bug.critical') || 'critical'}</span>
+            <span className="tabular-nums text-accent-green">{stats.resolved}</span>
+            <span>{t('task.bug.resolved') || 'resolved'}</span>
+            {stats.aiExecuting > 0 ? (
+              <>
+                <span className="tabular-nums text-accent-purple">{stats.aiExecuting}</span>
+                <span>{t('viewDisplay.aiFilter.executing', 'AI 执行中')}</span>
+              </>
+            ) : null}
+          </span>
+        </h1>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <FavoriteToggle label={(t('task.bug.title') || 'All Bugs').toString().trim()} aiId={`${AI_PAGE}.stats-toggle`} />
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={statsCards.visible}
+            title={statsCards.visible ? t('task.hideStats', 'Hide stats') : t('task.showStats', 'Stats')}
+            onClick={statsCards.toggle}
+            className="text-muted-foreground"
+            data-ai-component={`${AI_PAGE}.stats-toggle`}
+          >
+            <Bug className="size-3.5" />
+            {statsCards.visible ? t('task.hideStats', 'Hide stats') : t('task.showStats', 'Stats')}
+          </Button>
+          <Button
+            size="sm"
+            icon={<Plus className="size-3.5" />}
+            onClick={() => openCreateDialog({ type: 'bug' })}
+            data-ai-component={`${AI_PAGE}.new-button`}
+            data-ai-action={`${AI_PAGE}.new-button.click`}
+            data-ai-role="submit"
+          >
+            {t('task.bug.report')}
+          </Button>
+        </div>
+      </header>
 
       {/* Stats Cards（默认隐藏，header 幽灵按钮切换） */}
       {statsCards.visible ? (
-        <div className="border-b border-border bg-background px-6 py-4">
+        <div className="shrink-0 border-b border-border/60 bg-background px-5 py-4">
           <StatsCard
             items={[
               {
                 key: 'critical',
                 value: stats.critical,
-                label: t("task.bug.severity.critical"),
+                label: t('task.bug.severity.critical'),
                 icon: AlertTriangle,
                 tone: 'red',
               },
               {
                 key: 'open',
                 value: stats.open,
-                label: t("task.bug.status.open"),
+                label: t('task.bug.status.open'),
                 icon: Bug,
                 tone: 'blue',
               },
               {
                 key: 'resolved',
                 value: stats.resolved,
-                label: t("task.bug.resolved"),
+                label: t('task.bug.resolved'),
                 icon: CheckCircle2,
                 tone: 'green',
               },
@@ -378,122 +427,131 @@ export function BugsPage() {
         </div>
       ) : null}
 
-      {/* Toolbar: 已保存视图 + 视图样式 + 筛选/显示/下载 */}
-      <ToolbarRow
-        aiId="bugs.bugs-list"
-        views={toolbar.views}
-        activeViewId={toolbar.activeViewId}
-        onSelectView={toolbar.selectView}
-        onCreateView={toolbar.createView}
-        onUpdateView={toolbar.updateView}
-        onDeleteView={toolbar.deleteView}
-        isDirty={toolbar.isDirty}
-        onSaveCurrentView={toolbar.saveCurrentToActive}
-        actions={
+      {/* Toolbar（screens 安静工具行：视图 pills | 视图样式 | 筛选/显示） */}
+      <header
+        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
+        data-ai-component={`${AI_PAGE}.context-bar`}
+        data-ai-role="filter"
+      >
+        <OIssueViews
+          aiId={AI_PAGE}
+          views={toolbar.views}
+          activeViewId={toolbar.activeViewId}
+          onSelectView={toolbar.selectView}
+          onCreateView={toolbar.createView}
+          onUpdateView={toolbar.updateView}
+          onDeleteView={toolbar.deleteView}
+          isDirty={toolbar.isDirty}
+          onSaveCurrentView={toolbar.saveCurrentToActive}
+        />
+        <div className="justify-self-center">
+          <SegmentedControl<string>
+            size="sm"
+            variant="buttons"
+            value={viewMode}
+            onChange={(v) => {
+              setViewMode(v as ViewMode);
+              // board 视图不支持 no grouping，切入时兜底为按状态分组
+              if (v === 'board' && groupBy === 'none') setGroupBy('status');
+            }}
+            options={[
+              { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: <List className="size-3.5" /> },
+              { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: <Kanban className="size-3.5" /> },
+              { value: 'gantt', label: t('viewDisplay.views.gantt', 'Gantt'), icon: <CalendarRange className="size-3.5" /> },
+              { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: <TableProperties className="size-3.5" /> },
+            ]}
+            aria-label={t('viewDisplay.display', 'Display')}
+          />
+        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={toggleAiFilter}
             aria-pressed={isAiFiltering}
             className={cn(
-              "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-all select-none shadow-xs",
+              'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-all select-none shadow-xs',
               isAiFiltering
-                ? "border border-accent-purple bg-accent-purple text-white shadow-xs font-semibold"
+                ? 'border border-accent-purple bg-accent-purple text-white shadow-xs font-semibold'
                 : activeCount > 0
-                  ? "border border-accent-purple/40 bg-accent-purple/10 text-accent-purple hover:bg-accent-purple/20"
-                  : "border border-border/60 bg-card text-muted-foreground hover:border-accent-purple/30 hover:text-foreground",
+                  ? 'border border-accent-purple/40 bg-accent-purple/10 text-accent-purple hover:bg-accent-purple/20'
+                  : 'border border-border/60 bg-card text-muted-foreground hover:border-accent-purple/30 hover:text-foreground',
             )}
             title={
               isAiFiltering
-                ? t("viewDisplay.aiFilter.cancelFilterTooltipBug", "点击取消筛选 AI 执行 Bug")
-                : t("viewDisplay.aiFilter.filterTooltipBug", "点击一键筛选正在 AI 执行的 Bug")
+                ? t('viewDisplay.aiFilter.cancelFilterTooltipBug', '点击取消筛选 AI 执行 Bug')
+                : t('viewDisplay.aiFilter.filterTooltipBug', '点击一键筛选正在 AI 执行的 Bug')
             }
           >
-            <Bot className={cn("size-3.5", activeCount > 0 && !isAiFiltering && "animate-pulse")} />
+            <Bot className={cn('size-3.5', activeCount > 0 && !isAiFiltering && 'animate-pulse')} />
             <span>
               {activeCount > 0
-                ? t("viewDisplay.aiFilter.executingCount", { count: activeCount })
-                : t("viewDisplay.aiFilter.executing", "AI 执行中")}
-              {isAiFiltering ? ` (${t("viewDisplay.aiFilter.filtered", "已筛选")})` : ""}
+                ? t('viewDisplay.aiFilter.executingCount', { count: activeCount })
+                : t('viewDisplay.aiFilter.executing', 'AI 执行中')}
+              {isAiFiltering ? ` (${t('viewDisplay.aiFilter.filtered', '已筛选')})` : ''}
             </span>
           </button>
-        }
-        viewStyle={{
-          layout: 'centered',
-          value: viewMode,
-          onChange: (v) => {
-            setViewMode(v as ViewMode);
-            // board 视图不支持 no grouping，切入时兜底为按状态分组
-            if (v === 'board' && groupBy === 'none') setGroupBy('status');
-          },
-          options: [
-            { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: List },
-            { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: Kanban },
-            { value: 'gantt', label: t('viewDisplay.views.gantt', 'Gantt'), icon: CalendarRange },
-            { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: TableProperties },
-          ],
-        }}
-        filterMenu={{
-          render: () => (
-            <FilterCascadeMenu
-              aiId="task.bugs-list.filter-menu"
-              fields={filterFields}
-              conditions={conditions}
-              onChange={setConditions}
-              badge={conditions.filter((c) => c.values.length > 0).length}
-              search={{ value: search, onChange: setSearch, placeholder: t('task.bug.filter.searchPlaceholder') }}
-            />
-          ),
-        }}
-        displayMenu={{
-          displayConfig: {
-            viewMode,
-            onViewModeChange: (v) => {
+          <OFilterCascadeButton
+            aiId="task.bugs-list"
+            fields={filterFields}
+            conditions={conditions}
+            onChange={setConditions}
+            badge={conditions.filter((c) => c.values.length > 0).length}
+            search={{ value: search, onChange: setSearch, placeholder: t('task.bug.filter.searchPlaceholder') }}
+            label={t('common.filters', 'Filter')}
+          />
+          <OIssueDisplayPopover
+            aiId="task.bugs-list"
+            title={t('viewDisplay.display', 'Display')}
+            label={t('viewDisplay.display', 'Display')}
+            viewMode={viewMode}
+            onViewModeChange={(v) => {
               setViewMode(v as ViewMode);
               if (v === 'board' && groupBy === 'none') setGroupBy('status');
-            },
-            viewOptions: [
-              { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: List },
-              { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: Kanban },
-              { value: 'gantt', label: t('viewDisplay.views.gantt', 'Gantt'), icon: CalendarRange },
-              { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: TableProperties },
-            ],
-            groupBy,
-            onGroupByChange: (g) => setGroupBy(g as GroupBy),
-            groupByOptions: [
+            }}
+            viewOptions={[
+              { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: <List className="size-3.5" /> },
+              { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: <Kanban className="size-3.5" /> },
+              { value: 'gantt', label: t('viewDisplay.views.gantt', 'Gantt'), icon: <CalendarRange className="size-3.5" /> },
+              { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: <TableProperties className="size-3.5" /> },
+            ]}
+            groupBy={groupBy}
+            onGroupByChange={(g) => setGroupBy(g as GroupBy)}
+            groupByOptions={[
               ...(viewMode !== 'board' ? [{ value: 'none', label: t('viewDisplay.groupOptions.none', 'No grouping') }] : []),
               { value: 'status', label: t('viewDisplay.groupOptions.status', 'Status') },
               { value: 'severity', label: t('viewDisplay.groupOptions.severity', 'Severity') },
               { value: 'project', label: t('viewDisplay.groupOptions.project', 'Project') },
-            ],
-            orderBy,
-            onOrderByChange: setOrderBy,
-            orderDirection,
-            onOrderDirectionToggle: () => setOrderDirection((prev) => (prev === 'asc' ? 'desc' : 'asc')),
-            completedFilter,
-            onCompletedFilterChange: setCompletedFilter,
-            showSubIssues,
-            onShowSubIssuesChange: setShowSubIssues,
-            showEmptyGroups,
-            onShowEmptyGroupsChange: setShowEmptyGroups,
-            displayProperties,
-            onToggleDisplayProperty: (key) =>
-              setDisplayProperties((prev) => ({ ...prev, [key]: !prev[key] })),
-          },
-        }}
-        downloadMenu={{
-          items: [
-            { type: 'label', label: t('task.export.label', 'Export') },
-            { id: 'csv', type: 'item', label: 'CSV', disabled: true },
-            { id: 'json', type: 'item', label: 'JSON', disabled: true },
-          ],
-        }}
-      />
+            ]}
+            orderBy={orderBy}
+            onOrderByChange={setOrderBy}
+            orderByOptions={[
+              { value: 'priority', label: t('viewDisplay.orderOptions.priority', 'Priority') },
+              { value: 'dueDate', label: t('viewDisplay.orderOptions.dueDate', 'Due date') },
+              { value: 'created', label: t('viewDisplay.orderOptions.created', 'Created') },
+              { value: 'title', label: t('viewDisplay.orderOptions.title', 'Title') },
+            ]}
+            orderDirection={orderDirection}
+            onOrderDirectionToggle={() => setOrderDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
+            completedFilter={completedFilter}
+            onCompletedFilterChange={setCompletedFilter}
+            showSubIssues={showSubIssues}
+            onShowSubIssuesChange={setShowSubIssues}
+            showEmptyGroups={showEmptyGroups}
+            onShowEmptyGroupsChange={setShowEmptyGroups}
+            displayProperties={displayProperties}
+            onToggleDisplayProperty={(key) =>
+              setDisplayProperties((prev) => ({ ...prev, [key]: !prev[key] }))
+            }
+            availableProperties={Object.keys(displayProperties).map((key) => ({ key, label: key }))}
+          />
+        </div>
+      </header>
 
       {/* 筛选条件条（Linear 形态，单开一行；有条件才占行） */}
       {conditions.length > 0 ? (
-        <FilterChipsRow
+        <OFilterChipsRow
           aiId="task.bugs-list.filter-chips"
-          className="mx-6 mb-2 md:mx-7"
+          className="mx-5 mb-2 mt-2"
           fields={filterFields}
           conditions={conditions}
           onChange={setConditions}
@@ -502,16 +560,19 @@ export function BugsPage() {
         />
       ) : null}
 
-      {/* Content */}
-      <div className="flex-1 overflow-auto px-6 py-4 sm:px-8 sm:py-5 lg:px-10">
+      {/* Content（错误态优先于一切空态：请求失败不得渲染「暂无 Bug」误导用户） */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
         <div className="w-full">
           {isError ? (
-            <AsyncState
-              error={error instanceof Error ? error.message : String(error)}
-              onRetry={() => refetch()}
-            >
-              {null}
-            </AsyncState>
+            <EmptyState
+              title={t('common.loadFailed', '加载失败')}
+              description={error instanceof Error ? error.message : String(error)}
+              action={
+                <Button size="sm" variant="secondary" onClick={() => refetch()}>
+                  {t('common.retry', '重试')}
+                </Button>
+              }
+            />
           ) : viewMode === 'list' ? (
             <BugSimpleList
               bugs={filteredBugs}
@@ -522,24 +583,7 @@ export function BugsPage() {
               getAiExecution={getIssueExecution}
               onGroupCreate={() => openCreateDialog({ type: 'bug' })}
               selectionActions={(selected, close) => (
-                <ListActionButton
-                  onClick={async () => {
-                    const ok = await confirmAction({
-                      title: t('task.selection.confirmTitle', { count: selected.length }),
-                      description: t('task.bug.selection.confirmDescription'),
-                      confirmText: t('task.selection.confirmText'),
-                      cancelText: t('task.selection.cancelText'),
-                      variant: 'destructive',
-                    });
-                    if (!ok) return;
-                    await Promise.allSettled(selected.map((bug) => deleteTask.mutateAsync(bug.id)));
-                    close();
-                    queryClient.invalidateQueries({ queryKey: ['bugs'] });
-                    refetch();
-                  }}
-                  title={t('common.delete')}
-                  className="text-destructive"
-                >
+                <ListActionButton onClick={() => void deleteSelection(selected, close)} title={t('common.delete')} className="text-destructive">
                   <Trash2 className="size-4" /> {t('common.delete')}
                 </ListActionButton>
               )}
@@ -580,24 +624,7 @@ export function BugsPage() {
               getAiExecution={getIssueExecution}
               getProjectName={getProjectName}
               selectionActions={(selected, close) => (
-                <ListActionButton
-                  onClick={async () => {
-                    const ok = await confirmAction({
-                      title: t('task.selection.confirmTitle', { count: selected.length }),
-                      description: t('task.bug.selection.confirmDescription'),
-                      confirmText: t('task.selection.confirmText'),
-                      cancelText: t('task.selection.cancelText'),
-                      variant: 'destructive',
-                    });
-                    if (!ok) return;
-                    await Promise.allSettled(selected.map((bug) => deleteTask.mutateAsync(bug.id)));
-                    close();
-                    queryClient.invalidateQueries({ queryKey: ['bugs'] });
-                    refetch();
-                  }}
-                  title={t('common.delete')}
-                  className="text-destructive"
-                >
+                <ListActionButton onClick={() => void deleteSelection(selected, close)} title={t('common.delete')} className="text-destructive">
                   <Trash2 className="size-4" /> {t('common.delete')}
                 </ListActionButton>
               )}
@@ -605,8 +632,7 @@ export function BugsPage() {
           )}
         </div>
       </div>
-
-      </PageShell>
+    </div>
   );
 }
 

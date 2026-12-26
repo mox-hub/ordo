@@ -95,6 +95,11 @@ const BRAND_EXEMPT = (relUnix) => relUnix.endsWith("components/brand/logo.tsx");
 // 技术豁免·假阳性：这些命中是 recharts 的 **CSS 属性选择器**（`[stroke='#ccc']`），
 // 属于「选择 recharts 自己吐出的 DOM」的锚点，改成 token 会让主题对齐失效。
 const TECH_FALSE_POSITIVE_EXEMPT = (relUnix) => relUnix.endsWith("components/ui/chart.tsx");
+// 技术豁免·图表系列色（批 5/8 收编件新增）：donut-chart 把系列色作为 recharts `<Cell fill>`
+// 的 SVG 属性下发——SVG presentation attribute 不解析 var()（CSS 变量只在 CSS 上下文生效），
+// token 化即失色。系列色与 --aui-blue/purple/teal/amber/green 语义对齐（teal 未注册，
+// 字面值即「约定回落」）。只放行该文件的裸色规则，不放行其余任何文件/规则。
+const CHART_SERIES_EXEMPT = (relUnix) => relUnix.endsWith("shared/components/donut-chart.tsx");
 // 生成文件豁免：生成物不可手改（改了下一次生成即被覆盖）。
 // 注（2026-09-27 补注释感知后）：本豁免当前**已无实际命中**——api-types.gen.ts 里
 // 那 4 处 `#5E6AD2/#8B5CF6` 全部在 `/** @example ... */` JSDoc 注释内，补注释感知后
@@ -110,6 +115,7 @@ const NAMED_EXEMPT = (relUnix) =>
   TEST_EXEMPT(relUnix) ||
   BRAND_EXEMPT(relUnix) ||
   TECH_FALSE_POSITIVE_EXEMPT(relUnix) ||
+  CHART_SERIES_EXEMPT(relUnix) ||
   GENERATED_EXEMPT(relUnix);
 
 // ---- legacy 白名单（批 7a 扩面后暴露的存量；理由尚未确定到可动手改的，才进这里）----

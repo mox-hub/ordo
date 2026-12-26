@@ -20,7 +20,7 @@ import { Link2 } from 'lucide-react';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
 import { TASK_STATUS_VISUALS } from '@/shared/status/status-visuals';
 import type { TaskDependencyRef } from '../api/issue-api';
-import { DetailSection } from '@/components/semantic/detail-section';
+import { ODetailSection } from '@/components/aui/o-detail-section';
 
 /** 依赖条目投影：工单摘要（title + status），来自关系记录上的对侧工单 */
 interface DependencyIssueRef {
@@ -105,7 +105,7 @@ export function IssueDependenciesSection({
   const totalCount = upstream.length + downstream.length;
 
   return (
-    <DetailSection
+    <ODetailSection
       icon={<Link2 className="size-3.5" />}
       title={t('task.detailDrawer.dependencies')}
       count={`(${totalCount})`}
@@ -132,6 +132,6 @@ export function IssueDependenciesSection({
           <DependencyList issues={downstream} />
         </div>
       ) : null}
-    </DetailSection>
+    </ODetailSection>
   );
 }
