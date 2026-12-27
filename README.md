@@ -16,7 +16,13 @@ ai-audiences: "session:all"
 tags: "docs,index,readme"
 ---
 
-# Agent Project Manager
+# Ordo · AI 项目经理与团队协作
+
+面向想要把一个想法做成可用成果的项目负责人。Ordo 负责需求澄清、计划、团队跟进、成果体验与业务验收。专业开发者可选用独立的 Ordo Next。
+
+[长期规划](docs/roadmap/ordo-roadmap.md) · [分阶段实施与验收](docs/roadmap/ordo-work.md) · [能力清单 v2](docs/01-需求/能力清单-v2.md) · [双产品协作约定](docs/roadmap/delivery-contract.md)
+
+以上是 2026-12-27 确认的产品方向与后续评审方案。下文 APM 为本分支原有的工程命名。现有模块、启动步骤和历史能力卡仍按各自版本核对。
 
 ## 文档入口
 
@@ -31,7 +37,7 @@ tags: "docs,index,readme"
 - 前端模块结构：`docs/02-架构设计/architecture/frontend/modules.md`
 - 控制面/运行时设计：`docs/02-架构设计/architecture/控制平面-本地运行时-v1.md`
 - 交互式架构图表集：`docs/diagrams/`（含系统架构、模块依赖、主流程图）
-- 实施路线：`docs/roadmap/tasks-phase1-3.md`
+- 当前实施路线见 [Ordo 路线图](docs/roadmap/ordo-roadmap.md)。早期路线保留作历史参考。
 
 ## 当前 Desktop 口径
 
