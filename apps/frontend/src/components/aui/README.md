@@ -149,3 +149,28 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 ### 2026-12-27 · 全局命令
 
 同步本地 `command-menu-clean` 时保留 `manageShortcut`、`labels`、`status`、`empty`、`footer`、`searchAction` 插槽。Ordo 由可配置的快捷键注册表接管全局监听。候选项按业务 ID 保持键盘选中，输入法合成期间不执行。分组过滤、方向键、Tab 跨组、数字直选和选中动效沿用原组件，Dialog 负责焦点与遮罩。
+
+### F102 · 表格和表单试点
+
+- o-data-table 采用本地 `screens/accounts-database.tsx@32459ff` 的排序列语义、单行焦点和键盘模式，保留 TanStack 核心与受控 ID。表格业务样板仅用于工单视图，普通展示表继续用 o-table。
+- pagination-clean 适配可选 labels，支持传入范围、上一页、下一页及页码名称。保留原有页码算法、响应布局、焦点与默认文案。
+- combobox-clean 新增可选 inline 候选区域和 messages 文案，弹窗中列表随内容滚动，避免被页脚拦截。输入法选字时放行 Enter。
+- tag-input-clean 新增可选 messages 并将组合快捷键交还创建窗口，标签与任务和缺陷草稿分别受控。
+- select-clean、combobox-clean 和 tag-input-clean 在 Dialog 内按 Escape 优先退出当前菜单或标签草稿，下一次再关闭弹窗。TagInput 支持中文逗号和分号。
+
+### F102 · 表格与控件推广（ORD-156、157、158）
+
+| 来源 | 接入位置与同步时要保留的行为 |
+| --- | --- |
+| 本地 accounts-database 32459ff | 同步脚本提取 507–510 行表头、534–539 行方向键和 1044–1050、1062 行样式。共享表格调用 DatabaseSort、moveDatabaseRow。每一行的键、表头排序、查询、显隐和勾选由 TanStack 与宿主控制。避免把上游的样例行和工作区引入主应用。 |
+| agent-tasks、kanban、agent-executions、agent-releases、inbox、files | 复用已有原屏壳、列表、工具区和详情。表格视图只切换内容区域，使用同一批数据、当前筛选与权限。 |
+| dropdown-menu-clean | 包括单选项在内的菜单项不向可点击的行冒泡。图标按钮、选择器、文本框和浮层各自处理键盘事件。 |
+| date-picker-clean、number-input-clean | 日历与未提交数值先处理 Escape。DayField 只转换日历日。NumberInput 将清空回传为 null，金额以元展示、提交前换算为分。 |
+| select-clean、text-field-clean、text-area-clean、color-picker-clean、tag-input-clean | 直接使用字段的标签、错误和禁用接口。TagField 仅统一分隔符及本地化。OFormDialog 锁定同次提交、拒绝时保留输入。属性面板沿用 kanban 触发器及 Popover，候选用 Button，长名单用 TextField。 |
+
+#### 回归边界
+
+- 本地快照用 `node scripts/sync-affectui-screens.mjs D:/workspace/affectui --check` 核对。17 份 screen 与 2 份组件来源受快照保护。更新快照须审查对应行与哈希。
+- `pnpm run lint:controls` 随 lint 执行。检查业务 JSX 中的原生表格、选择与输入，以及 TextField / Input 对特殊原生类型的包装。现有 13 个例外按文件、类型、数量校验。新增例外或移除原控件后要同步清单。
+- 两个表格容器承担原生表格语义。文件选择保留版本替换、上传和 CSV 导入，Markdown 保留 GFM 任务标记，外观保留缩放滑块。标题编辑和实体引用需要保留行高或光标选区。其余四处为冻结的工作流与提及编辑器。未把原件内部 DOM 计为业务缺口。
+- 16 条控件浏览器用例在 `e2e/control-{pilot,rollout}.spec.ts`。CT09–10 用隔离项目回读缺陷、里程碑和项目状态，CT11–16 使用受控响应核对操作边界，不触发真实发布、终态审批或归档。

@@ -121,11 +121,11 @@ export function BindRepositoryDialog({
               options={projects.map((p) => ({ value: p.id, label: p.name }))}
               aria-label={t('flat.p4ChooseProject')}
               placeholder={t('flat.p4ChooseProject')}
-              onChange={setChoice}
+              onChange={value=>{setChoice(value);setError(null)}}
             />
           )}
           {error && (
-            <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {error}
             </div>
           )}
@@ -152,21 +152,19 @@ export function BindRepositoryDialog({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">{t('flat.p4Provider')}</label>
-            <Select
+            <Select label={t('flat.p4Provider')}
               value={form.watch('provider')}
               onChange={(v) => form.setValue('provider', v as BindRepositoryForm['provider'])}
               options={PROVIDER_OPTIONS.map((o) =>
                 o.value === 'local' ? { ...o, label: t('flat.p4Local') } : o,
               )}
-              placeholder="Select provider"
+              placeholder={t('flat.p4Provider')}
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">{t('flat.p4RepoPath')}</label>
-            <OPathInput
+            <OPathInput label={t('flat.p4RepoPath')}
               value={form.watch('localPath') ?? ''}
-              onChange={(v) => form.setValue('localPath', v)}
+              onChange={(v) => form.setValue('localPath', v, {shouldDirty:true,shouldValidate:true})}
               placeholder="C:\Projects\my-project"
               inputClassName="font-mono text-sm"
               onValidate={target ? pathActions.validate : undefined}
@@ -174,8 +172,7 @@ export function BindRepositoryDialog({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">{t('git.detail.role')}</label>
-            <Select
+            <Select label={t('git.detail.role')}
               value={form.watch('role')}
               onChange={(v) => form.setValue('role', v as BindRepositoryForm['role'])}
               options={REPOSITORY_ROLE_OPTIONS.map((o) => ({
@@ -188,7 +185,7 @@ export function BindRepositoryDialog({
                       : 'flat.p4RepoMirror',
                 ),
               }))}
-              placeholder="Select role"
+              placeholder={t('git.detail.role')}
             />
           </div>
         </>

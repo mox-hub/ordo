@@ -14,6 +14,13 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProp
 export type PaginationProps = Omit<ComponentPropsWithRef<"nav">, "children" | "onChange"> & {
   /** The page shown, from 1 */
   page: number;
+  /** Ordo · 由调用者提供本地化页码、范围及可访问名称。 */
+  labels?: {
+    range: (first: number, last: number, total: number) => string;
+    page: (page: number) => string;
+    prev: string;
+    next: string;
+  };
   onPageChange: (page: number) => void;
   /** All rows – shows the range ("1–20 of 1,284") and works out the pages */
   total?: number;
@@ -37,6 +44,7 @@ const fmt = new Intl.NumberFormat("en-US");
 
 export function Pagination({
   page: pageProp,
+  labels,
   onPageChange,
   total,
   pageSize = 20,
@@ -154,7 +162,7 @@ export function Pagination({
           </label>
         )}
         <span className="ui-pgnc__range" aria-live="polite" aria-atomic="true">
-          {rows != null ? (
+          {rows != null && labels ? labels.range(first, last, rows) : rows != null ? (
             rows === 0 ? (
               "0 of 0"
             ) : (
@@ -175,7 +183,7 @@ export function Pagination({
           <button
             type="button"
             className="ui-pgnc__step"
-            aria-label="上一页"
+            aria-label={labels?.prev ?? "上一页"}
             aria-disabled={disabled || page <= 1 || undefined}
             onClick={() => go(page - 1)}
           >
@@ -194,7 +202,7 @@ export function Pagination({
                   type="button"
                   className="ui-pgnc__num"
                   data-page={p}
-                  aria-label={`Page ${fmt.format(p)}`}
+                  aria-label={labels?.page(p) ?? `Page ${fmt.format(p)}`}
                   aria-current={p === page ? "page" : undefined}
                   aria-disabled={disabled || undefined}
                   onClick={() => go(p, true)}
@@ -208,7 +216,7 @@ export function Pagination({
           <button
             type="button"
             className="ui-pgnc__step"
-            aria-label="下一页"
+            aria-label={labels?.next ?? "下一页"}
             aria-disabled={disabled || page >= count || undefined}
             onClick={() => go(page + 1)}
           >

@@ -107,6 +107,9 @@ export const COMPONENT_REGISTRY: ComponentEntry[] = [
   // document-enhance / PromptEditor / member-profile-draft，接线同批升 canonical）。
   { name: 'mock-badge', file: 'shared/components/mock-badge.tsx', section: 'Data Display', status: 'canonical', galleryExempt: '运行时挂载件（入口/错误边界挂载），非画廊可 demo 形态' },
   // G7 倒置收编迁出 ui/，保留登记保 LU（2026-09-29）
+  { name: 'inline-name-cell', file: 'shared/components/inline-name-cell.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'day-field', file: 'shared/components/day-field.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'tag-field', file: 'shared/components/tag-field.tsx', section: 'App Components', status: 'canonical' },
   { name: 'property-panel', file: 'shared/components/property-panel.tsx', section: 'App Components', status: 'canonical' },
   // Task Atoms 套件件：子任务进度徽章（进度环+计数，22px 外框标准）。提取自 task-rows /
   // task-simple-list / 画廊三份重复实现，提取同批接好三个消费方，登记 canonical。

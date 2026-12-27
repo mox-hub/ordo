@@ -1,3 +1,4 @@
+// Ordo F102 · 弹窗内可使用行内候选列表和本地化提示，未传时保持原有浮层。
 // affectui 拷贝件（来源 D:/workspace/affectui/components @ 快照 32459ff，2026-12-25 批 2~5 物料；分叉改动登记见 ../aui/README.md）
 "use client";
 
@@ -43,6 +44,18 @@ export type ComboboxOption = {
 };
 
 export type ComboboxProps = {
+  inline?: boolean;
+  messages?: {
+    remove: (label:string) => string;
+    selected: (label:string) => string;
+    removed: (label:string) => string;
+    open: string;
+    close: string;
+    picked: string;
+    chips?: string;
+    move: string;
+    choose: string;
+  };
   options: ComboboxOption[];
   /** Pick many (chips) or one – defaults to many */
   multiple?: boolean;
@@ -136,7 +149,7 @@ function ChipItem({ animate, leaving, armed, plain, children }: { animate: boole
   const ref = useRef<HTMLLIElement>(null);
   useLayoutEffect(() => {
     const li = ref.current;
-    if (!animate || !li || reducedMotion()) return;
+    if (!animate || !li || !li.animate || reducedMotion()) return;
     li.animate([{ gridTemplateColumns: "0fr", marginRight: "0px" }, { gridTemplateColumns: "1fr", marginRight: "4px" }], { duration: 260, easing: EASE });
     li.firstElementChild?.animate(
       [
@@ -187,6 +200,8 @@ const Row = memo(function Row({ option: o, id, on, active, query, events }: { op
 
 export function Combobox({
   options,
+  inline = false,
+  messages,
   multiple = true,
   value,
   defaultValue,
@@ -393,7 +408,7 @@ export function Combobox({
     const on = picked.has(o.value);
     const next = multiple ? (on ? selected.filter((v) => v !== o.value) : [...selected, o.value]) : [o.value];
     commit(next, o);
-    say(`${o.label} ${on && multiple ? "removed" : "selected"}`, next.length);
+    say(messages ? (on && multiple ? messages.removed(o.label) : messages.selected(o.label)) : `${o.label} ${on && multiple ? "removed" : "selected"}`, next.length);
     setArmed(null);
     if (query) setQuery("");
     if (!multiple) setOpen(false);
@@ -409,7 +424,7 @@ export function Combobox({
   const remove = (v: string) => {
     const next = selected.filter((x) => x !== v);
     commit(next);
-    say(`${optionOf(v).label} removed`, next.length);
+    say(messages?.removed(optionOf(v).label) ?? `${optionOf(v).label} removed`, next.length);
     setArmed(null);
   };
 
@@ -503,6 +518,7 @@ export function Combobox({
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
     if (e.key !== "Backspace") setArmed(null);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
@@ -601,7 +617,7 @@ export function Combobox({
             </li>
           </ul>
           {chips.length > 0 && (
-            <ul className="ui-cbxc__chips" role="list" aria-label="已选项">
+            <ul className="ui-cbxc__chips" role="list" aria-label={messages?.chips ?? "Selected options"}>
               {shownChips.map((c) => {
                 const o = optionOf(c.value);
                 const plain = !o.icon && !o.avatar && !o.color;
@@ -616,7 +632,7 @@ export function Combobox({
                         type="button"
                         className="ui-cbxc__chip-x"
                         tabIndex={-1}
-                        aria-label={`Remove ${o.label}`}
+                        aria-label={messages?.remove(o.label) ?? `Remove ${o.label}`}
                         onMouseDown={keepFocus}
                         onClick={() => remove(c.value)}
                       >
@@ -661,6 +677,16 @@ export function Combobox({
               setArmed(null);
               setOpen(true);
             }}
+            onKeyDownCapture={event => {
+              // 原生 dialog 会在 React 冒泡前截获 Escape，先退出候选层。
+              if (event.key === "Escape" && (open || query) && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                event.stopPropagation();
+                setOpen(false);
+                setQuery("");
+                setArmed(null);
+              }
+            }}
             onKeyDown={onKeyDown}
           />
         </div>
@@ -668,7 +694,7 @@ export function Combobox({
           type="button"
           className="ui-cbxc__toggle"
           tabIndex={-1}
-          aria-label={open ? "Close list" : "Open list"}
+          aria-label={open ? messages?.close ?? "Close list" : messages?.open ?? "Open list"}
           onMouseDown={keepFocus}
           onClick={() => {
             input.current?.focus();
@@ -681,9 +707,10 @@ export function Combobox({
 
       {open && (
         // Pressing inside the list (also its scrollbar) keeps the focus in the field
-        <div className="ui-cbxc__pop" onMouseDown={keepFocus}>
+        <div className="ui-cbxc__pop" onMouseDown={keepFocus} style={inline ? {position:"relative",top:0,marginTop:6} : undefined}>
           <div
             ref={listRef}
+            style={inline ? {maxHeight: "min(192px, 28dvh)"} : undefined}
             id={`${uid}-list`}
             className="ui-cbxc__list"
             role="listbox"
@@ -710,7 +737,7 @@ export function Combobox({
               {!groups.length && (
                 <div className="ui-cbxc__empty" key={q}>
                   {emptyText}
-                  {q && <> for “{q}”</>}
+                  {q && !messages && <> for “{q}”</>}
                 </div>
               )}
 
@@ -747,14 +774,14 @@ export function Combobox({
                   {selected.length.toLocaleString("en-US")}
                 </span>
               </span>
-              {multiple ? " selected" : selected.length ? " selected" : " selected"}
+              {messages?.picked ?? " selected"}
             </span>
             <span className="ui-cbxc__keys">
               <kbd>↑</kbd>
               <kbd>↓</kbd>
-              <span>to move</span>
+              <span>{messages?.move ?? "to move"}</span>
               <kbd>↵</kbd>
-              <span>to {multiple ? "toggle" : "pick"}</span>
+              <span>{messages?.choose ?? (multiple ? "to toggle" : "to pick")}</span>
             </span>
           </div>
         </div>

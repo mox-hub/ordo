@@ -1,3 +1,6 @@
+import { X } from 'lucide-react';
+import { IconButton } from '@/components/aui/icon-button';
+import { parseCalendarDay } from '@/shared/components/day-field';
 /**
  * CreateReleaseDialog - 新建发版（批四·FormDialog 标准化迁移件 7/8；批 11 aui 化：OFormDialog）。
  *
@@ -20,15 +23,17 @@ import { Select } from '@/components/aui/select';
 import { OFormDialog } from '@/components/aui/o-form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useProjectMilestones } from '@/modules/issue/hooks/use-project-tasks';
+import { useCreateRelease, useRecommendVersion } from '../hooks/use-releases';
 import {
-  useCreateRelease,
-  useRecommendVersion,
-} from '../hooks/use-releases';
-import { RELEASE_PLATFORMS, RELEASE_PLATFORM_LABELS, type ReleasePlatform, type ReleaseStatus } from '../api/release-api';
+  RELEASE_PLATFORMS,
+  RELEASE_PLATFORM_LABELS,
+  type ReleasePlatform,
+  type ReleaseStatus,
+} from '../api/release-api';
 
 const createReleaseSchema = z.object({
   projectId: z.string().min(1, '请选择项目'),
-  version: z.string().min(1, '请输入版本号'),
+  version: z.string().trim().min(1, '请输入版本号'),
   name: z.string().optional(),
   milestoneId: z.string().optional(),
   hotfixOfId: z.string().optional(),
@@ -59,7 +64,7 @@ export function CreateReleaseDialog({
   onClose,
   onCreated,
 }: CreateReleaseDialogProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [pidOverride, setPidOverride] = useState<string | null>(null);
   const pid = pidOverride ?? projectId;
   // 伴随状态：计划时间与目标平台（联动型控件，提交时与表单字段合并）
@@ -86,7 +91,7 @@ export function CreateReleaseDialog({
       onOpenChange={(next) => {
         if (!next) {
           setPidOverride(null);
-          setPlannedAt(undefined);
+          setPlannedAt(null);
           setPlatforms([]);
           setBasis('');
           onClose();
@@ -94,6 +99,7 @@ export function CreateReleaseDialog({
       }}
       title={t('release.create.title')}
       description={t('release.create.desc')}
+      width={550}
       schema={createReleaseSchema}
       defaultValues={{ projectId, version: '', name: '', milestoneId: '', hotfixOfId: '' }}
       submitLabel={t('release.create.submit')}
@@ -123,56 +129,72 @@ export function CreateReleaseDialog({
           if (mid) {
             const target = milestones?.find((m) => m.id === mid)?.targetDate;
             // 计划轴单一来源不双填：选中里程碑且未手选计划时间时预填 targetDate
-            if (target && !plannedAt) setPlannedAt(new Date(target));
+            if (target && !plannedAt) setPlannedAt(parseCalendarDay(target));
           }
         };
         return (
           <>
+            <Select
+              label={t('release.create.project')}
+              required
+              value={form.watch('projectId')}
+              onChange={(v) => {
+                if (v === form.getValues('projectId')) return;
+                form.setValue('projectId', v, { shouldValidate: true, shouldDirty: true });
+                form.setValue('milestoneId', '');
+                form.setValue('hotfixOfId', '');
+                setBasis('');
+                setPlannedAt(null);
+                setPidOverride(v);
+              }}
+              error={form.formState.errors.projectId?.message}
+              options={[
+                { value: '', label: t('release.filter.pickProject') },
+                ...projects.map((p) => ({ value: p.id, label: p.name })),
+              ]}
+            />
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
-                {t('release.create.project')}
-              </label>
-              <Select
-                value={form.watch('projectId')}
-                onChange={(v) => {
-                  form.setValue('projectId', v);
-                  setPidOverride(v);
-                }}
-                options={[
-                  { value: '', label: t('release.filter.pickProject') },
-                  ...projects.map((p) => ({ value: p.id, label: p.name })),
-                ]}
-                className="w-full"
-                size="sm"
-              />
-              {form.formState.errors.projectId?.message ? (
-                <p className="text-xs text-destructive">{form.formState.errors.projectId.message}</p>
-              ) : null}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
+              <label htmlFor="release-create-version" className="text-xs font-medium">
                 {t('release.create.version')}
               </label>
-              <div className="flex gap-2">
+              <div className="flex items-start gap-2">
                 <Input
+                  id="release-create-version"
+                  aria-label={t('release.create.version')}
                   placeholder="1.0.0"
-                  className="font-mono text-xs"
+                  required
+                  className="min-w-0 flex-1"
+                  inputClassName="font-mono text-xs"
                   error={form.formState.errors.version?.message}
-                  {...form.register('version')}
+                  {...form.register('version', { onChange: () => setBasis('') })}
                 />
                 <Button
-                  icon={<Sparkles className={cn('size-3 text-accent-purple', recommend.isPending && 'animate-pulse')} />}
+                  icon={
+                    <Sparkles
+                      className={cn('size-3 text-accent-purple', recommend.isPending && 'animate-pulse')}
+                    />
+                  }
                   variant="secondary"
-                  size="sm"
                   disabled={!watchPid || recommend.isPending}
                   onClick={() => {
+                    const previousVersion = form.getValues('version');
                     recommend.mutate(undefined, {
                       onSuccess: (r) => {
-                        form.setValue('version', r.recommended);
-                        setBasis(t('release.create.basis', {
-                          base: r.base,
-                          type: t(`release.create.type.${r.releaseType}`),
-                        }));
+                        if (
+                          form.getValues('projectId') !== watchPid ||
+                          form.getValues('version') !== previousVersion
+                        )
+                          return;
+                        form.setValue('version', r.recommended, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        });
+                        setBasis(
+                          t('release.create.basis', {
+                            base: r.base,
+                            type: t(`release.create.type.${r.releaseType}`),
+                          }),
+                        );
                       },
                       onError: (err) => toast.error((err as Error).message),
                     });
@@ -181,69 +203,66 @@ export function CreateReleaseDialog({
                   {t('release.create.recommend')}
                 </Button>
               </div>
-              {basis ? (
-                <p className="text-2xs text-content-text-muted">{basis}</p>
-              ) : null}
+              {basis ? <p className="text-2xs text-content-text-muted">{basis}</p> : null}
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground">
-                {t('release.create.nameLabel')}
-              </label>
-              <Input size="sm" inputClassName="text-xs" {...form.register('name')} />
+            <Input label={t('release.create.nameLabel')} {...form.register('name')} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="min-w-0" data-testid="release-milestone-select">
+                <Select
+                  label={t('release.create.milestoneLabel')}
+                  value={form.watch('milestoneId') ?? ''}
+                  onChange={handleMilestoneChange}
+                  disabled={!watchPid}
+                  options={[
+                    { value: '', label: t('release.create.milestoneNone') },
+                    ...(milestones ?? []).map((m) => ({ value: m.id, label: m.name })),
+                  ]}
+                />
+              </div>
+              <div className="min-w-0" data-testid="release-plannedat-picker">
+                <div className="flex items-end gap-1">
+                  <DatePicker
+                    label={t('release.create.plannedAt')}
+                    value={plannedAt}
+                    locale={i18n?.resolvedLanguage}
+                    onChange={setPlannedAt}
+                    placeholder={t('release.create.plannedAtPlaceholder')}
+                    className="min-w-0 flex-1"
+                  />
+                  {plannedAt && (
+                    <IconButton
+                      label={t('tablePilot.clearPlan')}
+                      icon={<X size={14} />}
+                      onClick={() => setPlannedAt(null)}
+                    />
+                  )}
+                </div>
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5" data-testid="release-milestone-select">
-              <label className="text-xs font-medium text-muted-foreground">
-                {t('release.create.milestoneLabel')}
-              </label>
+            <div data-testid="release-hotfix-select">
               <Select
-                value={form.watch('milestoneId') ?? ''}
-                onChange={(v) => handleMilestoneChange(v)}
-                disabled={!watchPid}
+                label={t('release.create.hotfixOf')}
+                value={form.watch('hotfixOfId') ?? ''}
+                onChange={(v) => form.setValue('hotfixOfId', v, { shouldDirty: true })}
+                disabled={!watchPid || !hotfixCandidates.length}
                 options={[
-                  { value: '', label: t('release.create.milestoneNone') },
-                  ...(milestones ?? []).map((m) => ({ value: m.id, label: m.name })),
+                  { value: '', label: t('release.create.hotfixNone') },
+                  ...hotfixCandidates.map((r) => ({
+                    value: r.id,
+                    label: 'v' + r.version + (r.name ? ' ' + r.name : ''),
+                  })),
                 ]}
-                className="w-full"
-                size="sm"
               />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5" data-testid="release-plannedat-picker">
-                <label className="text-xs font-medium text-muted-foreground">
-                  {t('release.create.plannedAt')}
-                </label>
-                <DatePicker
-                  value={plannedAt}
-                  onChange={(d) => setPlannedAt(d)}
-                  placeholder={t('release.create.plannedAtPlaceholder')}
-                  className="w-full"
-                  size="sm"
-                />
-              </div>
-              <div className="flex flex-col gap-1.5" data-testid="release-hotfix-select">
-                <label className="text-xs font-medium text-muted-foreground">
-                  {t('release.create.hotfixOf')}
-                </label>
-                <Select
-                  value={form.watch('hotfixOfId') ?? ''}
-                  onChange={(v) => form.setValue('hotfixOfId', v)}
-                  disabled={!watchPid || hotfixCandidates.length === 0}
-                  options={[
-                    { value: '', label: t('release.create.hotfixNone') },
-                    ...hotfixCandidates.map((r) => ({
-                      value: r.id,
-                      label: `v${r.version}${r.name ? ` ${r.name}` : ''}`,
-                    })),
-                  ]}
-                  className="w-full"
-                  size="sm"
-                />
-              </div>
-            </div>
-            <div className="flex flex-col gap-1.5" data-testid="release-platform-checks">
-              <label className="text-xs font-medium text-muted-foreground">
+            <div
+              role="group"
+              aria-labelledby="release-platforms"
+              className="flex flex-col gap-1.5"
+              data-testid="release-platform-checks"
+            >
+              <span id="release-platforms" className="text-xs font-medium">
                 {t('release.create.platforms')}
-              </label>
+              </span>
               <div className="flex flex-wrap gap-x-3 gap-y-1.5">
                 {RELEASE_PLATFORMS.map((p) => (
                   <Checkbox

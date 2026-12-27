@@ -298,6 +298,14 @@ export function DatePicker({
   return (
     <div
       className={["ui-dpkc", className].filter(Boolean).join(" ")}
+      onKeyDownCapture={event => {
+        // 原生 Dialog 在冒泡前会先处理 Escape。
+        if (open && event.key === "Escape" && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          event.stopPropagation();
+          hide();
+        }
+      }}
       data-size={scale}
       data-open={open || undefined}
       data-invalid={invalid || undefined}

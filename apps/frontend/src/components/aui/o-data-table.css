@@ -1,0 +1,147 @@
+/* Ordo 自建件，沿用 accounts-database 的安静表头、图标和行焦点模式。 */
+.o-dtc {
+  --dt-line: var(--aui-border);
+  --dt-muted: var(--aui-muted);
+  --dt-focus: var(--aui-focus);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-width: 100%;
+  isolation: isolate;
+  color: var(--aui-ink);
+  background: var(--aui-surface);
+  border-radius: var(--aui-radius-lg);
+  container: ordo-table / inline-size;
+}
+.o-dtc__scroll { overflow: auto; min-height: 0; scroll-padding-top: 42px; overscroll-behavior: contain; }
+.o-dtc table { width: 100%; border-spacing: 0; border-collapse: separate; text-align: start; font-size: 13px; }
+.o-dtc th, .o-dtc td { text-align: start; vertical-align: middle; padding: 5px 10px; }
+.o-dtc th { color: var(--dt-muted); font-weight: 500; font-size: 12px; white-space: nowrap; background: var(--aui-subtle); height: 34px; }
+.o-dtc th:first-child { border-radius: 8px 0 0 8px; }
+.o-dtc th:last-child { border-radius: 0 8px 8px 0; }
+.o-dtc[data-sticky] thead th { position: sticky; top: 0; z-index: 2; }
+.o-dtc .o-dtc__check { width: 34px; padding-right: 4px; text-align: center; }
+.o-dtc .o-dtc__check > * { vertical-align: middle; }
+.o-dtc .ui-adb-sort:focus-visible svg { opacity: 1; }
+.o-dtc td { height: 40px; border-bottom: .5px solid var(--dt-line); }
+.o-dtc tbody tr { transition: background 120ms var(--aui-ease); }
+.o-dtc tr[data-clickable] { cursor: pointer; }
+.o-dtc tbody tr:hover { background: color-mix(in srgb, var(--aui-ink) 4%, transparent); }
+.o-dtc tr[data-selected], .o-dtc tr[data-selected]:hover { background: color-mix(in srgb, var(--dt-focus) 8%, transparent); }
+.o-dtc tbody tr:focus-visible { outline: 2px solid var(--dt-focus); outline-offset: -2px; }
+.o-dtc .ui-adb-sort:focus-visible, .ordo-cell-trigger:focus-visible { outline: 2px solid var(--aui-focus); outline-offset: 2px; }
+.o-dtc__empty { padding: 28px 16px; text-align: center; font-size: 13px; color: var(--dt-muted); }
+.o-dtc__pager { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 6px 6px; flex: none; }
+.o-dtc__pager > nav { flex: 1; min-width: 0; }
+.o-dtc__expand { display: none; }
+.o-dtc__capsule, .o-dtc__notice {
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  padding: 6px 10px; border-radius: 10px; font-size: 13px; background: var(--aui-subtle); margin-top: 6px;
+}
+.o-dtc__capsulecount { font-weight: 600; white-space: nowrap; margin-right: auto; }
+.o-dtc__capsulecount span { margin-left: 6px; color: var(--dt-muted); font-weight: 400; }
+.o-dtc__capsuleactions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.o-dtc__notice { color: var(--dt-muted); }
+@container ordo-table (max-width: 780px) {
+  .o-dtc[data-compact] .o-dtc__expand { display: inline-flex; }
+  .o-dtc[data-compact="true"] [data-secondary] { display: none; }
+  .o-dtc__capsule { gap: 4px; }
+  .o-dtc__capsuleactions { gap: 2px; }
+}
+@container ordo-table (max-width: 475px) {
+  .o-dtc__pager { padding-inline: 0; }
+  .o-dtc__capsulecount span { display: block; margin: 0; font-size: 12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .o-dtc tbody tr { transition: none; }
+}
+
+/* 业务表共用的紧凑列与编辑区。完整模式只在表格内横向滚动。 */
+.o-dtc__scope {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;
+  padding: 8px 6px 0; font-size: 12px; color: var(--dt-muted);
+}
+.o-dtc__name, .o-dtc__editing { display:flex; align-items:center; gap:4px; min-width:0; }
+.o-dtc__name > :first-child, .o-dtc__editing > :first-child { min-width:0; flex:1; }
+.o-dtc__name > button { flex:none; color:var(--dt-muted); }
+.o-dtc__editing { align-items:flex-start; white-space:normal; }
+.o-dtc__editing button { flex:none; }
+.o-dtc__editing [aria-live] { overflow-wrap:anywhere; }
+.work-grid table { table-layout:fixed; min-width: 990px; }
+.work-grid th,.work-grid td { padding-inline:8px; white-space:nowrap; }
+.work-grid td > :is(span,div) { max-width:100%; }
+.work-grid td > span.truncate { display:block; }
+.work-grid :is([data-col="name"],[data-col="title"],[data-col="goal"]) { width: 24%; }
+.work-grid [data-col="status"] { width:105px; }
+.work-grid [data-col="actions"] { width:52px; }
+.work-grid :is([data-col="tokens"],[data-col="cost"],[data-col="members"],[data-col="progress"],[data-col="duration"],[data-col="sizeBytes"],[data-col="totalCost"]) {
+  font-variant-numeric:tabular-nums; text-align:end; width:82px;
+}
+.work-grid tbody :is([data-col="issue"],[data-col="agent"],[data-col="project"],[data-col="milestone"],[data-col="owner"]) > span {
+  overflow:hidden; text-overflow:ellipsis;
+}
+.project-grid [data-col="icon"] { width:43px; }
+.project-grid [data-col="name"] { width:auto; }
+.project-grid :is([data-col="priority"],[data-col="health"]) { width:85px; }
+.project-grid [data-col="owner"] { width:122px; }
+.project-grid :is([data-col="start"],[data-col="target"],[data-col="updated"]) { width:80px; }
+.project-grid [data-col="members"] { width:108px; }
+.release-grid table { min-width:1110px; }
+.release-grid [data-col="version"] { width:180px; }
+.release-grid td[data-col="version"] > span { flex-wrap:wrap; gap:4px; }
+.release-grid td[data-col="version"] > span > span:first-child { overflow:hidden;text-overflow:ellipsis;max-width:100%; }
+.release-grid [data-col="name"] { width:21%; }
+.accept-grid [data-col="title"] { width:29%; }
+.accept-grid [data-col="issue"] { width:17%; }
+.accept-grid [data-col="createdAt"] { width:112px; }
+.accept-grid td[data-col="issue"] span { min-width:0; max-width:100%; }
+.files-grid table { min-width:745px; }
+.files-grid [data-col="name"] { width:43%; }
+.files-grid [data-col="sizeBytes"] { width:110px; }
+.execution-grid table { min-width:1090px; }
+.execution-grid [data-col="goal"] { width:22%; }
+.execution-grid [data-col="provider"] > span { display:inline-block;max-width:100%;vertical-align:middle; }
+.execution-grid td[data-col="issue"] > span { display:block; }
+.execution-grid [data-col="issue"] { width:14%; }
+.work-grid [data-col="agent"] > span > span,
+.work-grid [data-col="project"] > span > span { min-width:0; }
+@container ordo-table (max-width: 1130px) {
+  .work-grid[data-compact] .o-dtc__expand { display:inline-flex; }
+  .work-grid[data-compact=true] table { min-width:0; }
+  .work-grid[data-compact=true] :is([data-col="provider"],[data-col="createdAt"],[data-col="gitTag"],[data-col="members"],[data-col="start"],[data-col="risk"]) { display:none; }
+  .work-grid[data-compact=true] [data-col="name"] { width:auto; }
+}
+@container ordo-table (max-width: 970px) {
+  .work-grid[data-compact=true] :is([data-col="issue"],[data-col="milestone"],[data-col="releasedAt"],[data-col="updated"],[data-col="duration"],[data-col="totalCost"]) { display:none; }
+  .work-grid[data-compact=true] [data-col="goal"] { width:30%; }
+}
+@container ordo-table (max-width:780px) {
+  .work-grid[data-compact=true] :is(th,td) { padding-inline:5px; }
+  .work-grid[data-compact=true] :is([data-col="title"],[data-col="goal"],[data-col="name"]) { width:auto; }
+  .work-grid[data-compact=true] [data-col="status"] { width:95px; }
+  .work-grid[data-compact=true] [data-col="version"] { width:98px; }
+  .work-grid[data-compact=true] [data-col="kind"] { width:95px; }
+  .work-grid[data-compact=true] [data-col="actions"] { width:39px; }
+  .work-grid[data-compact=true] td[data-col="version"] > span > :not(:first-child) {display:none;}
+  .work-grid[data-compact=true] .o-dtc__editing { gap:0; }
+  .work-grid[data-compact=true]:has(.o-dtc__editing) [data-col="version"] { display:none; }
+  .work-grid[data-compact=true] td[data-col="title"] .o-dtc__name [data-slot="badge"] { display:none; }
+  .work-grid[data-compact=true] .o-dtc__name > button {opacity:1}
+}
+@media (hover:hover) and (pointer:fine) {
+  .o-dtc__name > button {opacity:0;}
+  .o-dtc tr:is(:hover,:focus-within) .o-dtc__name > button {opacity:1;}
+}
+
+.execution-grid [data-col="project"] { width:118px; }
+.accept-grid [data-col="title"] {width:23%;}
+.accept-grid [data-col="completionType"] {width:105px;}
+.accept-grid [data-col="criteria"] {width:105px;}
+@container ordo-table (min-width:781px) and (max-width:900px) {
+  .accept-grid[data-compact=true] [data-col="project"],
+  .project-grid[data-compact=true] [data-col="target"] {display:none;}
+}
+@container ordo-table (max-width: 540px) {
+  .accept-grid[data-compact=true] td[data-col="title"] .ui-bdgc {display:none;}
+}

@@ -11,10 +11,11 @@
  * fields 内数据自守卫）；动作行置于 form 内部（aui Dialog footer 槽在
  * form 外，submit 语义需按钮随表单渲染）。
  */
-import { useEffect } from 'react';
+import { useEffect, useRef, useId } from 'react';
 import { useForm, type DefaultValues, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { ZodType } from 'zod';
+import { useTranslation } from 'react-i18next';
 import { Dialog } from '@/components/aui/dialog';
 import { Button } from '@/components/aui/button';
 import { Spinner } from '@/components/aui/spinner';
@@ -51,8 +52,11 @@ export function OFormDialog<T extends Record<string, unknown>>({
   submitting: externalSubmitting = false,
   fields,
   width,
-  cancelLabel = '取消',
+  cancelLabel,
 }: OFormDialogProps<T>) {
+  const { t } = useTranslation();
+  const formId = useId();
+  const locked = useRef(false);
   const form = useForm<T>({
     // zod v4 + resolvers v6：ZodType<T> 输入侧推为 unknown，单点断言对齐（契约由消费方保证）
     resolver: zodResolver(schema as never),
@@ -70,7 +74,7 @@ export function OFormDialog<T extends Record<string, unknown>>({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next && submitting) return;
+        if (!next && (submitting || locked.current)) return;
         onOpenChange(next);
       }}
       title={title}
@@ -78,17 +82,53 @@ export function OFormDialog<T extends Record<string, unknown>>({
       width={width}
     >
       <form
-        onSubmit={form.handleSubmit(async (values) => {
-          await onSubmit(values);
-          onOpenChange(false);
-        })}
+        id={formId}
+        aria-busy={submitting}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (submitting || locked.current) return;
+          locked.current = true;
+          // 先锁住校验窗口。失败时保留原值，接口详情由业务层展示。
+          void form
+            .handleSubmit(
+              async (values) => {
+                form.clearErrors('root');
+                await onSubmit(values);
+                onOpenChange(false);
+              },
+              () => {
+                requestAnimationFrame(() =>
+                  document
+                    .getElementById(formId)
+                    ?.querySelector<HTMLElement>('[aria-invalid=true]')
+                    ?.focus(),
+                );
+              },
+            )(event)
+            .catch(() => {
+              form.setError('root.server', { message: t('tablePilot.saveError') });
+            })
+            .finally(() => {
+              locked.current = false;
+            });
+        }}
         className="flex flex-col gap-4"
         noValidate
       >
         <div className="flex flex-col gap-4">{fields(form)}</div>
+        {form.formState.errors.root?.server?.message && (
+          <p className="text-xs text-destructive" role="alert">
+            {form.formState.errors.root.server.message}
+          </p>
+        )}
         <div className="flex justify-end gap-2 border-t border-border/60 pt-3">
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
-            {cancelLabel}
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => onOpenChange(false)}
+            disabled={submitting}
+          >
+            {cancelLabel ?? t('common.cancel', '取消')}
           </Button>
           <Button type="submit" disabled={submitting} data-ai-action="form-dialog-submit">
             {submitting && <Spinner className="size-3 text-inherit" />}

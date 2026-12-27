@@ -47,7 +47,10 @@ test('AC01 新建验收契约', async ({ page, api }) => {
 
   await gotoAcceptance(page)
   // 注意：TabBar 也有「新建标签」按钮，必须用精确名称
-  await page.getByRole('button', { name: '新建验收契约', exact: true }).click()
+  // 全新工作区还会展示同名空态按钮，精确使用页头入口。
+  const create = page.locator('[data-ai-component="acceptance.acceptance-list.new-button"]')
+  await expect(create).toHaveAccessibleName('新建验收契约')
+  await create.click()
   const dialog = modalDialog(page)
   await dialog.waitFor({ state: 'visible' })
 

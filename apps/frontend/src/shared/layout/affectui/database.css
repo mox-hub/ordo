@@ -1,0 +1,13 @@
+/* affectUI screens/accounts-database.tsx @32459ff · 由 scripts/sync-affectui-screens.mjs 生成 */
+@layer components {
+.ui-adb-sort { display: inline-flex; align-items: center; gap: 4px; height: 24px; margin: 0 -6px; padding: 0 6px; border: 0; border-radius: var(--aui-radius-sm, 5px); background: none; font: inherit; color: inherit; cursor: pointer; transition: color 140ms ease, background-color 140ms ease; }
+.ui-adb-sort svg { opacity: 0; transition: opacity 140ms ease; }
+.ui-adb-sort:hover { color: var(--aui-ink); }
+.ui-adb-sort:hover svg { opacity: 0.6; }
+.ui-adb-sort[data-on] { color: var(--aui-ink); }
+.ui-adb-sort[data-on] svg { opacity: 1; }
+.ui-adb-right .ui-adb-sort { flex-direction: row-reverse; }
+
+.ui-adb-row { position: relative; isolation: isolate; cursor: pointer; scroll-margin-block: 40px 8px; }
+@media (prefers-reduced-motion: reduce) { .ui-adb-sort, .ui-adb-sort svg { transition:none; } }
+}

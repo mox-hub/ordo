@@ -43,3 +43,11 @@
  .release-work :is(.release-paper, .release-body) { overflow-wrap:anywhere; }
  .release-paper>div:first-child {flex-wrap:wrap;}
 }
+
+@media(max-width:640px){
+  .release-index[data-presentation="table"] .release-summary {
+    display:flex; max-width:100%; overflow-x:auto; gap:6px; padding:2px;
+  }
+  .release-index[data-presentation="table"] .release-summary > * { min-width:104px; flex:none; }
+  .release-index[data-presentation="table"] .release-upcoming {padding:8px;}
+}

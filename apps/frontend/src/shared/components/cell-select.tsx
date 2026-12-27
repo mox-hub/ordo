@@ -57,6 +57,7 @@ export function CellSelect({
   if (options.length === 0) {
     return <>{children}</>;
   }
+  const currentLabel = options.find(option => option.active ?? (option.value === value))?.label;
   return (
     <DropdownMenu
       side={side}
@@ -72,7 +73,7 @@ export function CellSelect({
           {...triggerProps}
           type="button"
           title={title}
-          aria-label={title}
+          aria-label={title && typeof currentLabel === 'string' ? title + ' · ' + currentLabel : title}
           onClick={(e) => {
             e.stopPropagation();
             triggerProps.onClick(e);
@@ -80,7 +81,7 @@ export function CellSelect({
           onKeyDown={(e) => e.stopPropagation()}
           data-popup-open={open || undefined}
           className={cn(
-            'inline-flex cursor-pointer items-center rounded-sm outline-none transition-colors',
+            'ordo-cell-trigger inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-sm transition-colors',
             'p-0.5 hover:bg-accent/40 data-[popup-open]:bg-accent/40',
           )}
         >

@@ -228,7 +228,7 @@ export function SlashRefTextarea({
 
   return (
     <div className="relative">
-      <AutoSizeTextarea
+      <AutoSizeTextarea editor
         ref={innerRef}
         value={value}
         rows={rows}

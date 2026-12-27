@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -285,7 +285,7 @@ export function ExecutionsPage() {
   const [cancel, setCancel] = useState<ExecutionRunRecord>();
   const client = useQueryClient();
 
-  const rowMenuItems = (run: ExecutionRunRecord): MenuItem[] => {
+  const rowMenuItems = useCallback((run: ExecutionRunRecord): MenuItem[] => {
     const items: MenuItem[] = [
       {
         label: t('runDetails.viewDetail'),
@@ -315,7 +315,7 @@ export function ExecutionsPage() {
       });
     }
     return items;
-  };
+  }, [navigate,t]);
 
   const clearFilters = () => {
     setSearch('');
@@ -475,6 +475,7 @@ export function ExecutionsPage() {
               )
             ) : viewMode === 'table' ? (
               <ExecutionTableView
+                scope={JSON.stringify([search, conditions])}
                 runs={filteredRuns}
                 loading={isLoading}
                 onRunClick={(run) => selectRun(run.id)}

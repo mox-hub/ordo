@@ -450,7 +450,11 @@ function MenuLevel({ id, items, empty, labelledBy, label, onPick, onClose, onBac
                   } else if (!sub) stopTimer();
                   else if (pending.current !== -1) later(() => setSub(null), 220, -1);
                 }}
-                onClick={(e) => activate(i, e.detail === 0)}
+                onClick={(e) => {
+                  // 菜单项可嵌在整行链接内，点选不能同时打开行。
+                  e.stopPropagation();
+                  activate(i, e.detail === 0);
+                }}
               >
                 {(item.logo || item.icon) && (
                   <span className="ui-dmc__icon" data-logo={item.logo ? "" : undefined} aria-hidden="true">

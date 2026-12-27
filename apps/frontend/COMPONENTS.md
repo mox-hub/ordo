@@ -14,9 +14,9 @@
 
 | 状态 | 数量 | 计入 LU 分母 | 是否需消费方 |
 |---|---|---|---|
-| ✅ canonical | 157 | ✅ 计入 | ✅ 必须 ≥1 |
+| ✅ canonical | 160 | ✅ 计入 | ✅ 必须 ≥1 |
 | 📦 standby | 2 | ❌ 不计 | ❌ 不要求 |
-| **合计** | **159** | | |
+| **合计** | **162** | | |
 
 > **展示豁免（H 类，2026-09-29 裁决；画廊已于 2026-12-22 随 ADR-023 退役）**：条目可登记 `galleryExempt`（一句话理由）豁免展示 demo。展示页退役后该槽位无门禁效力，仅作历史裁决痕迹保留在说明列；**展示豁免 ≠ 清退豁免**，五态裁决面不受影响。
 
@@ -30,7 +30,7 @@
 | Data Display | 3 |
 | Navigation | 1 |
 | Overlays | 1 |
-| App Components | 153 |
+| App Components | 156 |
 
 ## 待裁决清单
 
@@ -80,13 +80,16 @@
 |---|---|---|---|---|
 | sheet | `src/components/ui/sheet.tsx` | ✅ canonical | — | — |
 
-### App Components（153）
+### App Components（156）
 
-#### 跨模块业务组件 `src/shared/components/`（32）
+#### 跨模块业务组件 `src/shared/components/`（35）
 
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
 | data-list | `src/shared/components/data-list.tsx` | ✅ canonical | — | — |
+| inline-name-cell | `src/shared/components/inline-name-cell.tsx` | ✅ canonical | — | — |
+| day-field | `src/shared/components/day-field.tsx` | ✅ canonical | — | — |
+| tag-field | `src/shared/components/tag-field.tsx` | ✅ canonical | — | — |
 | property-panel | `src/shared/components/property-panel.tsx` | ✅ canonical | — | — |
 | status-definition-list | `src/shared/components/status-definition-list.tsx` | ✅ canonical | — | — |
 | status-definition-dialog | `src/shared/components/status-definition-dialog.tsx` | ✅ canonical | — | —（**原画廊豁免**：受控表单弹窗（候选/回调由消费方注入），画廊以 status-definition-list demo 间接覆盖） |
@@ -257,7 +260,9 @@
 | 列表页工具栏 | `OIssueViews` + `useIssueViews`（视图快照持久化），全局工单从「视图与筛选」展开 |
 | 详情页工具栏 | `SubPageToolbar`（返回/面包屑/居中页签/翻页器/侧栏开关） |
 | 详情右栏 | `RightSidebar` + `SidebarButtonGroup` + `PropsCard`/`PropertyRow`/`CapsuleSelect` |
-| 列表内容 | `DataList`（多选/分组/右键菜单）或 `Table` 套件 + `DataTableShell` |
+| 列表内容 | `DataList`（多选/分组/右键菜单）、`DataTable`（交互表格）和 `Table`（语义展示表） |
+| 表格与行编辑 | 本地 accounts-database 表头和行键盘由 `DataTable` 接入。服务端分页选择用 `usePagedTable`，名称用 `InlineNameCell`，枚举用 `CellSelect` |
+| 字段适配 | 日历日用 `DayField`，自由标签用 `TagField`，数字、颜色用 affectUI 的 `NumberInput`、`ColorPicker`。表单错误和重复提交在 `OFormDialog` 处理 |
 | 三态处理 | `AsyncState`（加载/空/错误）或 `PageLoader` / `EmptyState` |
 | 弹窗 | `Dialog` 套件；创建类用 `UnifiedCreateDialog` |
 | 反馈 | `toast()` + `ToastProvider`（唯一合法 toast）/ `useConfirm` / `Alert` |

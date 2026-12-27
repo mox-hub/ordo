@@ -1,3 +1,4 @@
+import { InlineNameCell } from '@/shared/components/inline-name-cell';
 /**
  * ReleaseTableView - 发版列表表格视图（CAP-A-29 扩展切片）
  *
@@ -15,6 +16,8 @@ import { RELEASE_STATUS_VISUALS, isPlannedOverdue, statusLabelKey } from '../rel
 import { deriveReleaseChannel, type ReleaseRecord } from '../api/release-api';
 
 export interface ReleaseTableViewProps {
+  onRename?: (id: string, name: string) => Promise<unknown>;
+  scope?: string;
   releases: ReleaseRecord[];
   loading?: boolean;
   onReleaseClick: (release: ReleaseRecord) => void;
@@ -23,6 +26,8 @@ export interface ReleaseTableViewProps {
 
 export function ReleaseTableView({
   releases,
+  onRename,
+  scope,
   loading = false,
   onReleaseClick,
   className,
@@ -63,11 +68,24 @@ export function ReleaseTableView({
         accessorFn: (r) => r.name ?? '',
         header: t('release.columns.name'),
         size: 180,
-        cell: ({ row }) => (
-          <span className="truncate text-md font-medium text-foreground">
-            {row.original.name || '—'}
-          </span>
-        ),
+        cell: ({ row: { original: release } }) => {
+          const name = (
+            <span className="block truncate text-sm font-medium" title={release.name ?? undefined}>
+              {release.name || '—'}
+            </span>
+          );
+          return release.status === 'draft' && onRename ? (
+            <InlineNameCell
+              value={release.name ?? ''}
+              label={t('tablePilot.releaseName')}
+              onSave={(next) => onRename(release.id, next)}
+            >
+              {name}
+            </InlineNameCell>
+          ) : (
+            name
+          );
+        },
       },
       {
         id: 'status',
@@ -168,11 +186,14 @@ export function ReleaseTableView({
           ),
       },
     ],
-    [t],
+    [t, onRename],
   );
 
   return (
     <DataTable<ReleaseRecord>
+      caption={t('tablePilot.releaseTable')}
+      selectionScope={scope}
+      compactColumns={['version', 'name', 'status']}
       columns={columns}
       data={releases}
       getRowId={(r) => r.id}
@@ -184,7 +205,7 @@ export function ReleaseTableView({
           {loading ? t('common.loading') : t('release.empty.none')}
         </div>
       }
-      className={className}
+      className={'work-grid release-grid ' + (className ?? '')}
     />
   );
 }

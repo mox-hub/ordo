@@ -1,3 +1,4 @@
+// Ordo F102 · 弹窗中的 Esc 先还给已展开的选择菜单。
 // affectui 拷贝件（来源 D:/workspace/affectui/components @ 快照 32459ff，2026-12-25 批 2~5 物料；分叉改动登记见 ../aui/README.md）
 "use client";
 
@@ -277,6 +278,13 @@ export function Select({
         aria-required={required || undefined}
         disabled={disabled}
         onClick={() => (open ? hide() : show())}
+        onKeyDownCapture={event => {
+          if (open && event.key === "Escape" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            event.stopPropagation();
+            hide();
+          }
+        }}
         onKeyDown={onKeyDown}
       >
         {chosen?.icon && (

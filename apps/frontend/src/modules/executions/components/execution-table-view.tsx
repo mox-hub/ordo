@@ -1,3 +1,6 @@
+import { DropdownMenu } from '@/components/aui/dropdown-menu';
+import { IconButton } from '@/components/aui/icon-button';
+import { MoreHorizontal } from 'lucide-react';
 /**
  * ExecutionTableView - 执行记录表格视图（CAP-A-29 扩展切片）
  *
@@ -14,10 +17,11 @@ import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu'
 import { cn } from '@/lib/utils';
 import type { ExecutionRunRecord } from '../api/execution-api';
 import { RUN_STATUS_CONFIG, RunStatusBadge } from './run-status';
-import { formatCost, formatRunDuration, formatTokens } from './run-details-format';
+import { formatCost, formatRunDuration, formatTokens, runDurationMs } from './run-details-format';
 
 export interface ExecutionTableViewProps {
   runs: ExecutionRunRecord[];
+  scope?: string;
   loading?: boolean;
   /** 行点击：与列表一致打开执行详情对话框 */
   onRunClick: (run: ExecutionRunRecord) => void;
@@ -28,6 +32,7 @@ export interface ExecutionTableViewProps {
 
 export function ExecutionTableView({
   runs,
+  scope,
   loading = false,
   onRunClick,
   onRowContextMenu,
@@ -48,9 +53,7 @@ export function ExecutionTableView({
           const StatusIcon = cfg.icon;
           return (
             <span className="flex min-w-0 items-center gap-2">
-              <StatusIcon
-                className={cn('size-4 shrink-0', cfg.color, cfg.pulse && 'animate-pulse')}
-              />
+              <StatusIcon className={cn('size-4 shrink-0', cfg.color, cfg.pulse && 'animate-pulse')} />
               <span className="min-w-0 truncate font-medium text-foreground">{run.goal}</span>
             </span>
           );
@@ -110,13 +113,12 @@ export function ExecutionTableView({
         accessorFn: (run) => new Date(run.startedAt ?? run.createdAt).getTime(),
         header: t('execution.columns.started'),
         size: 110,
-        cell: ({ row }) => (
-          <ListDate value={row.original.startedAt ?? row.original.createdAt} />
-        ),
+        cell: ({ row }) => <ListDate value={row.original.startedAt ?? row.original.createdAt} />,
       },
       {
         id: 'duration',
-        accessorFn: (run) => formatRunDuration(run),
+        accessorFn: (run) => runDurationMs(run) ?? undefined,
+        sortUndefined: 'last',
         header: t('execution.columns.duration'),
         size: 90,
         cell: ({ row }) => {
@@ -150,7 +152,7 @@ export function ExecutionTableView({
         cell: ({ row }) => {
           const cost = formatCost(row.original.totalCost);
           return cost ? (
-            <span className="text-xs text-muted-foreground">{cost.replace('$', '')}</span>
+            <span className="text-xs text-muted-foreground">{cost}</span>
           ) : (
             <span className="text-xs text-muted-foreground/40">-</span>
           );
@@ -170,12 +172,40 @@ export function ExecutionTableView({
             <span className="text-xs text-muted-foreground/40">-</span>
           ),
       },
+      {
+        id: 'actions',
+        enableSorting: false,
+        header: t('tablePilot.action'),
+        cell: ({ row }) => {
+          const run = row.original;
+          const menu = onRowContextMenu?.(run);
+          if (!menu?.length) return null;
+          return (
+            <DropdownMenu
+              items={menu}
+              align="end"
+              trigger={({ triggerProps }) => (
+                <IconButton
+                  {...triggerProps}
+                  size="sm"
+                  label={t('tablePilot.rowMenu', { name: run.goal })}
+                  icon={<MoreHorizontal size={16} />}
+                />
+              )}
+            />
+          );
+        },
+      },
     ],
-    [t],
+    [t, onRowContextMenu],
   );
 
   return (
     <DataTable<ExecutionRunRecord>
+      caption={t('tablePilot.runTable')}
+      selectionScope={scope}
+      compactColumns={['goal', 'status', 'actions']}
+      limitedSort
       columns={columns}
       data={runs}
       getRowId={(run) => run.id}
@@ -188,7 +218,7 @@ export function ExecutionTableView({
           {loading ? t('common.loading') : t('execution.empty.none')}
         </div>
       }
-      className={className}
+      className={cn('work-grid execution-grid', className)}
     />
   );
 }

@@ -1,3 +1,5 @@
+import { SEVERITY_CONFIG } from '@/shared/context-menu/row-context-menu';
+import './task-table.css';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type ColumnDef, type OnChangeFn, type SortingState } from '@tanstack/react-table';
@@ -8,7 +10,7 @@ import { ListAvatar, ListDate } from '@/shared/components/data-list';
 import { AiExecutionBadge } from '@/modules/issue/components/ai-execution-badge';
 import { IssueTypePill } from '@/shared/components/issue-type-pill';
 import { useIssueRowMenu } from '@/shared/context-menu/use-issue-row-menu';
-import { StatusCell, PriorityCell, AssigneeCell, IssueCellDataProvider } from './cell-editors';
+import { StatusCell, PriorityCell, AssigneeCell, SeverityCell, MilestoneCell, IssueCellDataProvider } from './cell-editors';
 import type { Task } from '../api/issue-api';
 import { useIssueTypeOf } from '../hooks/use-issue-types';
 import type { ActiveAiExecution } from '@/modules/execution/hooks/use-active-executions-map';
@@ -18,6 +20,8 @@ import { cn } from '@/lib/utils';
 export interface TaskTableViewProps {
   tasks: Task[];
   loading?: boolean;
+  selectionScope?: string;
+  projectView?: boolean;
   onTaskClick?: (task: Task) => void;
   getAiExecution?: (task: Task) => ActiveAiExecution | null;
   getProjectName?: (projectId: string | null | undefined) => string;
@@ -57,10 +61,10 @@ const PROPERTY_TO_COLUMN: Record<string, string> = {
 export const TASK_TABLE_PROPERTY_KEYS = Object.keys(PROPERTY_TO_COLUMN);
 
 const PRIORITY_CONFIG = {
-  critical: { icon: ChevronsUp, color: 'text-accent-red', label: 'Critical' },
-  high: { icon: ArrowUp, color: 'text-accent-yellow', label: 'High' },
-  medium: { icon: Minus, color: 'text-accent-blue', label: 'Medium' },
-  low: { icon: ArrowDown, color: 'text-muted-foreground', label: 'Low' },
+  critical: { icon: ChevronsUp, color: 'text-accent-red' },
+  high: { icon: ArrowUp, color: 'text-accent-yellow' },
+  medium: { icon: Minus, color: 'text-accent-blue' },
+  low: { icon: ArrowDown, color: 'text-muted-foreground' },
 };
 
 const PRIORITY_RANK: Record<string, number> = { critical: 4, high: 3, medium: 2, low: 1 };
@@ -71,15 +75,17 @@ export const assigneeNameOf = (task: Task) =>
 export const issueTimeOf = (value: string | null | undefined) =>
   value ? new Date(value).getTime() : 0;
 
-/** 行元数据：树化平铺时记录的层级与父行引用（title 列缩进 / 折叠 / 排序回声共用） */
+/** 行元数据：树化平铺时记录的层级与顶层行引用（title 列缩进 / 折叠 / 排序回声共用） */
 interface RowTreeMeta {
   depth: number;
-  parent: Task | null;
+  root: Task;
 }
 
 export function TaskTableView({
   tasks,
   loading = false,
+  selectionScope,
+  projectView,
   onTaskClick,
   getAiExecution,
   getProjectName,
@@ -127,35 +133,35 @@ export function TaskTableView({
       }
     });
     const rows: Task[] = [];
-    const walk = (task: Task, depth: number, parent: Task | null) => {
+    const walk = (task: Task, depth: number, root: Task) => {
       rows.push(task);
-      meta.set(task, { depth, parent });
+      meta.set(task, { depth, root });
       const kids = childrenByParent.get(task.id);
       if (kids && kids.length > 0 && !collapsedIds.has(task.id)) {
-        kids.forEach((kid) => walk(kid, depth + 1, task));
+        kids.forEach((kid) => walk(kid, depth + 1, root));
       }
     };
-    roots.forEach((root) => walk(root, 0, null));
+    roots.forEach((root) => walk(root, 0, root));
     return { displayRows: rows, metaByTask: meta, childCountById: childCount };
   }, [tasks, collapsedIds]);
 
-  // 子行排序回声：accessor 取父行的值 → 客户端稳定排序下子行紧贴父行，
+  // 子行排序回声：accessor 取顶层行的值 → 客户端稳定排序下子行紧贴父行，
   // 不被表头排序甩出父行相邻位（排序算法稳定，同值保持原相对顺序）
   const sortValue = useCallback(
     (task: Task, own: (t: Task) => unknown): unknown => {
-      const anchor = metaByTask.get(task)?.parent ?? task;
+      const anchor = metaByTask.get(task)?.root ?? task;
       return own(anchor);
     },
     [metaByTask],
   );
 
   const columns = useMemo<ColumnDef<Task, unknown>[]>(() => {
-    return [
+    const base: ColumnDef<Task, unknown>[] = [
       {
         id: 'shortId',
         // accessorFn 让表头真正可排序（此前仅 id 无 accessor，getCanSort 恒 false → 死开关）
         accessorFn: (task) => sortValue(task, (t) => t.shortId || t.externalIdentifier || t.id.slice(0, 8)),
-        header: 'ID',
+        header: t('tablePilot.id'),
         size: 90,
         cell: ({ row }) => {
           const task = row.original;
@@ -163,7 +169,7 @@ export function TaskTableView({
           return (
             <div className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
               <IssueTypePill meta={issueTypeOf(task)} variant="frame" />
-              <span>{id}</span>
+              <span title={id}>{id}</span>
             </div>
           );
         },
@@ -171,7 +177,7 @@ export function TaskTableView({
       {
         id: 'title',
         accessorFn: (task) => sortValue(task, (t) => t.title),
-        header: 'Title',
+        header: t('tablePilot.title'),
         cell: ({ row }) => {
           const task = row.original;
           const meta = metaByTask.get(task);
@@ -193,8 +199,8 @@ export function TaskTableView({
                 <button
                   type="button"
                   aria-expanded={!isCollapsed}
-                  aria-label={isCollapsed ? `Expand ${task.title}` : `Collapse ${task.title}`}
-                  title={isCollapsed ? `Expand ${task.title}` : `Collapse ${task.title}`}
+                  aria-label={t(isCollapsed ? 'tablePilot.expandRow' : 'tablePilot.collapseRow', { name: task.title })}
+                  title={t(isCollapsed ? 'tablePilot.expandRow' : 'tablePilot.collapseRow', { name: task.title })}
                   className="flex size-4 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -212,7 +218,7 @@ export function TaskTableView({
                   title={t('task.filter.aiActive', 'AI 接管执行中')}
                 />
               ) : null}
-              <span className={cn('truncate min-w-0', isSubtask ? 'text-muted-foreground' : 'font-medium text-foreground')}>
+              <span title={task.title} className={cn('truncate min-w-0', isSubtask ? 'text-muted-foreground' : 'font-medium text-foreground')}>
                 {task.title}
               </span>
               {todoTotal > 0 ? (
@@ -241,7 +247,7 @@ export function TaskTableView({
       {
         id: 'status',
         accessorFn: (task) => sortValue(task, (t) => t.status || 'todo'),
-        header: 'Status',
+        header: t('tablePilot.status'),
         size: 110,
         cell: ({ row }) => {
           const task = row.original;
@@ -257,7 +263,7 @@ export function TaskTableView({
                   spin={status === 'in_progress'}
                 />
                 <span className={cn('text-xs capitalize', TONE_TEXT_CLASS[visual.tone])}>
-                  {status.replace('_', ' ')}
+                  {t(TASK_STATUS_VISUALS[status]?.labelKey ?? ('flat.state_' + status), status)}
                 </span>
               </div>
             </StatusCell>
@@ -267,7 +273,7 @@ export function TaskTableView({
       {
         id: 'priority',
         accessorFn: (task) => sortValue(task, (t) => PRIORITY_RANK[t.priority || 'medium'] ?? 0),
-        header: 'Priority',
+        header: t('tablePilot.priority'),
         size: 90,
         cell: ({ row }) => {
           const task = row.original;
@@ -278,7 +284,7 @@ export function TaskTableView({
             <PriorityCell task={task}>
               <div className="flex items-center gap-1 text-xs">
                 <Icon className={cn('size-3.5', cfg.color)} />
-                <span className="text-muted-foreground">{cfg.label}</span>
+                <span className="text-muted-foreground">{t('task.priority.' + priority, priority)}</span>
               </div>
             </PriorityCell>
           );
@@ -287,7 +293,7 @@ export function TaskTableView({
       {
         id: 'assignee',
         accessorFn: (task) => sortValue(task, (t) => assigneeNameOf(t)),
-        header: 'Assignee',
+        header: t('tablePilot.assignee'),
         size: 130,
         cell: ({ row }) => {
           const task = row.original;
@@ -295,7 +301,7 @@ export function TaskTableView({
           if (!name) {
             return (
               <AssigneeCell task={task}>
-                <span className="text-xs text-muted-foreground/50">Unassigned</span>
+                <span className="text-xs text-muted-foreground/50">{t('contextMenu.unassigned', '未分配')}</span>
               </AssigneeCell>
             );
           }
@@ -312,29 +318,29 @@ export function TaskTableView({
       {
         id: 'project',
         accessorFn: (task) => sortValue(task, (t) => getProjectName?.(t.projectId) ?? ''),
-        header: 'Project',
+        header: t('tablePilot.project'),
         size: 110,
         cell: ({ row }) => {
           const name = getProjectName?.(row.original.projectId);
           if (!name) return <span className="text-xs text-muted-foreground/40">-</span>;
-          return <span className="truncate text-xs text-muted-foreground">{name}</span>;
+          return <span className="truncate text-xs text-muted-foreground" title={name}>{name}</span>;
         },
       },
       {
         id: 'estimate',
         accessorFn: (task) => sortValue(task, (t) => t.estimate ?? 0),
-        header: 'Estimate',
+        header: t('tablePilot.estimate'),
         size: 80,
         cell: ({ row }) => {
           const est = row.original.estimate;
-          if (!est) return <span className="text-xs text-muted-foreground/40">-</span>;
+          if (est == null) return <span className="text-xs text-muted-foreground/40">-</span>;
           return <span className="font-mono text-xs text-muted-foreground">{est}h</span>;
         },
       },
       {
         id: 'dueDate',
         accessorFn: (task) => sortValue(task, (t) => issueTimeOf(t.dueDate)),
-        header: 'Due Date',
+        header: t('tablePilot.dueDate'),
         size: 100,
         cell: ({ row }) => {
           const due = row.original.dueDate;
@@ -345,7 +351,7 @@ export function TaskTableView({
       {
         id: 'labels',
         accessorFn: (task) => sortValue(task, (t) => t.issueTags?.[0]?.tag?.name ?? ''),
-        header: 'Labels',
+        header: t('tablePilot.labels'),
         size: 110,
         cell: ({ row }) => {
           const tags = row.original.issueTags ?? [];
@@ -370,19 +376,46 @@ export function TaskTableView({
       {
         id: 'created',
         accessorFn: (task) => sortValue(task, (t) => issueTimeOf(t.createdAt)),
-        header: 'Created',
+        header: t('tablePilot.created'),
         size: 100,
         cell: ({ row }) => <ListDate value={row.original.createdAt} />,
       },
       {
         id: 'updated',
         accessorFn: (task) => sortValue(task, (t) => issueTimeOf(t.updatedAt)),
-        header: 'Updated',
+        header: t('tablePilot.updated'),
         size: 100,
         cell: ({ row }) => <ListDate value={row.original.updatedAt} />,
       },
     ];
-  }, [t, getAiExecution, getProjectName, issueTypeOf, sortValue, metaByTask, childCountById, collapsedIds, toggleCollapsed]);
+    if (contextMenuKind === 'bug') {
+      base.splice(base.findIndex(column => column.id === 'priority'), 0, {
+        id: 'severity',
+        header: t('tablePilot.severity'),
+        accessorFn: task => sortValue(task, item => PRIORITY_RANK[item.severity ?? item.priority ?? 'low']),
+        cell: ({row}) => {
+          const value = row.original.severity ?? row.original.priority ?? 'low';
+          return <SeverityCell task={row.original}>
+            <span className="inline-flex items-center gap-1.5 text-xs">
+              <span className="size-2 rounded-full" style={{backgroundColor:SEVERITY_CONFIG[value]?.color}}/>
+              {t('task.bug.severity.'+value)}
+            </span>
+          </SeverityCell>
+        }
+      });
+    }
+    if (projectView) {
+      base[base.findIndex(column=>column.id==='project')] = {
+        id: 'milestone',
+        header: t('tablePilot.milestone'),
+        accessorFn: task => sortValue(task, item => item.milestone?.name ?? ''),
+        cell: ({row}) => <MilestoneCell task={row.original}>
+          <span className="truncate text-xs">{row.original.milestone?.name || t('issueCell.noMilestone')}</span>
+        </MilestoneCell>,
+      };
+    }
+    return base;
+  }, [t, contextMenuKind, projectView, getAiExecution, getProjectName, issueTypeOf, sortValue, metaByTask, childCountById, collapsedIds, toggleCollapsed]);
 
   // 列显隐（P1-14）：按展示属性 key 对齐列 id；未传开关表 = 全部展示
   const visibleColumns = useMemo(() => {
@@ -392,7 +425,7 @@ export function TaskTableView({
         (key) => PROPERTY_TO_COLUMN[key] === column.id,
       );
       // 不在开关表内的列（如未来的扩展列）默认展示
-      if (!propertyKey) return true;
+      if (!propertyKey) return !column.id || displayProperties[column.id] !== false;
       return displayProperties[propertyKey] !== false;
     });
   }, [columns, displayProperties]);
@@ -407,7 +440,7 @@ export function TaskTableView({
     const next = typeof updater === 'function' ? updater(sortingState) : updater;
     // 表头三态循环点击到「清除」时回落默认排序（priority desc，与页面初值一致）
     if (next.length === 0) {
-      onSortChange?.('priority', 'desc');
+      onSortChange?.(contextMenuKind==='bug'?'severity':'priority', 'desc');
       return;
     }
     onSortChange?.(next[0].id, next[0].desc ? 'desc' : 'asc');
@@ -420,6 +453,13 @@ export function TaskTableView({
     <IssueCellDataProvider projectIds={projectIds}>
       <div className={cn('w-full', className)}>
         <DataTable<Task>
+          className={cn('issue-grid',contextMenuKind === 'bug' && 'bug-grid')}
+          limitedSort
+          caption={t(projectView ? 'tablePilot.projectTasks' : contextMenuKind==='bug' ? 'tablePilot.bugTable':'tablePilot.caption')}
+          getRowLabel={task => [task.shortId, task.title].filter(Boolean).join(' · ')}
+          selectionScope={selectionScope}
+          selectionSource={tasks}
+          compactColumns={['shortId', 'title', 'status']}
           columns={visibleColumns}
           data={displayRows}
           getRowId={(task) => task.id}
@@ -433,7 +473,7 @@ export function TaskTableView({
               ? (selectedRows, clear) => selectionActions(selectedRows, clear)
               : undefined
           }
-          sorting={sortingState}
+          sorting={sorting ? sortingState : undefined}
           onSortingChange={onSortChange ? handleSortingChange : undefined}
           pageSize={50}
           stickyHeader

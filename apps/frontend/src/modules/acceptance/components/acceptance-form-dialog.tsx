@@ -96,15 +96,15 @@ export function AcceptanceFormDialog({
                 <>
                   <Select
                     id="acceptance-issue"
+                    required
+                    aria-label={t('acceptance.form.task')}
+                    error={fieldState.error?.message}
                     value={field.value || null}
                     onChange={field.onChange}
                     className="w-full"
                     placeholder={t('acceptance.form.taskPlaceholder')}
                     options={availableTasks.map((task) => ({ value: task.id, label: task.title }))}
                   />
-                  {fieldState.error?.message ? (
-                    <span className="text-xs text-destructive">{fieldState.error.message}</span>
-                  ) : null}
                 </>
               )}
             />
@@ -117,6 +117,7 @@ export function AcceptanceFormDialog({
               render={({ field }) => (
                 <Select
                   id="acceptance-type"
+                  aria-label={t('acceptance.form.completionType')}
                   value={field.value}
                   onChange={field.onChange}
                   className="w-full"

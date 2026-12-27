@@ -949,7 +949,7 @@ function SubTaskSection({
         <div className="px-6 pb-4">
           <div className="rounded-lg border border-border bg-muted/20 overflow-hidden">
             <div className="p-3 flex flex-col gap-2">
-              <AutoSizeTextarea
+              <AutoSizeTextarea editor={false}
                 autoFocus
                 rows={1}
                 placeholder={t('taskDetail.subtaskTitle')}
@@ -957,7 +957,7 @@ function SubTaskSection({
                 onChange={(e) => setSubTitle(e.target.value)}
                 className="w-full text-sm font-semibold placeholder:text-muted-foreground/50 focus-visible:ring-0"
               />
-              <AutoSizeTextarea
+              <AutoSizeTextarea editor={false}
                 rows={1}
                 placeholder={t('taskDetail.addDescription')}
                 value={subDesc}

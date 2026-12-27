@@ -13,8 +13,7 @@
  *   - Button(@mox-hub/ui)：variant outline → "secondary"（白底浅钮同构），size
  *     icon → icon-only（icon 槽无 children，data-icon-only 方形），size xs → "sm"
  *     （aui 最小档）
- *   - Input/Label(@mox-hub/ui) → 本地裸 <input>/<label>（aui 无同名裸件；aui
- *     text-field 为 label+box 复合件不适用），原 className 串逐字保留
+ *   - 路径输入沿用 TextField 与外置 label，保留桌面选择及验证动作。
  *   - Spinner(@mox-hub/ui) size="sm" → aui Spinner size={16}（size-4 等值）
  *   - lucide FolderOpen(className size-4) → HugeiconsIcon + FolderOpenIcon
  *     size={16}（16px 等值）
@@ -24,7 +23,7 @@
  */
 "use client";
 
-import { useState, type ChangeEvent, type ReactNode } from 'react';
+import { useId, useState, type ChangeEvent, type ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { FolderOpenIcon } from '@hugeicons/core-free-icons';
 import { useTranslation } from 'react-i18next';
@@ -33,7 +32,7 @@ import { Badge, type BadgeTone } from '@/components/aui/badge';
 import { Button } from '@/components/aui/button';
 import { Spinner } from '@/components/aui/spinner';
 import { invoke, isDesktopShellAvailable } from '@/shared/types/electron-api';
-import { cn } from '@/lib/utils';
+import { TextField } from './text-field';
 
 /** 文案覆写契约（原 @mox-hub/patterns lib/translate.d.ts 逐字平移）。
  *  translate(key) / translate(key, fallback) / translate(key, { name: value })，
@@ -125,11 +124,7 @@ const BADGE_TONE: Record<'outline' | 'secondary' | 'destructive', BadgeTone> = {
   destructive: 'danger',
 };
 
-/** @mox-hub/ui Input 内核样式（dist chunk-PSPGE767，controlSize 缺省 md）逐字保留。 */
-const INPUT_CLASS =
-  'w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40';
-
-/** @mox-hub/ui Label 内核样式（dist chunk-5ARRIRQV）逐字保留。 */
+/** 标题与路径输入框通过 htmlFor 关联，保留外部传入的目录选择动作。 */
 const LABEL_CLASS =
   'flex items-center gap-2 text-sm leading-none font-medium select-none group-data-disabled:pointer-events-none group-data-disabled:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50';
 
@@ -148,7 +143,7 @@ export function OPathInput({
   label,
   description,
   placeholder,
-  id,
+  id: inputId,
   loading = false,
   disabled = false,
   pickerTitle,
@@ -161,6 +156,8 @@ export function OPathInput({
   pick: pickProp,
   translate,
 }: PathInputProps) {
+  const fieldId=useId();
+  const id=inputId??fieldId;
   const { t: i18nT } = useTranslation();
   // translate 契约：props.translate 优先，缺省 react-i18next（原 shim 注入行为等价；
   // PATH_INPUT_LABELS 兜底即原 createTranslator 缺省词表行为）。
@@ -245,7 +242,7 @@ export function OPathInput({
         </label>
       ) : null}
       <div className="flex gap-2">
-        <input
+        <TextField
           data-slot="input"
           data-control-size="default"
           id={id}
@@ -256,7 +253,7 @@ export function OPathInput({
           }}
           placeholder={placeholder}
           disabled={allDisabled}
-          className={cn(INPUT_CLASS, inputClassName)}
+          className="min-w-0 flex-1" inputClassName={inputClassName}
         />
         {canPick ? (
           <Button

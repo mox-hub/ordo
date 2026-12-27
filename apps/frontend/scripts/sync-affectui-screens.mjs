@@ -1,6 +1,6 @@
 // 本地 affectUI 32459ff，按原屏区域提取。更新快照先审查差异，避免导入演示状态。
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,6 +28,7 @@ const save = (name, from, body) => {
     if (read(join(target, name)) !== text) throw new Error(name + ' 与快照不一致');
     return;
   }
+  if (existsSync(join(target, name)) && read(join(target, name)) === text) return;
   mkdirSync(target, { recursive: true });
   writeFileSync(join(target, name), text);
 };
@@ -380,3 +381,29 @@ import './entry.css';
 export function ReviewList({rows}:{rows:{label:string;value:ReactNode}[]}){
   return (
 `+ready([144,148]).replace('rows.map','rows.map')+'\n</div>))}</dl>);}\n');
+
+// 表格共用 accounts-database 原屏的表头按钮和方向键。域数据、批量与列定义由 TanStack 提供。
+const database = source('accounts-database', '5fa337e88be1b0e485932b66fa3ce43062a1e78ccefa69f3dcd26271c8d8ea3f');
+save('database.css', 'accounts-database', '@layer components {\n'+
+  database([1044,1050],[1062,1062]).replaceAll('var(--ink)', 'var(--aui-ink)')+
+  '\n@media (prefers-reduced-motion: reduce) { .ui-adb-sort, .ui-adb-sort svg { transition:none; } }\n}');
+save('database.tsx', 'accounts-database', `import type { ReactNode, KeyboardEvent, MouseEventHandler } from 'react';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
+import { ArrowUp01Icon, ArrowDown01Icon } from '@hugeicons/core-free-icons';
+import './database.css';
+
+export function DatabaseSort({label, dir, onHead}: {
+  label: ReactNode; dir: false | 'asc' | 'desc'; onHead?: MouseEventHandler<HTMLButtonElement>;
+}) {
+  return (
+` + database([507,510])
+  .replace('sort === key || undefined', 'dir || undefined')
+  .replace('() => onHead(key)', 'onHead')
+  .replace('sort === key && ', '')
+  .replace('<Icon icon=', '<Icon aria-hidden="true" icon=') +
+`
+  );
+}
+
+export function moveDatabaseRow(e: KeyboardEvent<HTMLTableRowElement>, i:number, shown: readonly unknown[], setCursor:(index:number)=>void) {
+` + database([534,539]) + '\n}');

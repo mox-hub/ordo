@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, beforeAll, afterAll } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BatchUpdateIssuesDialog } from './batch-update-issues-dialog';
 
@@ -28,6 +28,10 @@ vi.mock('react-i18next', () => ({
 }));
 
 // taskApi.update 委托到可控 mock：全成/部分失败场景分别注入
+const assignMock = vi.fn();
+vi.mock('../hooks/use-assignee-sync', () => ({
+  assignPrimaryMember: (input: unknown) => assignMock(input),
+}));
 const updateMock = vi.fn();
 vi.mock('../api/issue-api', () => ({
   taskApi: { update: (...args: unknown[]) => updateMock(...args) },
@@ -81,19 +85,34 @@ const renderDialog = (props: Partial<Parameters<typeof BatchUpdateIssuesDialog>[
     </QueryClientProvider>,
   );
 
+// JSDOM 不实现原生滚动。保留真实的 Select 与 Combobox 键盘及事件逻辑。
+const nativeScroll = HTMLElement.prototype.scrollIntoView;
+beforeAll(() => {
+  HTMLElement.prototype.scrollIntoView = vi.fn();
+});
+afterAll(() => {
+  HTMLElement.prototype.scrollIntoView = nativeScroll;
+});
+
 beforeEach(() => {
   updateMock.mockReset();
+  assignMock.mockReset();
   toastSuccess.mockClear();
   toastInfo.mockClear();
   toastError.mockClear();
 });
+
+function selectValue(field: string, option: string) {
+  fireEvent.click(screen.getByRole('combobox', { name: new RegExp(field) }));
+  fireEvent.click(screen.getByRole('option', { name: option }));
+}
 
 describe('BatchUpdateIssuesDialog（P1-12 批量修改）', () => {
   it('keeps the apply button disabled until at least one field is chosen', () => {
     renderDialog();
     expect(screen.getByRole('button', { name: '应用到 3 条' })).toHaveProperty('disabled', true);
 
-    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'in_progress' } });
+    selectValue('tablePilot.status', 'task.status.in_progress');
     expect(screen.getByRole('button', { name: '应用到 3 条' })).toHaveProperty('disabled', false);
   });
 
@@ -102,8 +121,8 @@ describe('BatchUpdateIssuesDialog（P1-12 批量修改）', () => {
     const onCompleted = vi.fn();
     renderDialog({ onCompleted });
 
-    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'in_progress' } });
-    fireEvent.change(screen.getByLabelText('Priority'), { target: { value: 'high' } });
+    selectValue('tablePilot.status', 'task.status.in_progress');
+    selectValue('tablePilot.priority', 'task.priority.high');
     fireEvent.click(screen.getByRole('button', { name: '应用到 3 条' }));
 
     await waitFor(() => {
@@ -123,7 +142,7 @@ describe('BatchUpdateIssuesDialog（P1-12 批量修改）', () => {
 
     renderDialog();
 
-    fireEvent.change(screen.getByLabelText('Assignee'), { target: { value: 'm1' } });
+    selectValue('tablePilot.priority', 'task.priority.medium');
     fireEvent.click(screen.getByRole('button', { name: '应用到 3 条' }));
 
     await waitFor(() => {
@@ -137,12 +156,40 @@ describe('BatchUpdateIssuesDialog（P1-12 批量修改）', () => {
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
+  it('部分失败只重试未完成的成员关联，保留真实的失败原因', async () => {
+    updateMock.mockResolvedValue({});
+    let rejected = true;
+    assignMock.mockImplementation(async ({ issueId }) => {
+      if (issueId === 't2' && rejected) throw new Error('权限变化');
+    });
+    const onOpenChange = vi.fn();
+    renderDialog({ onOpenChange });
+    fireEvent.change(screen.getByRole('combobox', { name: 'tablePilot.assignee' }), {
+      target: { value: 'Ali' },
+    });
+    const person = await screen.findByRole('option');
+    expect(person).toHaveTextContent('Alice');
+    fireEvent.click(person);
+    selectValue('tablePilot.priority', 'task.priority.high');
+    fireEvent.click(screen.getByRole('button', { name: '应用到 3 条' }));
+    await waitFor(() => expect(screen.getByText(/权限变化/)).toBeVisible());
+    expect(updateMock).toHaveBeenCalledWith('t1', { priority: 'high' });
+    expect(assignMock).toHaveBeenCalledWith({ issueId: 't2', memberId: 'm1' });
+    expect(onOpenChange).not.toHaveBeenCalled();
+    rejected = false;
+    fireEvent.click(screen.getByRole('button', { name: 'tablePilot.retry' }));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(updateMock).toHaveBeenCalledTimes(3);
+    expect(assignMock).toHaveBeenCalledTimes(4);
+    expect(assignMock).toHaveBeenLastCalledWith({ issueId: 't2', memberId: 'm1' });
+  });
+
   it('falls back to error toast when every patch fails', async () => {
     updateMock.mockRejectedValue(new Error('服务器错误'));
 
     renderDialog();
 
-    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'done' } });
+    selectValue('tablePilot.status', 'task.status.done');
     fireEvent.click(screen.getByRole('button', { name: '应用到 3 条' }));
 
     await waitFor(() => {

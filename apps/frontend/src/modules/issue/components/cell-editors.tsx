@@ -114,7 +114,7 @@ export function StatusCell({ task, children }: { task: Task; children: React.Rea
         const { Icon } = cfg;
         return {
           value,
-          label: cfg.label,
+          label: t('task.status.' + value, cfg.label),
           icon: <Icon className={cn('h-4 w-4', cfg.color)} />,
         };
       })}
@@ -138,7 +138,7 @@ export function PriorityCell({ task, children }: { task: Task; children: React.R
         const Icon = cfg.Icon;
         return {
           value,
-          label: cfg.label,
+          label: t('task.priority.' + value, cfg.label),
           icon: <Icon className={cn('h-4 w-4', cfg.color)} />,
         };
       })}
@@ -156,11 +156,11 @@ export function SeverityCell({ task, children }: { task: Task; children: React.R
   return (
     <CellSelect
       title={t('contextMenu.severity', '严重度')}
-      value={task.severity ?? 'medium'}
+      value={task.severity ?? task.priority ?? 'low'}
       onChange={(severity) => ctx.updateTask({ issueId: task.id, data: { severity: severity as BugSeverity } })}
       options={Object.entries(SEVERITY_CONFIG).map(([value, cfg]) => ({
         value,
-        label: cfg.label,
+        label: t('task.bug.severity.'+value, cfg.label),
         icon: (
           <span
             className="inline-block size-3 shrink-0 rounded-full ring-1 ring-border/40"

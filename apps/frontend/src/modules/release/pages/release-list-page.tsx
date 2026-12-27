@@ -13,7 +13,7 @@ import './release.css';
  * ?project / ?status / ?q 深链契约保持（条件条单值时回写 URL，多值仅客户端——登记）。
  * 创建草案走 o-form-dialog（create-release-dialog 内迁），发布主链路（门禁→审批→执行）在详情页完成。
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -41,6 +41,7 @@ import { useReleaseViews } from '../hooks/use-release-views';
 import { useProjectList } from '@/modules/project/hooks/use-project-list';
 import { useReleases, releaseKeys } from '../hooks/use-releases';
 import {
+  releaseApi,
   deriveReleaseChannel,
   RELEASE_PLATFORMS,
   RELEASE_PLATFORM_LABELS,
@@ -97,6 +98,10 @@ export function ReleaseListPage() {
     if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true });
   };
 
+  const renameDraft = useCallback(async (id: string, name: string) => {
+    await releaseApi.update(id, { name });
+    await queryClient.invalidateQueries({ queryKey: releaseKeys.all });
+  }, [queryClient]);
   const projectsQuery = useProjectList();
   const projects = useMemo(() => projectsQuery.data?.items ?? [], [projectsQuery.data]);
 
@@ -271,7 +276,7 @@ export function ReleaseListPage() {
 
   return (
     <div
-      className="release-index"
+      className="release-index" data-presentation={viewMode}
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
@@ -398,6 +403,8 @@ export function ReleaseListPage() {
             />
             {viewMode === 'table' ? (
               <ReleaseTableView
+                scope={JSON.stringify([search,conditions])}
+                onRename={renameDraft}
                 releases={filtered}
                 onReleaseClick={(r) => openRelease(r.id)}
               />

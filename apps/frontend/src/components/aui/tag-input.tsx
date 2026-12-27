@@ -1,3 +1,4 @@
+// Ordo F102 · 消息本地化，组合提交交由窗口处理。
 // affectui 拷贝件（来源 D:/workspace/affectui/components @ 快照 32459ff，2026-12-25 批 2~5 物料；分叉改动登记见 ../aui/README.md）
 "use client";
 
@@ -12,6 +13,12 @@ import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type 
  */
 
 export type TagInputProps = {
+  messages?: {
+    remove: (value: string) => string;
+    removed: (value: string) => string;
+    added: (count: number) => string;
+    more?: string;
+  };
   /** The chips – makes it controlled */
   value?: string[];
   defaultValue?: string[];
@@ -47,6 +54,7 @@ export type TagInputProps = {
 export function TagInput({
   value,
   defaultValue = [],
+  messages,
   onChange,
   label,
   hint,
@@ -85,7 +93,7 @@ export function TagInput({
   const shownError = error != null && typeof error !== "boolean" && error !== "" ? error : problem || null;
   const invalid = Boolean(error) || Boolean(problem);
   const message = shownError ?? (hint != null && typeof hint !== "boolean" && hint !== "" ? hint : null);
-  const split = splitOnSpace ? /[\s,;]+/ : /[,;\n]+/;
+  const split = splitOnSpace ? /[\s,;，；]+/ : /[,;，；\n]+/;
 
   const set = (next: string[]) => {
     if (value === undefined) setOwn(next);
@@ -116,7 +124,7 @@ export function TagInput({
     }
     if (added.length) {
       set([...tags, ...added]);
-      setSaid(added.length === 1 ? `${added[0]} added` : `${added.length} added`);
+      setSaid(messages?.added(added.length) ?? (added.length === 1 ? `${added[0]} added` : `${added.length} added`));
     }
     setDraft([left.join(splitOnSpace ? " " : ", "), rest].filter(Boolean).join(splitOnSpace ? " " : ", "));
     setProblem(why);
@@ -124,14 +132,14 @@ export function TagInput({
 
   const remove = (tag: string, focusInput = true) => {
     set(tags.filter((t) => t !== tag));
-    setSaid(`${tag} removed`);
+    setSaid(messages?.removed(tag) ?? `${tag} removed`);
     if (focusInput) input.current?.focus();
   };
 
   const chips = () => [...(box.current?.querySelectorAll<HTMLElement>(".ui-tagc__chip") ?? [])];
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.nativeEvent.isComposing) return;
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.metaKey || e.ctrlKey) return;
     const sep = e.key === "," || e.key === ";" || (splitOnSpace && e.key === " ");
     if ((e.key === "Enter" || e.key === "Tab" || sep) && draft.trim()) {
       e.preventDefault();
@@ -236,7 +244,7 @@ export function TagInput({
                 type="button"
                 className="ui-tagc__remove"
                 tabIndex={-1}
-                aria-label={`Remove ${t}`}
+                aria-label={messages?.remove(t) ?? `Remove ${t}`}
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => remove(t)}
               >
@@ -256,7 +264,7 @@ export function TagInput({
           id={inputId}
           className="ui-tagc__input"
           value={draft}
-          placeholder={full ? "" : tags.length ? "Add more…" : placeholder}
+          placeholder={full ? "" : tags.length ? (messages?.more ?? "Add more…") : placeholder}
           disabled={disabled || full}
           dir="auto"
           autoComplete="off"
@@ -268,10 +276,20 @@ export function TagInput({
             const v = e.target.value;
             setArmed(false);
             if (problem) setProblem("");
+            if ((e.nativeEvent as InputEvent).isComposing) {
+              setDraft(v);
+              return;
+            }
             // A separator typed anywhere – also by phone keyboards that don't report the key – turns what's before it into chips
             const parts = v.split(split);
             if (parts.length > 1) commit(parts.slice(0, -1).join(","), parts[parts.length - 1]);
             else setDraft(v);
+          }}
+          onKeyDownCapture={event => {
+            if (draft && event.key === "Escape" && !event.nativeEvent.isComposing) {
+              event.stopPropagation();
+              onKeyDown(event);
+            }
           }}
           onKeyDown={onKeyDown}
           onPaste={onPaste}

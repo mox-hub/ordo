@@ -1,3 +1,5 @@
+import { NumberInput } from '@/components/aui/number-input';
+import { TagField } from '@/shared/components/tag-field';
 /**
  * MemberCreateDialog - 新建/编辑成员弹窗（批四·FormDialog 标准化迁移件 8/8；
  * 批 13 aui 化：OFormDialog）
@@ -14,6 +16,7 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { AvatarPickerField } from '@/components/aui/o-avatar-picker-field';
 import { TextField as Input } from '@/components/aui/text-field';
+import { Select } from '@/components/aui/select';
 import { OFormDialog } from '@/components/aui/o-form-dialog';
 import { toast } from '@/components/aui/toaster';
 import { useCreateMember, useUpdateMember } from '../hooks';
@@ -32,8 +35,8 @@ const memberSchema = z.object({
   userId: z.string().optional(),
   phone: z.string().optional(),
   timezone: z.string().optional(),
-  costRatePerDay: z.string().optional(),
-  tagsInput: z.string().optional(),
+  costRatePerDay: z.number().nonnegative().nullable(),
+  tagsInput: z.array(z.string()),
 });
 
 type MemberFormValues = z.infer<typeof memberSchema>;
@@ -92,8 +95,8 @@ export function MemberCreateDialog({
         userId: member?.userId ?? '',
         phone: member?.phone ?? '',
         timezone: member?.timezone ?? 'Asia/Shanghai',
-        costRatePerDay: member?.costRatePerDay ? String(member.costRatePerDay / 100) : '',
-        tagsInput: Array.isArray(member?.tags) ? member.tags.join(', ') : '',
+        costRatePerDay: member?.costRatePerDay == null ? null : member.costRatePerDay / 100,
+        tagsInput: Array.isArray(member?.tags) ? member.tags : [],
       }}
       submitLabel={isEdit ? '保存修改' : '创建成员'}
       submitting={createMember.isPending || updateMember.isPending}
@@ -107,14 +110,12 @@ export function MemberCreateDialog({
           title: values.title || undefined,
           description: values.description || undefined,
           trustLevel: values.trustLevel === '' ? undefined : Number(values.trustLevel),
-          tags: values.tagsInput
-            ? values.tagsInput.split(',').map((tg) => tg.trim()).filter(Boolean)
-            : undefined,
+          tags: values.tagsInput.length || isEdit ? values.tagsInput : undefined,
         };
         if (values.type === 'human') {
           payload.userId = values.userId || undefined;
           payload.costRatePerDay =
-            values.costRatePerDay === '' ? undefined : Math.round(Number(values.costRatePerDay) * 100);
+            values.costRatePerDay == null ? undefined : Math.round(values.costRatePerDay * 100);
           // Member 模型没有 phone/timezone 列；member-card.service 从 metadata 读取这两个字段
           const meta: Record<string, string> = {};
           if (values.phone) meta.phone = values.phone;
@@ -171,19 +172,15 @@ export function MemberCreateDialog({
               <Input placeholder="如: 前端工程师" {...form.register('title')} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground">信任等级</label>
-              <select
-                className="w-full h-9 px-2 rounded-md border border-input bg-background text-sm"
+              <Select
+                label={t('tablePilot.trust')}
                 value={form.watch('trustLevel') ?? ''}
-                onChange={form.register('trustLevel').onChange}
-              >
-                <option value="">{t('trust.unrated', '未评估')}</option>
-                {MEMBER_TRUST_TIERS.map((tier) => (
-                  <option key={tier.level} value={tier.level}>
-                    {t(tier.labelKey)}
-                  </option>
-                ))}
-              </select>
+                onChange={value => form.setValue('trustLevel', value, { shouldDirty: true, shouldValidate: true })}
+                options={[
+                  { value: '', label: t('trust.unrated', '未评估') },
+                  ...MEMBER_TRUST_TIERS.map(tier => ({ value: String(tier.level), label: t(tier.labelKey) })),
+                ]}
+              />
             </div>
           </div>
 
@@ -193,8 +190,8 @@ export function MemberCreateDialog({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-medium text-muted-foreground">标签（逗号分隔）</label>
-            <Input placeholder="如: frontend, expert" {...form.register('tagsInput')} />
+            <TagField label={t('tablePilot.memberTags')} value={form.watch('tagsInput')}
+              onChange={values=>form.setValue('tagsInput',values,{shouldDirty:true})}/>
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -205,20 +202,16 @@ export function MemberCreateDialog({
           <div className="space-y-3 rounded-md border border-border p-3 bg-muted/30">
             <div className="text-xs font-semibold text-muted-foreground">人类成员</div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground">关联 User</label>
-              <select
-                className="w-full h-9 px-2 rounded-md border border-input bg-background text-sm disabled:opacity-50"
-                value={form.watch('userId') ?? ''}
-                onChange={form.register('userId').onChange}
+              <Select
+                label={t('tablePilot.linkUser')}
                 disabled={isEdit}
-              >
-                <option value="">不关联（独立人类）</option>
-                {users?.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.displayName} (@{u.username})
-                  </option>
-                ))}
-              </select>
+                value={form.watch('userId') ?? ''}
+                onChange={value => form.setValue('userId', value, { shouldDirty: true, shouldValidate: true })}
+                options={[
+                  { value: '', label: t('tablePilot.independent') },
+                  ...(users ?? []).map(u => ({ value: u.id, label: u.displayName + ' (@' + u.username + ')' })),
+                ]}
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
@@ -231,8 +224,11 @@ export function MemberCreateDialog({
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-muted-foreground">日费率（元/天，用于团队人天成本统计）</label>
-              <Input type="number" min="0" step="50" placeholder="如: 1500" {...form.register('costRatePerDay')} />
+              <NumberInput label={t('tablePilot.rate')} min={0} step={50} placeholder="1500"
+                value={form.watch('costRatePerDay')} unit={t('tablePilot.unitCny')}
+                formatOptions={{maximumFractionDigits:2}}
+                onValueChange={value=>form.setValue('costRatePerDay',value,{shouldDirty:true,shouldValidate:true})}
+                error={form.formState.errors.costRatePerDay?.message}/>
             </div>
           </div>
         </>

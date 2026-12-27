@@ -126,14 +126,17 @@ function diffMs(
 }
 
 /** 格式化运行用时：优先 started→completed，其次 started→terminated */
-export function formatRunDuration(
+export function runDurationMs(
   run: Pick<
     ExecutionRunRecord,
     'startedAt' | 'completedAt' | 'terminatedAt' | 'createdAt'
   >,
-): string | null {
-  const end = run.completedAt ?? run.terminatedAt;
-  return formatDurationMs(diffMs(run.startedAt ?? run.createdAt, end));
+): number | null {
+  return diffMs(run.startedAt ?? run.createdAt, run.completedAt ?? run.terminatedAt);
+}
+
+export function formatRunDuration(run: Parameters<typeof runDurationMs>[0]): string | null {
+  return formatDurationMs(runDurationMs(run));
 }
 
 function stepToEntry(step: ExecutionStepRecord): RunEventEntry {

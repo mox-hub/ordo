@@ -34,7 +34,11 @@ import { ODetailSection } from '@/components/aui/o-detail-section';
 import {
   Popover,
 } from '@/components/aui/popover';
-import { DatePicker } from '@/components/aui/date-picker';
+import { DayField } from './day-field';
+import { Button } from '@/components/aui/button';
+import { TextField } from '@/components/aui/text-field';
+import { TextArea } from '@/components/aui/text-area';
+import './property-controls.css';
 import { MemberAvatar as StandardMemberAvatar } from '@/modules/team-member/components/member-avatar';
 
 // ============================================================================
@@ -142,34 +146,8 @@ export function DateCapsuleField({
   /** footer 清除按钮文案（调用方传 i18n） */
   clearLabel?: string;
 }) {
-  const dateValue = value ? new Date(value + 'T00:00:00') : null;
-  return (
-    <span className="inline-flex items-center gap-1">
-      <DatePicker
-        value={dateValue}
-        onChange={(d) => {
-          const yyyy = d.getFullYear();
-          const mm = String(d.getMonth() + 1).padStart(2, '0');
-          const dd = String(d.getDate()).padStart(2, '0');
-          onChange(`${yyyy}-${mm}-${dd}`);
-        }}
-        placeholder={placeholder}
-        aria-label={value ? undefined : placeholder}
-        size="sm"
-      />
-      {value ? (
-        <button
-          type="button"
-          onClick={() => onChange('')}
-          aria-label={clearLabel}
-          title={clearLabel}
-          className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
-        >
-          <X className="size-3" />
-        </button>
-      ) : null}
-    </span>
-  );
+  return <DayField compact label={placeholder} value={value} onChange={onChange}
+    placeholder={placeholder} clearLabel={clearLabel}/>;
 }
 
 // ============================================================================
@@ -201,62 +179,69 @@ export function CapsuleSelect({
   /** 使用本地 kanban 属性槽的原屏触发器。 */
   kanban?: boolean;
 }) {
-  const current = options.find((o) => o.value === value);
+  const { t } = useTranslation();
+  const current = options.find(o=>o.value===value);
   const [open, setOpen] = useState(false);
+  const [filter,setFilter] = useState('');
+  const toggle = () => {setFilter('');setOpen(!open)};
+  const close = () => {setOpen(false);setFilter('')};
+  const terms=filter.trim().toLocaleLowerCase();
+  const choices = [{value:'', label:placeholder} as CapsuleSelectOption, ...options.filter(o=>o.value!=='')]
+    .filter(o=>!terms || o.label.toLocaleLowerCase().includes(terms));
+  const title = current?.label || placeholder;
+  const pick = (next:string) => {
+    close();
+    // 详情会展示推导值，显式选择相同文字也要写入实际字段。
+    onChange(next);
+  };
   return (
-    // aui Popover：受控 + 锚点=包裹层；点选后关闭
-    <span className="inline-flex">
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className={kanban ? "ui-kbn-props__value" : cn(
-          'inline-flex items-center gap-1.5 max-w-32.5 h-6 px-2 rounded-md border border-border/80 bg-background/60 text-xs font-medium text-muted-foreground whitespace-nowrap transition-colors hover:bg-accent hover:text-foreground hover:border-border',
-          active && 'bg-accent border-border text-foreground',
-        )}
-      >
-        {current?.icon}
-        <span title={current?.label ?? placeholder} className={kanban ? undefined : "overflow-hidden text-ellipsis max-w-22.5 truncate"}>
-          {current?.label ?? placeholder}
-        </span>
-        <ChevronDown className="size-3 opacity-50 shrink-0" />
-      </button>
-      <Popover
-        open={open}
-        onClose={() => setOpen(false)}
-        align="end"
-        offset={4}
-        width={200}
-        className={contentClassName}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex flex-col">
-          <button
-            type="button"
-            onClick={() => { onChange(''); setOpen(false); }}
-            className={cn(
-              'flex items-center gap-2 px-2 py-1.5 rounded-md text-xs hover:bg-accent transition-colors',
-              !value && 'bg-accent',
+    <span className="inline-flex min-w-0">
+      {kanban ? (
+        <button type="button" className="ui-kbn-props__value" aria-haspopup="dialog"
+          aria-expanded={open} onClick={toggle}>
+          {current?.icon}
+          <span title={title}>{title}</span>
+          <ChevronDown className="size-3 shrink-0 opacity-50" />
+        </button>
+      ) : (
+        <Button size="sm" variant={active?'secondary':'ghost'} aria-haspopup="dialog" aria-expanded={open}
+          icon={current?.icon} iconRight={<ChevronDown size={12}/>} onClick={toggle} className="ordo-property-trigger">
+          <span title={title} className="block max-w-24 truncate">{title}</span>
+        </Button>
+      )}
+      <Popover open={open} onClose={close} align="end" offset={4} width={232} className={contentClassName}
+        aria-label={title} onClick={e=>e.stopPropagation()}
+        onKeyDown={event=>{
+          event.stopPropagation();
+          if(event.nativeEvent.isComposing || event.nativeEvent.keyCode===229)return;
+          const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[data-prop-option]'));
+          if(!buttons.length)return;
+          const index=buttons.indexOf(event.target as HTMLButtonElement);
+          if(event.key==='Enter' && index<0 && event.target instanceof HTMLInputElement){
+            event.preventDefault(); if(!event.repeat) buttons[0].click(); return;
+          }
+          if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+          if(index<0 && ['Home','End'].includes(event.key)) return;
+          event.preventDefault();
+          const last=buttons.length-1;
+          const next = event.key==='Home' ? 0 : event.key==='End' ? last :
+            event.key==='ArrowDown' ? (index+1)%buttons.length : index<=0 ? last : index-1;
+          buttons[next]?.focus();
+        }}>
+        <div className="flex flex-col gap-1">
+          {options.length>=8 && <TextField size="sm" value={filter} onChange={e=>setFilter(e.target.value)}
+            placeholder={t('tablePilot.searchOptions')} aria-label={t('tablePilot.searchOptions')}/>}
+          <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto">
+            {choices.map(opt=>
+              <Button key={opt.value} size="sm" variant="ghost" data-prop-option=""
+                aria-pressed={value===opt.value} className="ordo-property-option"
+                icon={opt.icon} iconRight={value===opt.value?<Check size={14}/>:undefined}
+                onClick={()=>pick(opt.value)}>
+                <span title={opt.label} className="block truncate">{opt.label}</span>
+              </Button>
             )}
-          >
-            <span className="text-muted-foreground italic">{placeholder}</span>
-          </button>
-          {options.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => { onChange(opt.value); setOpen(false); }}
-              className={cn(
-                'flex items-center gap-2 px-2 py-1.5 rounded-md text-xs hover:bg-accent transition-colors',
-                value === opt.value && 'bg-accent',
-              )}
-            >
-              {opt.icon}
-              <span className="flex-1 text-left">{opt.label}</span>
-              {value === opt.value && <Check className="size-3.5 text-primary" />}
-            </button>
-          ))}
+            {!choices.length && <p role="status" className="p-2 text-xs text-muted-foreground">{t('tablePilot.noMatch')}</p>}
+          </div>
         </div>
       </Popover>
     </span>
@@ -267,17 +252,14 @@ export function CapsuleSelect({
 // AutoSizeTextarea
 // ============================================================================
 
-/**
- * 裸文本域（属性面板/热编辑场景专用）：自适应高度、无表单框。
- * 不经 ui/textarea（其表单基类 text-base md:text-sm + border + padding 需被逐项
- * 拆除，还会在 md 断点覆盖消费方传入的字号），直接声明裸语义基类（§10.7：字号等
- * 视觉一律由消费方 className 传入）。
- */
+/** 画布标题和实体引用编辑器保留原生文本选择与组合输入。普通描述使用 Clean TextArea。 */
 export function AutoSizeTextarea({
   rows = 1,
   className,
+  editor = true,
   ...props
-}: React.ComponentProps<'textarea'> & { rows?: number }) {
+}: React.ComponentProps<'textarea'> & { editor?: boolean }) {
+  if (!editor) return <TextArea minRows={rows} inputClassName={className} {...props}/>;
   return (
     <textarea
       rows={rows}
@@ -450,7 +432,7 @@ export function SubTaskCard({
           </button>
         </div>
         <div className="p-3 flex flex-col gap-2">
-          <AutoSizeTextarea
+          <AutoSizeTextarea editor={false}
             autoFocus
             rows={1}
             placeholder={t('taskDetail.subtaskTitle')}

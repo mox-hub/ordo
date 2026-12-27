@@ -11,7 +11,7 @@
  * 完全一致，快照形状 {q, filterState, viewStyle} 不变——既有用户已存视图无缝延续）。
  * data-ai 协议：aiPage / header.new-project 值逐字保留。
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProjectList } from '../hooks/use-project-list';
 import { useUpdateProject } from '../hooks/use-project-mutations';
@@ -33,7 +33,8 @@ import type { FilterState } from '@/shared/filters/types';
 import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
 import { buildProjectRowMenu } from '@/shared/context-menu/row-context-menu';
 import { useMembers } from '@/modules/team-member/hooks';
-import type { Project } from '../api/project-api';
+import { projectApi, type Project } from '../api/project-api';
+import { usePagedTable } from '@/shared/components/use-paged-table';
 import { OIssueViews } from '@/components/aui/o-issue-views';
 import { DropdownMenu } from '@/components/aui/dropdown-menu';
 import { SegmentedControl } from '@/components/aui/segmented-control';
@@ -173,6 +174,8 @@ export function ProjectListPage() {
     });
 
   const projects = data?.items ?? [];
+  const [archiving,setArchiving]=useState(false);
+  const tableState=usePagedTable(projects,JSON.stringify([viewMode,filters.q,filters.filters]));
   const projectFilterGroups = useProjectFilterOptions({ projects });
 
   const currentFilterState = buildFilterStateFromQuery(filters.filters, PROJECT_FILTER_KEYS);
@@ -411,7 +414,8 @@ export function ProjectListPage() {
             items={getColumnOptions(t).map((column) => ({
               label: column.label,
               type: 'checkbox' as const,
-              checked: visibleColumns.includes(column.key),
+              checked: (viewMode==='table' && column.key==='name') || visibleColumns.includes(column.key),
+              disabled: viewMode==='table' && column.key==='name',
               onSelect: () => toggleColumn(column.key),
             }))}
           />
@@ -497,13 +501,17 @@ export function ProjectListPage() {
               />
             ) : viewMode === 'table' ? (
               <ProjectTableView
+                pagination={{ page: currentPage, pageSize, total, onPageChange: handlePageChange }}
+                tableState={tableState}
+                onUpdate={updateProject.mutate}
+                owners={membersData?.items}
                 projects={projects}
                 loading={isLoading}
                 visibleColumns={visibleColumns}
                 onProjectClick={(project) => navigate(`/app/projects/${project.id}`)}
                 onRowContextMenu={handleTableRowContextMenu}
                 selectionActions={(selected, close) => (
-                  <ListActionButton
+                  <ListActionButton disabled={archiving}
                     onClick={async () => {
                       const ok = await confirmAction({
                         title: t('project.archive.confirmTitle', { count: selected.length }),
@@ -512,17 +520,31 @@ export function ProjectListPage() {
                         cancelText: t('common.cancel'),
                       });
                       if (!ok) return;
-                      const results = await Promise.allSettled(
-                        selected.map((project) =>
-                          updateProject.mutateAsync({
-                            projectId: project.id,
-                            data: { status: 'archived' as const },
-                          }),
-                        ),
-                      );
-                      if (results.some((r) => r.status === 'rejected')) toast.error(t('flat.p4ArchiveFail'));
-                      close();
-                      refetch();
+                      setArchiving(true);
+                      try {
+                        const outside = selected.filter(item => !projects.some(current=>current.id===item.id));
+                        const checks = await Promise.allSettled(outside.map(item => projectApi.getDetail(item.id)));
+                        if (checks.some((result, index) => result.status==='rejected' ||
+                          result.value.id !== outside[index].id || result.value.status!==outside[index].status ||
+                          result.value.updatedAt!==outside[index].updatedAt)) {
+                          toast.error(t('tablePilot.archiveBlocked'));
+                          close();
+                          return;
+                        }
+                        const results = await Promise.allSettled(
+                          selected.map((project) =>
+                            updateProject.mutateAsync({
+                              projectId: project.id,
+                              data: { status: 'archived' as const },
+                            }),
+                          ),
+                        );
+                        if (results.some((r) => r.status === 'rejected')) toast.error(t('flat.p4ArchiveFail'));
+                        close();
+                        void refetch();
+                      } finally {
+                        setArchiving(false);
+                      }
                     }}
                     title={t('project.archive.label')}
                     className="text-muted-foreground"
@@ -573,7 +595,7 @@ export function ProjectListPage() {
         )}
 
         {/* Pagination */}
-        {total > 0 && (
+        {total > 0 && viewMode!=='table' && (
           <div className="flex shrink-0 items-center justify-between gap-4 border-t border-border pt-2.5">
             <p className="text-2xs text-muted-foreground">
               {t('project.messages.pageShowing', { from, to, total })}

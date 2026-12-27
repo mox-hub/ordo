@@ -1,3 +1,4 @@
+import { TagField } from '@/shared/components/tag-field';
 import './quick-create.css';
 import { isMacPlatform } from '@/shared/hotkeys/hotkey-utils';
 /**
@@ -115,8 +116,12 @@ export function UnifiedCreateDialog({
   const [subTitle, setSubTitle] = useState('');
   const [subDesc, setSubDesc] = useState('');
 
-  // 🎯 验收标准列表状态（CAP-B-01/B-02 治理闭环；task/bug 共用）
-  const [criteria, setCriteria] = useState<{ id: string; text: string; completed: boolean }[]>([]);
+  // 任务和缺陷分别保留要点，切换类型时不把草稿带进另一种工单。
+  const [taskCriteria, setTaskCriteria] = useState<TemplateCtx['criteria']>([]);
+  const [bugCriteria, setBugCriteria] = useState<TemplateCtx['criteria']>([]);
+  const criteria = activeType === 'bug' ? bugCriteria : taskCriteria;
+  const setCriteria = activeType === 'bug' ? setBugCriteria : setTaskCriteria;
+  const labelInput = useRef<HTMLInputElement>(null);
   // 放大态：描述 Markdown 预览模式切换
   const [descPreview, setDescPreview] = useState(false);
 
@@ -201,7 +206,8 @@ export function UnifiedCreateDialog({
     setSubTitle('');
     setSubDesc('');
     setError(null);
-    setCriteria([]);
+    setTaskCriteria([]);
+    setBugCriteria([]);
     setDescPreview(false);
 
   }, [forms]);
@@ -222,7 +228,9 @@ export function UnifiedCreateDialog({
     return Boolean(
       ENTITY_ADAPTERS.some((a) => a.hasInput(forms[a.type]))
       || (subOpen && subTitle.trim())
-      || criteria.some((c) => c.text.trim().length > 0),
+      || [...taskCriteria, ...bugCriteria].some(c => c.text.trim().length > 0)
+      || [forms.task, forms.bug].some(form => (form.getValues('labels') as string[] | undefined)?.length)
+      || labelInput.current?.value.trim(),
     );
   };
 
@@ -289,10 +297,11 @@ export function UnifiedCreateDialog({
     navigate,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [t, projectId, activeProjectId, projectList, members, statusOptions, priorityOptions,
-    maximized, criteria, subOpen, subTitle, subDesc, createTask, createProject,
+    maximized, criteria, setCriteria, subOpen, subTitle, subDesc, createTask, createProject,
     createMilestone, createMore, onSuccess, navigate]);
 
   const handleSubmit = () => {
+    labelInput.current?.blur();
     void adapter.submit(activeForm, ctx);
   };
 
@@ -321,6 +330,7 @@ export function UnifiedCreateDialog({
       const next = ENTITY_ADAPTERS[Number(e.key) - 1];
       if (next) {
         e.preventDefault();
+        labelInput.current?.blur();
         setActiveType(next.type);
       }
     }
@@ -408,6 +418,17 @@ export function UnifiedCreateDialog({
 
               {/* 实体特有主栏段（task/bug 验收标准等） */}
               {adapter.ExtraMain && <adapter.ExtraMain form={activeForm} ctx={ctx} />}
+
+              {(activeType === 'task' || activeType === 'bug') && (
+                <TagField
+                  ref={labelInput}
+                  label={t('tablePilot.labels')}
+                  placeholder={t('tablePilot.tagsPrompt')}
+                  value={(activeForm.watch('labels') as string[] | undefined) ?? []}
+                  onChange={tags => activeForm.setValue('labels', tags, { shouldDirty: true })}
+                  disabled={isSubmitting}
+                />
+              )}
 
               {/* 横向属性胶囊栏（下沉单行极简药丸，随实体动态组合） */}
               <PropertyPillsBar

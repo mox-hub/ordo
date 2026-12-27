@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { IterationFormDialog } from './iteration-form-dialog';
 import type { IterationRef } from '../api/issue-api';
@@ -37,13 +37,23 @@ function renderDialog(ui: React.ReactElement) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  return render(
-    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
-  );
+  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
 }
 
+function pickDay(label: string, date: string) {
+  fireEvent.click(screen.getByRole('button', { name: new RegExp('^' + label) }));
+  const day = document.querySelector<HTMLButtonElement>(
+    '[data-day="' + new Date(date + 'T00:00:00').getTime() + '"]',
+  );
+  if (!day) throw Error('日历找不到 ' + date);
+  fireEvent.click(day);
+}
 describe('IterationFormDialog', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   beforeEach(() => {
+    vi.setSystemTime(new Date(2026, 5, 2));
     vi.clearAllMocks();
     createIterationMock.mockResolvedValue(asApi<IterationRef>({ id: 'it-new' }));
     updateIterationMock.mockResolvedValue(asApi<IterationRef>({ id: 'it-1' }));
@@ -51,23 +61,13 @@ describe('IterationFormDialog', () => {
 
   it('创建模式：填写名称与起止日期后提交，调用 createIteration（projectId 注入 body）', async () => {
     const onOpenChange = vi.fn();
-    renderDialog(
-      <IterationFormDialog
-        open
-        onOpenChange={onOpenChange}
-        projectId="proj-1"
-      />,
-    );
+    renderDialog(<IterationFormDialog open onOpenChange={onOpenChange} projectId="proj-1" />);
 
     fireEvent.change(inputByLabel('迭代名称'), {
       target: { value: 'Sprint 1' },
     });
-    fireEvent.change(inputByLabel('开始日期'), {
-      target: { value: '2026-06-01' },
-    });
-    fireEvent.change(inputByLabel('结束日期'), {
-      target: { value: '2026-06-14' },
-    });
+    pickDay('开始日期', '2026-06-01');
+    pickDay('结束日期', '2026-06-14');
     fireEvent.click(screen.getByRole('button', { name: '创建' }));
 
     await waitFor(() => {
@@ -95,12 +95,7 @@ describe('IterationFormDialog', () => {
     });
     const onOpenChange = vi.fn();
     renderDialog(
-      <IterationFormDialog
-        open
-        onOpenChange={onOpenChange}
-        projectId="proj-1"
-        iteration={iteration}
-      />,
+      <IterationFormDialog open onOpenChange={onOpenChange} projectId="proj-1" iteration={iteration} />,
     );
 
     expect(inputByLabel('迭代名称')).toHaveValue('Sprint 0');
@@ -122,16 +117,10 @@ describe('IterationFormDialog', () => {
   });
 
   it('名称为空提交被校验拦截，不发起请求', async () => {
-    renderDialog(
-      <IterationFormDialog open onOpenChange={vi.fn()} projectId="proj-1" />,
-    );
+    renderDialog(<IterationFormDialog open onOpenChange={vi.fn()} projectId="proj-1" />);
 
-    fireEvent.change(inputByLabel('开始日期'), {
-      target: { value: '2026-06-01' },
-    });
-    fireEvent.change(inputByLabel('结束日期'), {
-      target: { value: '2026-06-14' },
-    });
+    pickDay('开始日期', '2026-06-01');
+    pickDay('结束日期', '2026-06-14');
     fireEvent.click(screen.getByRole('button', { name: '创建' }));
 
     await waitFor(() => {
@@ -141,25 +130,17 @@ describe('IterationFormDialog', () => {
   });
 
   it('结束日期早于开始日期被校验拦截', async () => {
-    renderDialog(
-      <IterationFormDialog open onOpenChange={vi.fn()} projectId="proj-1" />,
-    );
+    renderDialog(<IterationFormDialog open onOpenChange={vi.fn()} projectId="proj-1" />);
 
     fireEvent.change(inputByLabel('迭代名称'), {
       target: { value: 'Sprint X' },
     });
-    fireEvent.change(inputByLabel('开始日期'), {
-      target: { value: '2026-06-10' },
-    });
-    fireEvent.change(inputByLabel('结束日期'), {
-      target: { value: '2026-06-01' },
-    });
+    pickDay('开始日期', '2026-06-10');
+    pickDay('结束日期', '2026-06-01');
     fireEvent.click(screen.getByRole('button', { name: '创建' }));
 
     await waitFor(() => {
-      expect(
-        screen.getByText('结束日期不能早于开始日期'),
-      ).toBeInTheDocument();
+      expect(screen.getByText('结束日期不能早于开始日期')).toBeInTheDocument();
     });
     expect(createIterationMock).not.toHaveBeenCalled();
   });

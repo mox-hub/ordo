@@ -1,3 +1,4 @@
+import en from '@/i18n/locales/en.json';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -13,6 +14,10 @@ const renderView = (ui: React.ReactElement) => {
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, defaultValue?: string | { defaultValue?: string }) => {
+      if (key.startsWith('tablePilot.')) {
+        const label = en.tablePilot[key.slice('tablePilot.'.length) as keyof typeof en.tablePilot];
+        return label?.replace('{{name}}', String((defaultValue as {name?: string})?.name ?? '')) ?? key;
+      }
       if (typeof defaultValue === 'string') return defaultValue;
       return defaultValue?.defaultValue ?? key;
     },
@@ -101,7 +106,7 @@ describe('TaskTableView（P1-14 表格排序与列显隐）', () => {
   it('shows every property column by default when displayProperties is omitted', () => {
     renderView(<TaskTableView tasks={tasks} />);
 
-    for (const header of ['ID', 'Title', 'AI 执行态', 'Status', 'Priority', 'Assignee', 'Project', 'Estimate', 'Due Date', 'Labels', 'Created', 'Updated']) {
+    for (const header of ['ID', 'Title', 'AI 执行态', 'Status', 'Priority', 'Assignee', 'Project', 'Estimate', 'Due date', 'Labels', 'Created', 'Updated']) {
       expect(screen.getByText(header)).toBeTruthy();
     }
   });
@@ -153,6 +158,16 @@ describe('TaskTableView 子任务缩进与折叠（P1-17）', () => {
     renderView(<TaskTableView tasks={[orphan]} />);
     const cell = screen.getByText('Orphan').closest('[data-subtask-depth]') as HTMLElement;
     expect(cell.dataset.subtaskDepth).toBe('0');
+  });
+
+  it('排序时第三层子行也紧跟根任务', () => {
+    const grandchild = buildTask({ id: 'g1', title: 'Grandchild', parentIssueId: 'c1' });
+    const other = { ...standalone, priority: 'medium' } as Task;
+    renderView(
+      <TaskTableView tasks={[other, parent, child, grandchild]} sorting={{ orderBy: 'priority', orderDirection: 'desc' }} />,
+    );
+    const titles = screen.getAllByText(/Parent|Child|Grandchild|Standalone/).map((el) => el.textContent);
+    expect(titles).toEqual(['Parent', 'Child', 'Grandchild', 'Standalone']);
   });
 
   it('排序回声：客户端排序下子行取父行排序值，紧贴父行不被甩出相邻位', () => {

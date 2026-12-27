@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { InlineNameCell } from '@/shared/components/inline-name-cell';
+import type { SortingState } from '@tanstack/react-table';
+import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Grid2X2, List, Package, Plus, Search, TableProperties, MoreHorizontal } from 'lucide-react';
@@ -15,7 +17,7 @@ import { EmptyState } from '@/shared/components/empty-state';
 import { FileTypeIcon } from '@/shared/components/file-type-icon';
 import { ArtifactSourceBadge } from '@/shared/components/artifact-source-badge';
 import { ArtifactUploadDialog } from '@/shared/components/artifact/artifact-upload-dialog';
-import { useArtifacts, useDeleteArtifact } from '../hooks/use-artifacts';
+import { useArtifacts, useDeleteArtifact, useUpdateArtifact } from '../hooks/use-artifacts';
 import type { Artifact } from '../api/artifact-api';
 import { useProjectList } from '@/modules/project/hooks/use-project-list';
 import { formatBytes } from '@/lib/format';
@@ -51,6 +53,8 @@ export function ArtifactsPage() {
   const viewMode = params.get('view') || 'grid';
   const [uploadOpen, setUploadOpen] = useState(false);
   const deleteMutation = useDeleteArtifact();
+  const {mutateAsync: rename} = useUpdateArtifact();
+  const [sorting, setSorting] = useState<SortingState>([]);
   const { data: projectList } = useProjectList({ pageSize: 100 });
   const projects = projectList?.items ?? [];
   const { data, isLoading, isError, refetch } = useArtifacts({
@@ -94,16 +98,18 @@ export function ArtifactsPage() {
         ]
       : []),
   ];
-  const columns: ColumnDef<Artifact, unknown>[] = [
+  const columns = useMemo<ColumnDef<Artifact, unknown>[]>(()=>[
     {
       accessorKey: 'name',
       header: t('artifact.columns.name', '名称'),
-      cell: ({ row }) => (
-        <span className="flex items-center gap-2">
-          <FileTypeIcon name={row.original.name} mimeType={row.original.mimeType} />
-          <span className="truncate">{row.original.name}</span>
-        </span>
-      ),
+      cell: ({row:{original:file}}) => {
+        const name = <span className="flex min-w-0 items-center gap-2">
+          <FileTypeIcon name={file.name} mimeType={file.mimeType}/>
+          <span title={file.name} className="truncate">{file.name}</span>
+        </span>;
+        return file.kind==='upload' ? <InlineNameCell value={file.name} label={t('tablePilot.fileName')}
+          onSave={next=>rename({artifactId:file.id,name:next})}>{name}</InlineNameCell> : name;
+      },
     },
     {
       accessorKey: 'kind',
@@ -135,7 +141,7 @@ export function ArtifactsPage() {
       header: t('artifact.columns.updatedAt', '更新时间'),
       cell: ({ row }) => <ListDate value={row.original.updatedAt} />,
     },
-  ];
+  ],[t, rename]);
   return (
     <div
       className="ui-as-page p4-main p4-files"
@@ -158,7 +164,13 @@ export function ArtifactsPage() {
           {t('artifact.list.upload')}
         </Button>
       </header>
-      {projects.length > 0 && (
+      {projects.length > 0 && (viewMode==='table' ? (
+        <div className="my-3 flex items-center gap-2">
+          <Select size="sm" aria-label={t('flat.p4ChooseProject')} value={projectId || 'all'}
+            onChange={id=>change('projectId',id==='all'?'':id)}
+            options={[{value:'all',label:t('tablePilot.allProjects')},...projects.map(p=>({value:p.id,label:p.name}))]}/>
+        </div>
+      ) : (
         <>
           <SectionHead
             title={t('flat.p4Group')}
@@ -195,7 +207,7 @@ export function ArtifactsPage() {
             ))}
           </div>
         </>
-      )}
+      ))}
       <div data-ai-component="artifacts.list.context-bar" data-ai-role="filter">
         <SectionHead
           title={current?.name || t('flat.p4AllFiles')}
@@ -354,13 +366,19 @@ export function ArtifactsPage() {
           />
         ) : (
           <DataTable
+            className="work-grid files-grid"
+            caption={t('tablePilot.artifactTable')}
+            compactColumns={['name','kind']}
+            sorting={sorting}
+            onSortingChange={setSorting}
+            onRowContextMenu={actions}
             columns={columns}
             data={items}
             getRowId={(row) => row.id}
             onRowClick={handleItemClick}
             emptyContent={t('artifact.list.empty', '暂无产物')}
             manualPagination={
-              meta && meta.totalPages > 1
+              meta
                 ? {
                     page: meta.page,
                     pageSize: meta.pageSize,
