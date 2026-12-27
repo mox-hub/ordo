@@ -2,20 +2,22 @@
  * 命令面板全局命令注册表
  *
  * 条目只声明 i18n key（labelKey）与分组标识（group），不存已翻译字符串——
- * 翻译时点在 shell-layout 渲染处：用 useTranslation 的 t() 把 key 映射成
+ * 翻译时点在 useAppCommands 渲染处：用 useTranslation 的 t() 把 key 映射成
  * 已翻译 label/group 后注入 CommandPaletteProvider（provider 的 label 契约
  * 保持为"已翻译字符串"，避免 provider 感知 i18n）。
  *
  * 图标双通道：页面命令给 entity（渲染时经 getEntityIcon 解析，单一图标真相源），
  * 非实体页面与动作命令直接给 icon（lucide 组件）。二者都不给则条目无图标。
  *
- * 运行时动作（主题切换 / 打开 AI 面板 / 登出）以 action id 声明，
- * 由 shell-layout 绑定实际回调；纯路由跳转直接给 to。
+ * 运行时动作（主题切换 / 聚焦搜索 / 登出）以 action id 声明，
+ * 由 useAppCommands 绑定实际回调；纯路由跳转直接给 to。
  */
 
 import type { LucideIcon } from 'lucide-react';
 import {
   Bell,
+  Dock,
+  Package,
   CircleHelp,
   CircleUserRound,
   ClipboardCheck,
@@ -49,7 +51,7 @@ export type CommandGroupId =
   | 'system'
   | 'actions';
 
-/** 需要运行时回调的命令动作 id（shell-layout 负责绑定实现） */
+/** 需要运行时回调的命令动作 id（useAppCommands 负责绑定实现） */
 export type CommandActionId = 'toggleTheme' | 'openGlobalSearch' | 'logout';
 
 /** 创建类命令：声明后命令即唤起统一创建面板并预置实体类型（无需 action 回调） */
@@ -105,6 +107,7 @@ export const commandEntries: CommandEntry[] = [
   // —— 工作流与治理 ——
   { id: 'cmd-acceptance', labelKey: 'shell.openAcceptance', to: '/app/acceptance', group: 'workflow', entity: 'acceptance', keywords: ['acceptance', '验收', '门禁'] },
   { id: 'cmd-executions', labelKey: 'shell.openExecutions', to: '/app/executions', group: 'workflow', entity: 'execution', keywords: ['execution', '执行', 'run', '运行'] },
+  { id: 'cmd-artifacts', labelKey: 'flat.cmdArtifacts', to: '/app/artifacts', group: 'workflow', icon: Package, keywords: ['artifact', '成果', '产物', '交付'] },
   { id: 'cmd-releases', labelKey: 'nav.releases', to: '/app/releases', group: 'workflow', icon: Rocket, keywords: ['release', '发版', '交付', 'changelog'] },
   // —— 协作与工具 ——
   { id: 'cmd-repositories', labelKey: 'shell.openRepositories', to: '/app/repositories', group: 'collaboration', entity: 'repository', keywords: ['repository', 'repo', 'git', '仓库', '代码'] },
@@ -124,6 +127,7 @@ export const commandEntries: CommandEntry[] = [
   { id: 'cmd-settings-mcp', labelKey: 'aiHub.mcpServers', to: '/app/settings/mcp', group: 'settings', icon: Plug, keywords: ['mcp', 'server', 'server', '接入'] },
   { id: 'cmd-settings-integrations', labelKey: 'settings.integrations', to: '/app/settings/integrations', group: 'settings', icon: Plug, keywords: ['integration', 'github', '集成'] },
   { id: 'cmd-settings-tokens', labelKey: 'settings.tokens', to: '/app/settings/tokens', group: 'settings', icon: KeyRound, keywords: ['token', 'pat', '令牌', '访问令牌'] },
+  { id: 'cmd-settings-dock', labelKey: 'settings.dock', to: '/app/settings/dock', group: 'settings', icon: Dock, keywords: ['dock', '底栏', '底部', '快捷操作'] },
   { id: 'cmd-settings-shortcuts', labelKey: 'settings.shortcuts', to: '/app/settings/shortcuts', group: 'settings', icon: Keyboard, keywords: ['shortcut', 'hotkey', '快捷键', '键位'] },
   { id: 'cmd-settings-appearance', labelKey: 'settings.appearance', to: '/app/settings/appearance', group: 'settings', icon: Palette, keywords: ['appearance', 'theme', '外观', '主题'] },
   { id: 'cmd-settings-git', labelKey: 'settings.git', to: '/app/settings/git', group: 'settings', icon: GitBranch, keywords: ['git'] },
@@ -142,7 +146,7 @@ export const commandEntries: CommandEntry[] = [
   { id: 'cmd-help', labelKey: 'shell.openHelp', to: '/app/help', group: 'system', icon: CircleHelp, keywords: ['help', 'docs', '帮助'] },
   // —— 操作 ——
   // 创建类命令：唤起统一创建面板并预置实体类型（openCreateDialog 走 app-store 全局实例）
-  { id: 'cmd-create-task', labelKey: 'shell.createTask', group: 'actions', entity: 'issue', createType: 'task', keywords: ['create', 'new', 'task', 'issue', '创建', '新建', '任务', '工单'] },
+  { id: 'cmd-create-task', hotkeyId: 'create-dialog', labelKey: 'shell.createTask', group: 'actions', entity: 'issue', createType: 'task', keywords: ['create', 'new', 'task', 'issue', '创建', '新建', '任务', '工单'] },
   { id: 'cmd-create-bug', labelKey: 'shell.createBug', group: 'actions', entity: 'bug', createType: 'bug', keywords: ['create', 'new', 'bug', '创建', '新建', '缺陷', '报缺陷'] },
   { id: 'cmd-create-project', labelKey: 'shell.createProject', group: 'actions', entity: 'project', createType: 'project', keywords: ['create', 'new', 'project', '创建', '新建', '项目', '立项'] },
   { id: 'cmd-create-milestone', labelKey: 'shell.createMilestone', group: 'actions', entity: 'milestone', createType: 'milestone', keywords: ['create', 'new', 'milestone', '创建', '新建', '里程碑'] },

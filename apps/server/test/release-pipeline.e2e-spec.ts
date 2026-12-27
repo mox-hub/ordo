@@ -2,7 +2,7 @@
  * CAP-K-03 驱动型发版全链 e2e（GAP-T-22）：
  *   建项目 → 建 issue + 验收 → 创建发版草案（REST）→ 门禁（未过留 draft /
  *   过转 gated）→ 审批决策卡（kind=release）→ resolve accept → approved
- *   → release.approved 事件驱动自动发布（无工作区/无集成 → 三步骤诚实
+ *   → 人工确认后发起发布（无工作区/无集成 → 三步骤诚实
  *   skipped）→ released。
  * 发版走 REST 面（/releases），与 golden-path 的 service 直调口径互补。
  */
@@ -21,14 +21,6 @@ import {
 
 const flush = () =>
   new Promise((resolve) => setImmediate(() => setImmediate(resolve)));
-
-async function waitFor(fn: () => Promise<boolean>, tries = 200): Promise<void> {
-  for (let i = 0; i < tries; i += 1) {
-    if (await fn()) return;
-    await flush();
-    await new Promise((resolve) => setTimeout(resolve, 25));
-  }
-}
 
 describe('驱动型发版全链 (e2e)', () => {
   let app: INestApplication;
@@ -156,7 +148,7 @@ describe('驱动型发版全链 (e2e)', () => {
   });
 
   it('④ 门禁：范围/验收/CI/契约/审计/CHANGELOG 全过 → gated', async () => {
-    const res = await wsHttp
+    await wsHttp
       .post(`/_api/releases/${releaseId}/gate`)
       .set(auth())
       .send({})
@@ -239,39 +231,40 @@ describe('驱动型发版全链 (e2e)', () => {
       .send({ action: 'accept' })
       .expect(201);
 
-    // applier 置 approved 后事件驱动发布异步执行——轻负载下可能已直达 released
-    await waitFor(async () => {
-      const detail = await wsHttp
-        .get(`/_api/releases/${releaseId}`)
-        .set(auth());
-      return ['approved', 'publishing', 'released'].includes(
-        detail.body.data?.status,
-      );
-    });
-
+    // 等待事件队列被消费，审批不得写入执行记录或触发发布。
+    await flush();
     const detail = await wsHttp
       .get(`/_api/releases/${releaseId}`)
       .set(auth())
       .expect(200);
-    expect(['approved', 'publishing', 'released']).toContain(
-      detail.body.data.status,
-    );
+    expect(detail.body.data.status).toBe('approved');
     expect(detail.body.data.approvedBy).toBeTruthy();
+    expect(detail.body.data.releasedAt).toBeFalsy();
+    expect(detail.body.data.executionLog ?? []).toHaveLength(0);
+    await wsHttp
+      .post(`/_api/releases/${releaseId}/deploy`)
+      .set(auth())
+      .send({})
+      .expect(400);
   });
 
-  it('⑦ release.approved 事件驱动自动发布：无工作区/无集成 → 三步骤诚实 skipped → released', async () => {
-    await waitFor(async () => {
-      const detail = await wsHttp
-        .get(`/_api/releases/${releaseId}`)
-        .set(auth());
-      return detail.body.data.status === 'released';
-    });
-
+  it('⑦ 明确请求发布后才执行，未接入仓库和集成时跳过外部步骤', async () => {
+    await wsHttp
+      .post(`/_api/releases/${releaseId}/publish`)
+      .set(auth())
+      .send({})
+      .expect(201);
     const detail = await wsHttp
       .get(`/_api/releases/${releaseId}`)
       .set(auth())
       .expect(200);
     expect(detail.body.data.status).toBe('released');
+    expect(detail.body.data.deployedAt).toBeFalsy();
+    await wsHttp
+      .post(`/_api/releases/${releaseId}/publish`)
+      .set(auth())
+      .send({})
+      .expect(400);
     expect(detail.body.data.releasedAt).toBeTruthy();
     const log = detail.body.data.executionLog as Array<{
       step: string;
@@ -283,5 +276,12 @@ describe('驱动型发版全链 (e2e)', () => {
       'github-release',
     ]);
     expect(log.every((l) => l.status === 'skipped')).toBe(true);
+    const deployed = await wsHttp
+      .post(`/_api/releases/${releaseId}/deploy`)
+      .set(auth())
+      .send({ deployNote: '独立测试环境' })
+      .expect(201);
+    expect(deployed.body.data.deployedAt).toBeTruthy();
+    expect(deployed.body.data.deployNote).toBe('独立测试环境');
   });
 });

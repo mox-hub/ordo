@@ -7,6 +7,8 @@
  * kind 从 conventional-commit 前缀诚实推导（feat/fix/...），非前缀不造标签。
  * data 零加工：Commit api 字段直映射（hash→id、authorDate→time、files 聚合增删）。
  */
+import { useState } from 'react';
+import { DiffViewer } from './diff-viewer';
 import { useTranslation } from 'react-i18next';
 import { CommitTrail, type TrailCommit, type CommitTrailLabels } from '@/components/aui/commit-trail';
 import { Button } from '@/components/aui/button';
@@ -41,8 +43,15 @@ const LABELS_ZH: Partial<CommitTrailLabels> = {
 };
 
 export function CommitList({ repoId }: CommitListProps) {
-  const { t } = useTranslation();
-  const { data: commitsData, isLoading, isError, error, refetch } = useCommits(repoId, {
+  const { t, i18n } = useTranslation();
+  const [opened, setOpened] = useState<string | null | undefined>();
+  const {
+    data: commitsData,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useCommits(repoId, {
     page: 1,
     pageSize: 30,
   });
@@ -74,12 +83,7 @@ export function CommitList({ repoId }: CommitListProps) {
 
   const items = commitsData?.items ?? [];
   if (items.length === 0) {
-    return (
-      <EmptyState
-        title={t('git.detail.noCommits')}
-        description={t('git.detail.noCommitsHint')}
-      />
-    );
+    return <EmptyState title={t('git.detail.noCommits')} description={t('git.detail.noCommitsHint')} />;
   }
 
   const commits: TrailCommit[] = items.map((commit: Commit) => ({
@@ -93,17 +97,56 @@ export function CommitList({ repoId }: CommitListProps) {
     removed: commit.files?.reduce((acc, f) => acc + (f.deletions || 0), 0),
   }));
 
+  const open =
+    opened && items.some((item) => item.hash === opened)
+      ? opened
+      : opened === null
+        ? null
+        : (items[0]?.hash ?? null);
+  const selected = items.find((c) => c.hash === open);
+  const files = (selected?.files ?? []).map((f) => ({
+    ...f,
+    additions: f.additions ?? 0,
+    deletions: f.deletions ?? 0,
+    changes: f.changes ?? 0,
+  }));
   return (
-    <CommitTrail
-      commits={commits}
-      hasMore={(commitsData?.total ?? 0) > items.length}
-      maxHeight={640}
-      labels={{
-        ...LABELS_ZH,
-        commits: (n) => `${n} 个提交`,
-        files: (n) => `${n} 个文件`,
-        landed: (who, message) => `${who} 提交了：${message}`,
-      }}
-    />
+    <>
+      <CommitTrail
+        open={open}
+        onOpenChange={setOpened}
+        locale={i18n?.language}
+        commits={commits}
+        hasMore={(commitsData?.total ?? 0) > items.length}
+        maxHeight={640}
+        labels={
+          i18n?.language?.startsWith('en')
+            ? undefined
+            : {
+                ...LABELS_ZH,
+                commits: (n) => `${n} 个提交`,
+                files: (n) => `${n} 个文件`,
+                landed: (who, message) => `${who} 提交了：${message}`,
+              }
+        }
+      />
+      {selected && files.length > 0 && (
+        <section className="p4-commit-files">
+          <header className="p4-panel-head">
+            <h2>{t('flat.p4SourceTree')}</h2>
+            <code>{selected.hash.slice(0, 8)}</code>
+          </header>
+          <DiffViewer
+            key={selected.hash}
+            diff={{
+              files,
+              totalAdditions: files.reduce((s, f) => s + f.additions, 0),
+              totalDeletions: files.reduce((s, f) => s + f.deletions, 0),
+              totalChanges: files.reduce((s, f) => s + f.changes, 0),
+            }}
+          />
+        </section>
+      )}
+    </>
   );
 }

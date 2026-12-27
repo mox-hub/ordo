@@ -119,6 +119,7 @@ function GlobalHotkeyRow({
           <>
             <ComboKbd combo={combo} />
             <Button
+              icon={<Pencil className="size-3" />}
               variant="secondary"
               size="sm"
               onClick={() => {
@@ -127,17 +128,16 @@ function GlobalHotkeyRow({
               }}
               data-testid={`shortcut-modify-${def.id}`}
             >
-              <Pencil className="size-3" />
               {t('settings.shortcutsModify')}
             </Button>
             {overridden ? (
               <Button
+                icon={<RotateCcw className="size-3" />}
                 variant="ghost"
                 size="sm"
                 onClick={() => resetOne(def.id)}
                 data-testid={`shortcut-reset-${def.id}`}
               >
-                <RotateCcw className="size-3" />
                 {t('settings.shortcutsReset')}
               </Button>
             ) : null}
@@ -177,18 +177,18 @@ export function ShortcutsSettingsSection() {
   const contextDefs = HOTKEY_DEFINITIONS.filter((d) => d.group !== 'global');
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <Keyboard className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.shortcuts')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('settings.shortcutsDesc')}</p>
+            <p className="ui-as-page-sub">{t('settings.shortcutsDesc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -197,8 +197,8 @@ export function ShortcutsSettingsSection() {
       </header>
 
       {/* 全局动作卡 */}
-      <section aria-label={t('settings.shortcutsGlobalTitle')} className="rounded-xl border border-border bg-card">
-        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+      <section aria-label={t('settings.shortcutsGlobalTitle')} className="ui-sg-card">
+        <div className="ui-sg-head settings-card-header">
           <div className="flex min-w-0 items-center gap-2">
             <Keyboard className="size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0">
@@ -207,8 +207,7 @@ export function ShortcutsSettingsSection() {
             </div>
           </div>
           {hasOverrides ? (
-            <Button variant="secondary" size="sm" onClick={resetAll} data-testid="shortcut-reset-all">
-              <RotateCcw className="size-3" />
+            <Button icon={<RotateCcw className="size-3" />} variant="secondary" size="sm" onClick={resetAll} data-testid="shortcut-reset-all">
               {t('settings.shortcutsResetAll')}
             </Button>
           ) : null}
@@ -227,7 +226,7 @@ export function ShortcutsSettingsSection() {
       </section>
 
       {/* 上下文键参考卡 */}
-      <section aria-label={t('settings.shortcutsContextTitle')} className="rounded-xl border border-border bg-card">
+      <section aria-label={t('settings.shortcutsContextTitle')} className="ui-sg-card">
         <div className="border-b border-border/60 px-5 py-4">
           <h2 className="text-sm font-medium text-foreground">{t('settings.shortcutsContextTitle')}</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.shortcutsContextDesc')}</p>

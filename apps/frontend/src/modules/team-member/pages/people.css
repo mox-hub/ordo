@@ -1,0 +1,43 @@
+@import '../../../shared/layout/affectui/preferences.css';
+
+.people-title,.people-identity {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.people-title { flex-wrap:wrap; }
+.people-title h1>span { margin-left:6px; font-size:16px; color:var(--as-muted); font-weight:400; }
+.people-title + div,.people-metrics {margin-top:22px;}
+.people-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.people-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(318px,100%),1fr));gap:14px;}
+.people-grid .people-card {padding:18px;box-shadow:var(--card-shadow);border-radius:var(--radius-panel);background:var(--as-card);min-width:0;align-content:start;}
+.people-grid .people-card:hover {background:var(--page);}
+.people-grid .ui-smb-team {padding:0;min-height:46px;margin-bottom:14px;}
+.people-grid .ui-smb-team__mark {width:38px;height:38px;border-radius:11px;}
+.people-grid .ui-smb-person__text { min-width:0; }
+.people-grid .ui-smb-team>div,.people-identity>div {min-width:0;}
+.people-grid .people-card a {color:var(--ink);}
+.people-collection {min-width:0;}
+.people-tabs {padding:10px 20px;min-width:0;overflow:auto;border-bottom:1px solid var(--line);flex:none;}
+.people-work {display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,29%);min-height:0;flex:1;overflow:hidden;color:var(--ink);background:var(--panel);}
+.people-work[data-hide]{grid-template-columns:minmax(0,1fr);}
+.people-center,.people-aside {min-width:0;overflow:auto;}
+.people-copy {display:flex;flex-direction:column;gap:20px;max-width:1024px;margin:auto;padding:28px clamp(16px,2.8cqi,40px) 64px;overflow-wrap:anywhere;}
+.people-copy>div:first-child,.people-copy>section {min-width:0;}
+.people-copy table {width:100%;font-size:13px;}
+.people-copy .ui-as-page-title {line-height:32px;}
+.people-aside {border-left:1px solid var(--line);padding:14px 8px;background:var(--page);}
+.people-copy :is([data-slot=table-container],.overflow-hidden:has(>table)){overflow:auto;}
+.people-copy :is(h1,h2,p){overflow-wrap:anywhere;}
+@container ui-as-main (max-width:930px) {
+ .people-work {display:block; overflow:auto;}
+ .people-copy {padding-bottom:20px;}
+ .people-aside {border:0; padding-bottom:48px;}
+ .people-center,.people-aside {overflow:visible;}
+ .people-screen .p4-bar>div {max-width:100%;min-width:0;}
+}
+@container ui-as-main (max-width:600px) {
+ .people-metrics {grid-template-columns:minmax(0,1fr);}
+ .people-tabs {padding-inline:12px;}
+ .people-copy .flex.justify-between, .people-copy .flex:has(>.ui-tfc) {flex-wrap:wrap;gap:8px;}
+ .people-copy .flex.items-center.gap-2 {max-width:100%;min-width:0;}
+ .people-grid .people-card {padding:14px;}
+}
+
+@container ui-as-main (max-width:650px){.people-copy .grid.grid-cols-4,.people-copy [style*="repeat(4"] { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }}

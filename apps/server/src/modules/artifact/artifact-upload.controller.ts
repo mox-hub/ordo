@@ -33,6 +33,17 @@ import {
 import { IsString, IsOptional } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+/** 浏览器表单以 UTF-8 发送文件名，Multer 默认将未标记的参数按 Latin-1 读入。 */
+export function uploadFileName(original: string): string {
+  if (/^[\x00-\xff]*$/.test(original)) {
+    const bytes = Buffer.from(original, 'latin1');
+    const decoded = bytes.toString('utf8');
+    if (Buffer.from(decoded, 'utf8').equals(bytes))
+      return sanitizeFileName(decoded);
+  }
+  return sanitizeFileName(original);
+}
+
 /** multer 内存存储的文件对象最小接口（避免引入 @types/multer） */
 interface MulterFileLike {
   originalname: string;
@@ -96,7 +107,7 @@ export class ArtifactUploadController {
     return this.registry.registerUpload({
       projectId: body.projectId,
       issueId: body.issueId || null,
-      fileName: sanitizeFileName(file.originalname),
+      fileName: uploadFileName(file.originalname),
       mimeType: file.mimetype || null,
       buffer: file.buffer,
       userId: user.id,
@@ -138,7 +149,7 @@ export class ArtifactUploadController {
       throw new BadRequestException('仅 upload 产物支持重传版本');
     }
     const version = await this.registry.appendUploadVersion(id, {
-      fileName: sanitizeFileName(file.originalname),
+      fileName: uploadFileName(file.originalname),
       mimeType: file.mimetype || null,
       buffer: file.buffer,
       userId: user.id,

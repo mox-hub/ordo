@@ -1,75 +1,21 @@
-/**
- * BugSimpleList - 基于自建 DataList 的 Bug 列表适配
- *
- * 保留原 BugListView 字段并适配：
- * - 首要信息区：严重度条 + 状态图标 + ID(完整展示) + Bug 图标 + 标题
- * - 次要信息区：项目 + 严重度标签 + 标签(+N) + 责任人头像
- * - 分组：按页面传入 groupBy（status / severity / project / none）
- */
-
-import { useMemo } from 'react';
-import { Bug } from 'lucide-react';
-import { StatusIconFrame } from '@/shared/status/status-icon-frame';
-import { TASK_STATUS_VISUALS } from '@/shared/status/status-visuals';
-import {
-  DataList,
-  ListAvatar,
-  ListChip,
-  ListText,
-  type DataListProgress,
-} from '@/shared/components/data-list';
-import type { Task } from '../api/issue-api';
+/** 缺陷列表复用 screens/kanban 的分组和行。编辑、右键与渐进挂载由 Ordo 负责。 */
+import { Checkbox } from '@/components/aui/checkbox';
+import { IconButton } from '@/components/aui/icon-button';
+import { useMemo, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Add01Icon, ArrowDown01Icon, Folder01Icon } from '@hugeicons/core-free-icons';
+import { DataList, ListAvatar, type DataListProgress } from '@/shared/components/data-list';
+import { KanbanListRow, Priority } from '@/shared/layout/affectui/kanban';
 import { useIssueRowMenu } from '@/shared/context-menu/use-issue-row-menu';
-import { StatusCell, SeverityCell, AssigneeCell, IssueCellDataProvider } from './cell-editors';
-import { AiExecutionBadge, type IssueAiExecutionState } from '@/modules/issue/components/ai-execution-badge';
-import { cn } from '@/lib/utils';
+import { useStatuses } from '@/modules/core-config/hooks/use-metadata';
+import type { Task } from '../api/issue-api';
+import { IssueCellDataProvider, SeverityCell, StatusCell, AssigneeCell } from './cell-editors';
+import { AiExecutionBadge, type IssueAiExecutionState } from './ai-execution-badge';
+import { StatusMarkFor, cardFor, markFor } from './issue-board';
+import { groupKey, severities, type IssueGrouping, type Severity } from './kanban-model';
 
-type Severity = 'critical' | 'high' | 'medium' | 'low';
-type TaskStatus = 'todo' | 'in_progress' | 'in_review' | 'done' | 'canceled';
-
-const STATUS_ORDER: TaskStatus[] = ['todo', 'in_progress', 'in_review', 'done', 'canceled'];
-
-const STAT_C = {
-  todo: { label: 'Todo', order: 0 },
-  in_progress: { label: 'In Progress', order: 1 },
-  in_review: { label: 'In Review', order: 2 },
-  done: { label: 'Done', order: 3 },
-  canceled: { label: 'Canceled', order: 4 },
-} as const;
-
-const SEV_C = {
-  critical: { label: 'Critical', color: 'text-destructive', dotColor: 'bg-destructive', order: 0 },
-  high: { label: 'High', color: 'text-accent-orange', dotColor: 'bg-accent-orange', order: 1 },
-  medium: { label: 'Medium', color: 'text-accent-yellow', dotColor: 'bg-accent-yellow', order: 2 },
-  low: { label: 'Low', color: 'text-muted-foreground', dotColor: 'bg-muted-foreground/40', order: 3 },
-} as const;
-
-function severityOf(bug: Task): Severity {
-  return (['critical', 'high', 'medium', 'low'] as Severity[]).includes(bug.severity as Severity)
-    ? (bug.severity as Severity)
-    : bug.priority === 'critical'
-      ? 'critical'
-      : bug.priority === 'high'
-        ? 'high'
-        : bug.priority === 'medium'
-          ? 'medium'
-          : 'low';
-}
-
-function statusOf(bug: Task): TaskStatus {
-  return (STATUS_ORDER as string[]).includes(bug.status) ? (bug.status as TaskStatus) : 'todo';
-}
-
-function idOf(bug: Task): string {
-  return bug.shortId || bug.externalIdentifier || bug.id;
-}
-
-function assigneeNameOf(bug: Task): string {
-  return bug.assignee?.displayName || bug.assignee?.username || '';
-}
-
-export type BugSimpleGroupBy = 'status' | 'severity' | 'project' | 'none';
-
+export type BugSimpleGroupBy = IssueGrouping | 'none';
 export interface BugSimpleListProps {
   bugs: Task[];
   loading?: boolean;
@@ -79,15 +25,15 @@ export interface BugSimpleListProps {
   onGroupCreate?: (key: string, items: Task[]) => void;
   groupProgress?: (items: Task[]) => DataListProgress | null;
   getProjectName?: (projectId: string | null | undefined) => string;
-  getAiExecution?: (bug: Task) => IssueAiExecutionState | undefined;
-  selectionActions?: (selected: Task[], close: () => void) => React.ReactNode;
+  getAiExecution?: (bug: Task) => IssueAiExecutionState | null | undefined;
+  selectionActions?: (selected: Task[], close: () => void) => ReactNode;
   className?: string;
 }
 
 export function BugSimpleList({
   bugs,
   loading,
-  emptyMessage = 'No bugs found',
+  emptyMessage,
   onBugClick,
   groupBy = 'none',
   onGroupCreate,
@@ -97,133 +43,123 @@ export function BugSimpleList({
   selectionActions,
   className,
 }: BugSimpleListProps) {
-  const groupFn = groupBy === 'none' ? undefined : (bug: Task) => groupValue(groupBy, bug);
-
-  const groupMeta = (key: string) => {
-    switch (groupBy) {
-      case 'status': {
-        const cfg = STAT_C[statusOf({ ...bugs[0], status: key } as Task)] ?? STAT_C.todo;
-        return { label: cfg.label, order: cfg.order };
-      }
-      case 'severity': {
-        const cfg = SEV_C[key as Severity] ?? SEV_C.medium;
-        return {
-          label: cfg.label,
-          icon: <span className={cn('inline-block size-3 shrink-0 rounded-full', cfg.dotColor)} />,
-          order: cfg.order,
-        };
-      }
-      case 'project':
-        return { label: getProjectName?.(key) ?? key, order: 0 };
-      default:
-        return { label: key };
-    }
-  };
-
-  const progress = (items: Task[]) =>
-    groupProgress
-      ? groupProgress(items)
-      : { done: items.filter((b) => b.status === 'done').length, total: items.length };
-
-  // —— 统一行右键菜单（list / kanban 共用 useIssueRowMenu，Bug 域隔离标签与链接） ——
-  const onItemContextMenu = useIssueRowMenu({ kind: 'bug', entityName: 'Bug' });
-
-  // §21.2 单元格数据收编：成员/类型/里程碑列表级取一次，行内单元格零 observer
-  const projectIds = useMemo(() => bugs.map((bug) => bug.projectId), [bugs]);
-
+  const { t } = useTranslation();
+  const { data: statuses = [] } = useStatuses(undefined, 'task');
+  const names = new Map(statuses.map((status) => [status.key, status.name]));
+  const projectIds = useMemo(() => bugs.map((b) => b.projectId), [bugs]);
+  const context = useIssueRowMenu({ kind: 'bug', entityName: t('flat.bugs') });
+  const statusText = (key: string) => names.get(key) ?? t('task.status.' + key, key);
   return (
     <IssueCellDataProvider projectIds={projectIds}>
-    <DataList
-      items={bugs}
-      loading={loading}
-      emptyMessage={emptyMessage}
-      className={className}
-      selectable
-      groupBy={groupFn}
-      groupLabel={groupMeta}
-      renderGroupProgress={progress}
-      onGroupCreate={onGroupCreate}
-      onItemClick={onBugClick}
-      onItemContextMenu={onItemContextMenu}
-      selectionActions={selectionActions}
-      renderLeading={(bug) => {
-        const aiExecution = getAiExecution?.(bug);
-        return (
-          <>
-            {/* 状态图标（点击即改状态） */}
-            <StatusCell task={bug}>
-              <StatusGlyph status={statusOf(bug)} />
-            </StatusCell>
-            {/* ID 完整展示（不截断） */}
-            <span className="shrink-0 whitespace-nowrap font-mono text-xs text-muted-foreground/50">{idOf(bug)}</span>
-            {/* 标题（带 Bug 图标） */}
-            <Bug className="size-4 shrink-0 text-destructive" />
-            <ListText className="min-w-0 flex-1">{bug.title}</ListText>
-            {aiExecution ? (
-              <AiExecutionBadge execution={aiExecution} size="xs" variant="compact" />
-            ) : null}
-          </>
-        );
-      }}
-      renderTrailing={(bug) => {
-        const sev = SEV_C[severityOf(bug)];
-        const tags = bug.issueTags ?? [];
-        const shown = tags.slice(0, 2);
-        const extra = tags.length - shown.length;
-        const aiExecution = getAiExecution?.(bug);
-        return (
-          <>
-            {aiExecution ? (
-              <AiExecutionBadge execution={aiExecution} size="sm" variant="pill" />
-            ) : null}
-            {/* 项目 */}
-            <ListChip className="border border-border bg-muted/40 text-muted-foreground">{getProjectName?.(bug.projectId) ?? ''}</ListChip>
-            {/* 严重度标签（点击即改严重度） */}
-            <SeverityCell task={bug}>
-              <span className="flex shrink-0 items-center gap-1.5">
-                <span className={cn('size-1.5 rounded-full', sev.dotColor)} />
-                <span className={cn('whitespace-nowrap text-xs font-medium', sev.color)}>{sev.label}</span>
-              </span>
-            </SeverityCell>
-            {/* 标签（可折叠 +N） */}
-            <div className="flex shrink-0 items-center gap-1">
-              {shown.map(({ tag }) => (
-                <ListChip key={tag.id} color={tag.color}>{tag.name}</ListChip>
-              ))}
-              {extra > 0 ? <ListChip className="opacity-80 text-muted-foreground">+{extra}</ListChip> : null}
+      <DataList
+        items={bugs}
+        loading={loading}
+        className={className}
+        size="comfortable"
+        emptyMessage={emptyMessage || t('flat.noMatch')}
+        selectable
+        selectionActions={selectionActions}
+        groupBy={groupBy === 'none' ? undefined : (bug) => groupKey(bug, groupBy)}
+        groupLabel={(key) => {
+          if (groupBy === 'severity')
+            return {
+              label: t('flat.level_' + key),
+              order: severities.indexOf(key as Severity),
+              icon: <Priority tone={markFor(key)} />,
+            };
+          if (groupBy === 'project')
+            return {
+              label: getProjectName?.(key === 'none' ? null : key) || key,
+              icon: <HugeiconsIcon icon={Folder01Icon} size={15} />,
+            };
+          return {
+            label: statusText(key),
+            icon: <StatusMarkFor status={key} />,
+            order: statuses.find((s) => s.key === key)?.order,
+          };
+        }}
+        onGroupCreate={onGroupCreate}
+        renderGroupProgress={groupProgress}
+        onItemClick={onBugClick}
+        onItemContextMenu={context}
+        renderGroup={(meta, count, expanded, toggle, add) => (
+          <div className="ui-kbn-group__head" data-ai-role="group">
+            <button className="ordo-bug-group" type="button" onClick={toggle} aria-expanded={expanded}>
+              <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
+              {meta.icon}
+              <span className="ui-kbn-group__label">{meta.label}</span>
+              <span className="ui-kbn-col__count">{count}</span>
+            </button>
+            {add && (
+              <IconButton
+                icon={Add01Icon}
+                label={t('task.bug.report') + ' · ' + meta.label}
+                onClick={add}
+              />
+            )}
+          </div>
+        )}
+        renderRow={(bug, { active, selected, toggle }) => {
+          const severity = groupKey(bug, 'severity');
+          const project = getProjectName?.(bug.projectId);
+          const ai = getAiExecution?.(bug);
+          const tags = bug.issueTags?.map((rel) => rel.tag.name) ?? [];
+          const card = cardFor(bug);
+          const assignee = bug.assignee?.displayName || bug.assignee?.username || bug.aiAgent?.name;
+          return (
+            <div
+              data-row-id={bug.id}
+              className="ui-kbn-row"
+              data-checked={selected || undefined}
+              data-cursor={active || undefined}
+              onClick={() => onBugClick?.(bug)}
+            >
+              <div className="ordo-bug-check" onClick={(event) => event.stopPropagation()}>
+                <Checkbox
+                  checked={selected}
+                  onChange={toggle}
+                  aria-label={t('flat.select') + ' ' + bug.title}
+                />
+              </div>
+              <button type="button" className="ordo-bug-open" data-row-trigger="" title={bug.title}>
+                <KanbanListRow card={card} number={bug.shortId || bug.id.slice(0, 8)}>
+                  <span className="ui-kbn-card__foot">
+                    {ai?.isExecuting ? (
+                      <AiExecutionBadge execution={ai} size="xs" variant="compact" />
+                    ) : (
+                      <span
+                        className="ui-kbn-card__state"
+                        title={[project, ...tags].filter(Boolean).join(' · ')}
+                      >
+                        <span>
+                          {[groupBy !== 'project' ? project : null, ...tags].filter(Boolean).join(' · ')}
+                        </span>
+                      </span>
+                    )}
+                  </span>
+                </KanbanListRow>
+              </button>
+              <div className="ordo-bug-attrs">
+                <StatusCell task={bug}>
+                  <span className="ordo-bug-field">
+                    <StatusMarkFor status={bug.status} />
+                    <span>{statusText(bug.status)}</span>
+                  </span>
+                </StatusCell>
+                <SeverityCell task={bug}>
+                  <span className="ordo-bug-field">
+                    <Priority tone={markFor(severity)} />
+                    {t('flat.level_' + severity)}
+                  </span>
+                </SeverityCell>
+                <AssigneeCell task={bug}>
+                  <ListAvatar name={assignee} url={bug.assignee?.avatarUrl} />
+                </AssigneeCell>
+              </div>
             </div>
-            {/* 责任人（点击即改指派） */}
-            <AssigneeCell task={bug}>
-              <ListAvatar name={assigneeNameOf(bug)} url={bug.assignee?.avatarUrl} />
-            </AssigneeCell>
-          </>
-        );
-      }}
+          );
+        }}
       />
     </IssueCellDataProvider>
   );
-}
-
-function StatusGlyph({ status }: { status: TaskStatus }) {
-  const visual = TASK_STATUS_VISUALS[status] ?? TASK_STATUS_VISUALS.todo;
-  return (
-    <StatusIconFrame
-      icon={visual.icon}
-      tone={visual.tone}
-      size="list"
-      spin={status === 'in_progress'}
-      className="shrink-0"
-    />
-  );
-}
-
-function groupValue(groupBy: Exclude<BugSimpleGroupBy, 'none'>, bug: Task): string {
-  switch (groupBy) {
-    case 'status':
-      return statusOf(bug);
-    case 'severity':
-      return severityOf(bug);
-    case 'project':
-      return bug.projectId ?? 'unknown';
-  }
 }

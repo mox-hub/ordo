@@ -1,5 +1,4 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter';
 import simpleGit from 'simple-git';
 import { PrismaService } from '../../core/database/prisma.service';
 import { MessageBusService } from '../../core/message-bus/message-bus.service';
@@ -22,8 +21,7 @@ export interface ExecutionStep {
  * 步骤：CHANGELOG 导出 → 本地 tag + push（有工作区才做）→ GitHub Release
  * （有 github 集成且能从 git remote 解析出 owner/repo 才做）→ release.created
  * 广播。每步如实落 executionLog，失败置 failed（可重开 draft 重走），绝不静默半态。
- * 触发：决策卡 accept 后的 release.approved 事件（人确认即授权），
- * 以及 approved 后的手动重试端点。
+ * 仅由独立发布端点显式触发。批准事件只通知状态变化，不执行发布。
  */
 @Injectable()
 export class ReleasePublishService {
@@ -36,18 +34,6 @@ export class ReleasePublishService {
     private readonly resolver: ContractWorkspaceResolver,
     private readonly githubSdk: GitHubSDKService,
   ) {}
-
-  @OnEvent('release.approved')
-  async onReleaseApproved(payload: { releaseId?: string }): Promise<void> {
-    if (!payload?.releaseId) return;
-    try {
-      await this.publish(payload.releaseId);
-    } catch (err) {
-      this.logger.warn(
-        `自动发布失败（决策卡已通过）: release=${payload.releaseId} ${err instanceof Error ? err.message : String(err)}`,
-      );
-    }
-  }
 
   /** 执行发布。仅 approved 可进 publishing，CAS 抢占保证并发互斥。 */
   async publish(releaseId: string) {

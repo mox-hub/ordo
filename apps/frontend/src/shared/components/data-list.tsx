@@ -84,6 +84,12 @@ export interface DataListProps<T extends DataListItem> {
   /** 总条数基数（默认使用 items.length） */
   totalCount?: number;
 
+  /** 整屏可接管行和分组的外观，键盘、多选、渐进挂载和惰性菜单仍由列表统一处理。 */
+  renderRow?: (item: T, state: {
+    active: boolean; nested: boolean; selected: boolean; toggle: () => void;
+  }) => React.ReactElement;
+  renderGroup?: (meta: DataListGroupMeta, count: number, expanded: boolean, toggle: () => void, add?: () => void) => ReactNode;
+
   // ---- 行内容（页面注册） ----
   /** 多选框右侧首要信息区 */
   renderLeading?: (item: T) => ReactNode;
@@ -151,9 +157,10 @@ export function ListDate({
   overdue?: boolean;
   className?: string;
 }) {
+  const { i18n } = useTranslation();
   if (!value) return null;
   const d = new Date(value);
-  const label = isNaN(d.getTime()) ? value : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const label = isNaN(d.getTime()) ? value : d.toLocaleDateString(i18n?.language, { month: 'short', day: 'numeric' });
   return (
     <span
       className={cn(
@@ -279,6 +286,7 @@ function SelectCell({
 
 interface RowProps<T extends DataListItem> {
   item: T;
+  renderRow?: DataListProps<T>['renderRow'];
   size?: DataListSize;
   selectable: boolean;
   /** 多选集合按引用下发（stable identity），行内自查选中态——避免逐行传闭包打穿 memo */
@@ -294,10 +302,13 @@ interface RowProps<T extends DataListItem> {
   isLastChild?: boolean;
   /** 键盘行光标（宪法 §8.2）：bg-accent 与 selected 同 token */
   isActive?: boolean;
+  /** 有子行的自定义视图向下传递游标，普通行不订阅。 */
+  activeId?: string | null;
 }
 
 function RowImpl<T extends DataListItem>({
   item,
+  renderRow,
   size = 'dense',
   selectable,
   selectedIds,
@@ -311,9 +322,13 @@ function RowImpl<T extends DataListItem>({
   /** 子行链中的最后一行：树线竖线止于行中点（└ 形），非末行贯穿全行（├ 形） */
   isLastChild,
   isActive,
+  activeId,
 }: RowProps<T>) {
   const children = renderChildren?.(item) ?? [];
-  const rowContent = (
+  const rowContent = renderRow ? renderRow(item, {
+    active: !!isActive, nested: !!indent, selected: selectedIds.has(item.id),
+    toggle: () => onToggleSelect(item.id),
+  }) : (
     <div
       data-row-id={item.id}
       className={cn(
@@ -369,6 +384,9 @@ function RowImpl<T extends DataListItem>({
         <Row
           key={child.id}
           item={child}
+          activeId={activeId}
+          renderRow={renderRow}
+          isActive={activeId === child.id}
           size={size}
           selectable={selectable}
           selectedIds={selectedIds}
@@ -558,6 +576,8 @@ export function DataList<T extends DataListItem>({
   emptyIcon,
   className,
   totalCount,
+  renderGroup,
+  renderRow,
   renderLeading,
   renderTrailing,
   renderChildren,
@@ -710,7 +730,14 @@ export function DataList<T extends DataListItem>({
   };
 
   const handleContainerClickCapture = (e: React.MouseEvent) => {
-    if (isInteractiveTarget(e)) return;
+    if (isInteractiveTarget(e)) {
+      // 仅主行触发器同步游标。原生 checkbox 在 click 捕获期重渲染会先被还原为旧的 checked，
+      // 让 React 收不到这次 change，从而第二个勾选失效。
+      const trigger = (e.target as Element).closest('[data-row-trigger]');
+      const id = trigger?.closest<HTMLElement>('[data-row-id]')?.dataset.rowId;
+      if (renderRow && id) setActiveId(id);
+      return;
+    }
     // 先聚焦（触发 onFocus 激活首行），再覆盖为被点击的行——
     // 此前点击不可聚焦的行 div 会把焦点丢回 body，键盘流随之中断
     containerRef.current?.focus({ preventScroll: true });
@@ -719,7 +746,19 @@ export function DataList<T extends DataListItem>({
   };
 
   const handleListKeyDown = (e: React.KeyboardEvent) => {
-    if (isInteractiveTarget(e)) return;
+    if (isInteractiveTarget(e)) {
+      const trigger = (e.target as Element).closest('[data-row-trigger]');
+      if (!trigger || !['ArrowUp', 'ArrowDown', 'j', 'k'].includes(e.key)) return;
+      const index = visibleItems.findIndex(it => it.id === trigger.closest<HTMLElement>('[data-row-id]')?.dataset.rowId);
+      const delta = e.key === 'ArrowDown' || e.key === 'j' ? 1 : -1;
+      const row = visibleItems[index + delta];
+      e.preventDefault();
+      if (row) {
+        setActiveId(row.id);
+        containerRef.current?.querySelector<HTMLElement>('[data-row-id="' + CSS.escape(row.id) + '"] [data-row-trigger]')?.focus();
+      }
+      return;
+    }
     if (e.key === 'ArrowDown' || e.key === 'j') {
       e.preventDefault();
       moveActive(1);
@@ -775,6 +814,8 @@ export function DataList<T extends DataListItem>({
       <Row
         key={item.id}
         item={item}
+        activeId={renderRow && renderChildren?.(item)?.length ? activeId : undefined}
+        renderRow={renderRow}
         size={size}
         selectable={selectable}
         selectedIds={selected}
@@ -806,7 +847,7 @@ export function DataList<T extends DataListItem>({
       onFocus={handleContainerFocus}
       onClickCapture={handleContainerClickCapture}
       className={cn('relative outline-none focus-visible:ring-2 focus-visible:ring-ring/40', className)}
-      aria-label="List. Use arrow keys or j/k to navigate, Enter to open, x or space to select, Escape to clear."
+      aria-label={renderRow ? t('flat.listKeys') : 'List. Use arrow keys or j/k to navigate, Enter to open, x or space to select, Escape to clear.'}
     >
       {isGrouping ? (
         <div className="flex flex-col gap-3">
@@ -815,15 +856,18 @@ export function DataList<T extends DataListItem>({
             const progress = renderGroupProgress?.(list) ?? null;
             return (
               <div key={meta.key} data-group={meta.key}>
-                <div className="group sticky top-0 z-sticky bg-background">
-                  <GroupBar
+                <div className={cn("group sticky top-0 z-sticky", renderGroup ? "bg-card" : "bg-background")}>
+                  {renderGroup ? renderGroup(
+                    meta, list.length, !isCollapsed, () => toggleGroup(meta.key),
+                    onGroupCreate ? () => onGroupCreate(meta.key, list) : undefined,
+                  ) : <GroupBar
                     meta={meta}
                     count={list.length}
                     expanded={!isCollapsed}
                     onToggle={() => toggleGroup(meta.key)}
                     progress={progress}
                     onAdd={onGroupCreate ? () => onGroupCreate(meta.key, list) : undefined}
-                  />
+                  />}
                 </div>
                 {!isCollapsed ? (
                   <div>{renderSegment(list)}</div>

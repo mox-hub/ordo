@@ -34,18 +34,18 @@ export function WorkspaceSection() {
   const count = data?.workspaces.length ?? 0;
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <Building2 className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.workspaceVisibility')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="ui-as-page-sub">
               {t('settings.workspaceVisibilityDesc')}
             </p>
           </div>
@@ -57,7 +57,7 @@ export function WorkspaceSection() {
 
       <section
         aria-label={t('settings.workspaceVisibilityPublicListTitle')}
-        className="rounded-xl border border-border bg-card"
+        className="ui-sg-card"
       >
         <div className="border-b border-border/60 px-5 py-4">
           <h2 className="text-sm font-medium text-foreground">

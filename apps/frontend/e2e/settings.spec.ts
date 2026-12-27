@@ -112,15 +112,10 @@ test('ST06 状态管理页渲染', async ({ page }) => {
   await expect(page.locator('body')).toContainText(/状态/, { timeout: 60_000 })
 })
 
-test('ST07 AI 用量页-范围切换渲染', async ({ page }) => {
+test('ST07 旧 AI 用量地址回到外观分区', async ({ page }) => {
   await page.goto('/app/settings/ai/usage')
-  await expect(page.locator('body')).toContainText(/Token|成本|用量|模型/i, { timeout: 60_000 })
-  // 范围切换（近7天/近30天等）
-  const rangeSelect = page.locator('select').first()
-  if (await rangeSelect.isVisible().catch(() => false)) {
-    await rangeSelect.selectOption({ index: 1 }).catch(() => {})
-    await page.waitForTimeout(500)
-  }
+  await expect(page).toHaveURL(/\/app\/settings\/appearance$/)
+  await expect(page.getByRole('button',{name:/深色模式/}).first()).toBeVisible()
 })
 
 test('ST08 旧 AI 管理页路径退役-落设置页兜底', async ({ page }) => {

@@ -52,8 +52,7 @@ export function ArtifactSection({
         title={title ?? t('artifact.section.title', '产物')}
         count={items.length}
         action={
-          <Button variant="ghost" size="sm" onClick={() => setUploadOpen(true)}>
-            <Plus className="size-4" />
+          <Button variant="ghost" size="sm" icon={<Plus className="size-4" />} onClick={() => setUploadOpen(true)}>
             {t('artifact.section.upload', '上传')}
           </Button>
         }

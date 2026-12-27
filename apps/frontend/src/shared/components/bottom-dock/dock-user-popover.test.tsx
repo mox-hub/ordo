@@ -29,7 +29,7 @@ function renderPopover() {
 
 /** Dock 用户头像区（trigger 按钮） */
 function avatarChip(): HTMLElement {
-  return screen.getByLabelText('账号与工作区菜单');
+  return screen.getByLabelText(/账号与工作区菜单|Account and workspace menu/);
 }
 
 beforeEach(() => {
@@ -109,7 +109,7 @@ describe('DockUserPopover 触发元素', () => {
 
     fireEvent.click(chip);
     // 浮层内容出现（身份条里的角色文案）
-    expect(screen.getByText(/全局管理员|协作者/)).toBeTruthy();
+    expect(screen.getByText(/全局管理员|协作者|Administrator|Collaborator/)).toBeTruthy();
   });
 
   it('结构里不存在嵌套按钮', () => {

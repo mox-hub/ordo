@@ -1,3 +1,5 @@
+import '@/shared/layout/affectui/entry.css';
+import '@/modules/auth/components/entry.css';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -53,13 +55,13 @@ export function BootPage() {
 
   return (
     // 溢出走滚动（my-auto 在内容超高时退化为顶对齐+可滚），认证小窗 620 高内不裁切
-    <div className="flex min-h-screen justify-center overflow-y-auto bg-background px-4 py-4" data-ai-page="boot">
-      <div className="my-auto w-full max-w-3xl rounded-xl border border-border/60 bg-card/60 p-6 shadow-xs backdrop-blur-sm">
-        <div className="mb-4 flex items-start justify-between gap-4">
+    <div className="ui-obw boot-screen" data-ai-page="boot">
+      <div className="boot-center">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <Logo size="lg" variant="framed" />
             <div>
-              <h1 className="text-lg font-semibold text-foreground">{title}</h1>
+              <h1 className="ui-obw-title">{title}</h1>
               <p className="text-xs text-muted-foreground">
                 {environment.isFirstRun
                   ? t('boot.firstRunDesc')
@@ -72,10 +74,9 @@ export function BootPage() {
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => setDrawerOpen(true)}
+                icon={<FileWarning size={15}/>} onClick={() => setDrawerOpen(true)}
                 className="text-destructive"
               >
-                <FileWarning className="mr-1 h-4 w-4" />
                 {t('boot.viewLogs', { count: state.errors.length })}
               </Button>
             )}
@@ -118,16 +119,15 @@ export function BootPage() {
           {canProceed && failedCount > 0 && (
             <Button
               variant="secondary"
-              onClick={handleRetryFailed}
+              icon={<RefreshCw size={14}/>} onClick={handleRetryFailed}
               className="text-destructive"
             >
-              <RefreshCw className="mr-2 h-4 w-4" />
               {t('boot.retryFailed', { count: failedCount })}
             </Button>
           )}
           <Button
             size="lg"
-            onClick={handleProceed}
+            iconRight={<ArrowRight size={14}/>} onClick={handleProceed}
             disabled={!canProceed}
             variant={failedCount > 0 ? 'secondary' : 'primary'}
             className={failedCount > 0 ? 'border-destructive/50 text-destructive hover:text-destructive' : undefined}
@@ -137,7 +137,6 @@ export function BootPage() {
               : state.authenticated
                 ? t('boot.enterApp')
                 : t('boot.enterLogin')}
-            <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
       </div>

@@ -145,3 +145,7 @@ affectui 前端整体重构（方案：`docs/roadmap/affectui-前端整体重构
 - **残留例外登记**（aui 无等价件）：ui/sheet（详情抽屉）、semantic/page-shell / icon-stack / page-header / async-state / ai-verdict-pill——批 14 清偿。
 - **semantic/chip shim 全仓零消费化**（shell 换芯后唯一消费点移除）：knip 巡检可能报警，批 14 处置。
 - **视觉走查批回看**：deck 手卡气质与印章/滑出动效观感；Badge 换芯 chips 密度；凭证行 Badge 对齐；aui 基卡（中文）零消费，可评估给 execution 快捷批准接线。
+
+### 2026-12-27 · 全局命令
+
+同步本地 `command-menu-clean` 时保留 `manageShortcut`、`labels`、`status`、`empty`、`footer`、`searchAction` 插槽。Ordo 由可配置的快捷键注册表接管全局监听。候选项按业务 ID 保持键盘选中，输入法合成期间不执行。分组过滤、方向键、Tab 跨组、数字直选和选中动效沿用原组件，Dialog 负责焦点与遮罩。

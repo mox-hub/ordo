@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/use-auth';
 import { Button } from '@/components/aui/button';
-import { Spinner } from '@/components/aui/spinner';
+
 import { TextField } from '@/components/aui/text-field';
 import { toast } from '@/components/aui/toaster';
 import { useTranslation } from 'react-i18next';
@@ -112,27 +112,20 @@ export function LoginPage() {
         </div>
 
         <Button
-          type="submit"
+          loading={isLoading} type="submit"
           disabled={isLoading}
           className="h-10 w-full text-sm font-medium shadow-xs"
         >
-          {isLoading ? (
-            <>
-              <Spinner className="size-4 text-inherit mr-2" />
-              {t('auth.loggingIn') || '正在验证中…'}
-            </>
-          ) : (
-            t('auth.loginButton') || '登录 Ordo'
-          )}
+          {t(isLoading?'auth.loggingIn':'auth.loginButton')}
         </Button>
 
         <p className="text-center text-xs text-muted-foreground pt-1">
-          没有账号？{' '}
+          {t('flat.regPrompt')}{' '}
           <Link
             to="/register"
             className="text-primary hover:underline font-medium"
           >
-            邮箱注册
+            {t('flat.regLink')}
           </Link>
         </p>
       </form>

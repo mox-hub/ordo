@@ -1,0 +1,43 @@
+.ordo-executions { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; width: 100%; height: 100%; min-height: 0; overflow: hidden; background: var(--panel); }
+.ordo-executions[data-inspect]:not([data-narrow]) { grid-template-columns: minmax(0, 1fr) clamp(440px, 42%, 680px); }
+.ordo-executions .ui-aex-head { padding-inline: 20px 14px; border-bottom: 1px solid var(--line); }
+.ordo-executions .ui-aex-head::after { content: none; }
+.ui-as-app .ordo-executions .ui-aex-head__acts { margin: 0; }
+.ordo-run-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 16px; border-bottom: 1px solid var(--line); }
+.ordo-executions .ui-aex__in { padding-top: 16px; }
+.ordo-executions .ui-aex-grid { --aex-label: clamp(186px, 28%, 340px); --aex-tail: 148px; --aex-cols: var(--aex-label) minmax(0,1fr) var(--aex-tail); }
+.ordo-executions :is(.ui-aex-axis, .ui-aex-row__main, .ui-aex-lines) { grid-template-columns: var(--aex-cols); }
+.ordo-executions .ui-aex-axis { height: 30px; font-size: 12px; color: var(--as-muted); align-items: start; padding-top: 4px; }
+.ordo-executions .ui-aex-axis__tick { top: 0; color: var(--as-muted); }
+.ordo-executions .ui-aex-axis__tick:first-child { transform: none; }
+.ordo-executions .ui-aex-axis__tick:last-child:not(:first-child) { transform: translateX(-100%); }
+.ordo-executions .ui-aex-row, .ordo-executions .ui-aex-row__main { position: relative; height: 44px; cursor: pointer; }
+.ordo-executions .ui-aex-tag { max-width: 100%; }
+.ordo-run-numbers { display: grid; grid-template-columns: 1fr 1fr; text-align: right; align-self: center; gap: 8px; color: var(--as-muted); font-size: 12px; }
+.ordo-executions .ui-aex-axis .ordo-run-numbers { align-self: start; }
+.ordo-trace { min-width: 0; border-left: 1px solid var(--line); overflow-wrap: anywhere; color: var(--ink); }
+.ordo-trace-head { height: var(--as-head-h); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 20px; border-bottom: 1px solid var(--line); }
+.ordo-trace .ui-ard-head__title { font-size: 16px; line-height: 24px; white-space: normal; }
+.ordo-trace .ui-ard-head__sub { margin-top: 4px; }
+.ordo-trace .ui-ard-grid { --ard-label: 36%; }
+.ordo-trace .ui-ard-row__main { cursor: pointer; }
+.ordo-trace .ui-ard-panel__section { border-top: 1px solid var(--line); padding-top: 16px; min-width: 0; }
+.ordo-trace h3 { font-size: 14px; font-weight: 500; }
+.ordo-trace h4 { font-size: 12px; color: var(--as-muted); margin-bottom: 6px; }
+.ordo-run-code { padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.65; }
+.ordo-run-code { background: var(--page); color: var(--text); max-height: 200px; overflow: auto; white-space: pre-wrap; }
+@container ui-aex (max-width: 840px) {
+  .ordo-executions .ui-aex-grid { --aex-cols: 36% minmax(0, 1fr); }
+  .ordo-executions .ordo-run-numbers { display: none; }
+  .ordo-executions .ui-aex-axis__tick:nth-child(even):not(:last-child) { display: none; }
+}
+@container ui-aex (max-width: 540px) {
+  .ordo-executions .ui-aex-head { padding-inline: 12px 6px; gap: 4px; }
+  .ordo-executions .ui-aex-grid { --aex-cols: 0 minmax(0, 1fr); }
+  .ordo-executions .ui-aex-axis > span { visibility: hidden; }
+  .ordo-executions .ui-aex-row__main { grid-template-columns: minmax(0, 1fr); height: 64px; padding-block: 5px; }
+  .ordo-executions .ui-aex-row { height: 66px; }
+  .ordo-executions .ui-aex-tag { display: block !important; }
+  .ordo-executions .ui-aex-row__label { background: var(--panel); }
+  .ordo-run-tools { padding-inline: 10px; }
+}

@@ -9,7 +9,7 @@ tags:
   - modules
 version: 4.4.0
 created: "2026-05-29 05:54:09"
-modified: "2026-12-23 00:00:00"
+modified: '2026-12-27'
 projects: "[[APM-项目中心]]"
 title: 前端模块结构
 id: ARCH-FRONTEND-MODULES-001
@@ -56,7 +56,7 @@ ai-audiences: "session:all"
 | AI | 无内置 AI（浏览器端 AI SDK 已随 ADR-023 退役；执行侧由外部 agent 经 MCP 接入）|
 | 国际化 | i18next 26 + react-i18next 17（zh/en）|
 | 主题/字体 | 自研 theme-context（无 next-themes）· `@fontsource-variable` inter/jetbrains-mono/noto-sans-sc · lucide-react · @lobehub/icons |
-| 组件根 | `components/ui/`（**转发 shim 层**，源码真相 = `@mox-hub/ui`，ADR-022）· `components/semantic/`（47 件已转发 `@mox-hub/patterns`，余 4 件实体）· `components/brand/` · `components/icons/` |
+| 组件根 | components/aui（本地 affectUI Clean）、components/ui（保留件）、shared/layout（整屏框架） |
 
 ## 二、真实目录结构
 
@@ -82,9 +82,8 @@ apps/frontend/src/
 │   └── store/                    # Zustand（app-store.ts + test）
 │
 ├── components/                   # 全局组件根
-│   ├── ui/                       # base-ui/shadcn 基础组件（66 文件）
-│   ├── raw/                      # 无样式原语（raw-button/raw-input/raw-select）
-│   ├── semantic/                 # 语义组件（68 文件，含 README）
+│   ├── ui/                       # sheet、sortable、chart
+│   ├── aui/                      # 本地 affectUI Clean 与登记的适配件
 │   ├── registry.ts               # ★ 组件注册表（五态治理账本，ADR-023 起为组件准入对账真相）
 │   ├── brand/                    # logo.tsx
 │   └── icons/                    # 品牌图标
@@ -101,7 +100,7 @@ apps/frontend/src/
 > 结构变化要点（相对 v3.4）：
 > - **无 `components/kibo-ui`**、无根级散落组件——全局组件收敛为 `components/{ui,raw,semantic,brand,icons}` + `registry.ts`；高级视图（kanban/gantt）在 `shared/components/` 下（如 `board-view/`、`gantt-chart.tsx`）。
 > - **无 jotai**（Zustand 为唯一全局状态库）；无 next-themes（theme 自研）。
-> - 无 `radix`；基础组件根 `components/ui` 基于 **base-ui** 演进（shadcn 生成物）。
+> - 设计来源见 ADR-024 和 ADR-025。
 > - `task/`、`terminal/`、`plugins/` 模块均已不存在；ADR-023（2026-12-22）起 `ai-hub`、`assistant`、`ai-surface`、`document`、`linear`、`intake`、`onboarding`、`tour`、`test-mode`、`design-system`、`analytics`、`delivery`、`office`、`prompt`、`skills`、`runtime` 亦已删除（详见 git 历史）。
 > - 无 `src/templates/`（2026-08 已删）。
 
@@ -264,11 +263,40 @@ api/hooks 纯数据层（服务端 `mcp-server` 模块 8 工具的前端镜像�
 
 ## 七、组件放置规范（当前实况）
 
+### 发布、设置和共享操作（ADR-025 第四至六批）
+
+- release 对接 agent-releases，清单基于版本状态、目标日期与项目过滤。详情共享版本范围、门禁、审批、执行日志和部署记录。决策卡只更新审批，版本页需再确认发布，失败允许重开，发布成功后才能登记部署。
+- settings 对接 settings-general、settings-profile、integrations 与受控区块。共享目录承载 21 个有效路径模式（含类型详情和 GitHub），窄屏使用弹窗。team-member 和 admin 复用 settings-members、列表与表单。普通账户不显示管理操作，管理页保留 AdminGuard。
+- auth、boot、workspace 使用 onboarding-website 和 onboarding-ready 的表单、身份与进度布局。登录前工作区、校验、邀请回跳和启动检查沿用现有服务。桌面原生初始化及冻结的 workflow 源码保留。旧文档及工作流书签回项目清单。
+- ShellLayout 和 SettingsPage 各在自己的路由树挂载一个 CommandPaletteProvider 与 GlobalCreateDialog。useAppCommands 统一权限、图标和可改键命令。Dock 的显隐与排列仍由 app-store 持久化。通知入口使用既有未读查询。快捷创建按实体类型隔离字段，保留草稿和关闭确认。
+- 本地快照 32459ff 的 16 个 screen、2 个组件通过 scripts/sync-affectui-screens.mjs 提取受控结构与样式。页面差异和回退范围见 docs/roadmap/affectui-平铺重构-交付核对-2026-12-27.md。
+
+### 项目与交付视图（ADR-025 第四批）
+
+- /app/projects、/app/projects/dashboard 与 /app/projects/:projectId 的概览、里程碑、团队、初始化和设置共享平铺壳。清单保留 DataList 的键盘、多选、右键菜单和视图快照。概览用项目汇总生成工单分布与待推进队列，里程碑和迭代按实际日期合并排列。未排期节点独立展示。
+- /app/artifacts 的来源、项目、搜索、展示模式与页号保存在 URL。文件详情的 version 参数选择历史版本，预览和下载用同一版本号。执行产物按版本追溯 executionId，读取现场仍由原服务端负责，保留现场不存在的提示。中文上传名在 multipart 边界还原，原始下载以 ASCII 备用名和 UTF-8 文件名传输。
+- /app/repositories 复用 files 文件夹和项目清单结构。详情以 CommitTrail 展示最近提交，按所选提交联动 TreeView。工作区统计以 HEAD 为基准，包含已暂存变更，文件数按路径去重。分支操作成功后刷新提交、状态与两类差异。仓库绑定的修改与解除不在当前服务契约内，设置只读，见 ORD-140。
+- 复用 analytics、files、folder、settings-general、settings-members、project-card-clean 和 dropzone-clean 中的受控区域。生成物位于 shared/layout/affectui，数据由应用 hooks 提供，未引入示例文件、模拟上传、假燃尽图或自动发布。
+
+### 收件箱、执行与验收（ADR-025 第三批）
+
+- `/app/notifications` 与旧入口 `/app/decisions` 共用收件箱。InboxRow / Options / Facts 来自本地 inbox。DecisionReader 组装十二类领域内容，普通审阅和快速审阅都通过 useDecisionActions 交给 useResolveDecision。提案回传所见指纹。409 后须重新核对。执行审批详情经 `?decision=approval:<id>` 进入同一入口。
+- `/app/executions` 由 agent-executions 的 ExecutionRow 显示台账。保留表格、保存视图、筛选和右键菜单。`?run=<id>` 使用 RunTrace 加载真实步骤，复用 agent-run-detail 的 RunStats 和 RunStep，按需进入日志、事件、Prompt 与产物。重试引用原执行，未上报费用不累加为零。
+- `/app/acceptance` 在桌面以 InboxRow 与 AcceptanceReader 双栏阅读，窄屏进入 `/app/acceptance/:id`。列表和独立详情共享标准、证据、审计和执行联动。只有 in_review 显示接收。逐条保留服务端失败清单。豁免、驳回、审计与标准变更使相关缓存失效。
+- 本批复用本地快照 32459ff。生成物只放在 shared/layout/affectui，受控属性、样式命名隔离与来源校验集中在 scripts/sync-affectui-screens.mjs。保留单个应用壳，由业务层提供路由、权限、时间和数据。
+
+### 工单平铺视图（ADR-025）
+
+- `/app/issues?view=board`、`/app/bugs?view=board` 与项目工单复用 IssueBoard。缺陷默认为按严重度分组的清单。状态与严重度跨列由服务端确认，拒绝不改列，列内手动排序仅在当前看板生效。项目分组不做跨项目写入。
+- 详情由 IssueDetailScreen 组装 KanbanIssue、KanbanProperties 和现有业务组件。窄屏默认收起属性，点击页头开关可展开。按路由 ID 隔离标题、描述的未到期编辑，离开时提交。
+- `apps/frontend/scripts/sync-affectui-screens.mjs` 从本机 32459ff 提取受控片段。脚本末尾传 `D:/workspace/affectui --check` 校验源码与生成物，前端运行不依赖本机源码路径。未复用上游的演示菜单、假数据、前端独立创建与评论状态。
+
+
 ```
 组件类型                 → 放置位置
 ──────────────────────────────────
-UI 原子组件（无业务语义）  → `@mox-hub/ui`（mox-hub/ordo-ui 独立仓，ADR-022；主仓仅转发 shim）
-语义/模式组件（跨项目复用） → `@mox-hub/patterns`（mox-hub/ordo-ui；主仓 semantic 留 shim 或 i18n/router/query 薄适配器）
+UI 原子组件 → components/aui（本地 affectUI 快照）
+整屏组件 → shared/layout 与模块 components，原版 AppShell 与 agent-tasks 结构分别接入路由和工单数据。
 品牌/图标                → components/brand/ · components/icons/
 跨模块业务组件 / 复杂视图  → shared/components/（board-view、gantt-chart、emoji-picker…）
 模块专用组件             → modules/{module}/components/

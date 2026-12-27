@@ -99,7 +99,7 @@ export function RegisterPage() {
 
         <div className="space-y-2.5">
           <TextField
-            type="email"
+            label={t('flat.regMail')} type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
@@ -108,7 +108,7 @@ export function RegisterPage() {
             size="lg"
           />
           <TextField
-            value={displayName}
+            label={t('flat.regName')} value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             placeholder="姓名（可选）"
             autoComplete="name"
@@ -116,7 +116,7 @@ export function RegisterPage() {
           />
           <TextField
             type="password"
-            value={password}
+            label={t('auth.password')} value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="密码（至少 8 位）"
             required
@@ -126,7 +126,7 @@ export function RegisterPage() {
           />
           <TextField
             type="password"
-            value={confirm}
+            label={t('flat.regConfirm')} value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             placeholder="确认密码"
             required
@@ -146,17 +146,17 @@ export function RegisterPage() {
               注册并初始化…
             </>
           ) : (
-            '注册并登录'
+            t('flat.regSubmit')
           )}
         </Button>
 
         <p className="text-center text-xs text-muted-foreground pt-1">
-          已有账号？{' '}
+          {t('flat.regReturning')}{' '}
           <Link
             to="/login"
             className="text-primary hover:underline font-medium"
           >
-            返回登录
+            {t('flat.regBack')}
           </Link>
         </p>
       </form>

@@ -43,6 +43,7 @@ export function useRelease(id?: string) {
 function useInvalidateReleases() {
   const queryClient = useQueryClient();
   return (releaseId?: string) => {
+    queryClient.invalidateQueries({ queryKey: ['decisions'] });
     queryClient.invalidateQueries({ queryKey: releaseKeys.all });
     if (releaseId) {
       queryClient.invalidateQueries({ queryKey: releaseKeys.detail(releaseId) });

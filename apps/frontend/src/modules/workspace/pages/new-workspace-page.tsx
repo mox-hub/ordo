@@ -1,3 +1,5 @@
+import { Steps, ReviewList } from '@/shared/layout/affectui/entry';
+import './workspace.css';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -22,7 +24,7 @@ import { Button } from '@/components/aui/button';
 import { FormField } from '@/components/aui/form-field';
 import { TextField as Input } from '@/components/aui/text-field';
 import { OPathInput } from '@/components/aui/o-path-input';
-import { Progress } from '@/components/aui/o-progress';
+
 import { ScrollArea } from '@/components/aui/scroll-area';
 import { toast } from '@/components/aui/toaster';
 import { AuthGuard } from '@/modules/auth/components/auth-guard';
@@ -142,28 +144,27 @@ function NewWorkspaceContent() {
 
   return (
     <div
-      className="flex h-screen w-full overflow-hidden bg-background text-foreground"
+className="ui-obw workspace-entry"
       data-ai-page="workspace.new"
       data-ai-component="workspace.new"
       data-ai-role="page"
     >
       {/* 左侧：返回 + 工作区说明 */}
-      <aside className="flex w-64 shrink-0 flex-col border-r border-border bg-muted/20">
+<aside className="workspace-guide">
         <div className="shrink-0 border-b border-border p-3">
           <Button
             variant="ghost"
             size="sm"
             onClick={handleBackToApp}
             className="w-full justify-start gap-1.5 text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-            data-ai-component="workspace.new.back"
+            data-ai-component="workspace.new.back" icon={<ArrowLeft size={15}/>}
             data-ai-action="workspace.new.back.click"
           >
-            <ArrowLeft size={16} />
             {t('workspace.backToApp', '返回应用')}
           </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-4" data-ai-component="workspace.new.guide">
+<details open={typeof window!=='undefined'&&window.innerWidth>860} className="workspace-help" data-ai-component="workspace.new.guide"><summary>{t("flat.workspaceGuide")}</summary>
           {/* 当前工作区 */}
           <div className="mb-5 rounded-lg border border-border bg-background p-3">
             <p className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground/60">
@@ -244,16 +245,16 @@ function NewWorkspaceContent() {
               </li>
             </ul>
           </section>
-        </div>
+</details>
       </aside>
 
       {/* 右侧：三步向导 / 完成页 */}
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <ScrollArea className="h-full w-full">
-          <div className="mx-auto max-w-2xl px-6 py-10">
+<div className="workspace-stage">
             <div className="mb-2 flex items-center gap-2">
               <FolderPlus size={18} className="text-accent-blue" />
-              <h1 className="text-lg font-semibold">
+<h1 className="ui-obw-title">
                 {t('workspace.title', '新建工作区')}
               </h1>
             </div>
@@ -285,22 +286,10 @@ function NewWorkspaceContent() {
             ) : (
               <div>
                 {/* 步骤指示：步骤 n / N + 进度条（对齐 onboarding 向导形态） */}
-                <div className="mb-4">
-                  <div className="mb-2 flex items-baseline justify-between">
-                    <p className="text-sm font-medium">{stepTitles[step]}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {t('workspace.stepIndicator', {
-                        defaultValue: '步骤 {{current}} / {{total}}',
-                        current: step + 1,
-                        total: TOTAL_STEPS,
-                      })}
-                    </p>
-                  </div>
-                  <Progress
-                    value={((step + 1) / TOTAL_STEPS) * 100}
-                    className="h-1"
-                  />
-                </div>
+<div className="workspace-progress">
+  <Steps step={step+1} steps={TOTAL_STEPS} label={t('workspace.stepIndicator',{current:step+1,total:TOTAL_STEPS})}/>
+  <span>{stepTitles[step]} · {t('workspace.stepIndicator',{current:step+1,total:TOTAL_STEPS})}</span>
+</div>
 
                 {step === 0 ? (
                   <StepCard title={t('workspace.step1Title', '基本信息')} description={t('workspace.step1Desc', '为工作区命名，便于在切换列表中识别。')}>
@@ -341,22 +330,7 @@ function NewWorkspaceContent() {
                 ) : (
                   <StepCard title={t('workspace.step3Title', '确认创建')} description={t('workspace.step3Desc', '请核对以下信息，创建后立即生效。')}>
                     <div className="space-y-4">
-                      <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-3 text-sm">
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-muted-foreground">
-                            {t('workspace.summaryName', '名称')}
-                          </span>
-                          <span className="font-medium">{name.trim()}</span>
-                        </div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-muted-foreground">
-                            {t('workspace.summaryPath', '存储位置')}
-                          </span>
-                          <span className="truncate font-mono text-xs" title={pathInput.trim()}>
-                            {pathInput.trim()}
-                          </span>
-                        </div>
-                      </div>
+<ReviewList rows={[{label:t('workspace.summaryName','名称'),value:name.trim()},{label:t('workspace.summaryPath','存储位置'),value:pathInput.trim()}]}/>
 
                       <Alert>
                         <KeyRound />
@@ -385,16 +359,14 @@ function NewWorkspaceContent() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setStep((s) => Math.max(0, s - 1))}
+                    icon={<ArrowLeft size={14}/>} onClick={() => setStep((s) => Math.max(0, s - 1))}
                     disabled={step === 0 || creating}
                   >
-                    <ArrowLeft size={14} />
                     {t('workspace.prevStep', '上一步')}
                   </Button>
                   {step < TOTAL_STEPS - 1 ? (
-                    <Button size="sm" onClick={handleNext} disabled={!canNext}>
+                    <Button size="sm" iconRight={<ArrowRight size={14}/>} onClick={handleNext} disabled={!canNext}>
                       {t('workspace.nextStep', '下一步')}
-                      <ArrowRight size={14} />
                     </Button>
                   ) : (
                     <Button
@@ -439,7 +411,7 @@ function StepCard({
   children: React.ReactNode;
 } & Omit<React.HTMLAttributes<HTMLElement>, 'title' | 'children'>) {
   return (
-    <section className="rounded-lg border border-border bg-card" {...rest}>
+<section className="workspace-step" {...rest}>
       <div className="px-4 pt-4">
         <div className="text-sm font-medium text-foreground">{title}</div>
         {description ? <div className="mt-1 text-xs text-muted-foreground">{description}</div> : null}

@@ -1,8 +1,17 @@
+import { CommandPaletteProvider } from '@/shared/command-palette/command-palette-provider';
+import { useAppCommands } from '@/shared/command-palette/use-app-commands';
+import { GlobalCreateDialog } from '@/shared/components/global-create-dialog';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '@/components/aui/button';
 import { TextField as Input } from '@/components/aui/text-field';
-import { ScrollArea } from '@/components/aui/scroll-area';
+import { Dialog } from '@/components/aui/dialog';
+import { Menu } from 'lucide-react';
+import '@/shared/layout/affectui/app-shell.css';
+import '@/shared/layout/affectui/collection.css';
+import '@/shared/layout/affectui/preferences.css';
+import '@/shared/layout/affectui/account.css';
+import './settings.css';
 import { TONE_DOT_CLASS, type StatusTone } from '@/shared/status/status-visuals';
 import { readHistoryIdx, resolveBackSteps } from '@/shared/lib/history-back';
 import { useGitToolStatus } from '@/modules/git/hooks/use-git-tool';
@@ -50,17 +59,10 @@ function SettingsNavItemLink({ item, dot }: SettingsNavItemLinkProps) {
     <NavLink
       to={item.to}
       end
-      className={({ isActive }) =>
-        cn(
-          'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-          isActive
-            ? 'bg-accent-blue/10 text-accent-blue'
-            : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
-        )
-      }
+      className="ui-as-side__item"
     >
       <Icon size={16} className="shrink-0" />
-      <span className="flex-1 truncate">{item.label}</span>
+      <span className="ui-as-side__text">{item.label}</span>
       {dot && (
         <span
           className="flex shrink-0 items-center"
@@ -87,6 +89,7 @@ function SettingsNavItemLink({ item, dot }: SettingsNavItemLinkProps) {
  * 右侧通过 <Outlet /> 渲染各设置子路由（见 sections/ 目录）。
  */
 export function SettingsPage() {
+  const commands = useAppCommands();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
@@ -152,82 +155,52 @@ export function SettingsPage() {
     navigate(-steps);
   };
 
-  return (
-    <div
-      className="flex h-screen w-full overflow-hidden bg-background text-foreground"
-      data-ai-page={CORE_AI_PAGE_IDS.settings}
-      data-ai-component="settings.global-settings"
-      data-ai-role="page"
-    >
-      {/* 左侧分组菜单栏 */}
-      <aside className="flex w-64 shrink-0 flex-col border-r border-border bg-muted/20">
-        {/* 返回应用 */}
-        <div className="shrink-0 border-b border-border p-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleBackToApp}
-            className="w-full justify-start gap-1.5 text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-            data-ai-component="settings.global-settings.back"
-            data-ai-action="settings.global-settings.back.click"
-          >
-            <ArrowLeft size={16} />
-            {t('settings.backToApp')}
-          </Button>
-        </div>
-
-        {/* 搜索框 */}
-        <div className="shrink-0 px-3 pt-3 pb-1">
-          <div className="relative">
-            <Search
-              size={14}
-              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder={t('settings.searchPlaceholder')}
-              className="h-9 pl-8 text-sm"
-              data-ai-component="settings.search"
-            />
-          </div>
-        </div>
-
-        {/* 分组菜单 */}
-        <div className="flex-1 overflow-y-auto px-2 pb-3 pt-2">
-          {visibleGroups.length === 0 ? (
-            <div className="px-3 py-6 text-center text-sm text-muted-foreground">
-              {t('settings.searchNoResults')}
-            </div>
-          ) : (
-            visibleGroups.map((group) => (
-              <div key={group.label} className="mb-4 last:mb-0">
-                <p className="mb-1 px-3 text-2xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-                  {group.label}
-                </p>
-                <div className="space-y-0.5">
-                  {group.items.map((item) => (
-                    <SettingsNavItemLink
-                      key={item.to}
-                      item={item}
-                      dot={item.status ? dotByStatus[item.status] : undefined}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </aside>
-
-      {/* 右侧内容区：子路由子页（PageShell + PageHeader + 卡片内容） */}
-      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <ScrollArea className="h-full w-full">
-          <div className="pb-14">
-            <Outlet />
-          </div>
-        </ScrollArea>
-      </main>
-    </div>
-  );
+  const {pathname}=useLocation();
+  const [drawer,setDrawer]=useState(false);
+  const [narrow,setNarrow]=useState(()=>window.innerWidth<=820);
+  const main=useRef<HTMLElement>(null);
+  const search=useRef<HTMLInputElement>(null);
+  const label=groups.flatMap(g=>g.items).filter(i=>pathname===i.to||pathname.startsWith(i.to+'/')).sort((a,b)=>b.to.length-a.to.length)[0]?.label || t('nav.settings');
+  useEffect(()=>{
+    const onResize=()=>{setNarrow(window.innerWidth<=820); if(window.innerWidth>820)setDrawer(false);};
+    window.addEventListener('resize',onResize);
+    return ()=>window.removeEventListener('resize',onResize);
+  },[]);
+  useEffect(()=>{
+    if(main.current)main.current.scrollTop=0;
+  },[pathname]);
+  const back=<Button icon={<ArrowLeft size={15}/>} size="sm" variant="ghost" onClick={handleBackToApp}
+    data-ai-component="settings.global-settings.back" data-ai-action="settings.global-settings.back.click">{t('settings.backToApp')}</Button>;
+  const directory=<div className="settings-directory">
+    <Input ref={search} size="md" value={searchQuery} onChange={e=>setSearchQuery(e.target.value)}
+      onKeyDown={e=>{
+        if (e.nativeEvent.isComposing) return;
+        if(e.key==='Escape'&&searchQuery){e.preventDefault();e.stopPropagation();setSearchQuery('')}
+        if(e.key==='Enter' && visibleGroups[0]?.items[0]){e.preventDefault();navigate(visibleGroups[0].items[0].to);setSearchQuery('');setDrawer(false);}
+      }}
+      prefix={<Search size={15}/>} placeholder={t('settings.searchPlaceholder')} data-ai-component="settings.search"/>
+    <nav className="ui-as-side__nav" aria-label={t('flat.catalog')} onClick={e=>{if((e.target as HTMLElement).closest('a')){setDrawer(false);setSearchQuery('')}}}>
+      {!visibleGroups.length && <p role="status" className="settings-missing">{t('flat.settingsNone')}</p>}
+      {visibleGroups.map(group=><div className="ui-as-side__group" key={group.label}>
+        <h2 className="ui-as-side__label">{group.label}</h2>
+        {group.items.map(item=><SettingsNavItemLink key={item.to} item={item} dot={item.status?dotByStatus[item.status]:undefined}/>)}
+      </div>)}
+    </nav>
+  </div>;
+  return <CommandPaletteProvider initialCommands={commands}>
+    <GlobalCreateDialog/>
+    <div className="ui-as settings-screen" data-ai-page={CORE_AI_PAGE_IDS.settings}
+    data-ai-component="settings.global-settings" data-ai-role="page">
+    {narrow?<header className="settings-mobile-bar">{back}
+       <Button variant="secondary" size="sm" onClick={()=>setDrawer(true)} icon={<Menu size={15}/>} aria-label={t('flat.catalog')}>{label}</Button>
+       {drawer && <Dialog open onOpenChange={setDrawer} title={t('flat.catalog')} closeLabel={t('common.close')} initialFocus={search}>
+          <div className="ui-as settings-mobile-menu">{directory}</div>
+       </Dialog>}
+    </header>:<aside className="settings-rail">
+      <div className="settings-back">{back}</div>{directory}
+    </aside>}
+    <main ref={main} className="settings-content" data-path={pathname.slice(14)}>
+      <div className="settings-section"><Outlet/></div>
+    </main>
+  </div></CommandPaletteProvider>;
 }

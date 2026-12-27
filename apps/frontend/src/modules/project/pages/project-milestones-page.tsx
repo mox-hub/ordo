@@ -1,3 +1,7 @@
+import { Link } from 'react-router-dom';
+import { ProjectCardHead, ProjectRing } from '@/shared/layout/affectui/project-card';
+import { StatCard } from '@/components/aui/stat-card';
+import '@/shared/layout/affectui/overview.css';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
@@ -24,20 +28,11 @@ import { useProjectDashboardSummary } from '../hooks/use-project-dashboard-summa
 import { ProjectDetailFrame } from '../components/dashboard/project-detail-frame';
 import { useCreateDialogDeepLink } from '@/shared/components/create-dialog';
 import { useAppStore } from '@/infrastructure/store/app-store';
-import {
-  useProjectIterations,
-  useProjectMilestones,
-} from '@/modules/issue/hooks/use-project-tasks';
+import { useProjectIterations, useProjectMilestones } from '@/modules/issue/hooks/use-project-tasks';
 import { IterationFormDialog } from '@/modules/issue/components/iteration-form-dialog';
 import { IterationDetailDialog } from '@/modules/issue/components/iteration-detail-dialog';
-import {
-  deriveIterationStatus,
-  ITERATION_STATUS_TONE,
-} from '@/modules/issue/lib/iteration-status';
-import type {
-  IterationRef,
-  MilestoneRef,
-} from '@/modules/issue/api/issue-api';
+import { deriveIterationStatus, ITERATION_STATUS_TONE } from '@/modules/issue/lib/iteration-status';
+import type { IterationRef, MilestoneRef } from '@/modules/issue/api/issue-api';
 import { formatDate } from '@/shared/lib/date-format';
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 
@@ -82,9 +77,7 @@ const MILESTONE_TONE: Record<
 };
 
 function milestoneTone(status: string) {
-  return (
-    MILESTONE_TONE[status.toLowerCase()] ?? MILESTONE_TONE.planned
-  );
+  return MILESTONE_TONE[status.toLowerCase()] ?? MILESTONE_TONE.planned;
 }
 
 /** 发版状态徽标 tone（与 release 模块列表口径一致的语义色映射） */
@@ -123,9 +116,7 @@ function QuietCard({
       {title ? (
         <div className="px-4 pb-2 pt-3.5">
           <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
-          {description ? (
-            <p className="mt-0.5 text-3xs text-muted-foreground/70">{description}</p>
-          ) : null}
+          {description ? <p className="mt-0.5 text-3xs text-muted-foreground/70">{description}</p> : null}
         </div>
       ) : null}
       <div className="px-4 py-3.5">{children}</div>
@@ -142,15 +133,20 @@ export function ProjectMilestonesPage() {
     data: summary,
     isLoading: summaryLoading,
     isError,
+    refetch,
     error,
   } = useProjectDashboardSummary(projectId);
   const {
     data: milestones,
     isLoading: milestonesLoading,
+    isError: milestoneError,
+    refetch: reloadMilestones,
   } = useProjectMilestones(projectId);
   const {
     data: iterations,
     isLoading: iterationsLoading,
+    isError: iterationError,
+    refetch: reloadIterations,
   } = useProjectIterations(projectId);
   // P1-19：迭代可用性——详情对话框（卡片点击）/ 创建编辑表单对话框
   const [detailIteration, setDetailIteration] = useState<IterationRef | null>(null);
@@ -158,10 +154,7 @@ export function ProjectMilestonesPage() {
   const [editingIteration, setEditingIteration] = useState<IterationRef | null>(null);
 
   const completedCount = useMemo(
-    () =>
-      (milestones ?? []).filter(
-        (m) => m.status.toLowerCase() === 'reached',
-      ).length,
+    () => (milestones ?? []).filter((m) => m.status.toLowerCase() === 'reached').length,
     [milestones],
   );
 
@@ -193,11 +186,7 @@ export function ProjectMilestonesPage() {
   const isLoading = summaryLoading || milestonesLoading || iterationsLoading;
 
   if (!projectId) {
-    return (
-      <div className="p-6 text-sm text-muted-foreground">
-        {t('project.detail.notFound')}
-      </div>
-    );
+    return <div className="p-6 text-sm text-muted-foreground">{t('project.detail.notFound')}</div>;
   }
 
   return (
@@ -240,29 +229,21 @@ export function ProjectMilestonesPage() {
         </>
       }
       contextBar={
-        <QuietCard className="py-0">
-          <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays size={13} />
-              {formatDate(
-                summary?.projectMeta.startDate,
-                t('project.milestonesPage.notSet'),
-              )}
-            </span>
-            <span>
-              {formatDate(
-                summary?.projectMeta.targetDate,
-                t('project.milestonesPage.notSet'),
-              )}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Progress value={timelineCompletion} className="h-2 flex-1" />
-            <span className="text-xs font-medium text-foreground">
-              {timelineCompletion}%
-            </span>
-          </div>
-        </QuietCard>
+        <div className="p4-metrics">
+          <StatCard
+            label={t('flat.p4PlanState')}
+            value={milestones?.length ? timelineCompletion + '%' : '—'}
+            loading={isLoading}
+            chart={<Progress value={timelineCompletion} className="h-1.5" />}
+          />
+          <StatCard label={t('flat.p4Nodes')} value={milestones?.length ?? 0} loading={isLoading} />
+          <StatCard
+            label={t('flat.p4Delayed')}
+            value={milestones?.filter((m) => m.status === 'missed').length ?? 0}
+            loading={isLoading}
+          />
+          <StatCard label={t('flat.p4Iterations')} value={iterations?.length ?? 0} loading={isLoading} />
+        </div>
       }
     >
       {/* 异步三态内联（AsyncState 替代）：加载 → 骨架；错误 → 空态卡；真空 → 整页空态 */}
@@ -270,70 +251,118 @@ export function ProjectMilestonesPage() {
         <QuietCard className="py-0">
           <SkeletonListFallback count={4} avatar />
         </QuietCard>
-      ) : isError ? (
+      ) : isError || milestoneError || iterationError ? (
         <EmptyState
           title={t('common.loadFailed', '加载失败')}
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => {
+                reloadMilestones();
+                reloadIterations();
+                refetch();
+              }}
+            >
+              {t('common.retry')}
+            </Button>
+          }
           description={error?.message || t('project.milestonesPage.loadFailed')}
         />
       ) : scheduled.length === 0 && unscheduled.length === 0 ? (
-        <EmptyState
-          title={t('project.milestonesPage.empty')}
-          variant="page"
-        />
+        <EmptyState title={t('project.milestonesPage.empty')} variant="page" />
       ) : (
-        <div className="space-y-6">
-          {scheduled.length > 0 && (
-            <QuietCard className="py-0">
-              <div className="flex flex-col">
-                {scheduled.map((entry, index) =>
-                  entry.kind === 'iteration' ? (
-                    <TimelineIterationRow
-                      key={`iter-${entry.iteration.id}`}
-                      iteration={entry.iteration}
-                      isLast={index === scheduled.length - 1}
-                      onOpen={setDetailIteration}
-                    />
-                  ) : (
-                    <TimelineMilestoneRow
-                      key={`ms-${entry.milestone.id}`}
-                      milestone={entry.milestone}
-                      dateLabel={formatDate(entry.at)}
-                      isLast={index === scheduled.length - 1}
-                    />
-                  ),
-                )}
-              </div>
-            </QuietCard>
-          )}
+        <div className="p4-plan">
+          <div className="p4-plan-layout" data-empty={!milestones?.some((m) => m.tasks?.length) || undefined}>
+            <div className="min-w-0">
+              <header className="p4-panel-head">
+                <h2>{t('flat.p4Plan')}</h2>
+                <span className="text-xs text-muted-foreground">
+                  {[summary?.projectMeta.startDate, summary?.projectMeta.targetDate]
+                    .filter(Boolean)
+                    .map((x) => formatDate(x))
+                    .join(' – ')}
+                </span>
+              </header>
+              {scheduled.length > 0 && (
+                <div className="p4-rail">
+                  {scheduled.map((entry, index) =>
+                    entry.kind === 'iteration' ? (
+                      <TimelineIterationRow
+                        key={`iter-${entry.iteration.id}`}
+                        iteration={entry.iteration}
+                        isLast={index === scheduled.length - 1}
+                        onOpen={setDetailIteration}
+                      />
+                    ) : (
+                      <TimelineMilestoneRow
+                        key={`ms-${entry.milestone.id}`}
+                        milestone={entry.milestone}
+                        dateLabel={formatDate(entry.at)}
+                        isLast={index === scheduled.length - 1}
+                      />
+                    ),
+                  )}
+                </div>
+              )}
 
-          {unscheduled.length > 0 && (
-            <QuietCard
-              className="py-0"
-              title={t('project.milestonesPage.unscheduled')}
-              description={t('project.milestonesPage.unscheduledDesc')}
-            >
-              <div className="space-y-2">
-                {unscheduled.map((milestone) => {
-                  const tone = milestoneTone(milestone.status);
-                  const Icon = tone.icon;
-                  return (
-                    <div
-                      key={milestone.id}
-                      className="flex items-center gap-2 text-xs"
-                    >
-                      <Icon size={14} className={cn('shrink-0', tone.iconClass)} />
-                      <span className="min-w-0 flex-1 truncate text-foreground">
-                        {milestone.name}
-                      </span>
-                      <Badge className={tone.badgeClass}>
-                        {t(tone.labelKey)}
-                      </Badge>
-                    </div>
-                  );
-                })}
+              {unscheduled.length > 0 && (
+                <QuietCard
+                  className="py-0"
+                  title={t('project.milestonesPage.unscheduled')}
+                  description={t('project.milestonesPage.unscheduledDesc')}
+                >
+                  <div className="space-y-2">
+                    {unscheduled.map((milestone) => {
+                      const tone = milestoneTone(milestone.status);
+                      const Icon = tone.icon;
+                      return (
+                        <div key={milestone.id} className="flex items-center gap-2 text-xs">
+                          <Icon size={14} className={cn('shrink-0', tone.iconClass)} />
+                          <span className="min-w-0 flex-1 truncate text-foreground">{milestone.name}</span>
+                          <Badge className={tone.badgeClass}>{t(tone.labelKey)}</Badge>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </QuietCard>
+              )}
+            </div>
+            <aside>
+              <div className="p4-panel-head">
+                <h2>{t('flat.p4MilestoneIssues')}</h2>
               </div>
-            </QuietCard>
-          )}
+              <div className="ui-as-rev__card">
+                {(milestones ?? [])
+                  .filter((m) => m.tasks?.length)
+                  .map((m) => (
+                    <div key={m.id} className="p4-ms-summary">
+                      <ProjectCardHead
+                        title={m.name + ' · ' + m.tasks?.length}
+                        mark={
+                          m.tasks?.length ? (
+                            <ProjectRing
+                              list={m.tasks.map((t) => ({
+                                key: t.id,
+                                done: ['done', 'completed', 'closed'].includes(t.status),
+                              }))}
+                            />
+                          ) : (
+                            <CalendarDays size={18} />
+                          )
+                        }
+                        subtitle={m.targetDate ? formatDate(m.targetDate) : t('flat.p4MilestoneMissing')}
+                      />
+                      {m.tasks?.map((task) => (
+                        <Link key={task.id} className="p4-task-link" to={'/app/issues/' + task.id}>
+                          <ListTodo size={13} />
+                          <span className="truncate">{task.title}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  ))}
+              </div>
+            </aside>
+          </div>
         </div>
       )}
 
@@ -378,10 +407,8 @@ function TimelineRow({
 }) {
   const Icon = icon;
   return (
-    <div className="flex gap-3">
-      <div className="w-24 shrink-0 pt-3 text-right text-2xs text-muted-foreground">
-        {dateLabel}
-      </div>
+    <div className="p4-timeline-row">
+      <div className="p4-date">{dateLabel}</div>
       <div className="relative flex w-4 shrink-0 flex-col items-center">
         <span
           className={cn(
@@ -393,7 +420,7 @@ function TimelineRow({
         </span>
         {!isLast && <span className="w-px flex-1 bg-border" />}
       </div>
-      <div className="min-w-0 flex-1 pb-5">{children}</div>
+      <div className="min-w-0 pb-4">{children}</div>
     </div>
   );
 }
@@ -413,33 +440,24 @@ function TimelineIterationRow({
   const capacity = iteration._count?.issues ?? 0;
   return (
     <TimelineRow
-      dateLabel={formatDate(
-        iteration.startDate,
-        t('project.milestonesPage.notSet'),
-      )}
+      dateLabel={formatDate(iteration.startDate, t('project.milestonesPage.notSet'))}
       icon={CalendarRange}
       iconClass="text-accent-purple"
       isLast={isLast}
     >
       <button
         type="button"
-        className={cn(
-          'flex w-full cursor-pointer flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-left transition-colors hover:bg-muted/40',
-          tone.barClass,
-        )}
+        className={cn('p4-iteration', tone.barClass)}
         onClick={() => onOpen(iteration)}
         data-ai-component="project.project-milestones.iteration-card"
         data-ai-action="project.project-milestones.iteration-card.click"
         data-ai-role="jump"
       >
-        <span className="text-sm font-medium text-foreground">
-          {iteration.name}
-        </span>
+        <span className="text-sm font-medium text-foreground">{iteration.name}</span>
         <Badge className={tone.badgeClass}>{t(tone.labelKey)}</Badge>
-        <span className="ml-auto inline-flex items-center gap-1.5 text-2xs text-muted-foreground">
+        <span className="ml-auto inline-flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
           <CalendarRange size={11} />
-          {formatDate(iteration.startDate, '—')} →{' '}
-          {formatDate(iteration.endDate, '—')}
+          {formatDate(iteration.startDate, '—')} → {formatDate(iteration.endDate, '—')}
           <span className="inline-flex items-center gap-0.5">
             <ListTodo size={11} />
             {t('project.milestonesPage.taskCount', { count: capacity })}
@@ -463,22 +481,12 @@ function TimelineMilestoneRow({
   const { t } = useTranslation();
   const tone = milestoneTone(milestone.status);
   return (
-    <TimelineRow
-      dateLabel={dateLabel}
-      icon={Flag}
-      iconClass={tone.iconClass}
-      isLast={isLast}
-    >
-      <div className="rounded-md border bg-card px-3 py-2.5">
+    <TimelineRow dateLabel={dateLabel} icon={Flag} iconClass={tone.iconClass} isLast={isLast}>
+      <div className="p4-node">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold text-foreground">
-            {milestone.name}
-          </span>
+          <span className="text-sm font-semibold text-foreground">{milestone.name}</span>
           <Badge className={tone.badgeClass}>{t(tone.labelKey)}</Badge>
-          <span className="text-2xs text-muted-foreground">
-            {t('project.milestonesPage.targetDate')}
-            {dateLabel}
-          </span>
+
           {milestone.taskCount !== undefined && milestone.taskCount > 0 && (
             <span className="ml-auto inline-flex items-center gap-1 text-2xs text-muted-foreground">
               <ListTodo size={11} />
@@ -489,9 +497,7 @@ function TimelineMilestoneRow({
           )}
         </div>
         {milestone.description && (
-          <p className="mt-1 text-xs text-muted-foreground">
-            {milestone.description}
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{milestone.description}</p>
         )}
         {milestone.releases && milestone.releases.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -501,22 +507,12 @@ function TimelineMilestoneRow({
                 className="inline-flex items-center gap-1.5 rounded-md border bg-background px-2 py-1 text-2xs"
               >
                 <Rocket size={11} className="text-accent-green" />
-                <span className="font-mono font-medium text-foreground">
-                  v{release.version}
-                </span>
-                <Badge
-                  className={cn(
-                    'text-3xs',
-                    RELEASE_TONE[release.status] ??
-                      RELEASE_TONE.draft,
-                  )}
-                >
+                <span className="font-mono font-medium text-foreground">v{release.version}</span>
+                <Badge className={cn('text-3xs', RELEASE_TONE[release.status] ?? RELEASE_TONE.draft)}>
                   {t(`release.status.${release.status}`)}
                 </Badge>
                 {release.releasedAt && (
-                  <span className="text-muted-foreground">
-                    {formatDate(release.releasedAt)}
-                  </span>
+                  <span className="text-muted-foreground">{formatDate(release.releasedAt)}</span>
                 )}
               </span>
             ))}

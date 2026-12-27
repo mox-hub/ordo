@@ -1,3 +1,7 @@
+import './command-palette.css'
+import { Button } from '@/components/aui/button'
+import { IconButton } from '@/components/aui/icon-button'
+import { X } from 'lucide-react'
 import type { StatusIconComponent } from '@/shared/status/status-visuals';
 
 import {
@@ -18,7 +22,7 @@ import { CommandMenu, type CommandGroup } from '@/components/aui/command-menu'
 import { Dialog } from '@/components/aui/dialog'
 import { useTranslation } from "@/hooks/useTranslation"
 import { useGlobalHotkey } from "@/shared/hotkeys/use-global-hotkey"
-import { useDebouncedCallback } from "@/shared/hooks/use-debounced-callback"
+
 import {
   getEntityIcon,
   getEntityIconTextClass,
@@ -46,7 +50,7 @@ export type CommandPaletteItem = {
 
 /** 引擎过滤用条目形态：搜索命中绕过本地过滤（服务端已按查询词筛过） */
 type PaletteEntry = CommandPaletteItem & {
-  isSearchHit?: boolean
+  hint?: string
   /** 搜索命中实体的语义色 class（entity-icons tone 词表） */
   iconToneClass?: string
 }
@@ -59,15 +63,10 @@ type CommandPaletteContextValue = {
 
 const CommandPaletteContext = createContext<CommandPaletteContextValue | null>(null)
 
-// —— 全局搜索（v0.7.4 搜索悬浮化）：面板输入经防抖后走 /search，命中按实体类型分组渲染 ——
-// 标准（docs/design/PRINCIPLES §10.5）：全局搜索唯一形态 = 命令面板搜索模式；
-// 覆盖 /search 全部六类实体；入口统一为面板（mod+k / global-search 热键 / 侧栏按钮）。
+// 与服务端 SearchCategory 一致。产物、验收等仍可通过本地导航命令进入。
 const ENTITY_SEARCH_DEBOUNCE_MS = 300
-/** 面板全文检索覆盖全部可搜实体（/app/search 页面已退役，此处是唯一检索面） */
-const ENTITY_SEARCH_TYPES: SearchResultType[] = ['task', 'bug', 'document', 'project', 'milestone', 'acceptance']
+const ENTITY_SEARCH_TYPES: SearchResultType[] = ['task', 'bug', 'project']
 const ENTITY_SEARCH_LIMIT = 20
-/** 分组渲染顺序：工单优先，其后文档/项目/里程碑/验收 */
-const SEARCH_GROUP_ORDER: SearchResultType[] = ['task', 'bug', 'document', 'project', 'milestone', 'acceptance']
 /** /search 命中类型 → entity-icons 注册表（单一图标真相源） */
 const SEARCH_HIT_ENTITY: Record<SearchResultType, EntityKind> = {
   task: 'issue',
@@ -87,45 +86,56 @@ export function CommandPaletteProvider({
 }) {
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
+  const [open, setVisible] = useState(false)
   const [query, setQuery] = useState("")
   const [registry, setRegistry] = useState<Record<string, CommandPaletteItem[]>>({})
 
-  // 实体搜索：输入防抖后另存一份查询词（不参与命令过滤），命令过滤交给 base-ui 引擎
   const [entityQuery, setEntityQuery] = useState("")
-  const scheduleEntitySearch = useDebouncedCallback((value: string) => {
-    setEntityQuery(value)
-  }, ENTITY_SEARCH_DEBOUNCE_MS)
-  const handleQueryChange = useCallback(
-    (value: string) => {
-      setQuery(value)
-      scheduleEntitySearch(value)
-    },
-    [scheduleEntitySearch]
-  )
-  const trimmedEntityQuery = entityQuery.trim()
+  const trimmedQuery = query.trim()
+  const host = useRef<HTMLDivElement>(null)
+  const setOpen = useCallback((next: boolean) => {
+    setVisible(next)
+    if (!next) {
+      setQuery("")
+      setEntityQuery("")
+    }
+  }, [])
+  const closePalette = useCallback(() => setOpen(false), [setOpen])
+  const focusSearch = useCallback(() => {
+    setOpen(true)
+    const field = host.current?.querySelector('input')
+    field?.focus()
+    field?.select()
+  }, [setOpen])
 
-  const { data: searchData, isFetching: searchFetching } = useQuery({
-    queryKey: ['command-palette', 'entity-search', trimmedEntityQuery],
-    queryFn: ({ signal }) =>
-      searchApi.search(
-        { q: trimmedEntityQuery, types: ENTITY_SEARCH_TYPES, limit: ENTITY_SEARCH_LIMIT },
-        { signal },
-      ),
-    // 面板关闭或无查询词不发起；重开面板时 react-query 缓存先出旧数据再后台刷新
-    enabled: open && trimmedEntityQuery.length > 0,
+  // 关闭或换词时取消计时，并切换查询键，使订阅解除并中止旧请求。
+  useEffect(() => {
+    if (!open || !trimmedQuery) return
+    const timer = window.setTimeout(() => setEntityQuery(trimmedQuery), ENTITY_SEARCH_DEBOUNCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [open, trimmedQuery])
+  const ready = open && !!trimmedQuery && entityQuery === trimmedQuery
+  const { data, isFetching, isError, refetch } = useQuery({
+    queryKey: ['command-palette', 'entity-search', ready ? entityQuery : ''],
+    queryFn: ({ signal }) => searchApi.search(
+      { q: entityQuery, types: ENTITY_SEARCH_TYPES, limit: ENTITY_SEARCH_LIMIT }, { signal },
+    ),
+    enabled: ready,
     staleTime: 30_000,
+    retry: false,
   })
+  const searchData = ready ? data : undefined
+  const searching = !!trimmedQuery && (!ready || isFetching)
 
   const searchItems = useMemo<PaletteEntry[]>(() => {
     const hits = searchData?.items ?? []
     if (hits.length === 0) return []
-    // 按实体类型分组渲染（组间序 = SEARCH_GROUP_ORDER，组内保服务端相关序）
-    const typeRank = (type: SearchResultType) => SEARCH_GROUP_ORDER.indexOf(type)
+    // 按实体类型分组渲染（组间序 = ENTITY_SEARCH_TYPES，组内保服务端相关序）
+    const typeRank = (type: SearchResultType) => ENTITY_SEARCH_TYPES.indexOf(type)
     return [...hits]
       .sort((a, b) => typeRank(a.type) - typeRank(b.type))
       .map((hit) => ({
-        id: `search-hit-${hit.id}`,
+        id: `search-hit-${hit.type}-${hit.id}`,
         label: hit.title,
         keywords: [hit.subtitle, hit.type],
         group: t(`search.type.${hit.type}`, { defaultValue: String(hit.type) }),
@@ -133,7 +143,7 @@ export function CommandPaletteProvider({
         to: hit.path,
         icon: getEntityIcon(SEARCH_HIT_ENTITY[hit.type] ?? 'issue').icon,
         iconToneClass: getEntityIconTextClass(SEARCH_HIT_ENTITY[hit.type] ?? 'issue'),
-        isSearchHit: true,
+        hint: hit.subtitle,
       }))
   }, [searchData, t])
 
@@ -148,69 +158,31 @@ export function CommandPaletteProvider({
     }
   }, [])
 
-  // 全局快捷键走注册表（CAP-A-17）：缺省 mod+k，用户可在设置 · 快捷键改键
-  useGlobalHotkey('command-palette', () => setOpen((prev) => !prev))
-  // 全局搜索热键（v0.7.4 搜索悬浮化）：缺省 mod+shift+f，同一面板聚焦搜索
-  useGlobalHotkey('global-search', () => setOpen(true))
-
-  // TabBar「+」等外部入口通过 CustomEvent 请求打开面板
+  useGlobalHotkey('command-palette', () => setOpen(!open))
+  useGlobalHotkey('global-search', focusSearch)
   useEffect(() => {
-    const handleOpenEvent = () => setOpen(true)
-    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, handleOpenEvent)
-    return () => window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, handleOpenEvent)
-  }, [])
+    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, focusSearch)
+    return () => window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, focusSearch)
+  }, [focusSearch])
 
   const commandItems = useMemo<PaletteEntry[]>(
     () => [...initialCommands, ...Object.values(registry).flat()],
     [initialCommands, registry]
   )
 
-  const resetTransient = useCallback(() => {
-    setQuery("")
-    setEntityQuery("")
-  }, [])
-
-  const closePalette = useCallback(() => {
-    setOpen(false)
-    resetTransient()
-  }, [resetTransient])
-
-  const handleSelect = useCallback(
-    (item: PaletteEntry) => {
-      if (item.to) {
-        navigate(item.to)
-      }
-      item.onSelect?.()
-      closePalette()
-    },
-    [closePalette, navigate]
-  )
-
-  // aui CommandMenu 运行回调：条目 id → 条目 → 跳转/动作 + 收口（ask 兜底行已关）
-  const handleRun = useCallback(
-    (id: string) => {
-      const item = [...searchItems, ...commandItems].find((entry) => entry.id === id)
-      if (item) handleSelect(item)
-    },
-    [commandItems, handleSelect, searchItems]
-  )
-
-  // —— accent/大小写不敏感的 contains（aui CommandMenu 内部 fold 过滤的消费侧镜像，
-  // 仅用于 hasResults 判定（零命中空态），渲染过滤交给 aui 引擎本尊）——
-  const contains = useCallback((haystack: string, needle: string): boolean => {
-    const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
-    return fold(haystack).includes(fold(needle))
-  }, [])
-
-  // 是否有可见结果：搜索命中恒算（bypassFilter 恒放行），命令按 label/keywords 同款 contains 预判
-  const hasResults = useMemo(() => {
-    if (!query.trim()) return commandItems.length > 0 || searchItems.length > 0
-    if (searchItems.length > 0) return true
-    return commandItems.some(
-      (item) =>
-        contains(item.label, query) || (item.keywords ?? []).some((keyword) => contains(keyword, query)),
-    )
-  }, [commandItems, contains, query, searchItems])
+  const handleRun = useCallback((id: string) => {
+    const item = [...searchItems, ...commandItems].find((entry) => entry.id === id)
+    if (!item) return
+    if (item.id === 'cmd-search') {
+      setQuery('')
+      setEntityQuery('')
+      focusSearch()
+      return
+    }
+    closePalette()
+    if (item.to) navigate(item.to)
+    item.onSelect?.()
+  }, [searchItems, commandItems, closePalette, focusSearch, navigate])
 
   // aui CommandMenu 分组形态：搜索命中（按实体类型分组）置顶，其余按声明序；
   // 首组 id 固定 'suggestions' → aui 自动给前 5 条挂 ⌘1–⌘5 快速选择（旧 Ctrl+1..9 的收窄档）
@@ -226,6 +198,8 @@ export function CommandPaletteProvider({
           return {
             id: item.id,
             label: item.label,
+            keys: item.shortcut?.split(' '),
+            hint: item.hint,
             keywords: item.keywords?.join(' '),
             icon: Icon ? (
               <Icon
@@ -241,7 +215,7 @@ export function CommandPaletteProvider({
         }),
       })
     }
-    SEARCH_GROUP_ORDER.forEach((type) => {
+    ENTITY_SEARCH_TYPES.forEach((type) => {
       const label = t(`search.type.${type}`, { defaultValue: String(type) })
       push(label, searchItems.filter((item) => item.group === label))
     })
@@ -259,68 +233,69 @@ export function CommandPaletteProvider({
   // 服务端命中的标题未必包含查询词（服务端已筛过）——aui 本地过滤期恒放行
   const bypassFilter = useCallback((cmd: { id: string }) => cmd.id.startsWith('search-hit-'), [])
 
-  const trimmedQuery = query.trim()
-
   const value = useMemo(
     () => ({
       open,
       setOpen,
       registerCommands,
     }),
-    [open, registerCommands]
+    [open, setOpen, registerCommands]
   )
 
   return (
     <CommandPaletteContext.Provider value={value}>
       {children}
-      {/* aui Dialog 作模态壳（ESC/背板关 + 焦点圈 + 顶层渲染），面板本体 = aui CommandMenu；
-          查询词受控（fork 口）驱动服务端实体搜索，渲染过滤交给 aui 引擎 */}
-      <Dialog
-        open={open}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen) closePalette()
-        }}
-        title={t('commandPalette.title')}
-        closeButton={false}
-        width={640}
-      >
-        {trimmedQuery && searchFetching ? (
-          <div
-            className="px-3 py-2 text-xs text-muted-foreground"
-            data-testid="palette-entity-searching"
-          >
-            {t('commandPalette.searching', '搜索中…')}
-          </div>
-        ) : null}
-        {!trimmedQuery && !searchFetching && searchItems.length === 0 ? (
-          // 空态提示：说明面板除命令外还支持搜工单/项目（带词无命中由下方 Empty 块接管）
-          <div
-            className="px-3 py-2 text-xs text-muted-foreground"
-            data-testid="palette-entity-search-hint"
-          >
-            {t('commandPalette.searchHint', '输入以搜索工单/项目')}
-          </div>
-        ) : null}
-        {trimmedQuery && !searchFetching && !hasResults ? (
-          <div className="flex flex-col items-center gap-2 py-12" data-testid="palette-zero-hits">
-            <EmptySearchMedia />
-            <p>{t('commandPalette.empty')}</p>
-            <p>
-              <strong className="font-medium">{trimmedQuery}</strong>
-            </p>
-          </div>
-        ) : null}
-        <CommandMenu
-          groups={paletteGroups}
-          placeholder={t('commandPalette.placeholder')}
-          query={query}
-          onQueryChange={handleQueryChange}
-          assistantFallback={false}
-          bypassFilter={bypassFilter}
-          onRun={handleRun}
-          onClose={closePalette}
-          autoFocus
-        />
+      <Dialog open={open} onOpenChange={setOpen} title={t('commandPalette.title')}
+        className="command-dialog" width={600} closeButton={false}
+        onKeyDownCapture={(e) => {
+          // Dialog 的原生 Escape 会先于 React 冒泡处理。第一次先清词，第二次交给模态层。
+          if (e.key !== 'Escape' || !query || e.nativeEvent.isComposing) return
+          e.preventDefault()
+          e.stopPropagation()
+          setQuery('')
+          setEntityQuery('')
+          focusSearch()
+        }}>
+        <div ref={host}>
+          <CommandMenu
+            groups={paletteGroups}
+            placeholder={t('commandPalette.placeholder')}
+            query={query}
+            onQueryChange={setQuery}
+            assistantFallback={false}
+            manageShortcut={false}
+            labels={{input:t('flat.cmdInput'),list:t('flat.cmdList')}}
+            bypassFilter={bypassFilter}
+            onRun={handleRun}
+            onClose={closePalette}
+            autoFocus
+            searchAction={<IconButton label={query?t('flat.cmdClear'):t('commandPalette.hintClose')}
+              size="sm" icon={<X size={14}/>} onClick={()=>{
+                if (!query) return closePalette()
+                setQuery('')
+                setEntityQuery('')
+                focusSearch()
+              }}/>}
+            status={<div role="status" className="command-status">
+              {!trimmedQuery && <span className="sr-only" data-testid="palette-entity-search-hint">{t('commandPalette.searchHint', '输入以搜索工单/项目')}</span>}
+              {searching && <span data-testid="palette-entity-searching">{t('commandPalette.searching', '搜索中…')}</span>}
+              {ready && isError && !isFetching && <span>{t('flat.cmdError')}
+                <Button variant="ghost" size="sm" onClick={()=>{focusSearch();void refetch()}}>{t('flat.cmdRetry')}</Button>
+              </span>}
+            </div>}
+            empty={trimmedQuery && !searching && !isError && <div role="status" className="command-empty" data-testid="palette-zero-hits">
+              <EmptySearchMedia/>
+              <strong>{t('commandPalette.empty')}</strong>
+              <span>{trimmedQuery}</span>
+            </div>}
+            footer={<>
+              <span><kbd>↑</kbd><kbd>↓</kbd>{t('commandPalette.hintNavigate')}</span>
+              <span><kbd>Tab</kbd>{t('flat.cmdGroup')}</span>
+              <span><kbd>↵</kbd>{t('commandPalette.hintSelect')}</span>
+              <span><kbd>Esc</kbd>{query?t('flat.cmdClear'):t('commandPalette.hintClose')}</span>
+            </>}
+          />
+        </div>
       </Dialog>
     </CommandPaletteContext.Provider>
   )

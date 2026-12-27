@@ -1335,7 +1335,7 @@ function buildIntegrationSlots(decision: Decision, t: TFunc): DecisionSlots {
 
 type TFunc = (k: string, o?: Record<string, unknown>) => string;
 
-const SLOT_BUILDERS: Partial<Record<DecisionKind, (d: Decision, t: TFunc) => DecisionSlots>> = {
+export const SLOT_BUILDERS: Partial<Record<DecisionKind, (d: Decision, t: TFunc) => DecisionSlots>> = {
   approval: buildApprovalSlots,
   acceptance: buildAcceptanceSlots,
   plan: buildPlanSlots,

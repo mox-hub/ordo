@@ -8,6 +8,7 @@
  * - 多选：DataList 内置悬浮胶囊，快捷操作由页面通过 onBatchActions 提供
  */
 
+import { useAgentTaskRows } from './agent-task-rows';
 import { useCallback, useMemo } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -161,6 +162,8 @@ export type TaskSimpleGroupBy = 'status' | 'severity' | 'project' | 'none';
 
 export interface TaskSimpleListProps {
   tasks: Task[];
+  /** undefined 沿用项目内清单，null 为全局清单尚未选中。 */
+  previewId?: string | null;
   loading?: boolean;
   emptyMessage?: string;
   onTaskClick?: (task: Task) => void;
@@ -182,6 +185,7 @@ export interface TaskSimpleListProps {
 
 export function TaskSimpleList({
   tasks,
+  previewId,
   loading,
   emptyMessage,
   onTaskClick,
@@ -195,6 +199,7 @@ export function TaskSimpleList({
   className,
 }: TaskSimpleListProps) {
   const { t } = useTranslation();
+  const screenRows = useAgentTaskRows(previewId, onTaskClick, getAiExecution);
   const emptyText = emptyMessage ?? t('task.messages.noTasks');
   // 动态状态视觉：设置·状态落库的 color/icon 优先，静态语义映射兜底
   const statusVisualMap = useStatusVisualMap('task');
@@ -208,7 +213,7 @@ export function TaskSimpleList({
         const dyn = statusVisualMap.get(normalized);
         const Icon = dyn?.icon ?? cfg.icon;
         return {
-          label: cfg.label,
+          label: previewId === undefined ? cfg.label : t(TASK_STATUS_VISUALS[normalized]?.labelKey, cfg.label),
           icon: <Icon className="size-4" style={dyn?.color ? { color: dyn.color } : undefined} />,
           order: cfg.order,
         };
@@ -263,10 +268,11 @@ export function TaskSimpleList({
   return (
     <IssueCellDataProvider projectIds={projectIds}>
     <DataList
+      {...screenRows}
       items={topTasks}
       loading={loading}
       emptyMessage={emptyText}
-      className={className}
+      className={cn(previewId !== undefined && 'ui-at-tree', className)}
       selectable
       groupBy={groupFn}
       groupLabel={groupMeta}

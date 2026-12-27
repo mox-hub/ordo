@@ -1,7 +1,6 @@
 import { ShieldAlert, Sparkles } from 'lucide-react';
+import { Link, useInRouterContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { api } from '@/infrastructure/api-client';
-import { toast } from '@/components/aui/toaster';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/aui/badge';
 import { ApprovalCard, type ConfidenceSignal } from '@/shared/components/approval-card';
@@ -89,26 +88,25 @@ function AiJudgeNote({ ai, selfRiskLevel }: { ai: AiJudgeMeta; selfRiskLevel: st
   );
 }
 
-/** 裁决落库（既有契约 POST /execution/approvals/:id/resolve，resolution: approved|rejected，不造新端点）。
- *  失败先 toast 具体原因再原样上抛——ApprovalCard 捕获后回滚待决态，两键恢复可用。 */
-async function resolveApproval(id: string, action: 'approve' | 'reject'): Promise<void> {
-  try {
-    await api.post(`/execution/approvals/${id}/resolve`, {
-      resolution: action === 'approve' ? 'approved' : 'rejected',
-    });
-  } catch (error) {
-    toast.error('审批提交未完成：网络或服务异常，请重试');
-    throw error;
-  }
+/** 待审批统一进入决策阅读区，高危证据和冷却在同一入口生效。 */
+function ReviewLink({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const href = '/app/notifications?decision=approval:' + encodeURIComponent(id);
+  const props = {
+    className: 'text-xs font-medium text-accent-blue hover:underline',
+    'data-ai-action': 'execution.review',
+  };
+  return useInRouterContext() ? (
+    <Link {...props} to={href}>
+      {t('flat.inNow')}
+    </Link>
+  ) : (
+    <a {...props} href={href}>
+      {t('flat.inNow')}
+    </a>
+  );
 }
 
-/**
- * 执行详情审批段（CAP-A-27 P0-A 展示面 → 账本 B2 操作面）：人工执行验收流产生的审批单，
- * 统一收编为 ApprovalCard 操作件——待决单可单键批准/拒绝（快捷键 + 决后收场仪式），
- * 终态单渲染为凭证行；AI 风险定级 advisory（metadata.aiJudge）只展示不改变判定权；
- * 无审批单时整段不渲染。裁决走既有 resolve 契约，落库结果由详情轮询回填。
- * 批 9 affectui 化：段头待决计数 → aui Badge count（§22.1 可计数契约 title 不变）。
- */
 export function RunApprovalsSection({ approvals }: { approvals?: ApprovalEntry[] }) {
   const { t } = useTranslation();
   if (!approvals?.length) return null;
@@ -147,7 +145,7 @@ export function RunApprovalsSection({ approvals }: { approvals?: ApprovalEntry[]
                   riskSignal={riskSignal}
                   riskLabel={riskLabel}
                   riskNote={aiNote}
-                  onResolve={(action) => resolveApproval(a.id, action)}
+                  reviewLink={<ReviewLink id={a.id} />}
                 />
               ) : (
                 /* 终态单：凭证行（§22.4 第 2 拍），文案沿用既有 i18n 状态键 */

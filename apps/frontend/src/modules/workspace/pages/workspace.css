@@ -1,0 +1,20 @@
+.ui-obw.workspace-entry { height:100dvh;grid-template-columns:300px minmax(0,1fr);grid-template-rows:minmax(0,1fr); }
+.workspace-guide {display:flex;min-height:0;flex-direction:column;border-right:1px solid var(--obw-line);background:var(--obw-bg);}
+.workspace-help {padding:18px;overflow:auto;}
+.workspace-help summary {font-size:14px;font-weight:500;cursor:pointer;margin-bottom:16px;}
+.workspace-stage {width:100%;max-width:660px;margin:0 auto;padding:clamp(28px,9vh,100px) 28px;}
+.workspace-progress { display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;font-size:12px;color:var(--obw-muted); }
+.workspace-progress .ui-obw-steps {margin:0;flex:1;}
+.workspace-progress .ui-obw-steps i {width:32%;height:4px;}
+.workspace-step {border-radius:12px;border:1px solid var(--obw-line);background:var(--obw-card);overflow-wrap:anywhere;}
+.workspace-step .ui-obr-row dd {white-space:normal;overflow-wrap:anywhere;}
+@media(max-width:860px) {
+ .ui-obw.workspace-entry {display:flex;flex-direction:column;}
+ .workspace-guide {flex:none;border-right:0;border-bottom:1px solid var(--obw-line);}
+ .workspace-help {max-height:30dvh;padding:12px 18px;}
+ .workspace-help summary {margin:0;}
+ .workspace-help summary+div {margin-top:12px;}
+ .workspace-stage {padding:26px 16px;}
+ .workspace-step .flex {flex-wrap:wrap;min-width:0;}
+ .workspace-step input {font-size:16px;}
+}

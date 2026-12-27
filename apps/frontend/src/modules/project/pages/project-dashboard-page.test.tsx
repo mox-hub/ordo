@@ -81,8 +81,7 @@ vi.mock('../hooks/use-project-dashboard-summary', () => ({
     isError: false,
     error: null,
   }),
-  selectProjectHealthDetails: (value: ProjectDashboardSummary | undefined) =>
-    value?.health.details ?? [],
+  selectProjectHealthDetails: (value: ProjectDashboardSummary | undefined) => value?.health.details ?? [],
 }));
 
 vi.mock('@/hooks/use-toast', () => ({
@@ -146,10 +145,7 @@ function renderPage() {
       <MemoryRouter initialEntries={['/app/projects/p1']}>
         <Routes>
           <Route path="/app/projects/:projectId" element={<ProjectDashboardPage />} />
-          <Route
-            path="/app/projects/:projectId/issues"
-            element={<div>tasks-page-marker</div>}
-          />
+          <Route path="/app/projects/:projectId/issues" element={<div>tasks-page-marker</div>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -167,9 +163,12 @@ describe('ProjectDashboardPage', () => {
     expect(screen.getByText('Nebula Core')).toBeTruthy();
     expect(screen.getByText('Overview')).toBeTruthy();
     expect(screen.getByText('Tasks Completed')).toBeTruthy();
-    expect(screen.getByText('Team Velocity')).toBeTruthy();
+    expect(screen.getAllByText('In progress').length).toBeGreaterThan(0);
     expect(screen.getByText('Overdue Tasks')).toBeTruthy();
-    expect(screen.getByText('Sprint Burndown')).toBeTruthy();
+    expect(screen.queryByText('Sprint Burndown')).toBeNull();
+    expect(screen.getByRole('link', { name: 'View project issues' }).getAttribute('href')).toContain(
+      '/issues',
+    );
     expect(screen.getByText('Task Distribution')).toBeTruthy();
     expect(screen.getByTestId('integration-status-strip')).toBeTruthy();
   });

@@ -1,6 +1,6 @@
 /**
  * Shell / 引导页 / 仪表盘 E2E：侧边栏导航、命令面板、浮动面板、BootPage、
- * 全局仪表盘 KPI 卡与快捷操作、analytics 只读页。
+ * 全局仪表盘 KPI 卡与快捷操作、analytics 旧链接。
  */
 import { test as base, expect } from '@playwright/test'
 import { makeApi, uniq, type OrdoApi } from './helpers/api'
@@ -23,8 +23,8 @@ test('SH01 侧边栏导航覆盖全部主导航路由', async ({ page }) => {
     .waitFor({ state: 'visible' })
   const routes: [RegExp, RegExp][] = [
     [/^仪表盘/, /\/app\/projects\/dashboard/],
-    // 侧边栏条目名带收藏徽章数字（「任务 01」），故用前缀正则
-    [/^任务/, /\/app\/issues/],
+    [/^工单/, /\/app\/issues/],
+    [/^缺陷/, /\/app\/bugs/],
     [/^验收/, /\/app\/acceptance/],
     [/^Git 仓库/, /\/app\/repositories/],
     [/^执行记录/, /\/app\/executions/],
@@ -35,10 +35,9 @@ test('SH01 侧边栏导航覆盖全部主导航路由', async ({ page }) => {
     // 设置是全屏页（无侧边栏），必须放在最后
     [/^设置/, /\/app\/settings/],
   ]
-  // 2026-12 侧边栏信息架构收口后无 Bug 列表 / 文档管理条目（Bug 走任务页类型切换、
-  // 文档路由仍在但无侧边栏入口），故上表按现行侧边栏覆盖主导航
+  // 平铺版保留工单类型筛选，同时支持从导航直达缺陷列表。
   for (const [name, url] of routes) {
-    await page.getByRole('link', { name }).first().click()
+    await page.getByRole('complementary', { name: '主导航' }).getByRole('link', { name }).first().click()
     await page.waitForURL(url, { timeout: 20_000 })
   }
 })
@@ -125,7 +124,9 @@ test('D02 仪表盘快捷操作按钮跳转', async ({ page }) => {
   await page.waitForURL(/\/app\/issues/, { timeout: 20_000 })
 })
 
-test('D03 analytics 只读统计页渲染', async ({ page }) => {
+test('D03 旧 analytics 地址回到工作台', async ({ page }) => {
   await page.goto('/app/analytics')
-  await expect(page.locator('body')).toContainText(/风险|统计|任务|Analytics/i, { timeout: 30_000 })
+  await expect(page).toHaveURL(/\/app\/?$/)
+  await expect(page.getByRole('complementary',{name:'主导航'})).toBeVisible()
+  await expect(page.locator('a[href="/app/analytics"]')).toHaveCount(0)
 })

@@ -5,16 +5,10 @@ import { Button } from '@/components/aui/button';
 import { TextField } from '@/components/aui/text-field';
 import { Checkbox } from '@/components/aui/checkbox';
 import { Spinner } from '@/components/aui/spinner';
-import {
-  Dialog,
-} from '@/components/aui/dialog';
+import { Dialog } from '@/components/aui/dialog';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { toast } from '@/components/aui/toaster';
-import {
-  Check,
-  GitBranch,
-  GitBranch as GitBranchIcon,
-} from 'lucide-react';
+import { Check, GitBranch, GitBranch as GitBranchIcon } from 'lucide-react';
 import {
   RefreshCcwIcon,
   Add01Icon,
@@ -38,7 +32,7 @@ export function BranchList({ repoId }: BranchListProps) {
   const [createCheckout, setCreateCheckout] = useState(true);
   const [filter, setFilter] = useState('');
 
-  const { data: branches, isLoading, refetch } = useBranches(repoId, includeRemote);
+  const { data: branches, isLoading, refetch, isError } = useBranches(repoId, includeRemote);
   const createBranch = useCreateBranch();
   const deleteBranch = useDeleteBranch();
   const checkoutBranch = useCheckoutBranch();
@@ -124,6 +118,11 @@ export function BranchList({ repoId }: BranchListProps) {
         </div>
       </div>
 
+      {isError && (
+        <p role="alert" className="text-xs text-accent-red">
+          {t('flat.p4Lost')}
+        </p>
+      )}
       {/* 搜索框 */}
       <TextField
         value={filter}
@@ -205,44 +204,51 @@ export function BranchList({ repoId }: BranchListProps) {
       </div>
 
       {/* 创建分支对话框 */}
-      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}
+      <Dialog
+        open={showCreateDialog}
+        onOpenChange={setShowCreateDialog}
         title={t('git.branches.createNewBranch')}
         footer={
           <>
-                      <Button variant="secondary" size="sm" onClick={() => setShowCreateDialog(false)}>
-                        {t('git.branches.cancel')}
-                      </Button>
-                      <Button size="sm" onClick={handleCreateBranch} disabled={!newBranchName.trim() || createBranch.isPending}>
-                        {createBranch.isPending ? <Spinner size={16} /> : t('git.branches.create')}
-                      </Button>
+            <Button variant="secondary" size="sm" onClick={() => setShowCreateDialog(false)}>
+              {t('git.branches.cancel')}
+            </Button>
+            <Button
+              size="sm"
+              onClick={handleCreateBranch}
+              disabled={!newBranchName.trim() || createBranch.isPending}
+            >
+              {createBranch.isPending ? <Spinner size={16} /> : t('git.branches.create')}
+            </Button>
           </>
-        }>
-    <div className="space-y-4">
-      <div className="space-y-1.5">
-        <label htmlFor="new-branch-name">{t('git.branches.branchName')}</label>
-        <TextField
-          id="new-branch-name"
-          value={newBranchName}
-          onChange={(e) => setNewBranchName(e.target.value)}
-          placeholder="feature-branch-name"
-          autoFocus
-        />
-      </div>
-      <div className="space-y-1.5">
-        <label htmlFor="new-branch-from">{t('git.branches.createFrom')}</label>
-        <TextField
-          id="new-branch-from"
-          value={createFrom}
-          onChange={(e) => setCreateFrom(e.target.value)}
-          placeholder="main, develop, or commit hash"
-        />
-      </div>
-      <Checkbox
-        checked={createCheckout}
-        onChange={(e) => setCreateCheckout(e.target.checked)}
-        label={t('git.branches.checkoutAfterCreate')}
-      />
-    </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="new-branch-name">{t('git.branches.branchName')}</label>
+            <TextField
+              id="new-branch-name"
+              value={newBranchName}
+              onChange={(e) => setNewBranchName(e.target.value)}
+              placeholder="feature-branch-name"
+              autoFocus
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="new-branch-from">{t('git.branches.createFrom')}</label>
+            <TextField
+              id="new-branch-from"
+              value={createFrom}
+              onChange={(e) => setCreateFrom(e.target.value)}
+              placeholder="main, develop, or commit hash"
+            />
+          </div>
+          <Checkbox
+            checked={createCheckout}
+            onChange={(e) => setCreateCheckout(e.target.checked)}
+            label={t('git.branches.checkoutAfterCreate')}
+          />
+        </div>
       </Dialog>
     </div>
   );
@@ -275,27 +281,22 @@ function BranchItem({
   currentLabel,
   isPending,
 }: BranchItemProps) {
-  const [showActions, setShowActions] = useState(false);
-
   return (
     <div
       className={cn(
         'group relative flex items-center justify-between rounded-md px-2.5 py-1.5 transition-colors',
         isCurrent ? 'bg-accent-blue/10' : 'hover:bg-accent',
       )}
-      onMouseEnter={() => setShowActions(true)}
-      onMouseLeave={() => setShowActions(false)}
     >
       {/* 左侧 */}
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <GitBranchIcon
           size={14}
-          className={cn(
-            'shrink-0',
-            isCurrent ? 'text-accent-blue' : 'text-muted-foreground',
-          )}
+          className={cn('shrink-0', isCurrent ? 'text-accent-blue' : 'text-muted-foreground')}
         />
-        <span className={cn('truncate text-xs', isCurrent ? 'font-medium text-foreground' : 'text-foreground')}>
+        <span
+          className={cn('truncate text-xs', isCurrent ? 'font-medium text-foreground' : 'text-foreground')}
+        >
           {name}
         </span>
         {isCurrent && (
@@ -303,15 +304,11 @@ function BranchItem({
             {currentLabel}
           </span>
         )}
-        {remote && (
-          <span className="shrink-0 text-3xs text-muted-foreground">
-            ({remote})
-          </span>
-        )}
+        {remote && <span className="shrink-0 text-3xs text-muted-foreground">({remote})</span>}
       </div>
 
       {/* 右侧操作 */}
-      {showActions && !isCurrent && !isRemote && (
+      {!isCurrent && !isRemote && (
         <div className="flex items-center gap-0.5">
           {onCheckout && (
             <Button
@@ -337,9 +334,7 @@ function BranchItem({
         </div>
       )}
 
-      {isCurrent && (
-        <Check size={14} className="shrink-0 text-accent-blue" />
-      )}
+      {isCurrent && <Check size={14} className="shrink-0 text-accent-blue" />}
     </div>
   );
 }

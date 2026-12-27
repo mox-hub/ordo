@@ -1,12 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { QueryClientWrapper } from '@/test-utils/providers';
 import { api } from '@/infrastructure/api-client';
 import { acceptanceApi } from '@/modules/acceptance/api/acceptance-api';
-import {
-  useResolveDecision,
-  type DecisionResolutionAction,
-} from './use-decisions';
+import { useResolveDecision, type DecisionResolutionAction } from './use-decisions';
 import type { Decision } from '@/shared/decision-card/types';
 
 vi.mock('@/infrastructure/api-client', () => ({
@@ -22,7 +19,7 @@ vi.mock('@/modules/auth/hooks/use-auth', () => ({
 
 vi.mock('@/modules/acceptance/api/acceptance-api', () => ({
   acceptanceApi: {
-    acceptCompletion: vi.fn().mockResolvedValue({}),
+    acceptCompletion: vi.fn().mockResolvedValue({ status: 'passed' }),
     rejectCompletion: vi.fn().mockResolvedValue({}),
     waiveCompletion: vi.fn().mockResolvedValue({}),
   },
@@ -53,13 +50,16 @@ function makeDecision(kind: Decision['kind'], overrides?: Partial<Decision>): De
   };
 }
 
-async function resolve(decision: Decision, action: DecisionResolutionAction, reason?: string) {
+async function resolve(
+  decision: Decision,
+  action: DecisionResolutionAction,
+  reason?: string,
+  answer?: string,
+) {
   const { result } = renderHook(() => useResolveDecision(), {
     wrapper: QueryClientWrapper,
   });
-  return waitFor(() =>
-    result.current.mutateAsync({ decision, action, reason }),
-  );
+  return result.current.mutateAsync({ decision, action, reason, answer });
 }
 
 describe('useResolveDecision 动作路由', () => {
@@ -125,8 +125,46 @@ describe('useResolveDecision 动作路由', () => {
   });
 
   it('acceptance 仍走验收端点（实体来源不因词表扩容被劫持）', async () => {
-    await resolve(makeDecision('acceptance'), 'accept');
+    await expect(resolve(makeDecision('acceptance'), 'accept')).rejects.toThrow();
+    await resolve(makeDecision('acceptance', { status: 'in_review' }), 'accept');
     expect(acceptanceApi.acceptCompletion).toHaveBeenCalledWith('src-1', undefined, 'u-1');
     expect(mockPost).not.toHaveBeenCalled();
+  });
+
+  it.each(['assignment', 'spend', 'workflow_def', 'plan', 'gate', 'release', 'integration'] as const)(
+    '%s 只允许发往提案端点并带上原指纹',
+    async (kind) => {
+      await resolve(makeDecision(kind), 'accept');
+      expect(mockPost).toHaveBeenCalledWith(
+        '/decisions/proposals/src-1/resolve',
+        expect.objectContaining({ action: 'accept', expectedFingerprint: 'fp-1' }),
+      );
+      expect(acceptanceApi.acceptCompletion).not.toHaveBeenCalled();
+    },
+  );
+  it('澄清需要选择并传入选项键', async () => {
+    await expect(resolve(makeDecision('clarify'), 'accept')).rejects.toThrow();
+    await resolve(makeDecision('clarify'), 'accept', undefined, 'b');
+    expect(mockPost).toHaveBeenCalledExactlyOnceWith(
+      '/decisions/proposals/src-1/resolve',
+      expect.objectContaining({ answer: 'b', expectedFingerprint: 'fp-1' }),
+    );
+  });
+  it('审批原因及方向原样传递，未识别的动作、过期内容不写入', async () => {
+    await expect(resolve(makeDecision('approval'), 'reject', ' ')).rejects.toThrow();
+    await expect(resolve(makeDecision('approval'), 'cancel')).rejects.toThrow();
+    await expect(resolve(makeDecision('approval'), 'unknown' as DecisionResolutionAction)).rejects.toThrow();
+    await expect(
+      resolve(makeDecision('plan', { contentFingerprint: undefined }), 'accept'),
+    ).rejects.toThrow();
+    await expect(resolve(makeDecision('approval', { expiresAt: '2001-01-01' }), 'accept')).rejects.toThrow();
+    await expect(resolve(makeDecision('contract_conflict'), 'accept')).rejects.toThrow();
+    await expect(resolve(makeDecision('unknown' as Decision['kind']), 'accept')).rejects.toThrow();
+    expect(acceptanceApi.acceptCompletion).not.toHaveBeenCalled();
+    await resolve(makeDecision('approval'), 'reject', '目标不一致');
+    expect(mockPost).toHaveBeenCalledExactlyOnceWith('/execution/approvals/src-1/resolve', {
+      resolution: 'rejected',
+      resolutionNote: '目标不一致',
+    });
   });
 });

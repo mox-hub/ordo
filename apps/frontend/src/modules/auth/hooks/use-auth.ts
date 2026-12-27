@@ -8,7 +8,7 @@ import { useAppStore } from '@/infrastructure/store/app-store';
 import { persistTokenToShell } from '@/shared/lib/desktop-session';
 import { toast } from '@/components/aui/toaster';
 import { ApiClientError } from '@/shared/types/api';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 /**
  * 鉴权性失败（会话确实失效）才允许踢回登录页。
@@ -26,6 +26,7 @@ function isAuthRejection(error: unknown): boolean {
 export function useAuth() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const location = useLocation();
   const { setCurrentUser } = useAppStore();
   const { t } = useTranslation();
 
@@ -56,7 +57,18 @@ export function useAuth() {
       persistTokenToShell(accessToken);
       setCurrentUser(user);
       queryClient.setQueryData(['auth', 'me'], data);
-      navigate('/app');
+      // AuthGuard 保存了工单列表的原始链接。只恢复站内固定路径和查询参数。
+      const next = new URLSearchParams(location.search).get('next');
+      if (next && /^\/invite\/[A-Za-z0-9_-]+$/.test(next)) {
+        navigate(next, {replace:true});
+        return;
+      }
+      const from = location.state?.from;
+      if (typeof from?.pathname === 'string' && /^\/app\/(?:issues|bugs)(?:\/[a-z0-9_-]+)?$/i.test(from.pathname) && typeof from.search === 'string') {
+        navigate({pathname: from.pathname, search: from.search}, {replace: true});
+      } else {
+        navigate('/app');
+      }
     },
   });
 

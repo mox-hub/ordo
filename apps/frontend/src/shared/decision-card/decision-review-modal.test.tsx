@@ -68,7 +68,8 @@ describe('DecisionReviewModal（全屏悬浮卡片堆批阅弹窗）', () => {
       />,
     );
 
-    fireEvent.keyDown(window, { key: 'Escape' });
+    // 模态 dialog 按 Escape 时由浏览器发出原生 cancel。
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
     expect(onClose).toHaveBeenCalled();
   });
 });

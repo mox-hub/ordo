@@ -69,15 +69,15 @@ export function IssueTypeDetailSection() {
   const type = useMemo(() => types.find((ty) => ty.key === typeKey), [types, typeKey]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8" data-ai-page="settings.issue-type-detail">
+    <div className="ui-as-page ui-sg settings-sheet" data-ai-page="settings.issue-type-detail">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <Shapes className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {type ? type.name : t('settings.issueTypeDetail', '任务类型详情')}
             </h1>
           </div>
@@ -419,6 +419,7 @@ function FieldsTab({ type }: { type: IssueTypeMeta }) {
         </div>
       )}
       <Button
+        icon={<Plus size={14} />}
         size="sm"
         variant="secondary"
         className="gap-1"
@@ -427,7 +428,6 @@ function FieldsTab({ type }: { type: IssueTypeMeta }) {
           setDialogDef({ key: '', label: '', type: 'text', order: draft.length });
         }}
       >
-        <Plus size={14} />
         {t('settings.addField', '添加自定义字段')}
       </Button>
 

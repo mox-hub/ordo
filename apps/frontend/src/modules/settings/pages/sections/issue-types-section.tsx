@@ -46,18 +46,18 @@ export function IssueTypesSettingsSection() {
   const { t } = useTranslation();
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <Shapes className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.issueTypesTitle', '任务类型 & 状态')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('settings.issueTypesDesc')}</p>
+            <p className="ui-as-page-sub">{t('settings.issueTypesDesc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -131,8 +131,8 @@ function TypesListCard() {
   };
 
   return (
-    <section aria-label={t('settings.issueTypesListTitle', '任务类型')} className="rounded-xl border border-border bg-card">
-      <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+    <section aria-label={t('settings.issueTypesListTitle', '任务类型')} className="ui-sg-card">
+      <div className="ui-sg-head settings-card-header">
         <div className="min-w-0">
           <h2 className="text-sm font-medium text-foreground">
             {t('settings.issueTypesListTitle', '任务类型')}
@@ -141,8 +141,7 @@ function TypesListCard() {
             {t('settings.issueTypesListDesc', '任务类型及其状态按空间配置。')}
           </p>
         </div>
-        <Button size="sm" className="gap-1" onClick={() => setCreateOpen(true)}>
-          <Plus size={14} />
+        <Button icon={<Plus size={14} />} size="sm" className="gap-1" onClick={() => setCreateOpen(true)}>
           {t('settings.addIssueType', '添加任务类型')}
         </Button>
       </div>
@@ -414,7 +413,7 @@ function RecommendedTypesCard() {
   };
 
   return (
-    <section aria-label={t('settings.recommended', '推荐')} className="rounded-xl border border-border bg-card">
+    <section aria-label={t('settings.recommended', '推荐')} className="ui-sg-card">
       <div className="border-b border-border/60 px-5 py-4">
         <h2 className="text-sm font-medium text-foreground">{t('settings.recommended', '推荐')}</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.recommendedDesc', '常用任务类型，一键添加。')}</p>

@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import {
   IsString,
   IsEnum,
@@ -44,6 +45,8 @@ export class GetConfigQueryDto {
     type: [String],
     required: false,
   })
+  // 只有一个 keys 查询参数时，HTTP 解析器返回单个字符串。
+  @Transform(({ value }) => (typeof value === 'string' ? [value] : value))
   @IsArray()
   @IsString({ each: true })
   @IsOptional()

@@ -1,3 +1,6 @@
+import { StatCard } from '@/components/aui/stat-card';
+import '@/shared/layout/affectui/collection.css';
+import '@/modules/team-member/pages/people.css';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UserCog, UserPlus, MailPlus, Plus, User, Mail, UsersRound, Download, Search, SlidersHorizontal } from 'lucide-react';
@@ -215,39 +218,28 @@ function AdminPageContent() {
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="ui-as-page p4-main people-screen"
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
     >
       {/* Header（screens 安静头部：实体图标 + 标题 + 三项计数 + 收藏 + 分区动作） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-red/10 text-accent-red">
-          <UserCog className="size-4" />
-        </span>
-        <h1 className="truncate text-xs font-medium leading-normal text-foreground">
-          {t('nav.admin', '管理后台')}
-        </h1>
-        <span className="flex shrink-0 items-center gap-3 text-xs font-normal tabular-nums text-muted-foreground/70">
-          <span>
-            {t('admin.accounts', '账号')} {users?.length ?? 0}
-          </span>
-          <span>
-            {t('admin.members', '成员')} {membersData?.total ?? 0}
-          </span>
-          <span>
-            {t('admin.pendingInvites', '待接受邀请')} {pendingInvites}
-          </span>
-        </span>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+      <header className="people-title">
+        <h1 className="ui-as-page-title">{t('nav.admin')}</h1>
+        <div className="p4-actions">
           <FavoriteToggle label={t('nav.admin', '管理后台').trim()} aiId={AI_PAGE} />
           {headerAction()}
         </div>
       </header>
+      <section className="people-metrics">
+       <StatCard label={t('admin.accounts')} value={users?.length??'—'}/>
+       <StatCard label={t('admin.members')} value={membersData?.total??'—'}/>
+       <StatCard label={t('admin.pendingInvites')} value={pendingInvites}/>
+      </section>
 
       {/* Toolbar（screens 安静工具行：视图 pills | 分区切换 | 筛选/导出） */}
       <header
-        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
+        className="p4-bar"
         data-ai-component={`${AI_PAGE}.context-bar`}
         data-ai-role="filter"
       >
@@ -311,29 +303,12 @@ function AdminPageContent() {
             items={filterItems}
             empty={t('common.none', '无')}
           />
-          {/* 下载（导出端点未就绪：项保持禁用，与旧 downloadMenu 一致） */}
-          <DropdownMenu
-            align="end"
-            aria-label={t('admin.export', '导出')}
-            trigger={({ open: menuOpen, toggle }) => (
-              <button
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
-                onClick={toggle}
-                className="flex h-7 items-center gap-1.5 rounded-full border border-border/60 bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors select-none hover:border-border hover:text-foreground"
-              >
-                <Download className="size-3.5" />
-                {t('admin.export', '导出')}
-              </button>
-            )}
-            items={[{ label: 'CSV', disabled: true }]}
-          />
+
         </div>
       </header>
 
       {/* Content：主区自滚动（PageShell flex 链灭后等价结构） */}
-      <div className="min-h-0 flex-1 overflow-auto p-6 pt-4">
+      <div className="people-collection">
         {section === 'accounts' ? (
           <UserAccountsSection search={search} statusFilter={accountStatus} />
         ) : section === 'invites' ? (

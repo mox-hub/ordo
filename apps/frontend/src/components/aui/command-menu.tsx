@@ -51,6 +51,13 @@ export type CommandMenuProps = {
   assistantFallback?: boolean;
   /** 免过滤条目口：命中返回 true 的命令在本地过滤期恒放行（服务端已筛过的搜索命中标题未必含查询词） */
   bypassFilter?: (cmd: Command) => boolean;
+  /** 宿主负责快捷键、国际化和网络状态时，沿用上游的筛选、分组和按键交互。 */
+  manageShortcut?: boolean;
+  labels?: { input: string; list: string };
+  status?: ReactNode;
+  empty?: ReactNode;
+  footer?: ReactNode;
+  searchAction?: ReactNode;
 };
 
 /* ---------- Icons ---------- */
@@ -384,6 +391,7 @@ export function CommandMenu({
   onQueryChange,
   assistantFallback = true,
   bypassFilter,
+  manageShortcut = true, labels, status, empty, footer, searchAction,
 }: CommandMenuProps) {
   const id = "ui-cmc" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const input = useRef<HTMLInputElement>(null);
@@ -421,6 +429,12 @@ export function CommandMenu({
     [groups],
   );
   const q = query.trim();
+  useLayoutEffect(() => {
+    if (!q) {
+      setActive(null);
+      if (listRef.current) listRef.current.scrollTop = 0;
+    }
+  }, [q]);
   const shown = useMemo(() => {
     const needle = fold(q);
     const result = all
@@ -435,10 +449,10 @@ export function CommandMenu({
     // With text typed, the first row always offers to ask the assistant about it
     if (needle && assistantFallback) result.unshift({ key: "ask", id: "ask-about", label: "Assistant", commands: [{ key: "ask", n: 0, id: "ask-about", label: `Ask assistant about “${q}”`, logo: <SparkTile /> }] });
     return result;
-  }, [all, q]);
+  }, [all, q, assistantFallback, bypassFilter]);
   const order = useMemo(() => shown.flatMap((g) => g.commands), [shown]);
   const suggestions = order.filter((c) => c.n);
-  const current = order.find((c) => c.key === active) ?? order[0];
+  const current = order.find((c) => c.id === active) ?? order[0];
 
   // Keyboard moves keep the active row in view; the mouse never scrolls the list
   const byKeyboard = useRef(false);
@@ -479,6 +493,7 @@ export function CommandMenu({
 
   // ⌘K / Ctrl K focuses the field from anywhere
   useEffect(() => {
+    if (!manageShortcut) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -488,7 +503,7 @@ export function CommandMenu({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [manageShortcut]);
 
   useEffect(() => {
     if (autoFocus) input.current?.focus();
@@ -502,7 +517,7 @@ export function CommandMenu({
   }, [ran]);
 
   const run = (cmd: Row) => {
-    setActive(cmd.key);
+    setActive(cmd.id);
     setRan({ id: cmd.key, label: cmd.key === "ask" ? `Asked the assistant about “${q}”` : cmd.label });
     if (cmd.key === "ask") onRun?.("ask", q);
     else onRun?.(cmd.id);
@@ -513,7 +528,7 @@ export function CommandMenu({
   on.current = {
     move: (cmd) => {
       setLit(true);
-      if (cmd.key !== current?.key) setActive(cmd.key);
+      if (cmd.key !== current?.key) setActive(cmd.id);
     },
     run: (cmd) => {
       run(cmd);
@@ -526,10 +541,11 @@ export function CommandMenu({
     byKeyboard.current = true;
     setLit(true);
     const i = order.findIndex((c) => c.key === current.key);
-    setActive(order[(i + step + order.length) % order.length].key);
+    setActive(order[(i + step + order.length) % order.length].id);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       move(e.key === "ArrowDown" ? 1 : -1);
@@ -543,9 +559,11 @@ export function CommandMenu({
       const next = e.shiftKey ? (g <= 0 ? shown.length - 1 : g - 1) : (g + 1) % shown.length;
       byKeyboard.current = true;
       setLit(true);
-      setActive(shown[next].commands[0].key);
+      setActive(shown[next].commands[0].id);
     } else if (e.key === "Escape") {
-      if (query) setQuery("");
+      e.preventDefault();
+      e.stopPropagation();
+      if (query) { setQuery(""); setActive(null); }
       else onClose?.();
     } else if ((e.metaKey || e.ctrlKey) && /^[1-5]$/.test(e.key)) {
       const cmd = suggestions[Number(e.key) - 1];
@@ -564,7 +582,7 @@ export function CommandMenu({
       </style>
 
       <div className="ui-cmc__card">
-        <label className="ui-cmc__search">
+        <div className="ui-cmc__search" onClick={(e) => { if(e.target === e.currentTarget) input.current?.focus(); }}>
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <circle cx="7.25" cy="7.25" r="4.75" />
             <path d="m13.5 13.5-2.9-2.9" />
@@ -574,30 +592,34 @@ export function CommandMenu({
             value={query}
             dir="auto"
             placeholder={placeholder}
-            aria-label="命令"
+            aria-label={labels?.input ?? "命令"}
             role="combobox"
             aria-expanded="true"
             aria-controls={`${id}-list`}
             aria-activedescendant={current ? `${id}-${current.key}` : undefined}
             onChange={(e) => {
+              if (listRef.current) listRef.current.scrollTop = 0;
+              setLit(true);
               setQuery(e.target.value);
               setActive(null);
             }}
             onKeyDown={onKeyDown}
           />
-          <kbd className="ui-cmc__enter" aria-hidden="true">
+          {searchAction ?? <kbd className="ui-cmc__enter" aria-hidden="true">
             <svg viewBox="0 0 16 16">
               <path d="M12.5 4v3a2 2 0 0 1-2 2h-7M6 6.5 3.5 9 6 11.5" />
             </svg>
-          </kbd>
-        </label>
+          </kbd>}
+        </div>
+        {status}
+        {shown.length === 0 && empty}
 
         <div
           ref={listRef}
           id={`${id}-list`}
           className="ui-cmc__list"
           role="listbox"
-          aria-label="命令列表"
+          aria-label={labels?.list ?? "命令列表"}
           style={listHeight ? { height: listHeight } : undefined}
           onMouseLeave={() => setLit(false)}
         >
@@ -629,6 +651,7 @@ export function CommandMenu({
 
         {/* The last row of the panel, under a hairline: a hint, or what just ran */}
         <footer className="ui-cmc__foot" aria-live="polite">
+          {footer ?? <>
           {ran ? (
             <span className="ui-cmc__done" key={ran.label}>
               <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -648,6 +671,7 @@ export function CommandMenu({
             </span>
             to open
           </span>
+          </>}
         </footer>
       </div>
     </div>

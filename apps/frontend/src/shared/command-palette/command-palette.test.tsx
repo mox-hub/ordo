@@ -179,7 +179,7 @@ describe('command palette registry (commands.ts)', () => {
       .filter((id): id is string => Boolean(id));
     // v0.7.4：global-search 热键收编（与面板同一下浮层的全局搜索入口）；
     // ADR-023：ai-assistant 热键随内置 AI 族退役移除
-    expect(hotkeyIds).toEqual(['global-search']);
+    expect(hotkeyIds).toEqual(['global-search', 'create-dialog']);
   });
 
   it('每个条目都有 labelKey 与合法分组，图标二选一（entity 或 icon）已填充', () => {
@@ -332,7 +332,7 @@ describe('命令面板实体搜索（P1-13：工单/项目接入 /search）', ()
     // v0.7.4 搜索悬浮化：覆盖 /search 全部六类实体，limit 提到 20
     expect(searchMock.mock.calls[0]?.[0]).toEqual({
       q: '登录崩',
-      types: ['task', 'bug', 'document', 'project', 'milestone', 'acceptance'],
+      types: ['task', 'bug', 'project'],
       limit: 20,
     });
   });

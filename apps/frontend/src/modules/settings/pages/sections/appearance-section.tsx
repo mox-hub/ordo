@@ -65,7 +65,7 @@ function FontPickerField({
     : undefined;
 
   return (
-    <div className="rounded-lg border border-border p-4">
+    <div className="min-w-0 rounded-lg border border-border p-4">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-foreground">{label}</p>
         {value && (
@@ -95,7 +95,7 @@ function FontPickerField({
         <Input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder={t('settings.fontCustomPlaceholder')}
+          className="min-w-0 flex-1" placeholder={t('settings.fontCustomPlaceholder')}
           inputClassName="text-xs"
         />
         {supportsLocalFonts && (
@@ -149,14 +149,9 @@ function ThemeModePicker({
   options: Record<'light' | 'dark' | 'system', { label: string; desc: string }>;
 }) {
   return (
-    <section aria-label={title} className="rounded-xl border border-border bg-card">
-      <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
-        <div className="flex min-w-0 items-center gap-2">
-          <Palette className="size-4 shrink-0 text-accent-blue" />
-          <h2 className="text-sm font-medium text-foreground">{title}</h2>
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-3 px-5 py-4 sm:grid-cols-3">
+    <section className="theme-choice" aria-label={title}>
+      <header className="ui-sg-head"><h2>{title}</h2></header>
+      <div className="theme-options">
         {(['light', 'dark', 'system'] as const).map((mode) => {
           const meta = THEME_MODE_META[mode];
           const Icon = meta.icon;
@@ -167,22 +162,10 @@ function ThemeModePicker({
               type="button"
               onClick={() => onChange(mode)}
               aria-pressed={active}
-              className={cn(
-                'flex flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors',
-                active
-                  ? 'border-accent-blue bg-accent-blue/5'
-                  : 'border-border hover:border-ring hover:bg-accent/50',
-              )}
+              className="theme-option" data-mode={mode}
             >
-              <span
-                className={cn(
-                  'flex size-7 items-center justify-center rounded-md',
-                  active ? 'bg-accent-blue/10 text-accent-blue' : 'bg-muted/60 text-muted-foreground',
-                )}
-              >
-                <Icon className="size-4" />
-              </span>
-              <span className={cn('text-sm font-medium', active ? 'text-accent-blue' : 'text-foreground')}>
+              <span aria-hidden className="theme-mini"><span/><span><i/><i/><i/><b/></span></span>
+              <span className="theme-label"><Icon size={15}/>
                 {options[mode].label}
               </span>
               <span className="text-xs leading-normal text-muted-foreground">{options[mode].desc}</span>
@@ -201,18 +184,18 @@ export function AppearanceSettingsSection() {
   const { mode, setTheme, appearance, setAppearance } = useTheme();
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-purple/10 text-accent-purple">
             <Palette className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.appearance')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('settings.appearanceDesc')}</p>
+            <p className="ui-as-page-sub">{t('settings.appearanceDesc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -237,9 +220,9 @@ export function AppearanceSettingsSection() {
       <section
         id="appearance-zoom"
         aria-label={t('settings.interfaceZoom')}
-        className="rounded-xl border border-border bg-card"
+        className="ui-sg-card"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+        <div className="ui-sg-head settings-card-header">
           <div className="flex min-w-0 items-center gap-2">
             <ZoomIn className="size-4 shrink-0 text-accent-green" />
             <h2 className="text-sm font-medium text-foreground">{t('settings.interfaceZoom')}</h2>
@@ -284,9 +267,9 @@ export function AppearanceSettingsSection() {
       <section
         id="appearance-fonts"
         aria-label={t('settings.appearanceFonts')}
-        className="rounded-xl border border-border bg-card"
+        className="ui-sg-card"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+        <div className="ui-sg-head settings-card-header">
           <div className="flex min-w-0 items-center gap-2">
             <Type className="size-4 shrink-0 text-accent-purple" />
             <h2 className="text-sm font-medium text-foreground">{t('settings.appearanceFonts')}</h2>
@@ -315,9 +298,9 @@ export function AppearanceSettingsSection() {
       <section
         id="appearance-fontsize"
         aria-label={t('settings.fontSize')}
-        className="rounded-xl border border-border bg-card"
+        className="ui-sg-card"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+        <div className="ui-sg-head settings-card-header">
           <div className="flex min-w-0 items-center gap-2">
             <ALargeSmall className="size-4 shrink-0 text-accent-yellow" />
             <h2 className="text-sm font-medium text-foreground">{t('settings.fontSize')}</h2>
@@ -361,9 +344,9 @@ export function AppearanceSettingsSection() {
       <section
         id="appearance-language"
         aria-label={t('settings.language.title')}
-        className="rounded-xl border border-border bg-card"
+        className="ui-sg-card"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+        <div className="ui-sg-head settings-card-header">
           <div className="flex min-w-0 items-center gap-2">
             <Languages className="size-4 shrink-0 text-accent-blue" />
             <h2 className="text-sm font-medium text-foreground">{t('settings.language.title')}</h2>

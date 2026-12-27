@@ -1,15 +1,8 @@
-/**
- * 仓库列表页（批 11 affectui screens 化重写）。
- *
- * 版式参考：D:/workspace/affectui/screens/files.tsx / agent-releases.tsx（中贴合：安静头部 +
- * 计数 + 工具行 + 高密列表）。骨架清偿：PageShell / PageHeader / ToolbarRow / HeaderActionButton /
- * QuickCardsToggle / AsyncState / IconStack 消费退役；布局 = screens 安静头部（h-12）+
- * 工具行（h-10）+ 主区自滚动。筛选从旧 ToolbarRow 下拉菜单迁移为条件条口径
- * （providers/projects 多值，is 算子）；已保存视图快照键 `toolbar-views:repository-list-page`
- * 与旧件一致，旧版 providers/projectIds 数组快照合成 is 条件兜底。
- * data-ai 协议：aiPage（git.repository-list.main）/ context-bar / stats-toggle /
- * bind-repository 值逐字保留。
- */
+import { FolderHeading, FolderButton, SectionHead } from '@/shared/layout/affectui/collection';
+import { ProjectCardHead } from '@/shared/layout/affectui/project-card';
+import { TextField } from '@/components/aui/text-field';
+import { Search, GitBranch } from 'lucide-react';
+import './repository.css';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -24,19 +17,11 @@ import {
   RefreshCw,
   SearchX,
   Settings,
-  Trash2,
   XCircle,
 } from 'lucide-react';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { StatsCard } from '@/shared/components/stats-card';
-import {
-  DataList,
-  ListActionButton,
-  ListChip,
-  ListDate,
-  ListIcon,
-  ListText,
-} from '@/shared/components/data-list';
+import { DataList, ListChip, ListDate } from '@/shared/components/data-list';
 import { EmptyState } from '@/shared/components/empty-state';
 import { Spinner } from '@/components/aui/spinner';
 import { Button } from '@/components/aui/button';
@@ -49,26 +34,21 @@ import {
   type FilterFieldDef,
 } from '@/components/aui/o-issue-filter';
 import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
-import { useConfirm } from '@/shared/confirm/use-confirm';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
 import { toast } from '@/components/aui/toaster';
 import { cn } from '@/lib/utils';
 import { BindRepositoryDialog } from '../components/bind-repository-dialog';
-import {
-  useRepositories,
-  useDeleteRepository,
-  useUpdateRepository,
-} from '../hooks/use-repositories';
+import { useRepositories } from '../hooks/use-repositories';
 import { useGitToolStatus } from '../hooks/use-git-tool';
 import type { GitToolStatusData } from '../api/git-api';
 import type { Repository } from '../api/git-api';
 import { useProjectList } from '@/modules/project/hooks/use-project-list';
 import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
-import { TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
+
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
 import { useIssueViews } from '@/modules/issue/hooks/use-issue-views';
 
-const PROVIDER_OPTIONS = ['github', 'gitlab', 'bitbucket'] as const;
+const PROVIDER_OPTIONS = ['github', 'gitlab', 'bitbucket', 'local'] as const;
 
 const AI_PAGE = 'git.repository-list';
 const REPOSITORY_ENTITY = getEntityIcon('repository');
@@ -76,19 +56,15 @@ const REPOSITORY_ENTITY = getEntityIcon('repository');
 export function RepositoryListPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const confirmAction = useConfirm();
 
   const [showBindDialog, setShowBindDialog] = useState(false);
   const [search, setSearch] = useState('');
   const [conditions, setConditions] = useState<FilterCondition[]>([]);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const stats = usePersistentToggle('repository-list-page.stats');
 
   const { data: repositories, isLoading, error, refetch } = useRepositories();
   const { data: gitToolStatus, isLoading: isGitLoading } = useGitToolStatus();
-  const { data: projects } = useProjectList();
-  const deleteRepository = useDeleteRepository();
-  const updateRepository = useUpdateRepository();
+  const { data: projects } = useProjectList({ pageSize: 100 });
 
   const repositoryList = useMemo(() => repositories ?? [], [repositories]);
 
@@ -114,13 +90,13 @@ export function RepositoryListPage() {
       setSearch(snap.search ?? '');
       // 旧版 providers/projectIds 数组快照合成 is 条件兜底（新快照为条件条原样）
       setConditions(
-        ([
-          ['provider', normalizeFilterSelection(snap.providers)],
-          ['project', normalizeFilterSelection(snap.projectIds)],
-        ] as const).flatMap(([fieldId, values]) =>
-          values.length > 0
-            ? [{ id: `legacy-${fieldId}`, fieldId, operator: 'is' as const, values }]
-            : [],
+        (
+          [
+            ['provider', normalizeFilterSelection(snap.providers)],
+            ['project', normalizeFilterSelection(snap.projectIds)],
+          ] as const
+        ).flatMap(([fieldId, values]) =>
+          values.length > 0 ? [{ id: `legacy-${fieldId}`, fieldId, operator: 'is' as const, values }] : [],
         ),
       );
     },
@@ -131,13 +107,21 @@ export function RepositoryListPage() {
   }, [updateActiveSnapshot, search, conditions]);
 
   const providerSets = useMemo(() => {
-    const include = conditions.filter((c) => c.fieldId === 'provider' && c.operator === 'is').flatMap((c) => c.values);
-    const exclude = conditions.filter((c) => c.fieldId === 'provider' && (c.operator === 'isNot' || c.operator === 'notInclude')).flatMap((c) => c.values);
+    const include = conditions
+      .filter((c) => c.fieldId === 'provider' && c.operator === 'is')
+      .flatMap((c) => c.values);
+    const exclude = conditions
+      .filter((c) => c.fieldId === 'provider' && (c.operator === 'isNot' || c.operator === 'notInclude'))
+      .flatMap((c) => c.values);
     return { include, exclude };
   }, [conditions]);
   const projectSets = useMemo(() => {
-    const include = conditions.filter((c) => c.fieldId === 'project' && c.operator === 'is').flatMap((c) => c.values);
-    const exclude = conditions.filter((c) => c.fieldId === 'project' && (c.operator === 'isNot' || c.operator === 'notInclude')).flatMap((c) => c.values);
+    const include = conditions
+      .filter((c) => c.fieldId === 'project' && c.operator === 'is')
+      .flatMap((c) => c.values);
+    const exclude = conditions
+      .filter((c) => c.fieldId === 'project' && (c.operator === 'isNot' || c.operator === 'notInclude'))
+      .flatMap((c) => c.values);
     return { include, exclude };
   }, [conditions]);
 
@@ -152,7 +136,10 @@ export function RepositoryListPage() {
   const filteredRepositories = useMemo(() => {
     const normalizedQuery = search.trim().toLowerCase();
     return repositoryList.filter((repository) => {
-      if (providerSets.include.length && (!repository.provider || !providerSets.include.includes(repository.provider))) {
+      if (
+        providerSets.include.length &&
+        (!repository.provider || !providerSets.include.includes(repository.provider))
+      ) {
         return false;
       }
       if (providerSets.exclude.includes(repository.provider ?? '')) return false;
@@ -190,65 +177,22 @@ export function RepositoryListPage() {
     [t, projects],
   );
 
-  const handleDelete = async (repo: Repository) => {
-    const ok = await confirmAction({
-      title: t('git.deleteRepository'),
-      description: t('git.confirmDelete', { name: repo.name }),
-      confirmText: t('common.delete'),
-      cancelText: t('common.cancel'),
-      variant: 'destructive',
-    });
-    if (!ok) return;
-    try {
-      await deleteRepository.mutateAsync(repo.id);
-      toast.success(t('git.repositoryDeleted', { name: repo.name }));
-    } catch {
-      toast.error(t('git.deleteRepositoryFailed', { name: repo.name }));
-    }
-  };
-
-  const handleBatchDelete = async (selected: Repository[], close: () => void) => {
-    const ok = await confirmAction({
-      title: t('git.deleteRepository'),
-      description: t('git.batchDeleteConfirm', { count: selected.length }),
-      confirmText: t('common.delete'),
-      cancelText: t('common.cancel'),
-      variant: 'destructive',
-    });
-    if (!ok) return;
-    close();
-    await Promise.allSettled(selected.map((repo) => deleteRepository.mutateAsync(repo.id)));
-    setSelectedIds(new Set());
-    refetch();
-  };
-
-  const handleRefresh = async (repo: Repository) => {
-    try {
-      await updateRepository.mutateAsync({ repoId: repo.id, dto: {} });
-      toast.success(t('git.toast.refreshed'));
-      refetch();
-    } catch {
-      toast.error(t('git.toast.refreshFailed'));
-    }
+  const handleRefresh = async () => {
+    const result = await refetch();
+    if (result.isError) toast.error(t('git.toast.refreshFailed'));
+    else toast.success(t('git.toast.refreshed'));
   };
 
   const rowMenu = (repo: Repository): MenuItem[] => [
     {
       label: t('common.refresh'),
       icon: <RefreshCw className="size-3.5" />,
-      onSelect: () => handleRefresh(repo),
+      onSelect: () => void handleRefresh(),
     },
     {
       label: t('git.menu.settings'),
       icon: <Settings className="size-3.5" />,
       onSelect: () => navigate(`/app/repositories/${repo.id}/settings`),
-    },
-    {
-      label: t('common.delete'),
-      icon: <Trash2 className="size-3.5" />,
-      danger: true,
-      divider: true,
-      onSelect: () => handleDelete(repo),
     },
   ];
 
@@ -263,7 +207,9 @@ export function RepositoryListPage() {
         title={t('git.noRepositories')}
         description={t('git.noRepositoriesHint')}
         action={
-          <Button onClick={() => setShowBindDialog(true)}>
+          <Button
+            onClick={() => (projects?.items.length ? setShowBindDialog(true) : navigate('/app/projects'))}
+          >
             <Plus className="size-3.5" />
             {t('git.bindRepository.title')}
           </Button>
@@ -291,59 +237,115 @@ export function RepositoryListPage() {
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="ui-as-page p4-main p4-repo-list"
       data-ai-page={CORE_AI_PAGE_IDS.repositoryList}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
     >
-      {/* Header（screens 安静头部：实体图标 + 标题 + 计数 + 动作） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[REPOSITORY_ENTITY.tone])}>
-          <REPOSITORY_ENTITY.icon className="size-4" />
-        </span>
-        <h1 className="truncate text-sm font-medium leading-normal text-foreground">
-          {t('git.title')}
-        </h1>
-        <span className="shrink-0 text-xs font-normal tabular-nums text-muted-foreground/70">
-          {filteredRepositories.length}
-        </span>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <FavoriteToggle label={t('git.title').toString().trim()} aiId={AI_PAGE} />
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={<BarChart3 className="size-3.5" />}
-            title={t('common.stats', '统计')}
-            aria-pressed={stats.visible}
-            className="text-muted-foreground"
-            data-ai-component="git.repository-list.stats-toggle"
-            data-ai-action="git.repository-list.stats-toggle.click"
-            onClick={stats.toggle}
-          >
-            {t('common.stats', '统计')}
-          </Button>
-          <Button
-            size="sm"
-            icon={<Plus className="size-3.5" />}
-            data-ai-component="git.repository-list.header.bind-repository"
-            data-ai-action="git.repository-list.header.bind-repository.click"
-            data-ai-role="submit"
-            onClick={() => setShowBindDialog(true)}
-          >
-            {t('git.bindRepository.title')}
-          </Button>
-        </div>
-      </header>
+      <FolderHeading
+        title={t('git.title')}
+        actions={
+          <>
+            <FavoriteToggle label={t('git.title').toString().trim()} aiId={AI_PAGE} />
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<BarChart3 className="size-3.5" />}
+              title={t('common.stats', '统计')}
+              aria-pressed={stats.visible}
+              className="text-muted-foreground"
+              data-ai-component="git.repository-list.stats-toggle"
+              data-ai-action="git.repository-list.stats-toggle.click"
+              onClick={stats.toggle}
+            >
+              {t('common.stats', '统计')}
+            </Button>
+            <Button
+              size="sm"
+              icon={<Plus className="size-3.5" />}
+              data-ai-component="git.repository-list.header.bind-repository"
+              data-ai-action="git.repository-list.header.bind-repository.click"
+              data-ai-role="submit"
+              onClick={() => (projects?.items.length ? setShowBindDialog(true) : navigate('/app/projects'))}
+            >
+              {t('git.bindRepository.title')}
+            </Button>
+          </>
+        }
+      />
+      <p className="ui-as-page-sub">{t('flat.p4RepoIntro')}</p>
+      {repositoryList.length > 0 && (
+        <>
+          <SectionHead title={t('flat.p4Group')} />
+          <div className="ui-as-folders">
+            {(projects?.items ?? [])
+              .filter((p) => repositoryList.some((r) => r.projectId === p.id))
+              .slice(0, 4)
+              .map((project) => {
+                const selected = projectSets.include.includes(project.id);
+                return (
+                  <FolderButton
+                    key={project.id}
+                    name={project.name}
+                    selected={selected}
+                    meta={
+                      t('git.title') + ' · ' + repositoryList.filter((r) => r.projectId === project.id).length
+                    }
+                    onOpen={() =>
+                      setConditions((prev) => [
+                        ...prev.filter((c) => c.fieldId !== 'project'),
+                        ...(selected
+                          ? []
+                          : [
+                              {
+                                id: 'repo-project',
+                                fieldId: 'project',
+                                operator: 'is' as const,
+                                values: [project.id],
+                              },
+                            ]),
+                      ])
+                    }
+                  />
+                );
+              })}
+          </div>
+        </>
+      )}
 
       {/* 统计卡区（默认隐藏，页头幽灵按钮切换） */}
       {stats.visible ? (
         <div className="shrink-0 border-b border-border/60 bg-background px-5 py-4">
           <StatsCard
             items={[
-              { key: 'total', value: overview.total, label: t('git.stats.total'), icon: REPOSITORY_ENTITY.icon, tone: 'blue' },
-              { key: 'local', value: overview.withLocal, label: t('git.stats.local'), icon: FolderGit2, tone: 'green' },
-              { key: 'remote', value: overview.withRemote, label: t('git.stats.remote'), icon: Globe, tone: 'purple' },
-              { key: 'providers', value: overview.providerCount, label: t('git.stats.providers'), icon: GitFork, tone: 'gray' },
+              {
+                key: 'total',
+                value: overview.total,
+                label: t('git.stats.total'),
+                icon: REPOSITORY_ENTITY.icon,
+                tone: 'blue',
+              },
+              {
+                key: 'local',
+                value: overview.withLocal,
+                label: t('git.stats.local'),
+                icon: FolderGit2,
+                tone: 'green',
+              },
+              {
+                key: 'remote',
+                value: overview.withRemote,
+                label: t('git.stats.remote'),
+                icon: Globe,
+                tone: 'purple',
+              },
+              {
+                key: 'providers',
+                value: overview.providerCount,
+                label: t('git.stats.providers'),
+                icon: GitFork,
+                tone: 'gray',
+              },
             ]}
             columns={4}
           />
@@ -351,11 +353,7 @@ export function RepositoryListPage() {
       ) : null}
 
       {/* Toolbar（screens 安静工具行：视图 pills | 筛选/搜索 | Git 工具状态 + 刷新） */}
-      <header
-        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
-        data-ai-component={`${AI_PAGE}.context-bar`}
-        data-ai-role="filter"
-      >
+      <header className="p4-bar" data-ai-component={`${AI_PAGE}.context-bar`} data-ai-role="filter">
         <OIssueViews
           aiId={AI_PAGE}
           views={toolbar.views}
@@ -367,7 +365,15 @@ export function RepositoryListPage() {
           isDirty={toolbar.isDirty}
           onSaveCurrentView={toolbar.saveCurrentToActive}
         />
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="p4-filters">
+          <TextField
+            size="sm"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('git.searchRepositories')}
+            prefix={<Search size={14} />}
+            className="p4-search"
+          />
           <GitStatusPill
             status={gitToolStatus}
             isLoading={isGitLoading}
@@ -388,7 +394,7 @@ export function RepositoryListPage() {
             conditions={conditions}
             onChange={setConditions}
             badge={activeFilterCount}
-            search={{ value: search, onChange: setSearch, placeholder: t('git.searchRepositories') }}
+
             label={t('common.filters', 'Filter')}
           />
         </div>
@@ -408,10 +414,8 @@ export function RepositoryListPage() {
       ) : null}
 
       {/* 内容区：高密列表；空态由页面统一接管（见 emptyState 注释） */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        {!isLoading && filteredRepositories.length === 0 ? (
-          emptyState
-        ) : error ? (
+      <div className="p4-repos">
+        {error ? (
           <EmptyState
             variant="page"
             icon={XCircle}
@@ -422,45 +426,36 @@ export function RepositoryListPage() {
               </Button>
             }
           />
+        ) : !isLoading && filteredRepositories.length === 0 ? (
+          emptyState
         ) : (
           <div className="w-full">
             <DataList
               items={filteredRepositories}
               loading={isLoading}
-              selectable
-              selectedIds={selectedIds}
-              onSelectionChange={setSelectedIds}
+              selectable={false}
               onItemClick={(repo) => navigate(`/app/repositories/${repo.id}`)}
               onItemContextMenu={rowMenu}
-              selectionActions={(selected, close) => (
-                <ListActionButton
-                  onClick={() => handleBatchDelete(selected as Repository[], close)}
-                >
-                  <Trash2 className="size-3.5" />
-                  {t('common.delete')}
-                </ListActionButton>
-              )}
               renderLeading={(repo) => (
-                <span className="flex min-w-0 items-center gap-2">
-                  <ListIcon icon={FolderGit2} className="text-accent-blue" />
-                  <ListText className="font-medium">{repo.name}</ListText>
-                  {(repo.localPath || repo.remoteUrl) && (
-                    <span
-                      className="hidden truncate font-mono text-xs text-muted-foreground lg:inline"
-                      title={repo.localPath ?? repo.remoteUrl}
-                    >
-                      {repo.localPath ?? repo.remoteUrl}
+                <ProjectCardHead
+                  title={repo.name}
+                  subtitle={
+                    <span className="truncate" title={repo.localPath || repo.remoteUrl}>
+                      {repo.localPath || repo.remoteUrl || t('flat.p4Unbound')}
                     </span>
-                  )}
-                </span>
+                  }
+                  mark={<FolderGit2 size={22} className="text-accent-blue" />}
+                />
               )}
               renderTrailing={(repo) => (
-                <span className="flex shrink-0 items-center gap-3">
-                  {repo.project && <span className="text-xs text-muted-foreground">{repo.project.name}</span>}
-                  {repo.provider && <ListChip>{repo.provider}</ListChip>}
+                <span className="p4-repo-meta">
+                  {repo.project && <span>{repo.project.name}</span>}
+                  {repo.provider && (
+                    <ListChip>{repo.provider === 'local' ? t('flat.p4Local') : repo.provider}</ListChip>
+                  )}
                   {repo.defaultBranch && (
-                    <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
-                      <REPOSITORY_ENTITY.icon className="size-3" />
+                    <span className="flex items-center gap-1">
+                      <GitBranch size={13} />
                       {repo.defaultBranch}
                     </span>
                   )}
@@ -477,7 +472,14 @@ export function RepositoryListPage() {
         <BindRepositoryDialog
           open={showBindDialog}
           onOpenChange={setShowBindDialog}
-          projectId={projects.items[0]?.id}
+          projectId={
+            projectSets.include.length === 1
+              ? projectSets.include[0]
+              : projects.items.length === 1
+                ? projects.items[0].id
+                : ''
+          }
+          projects={projects.items}
           onSuccess={() => refetch()}
         />
       )}

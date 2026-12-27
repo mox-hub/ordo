@@ -32,7 +32,7 @@ export function WelcomePage() {
       aiPage="auth-welcome"
       header={<Logo size="lg" variant="framed" ariaLabel="Ordo" />}
       visual={
-        <div className="absolute inset-0 flex items-center justify-center p-8">
+        <div className="flex min-w-0 justify-center">
           <MemberCard displayName={displayName} memberNo={memberNo} joinedAt={state?.registeredAt} />
         </div>
       }
@@ -50,10 +50,10 @@ export function WelcomePage() {
         </>
       }
     >
-      <h1 className="whitespace-pre-line text-2xl font-semibold leading-snug text-foreground">
+      <h1 className="ui-obw-title whitespace-pre-line">
         {t('auth.journeyTitle')}
       </h1>
-      <p className="mt-4 text-sm text-muted-foreground">{t('auth.journeyCongrats')}</p>
+      <p className="ui-obw-sub">{t('auth.journeyCongrats')}</p>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t('auth.journeyBody')}</p>
     </AuthShell>
   );

@@ -1,0 +1,93 @@
+/* affectUI screens/analytics.tsx @32459ff · 由 scripts/sync-affectui-screens.mjs 生成 */
+@layer components {
+/* Revenue dashboard: a header, then rows of white cards on the panel */
+.ui-as-rev { display: flex; flex-direction: column; min-height: 100%; }
+/* The bar stays on top while the page scrolls under it */
+.ui-as-rev__head { position: sticky; top: 0; z-index: 6; display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; height: var(--as-head-h, 48px); padding: 0 12px 0 20px; background: var(--panel); }
+.ui-as-rev__path { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; font-size: 13px; font-weight: 400; color: var(--as-muted); white-space: nowrap; }
+.ui-as-rev__path i { font-style: normal; color: var(--faint); }
+.ui-as-rev__path b { font-weight: 500; color: var(--ink); }
+.ui-as-rev__actions { display: flex; align-items: center; gap: 6px; }
+.ui-as-rev__period { border-radius: calc(var(--aui-radius, 7px) + 2px); }
+
+.ui-as-rev__content { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 0 16px 16px; }
+.ui-as-rev__card {
+  padding: 14px 16px;
+  border-radius: calc(var(--aui-radius-lg, 10px) + 2px);
+  background: var(--as-card);
+  box-shadow: var(--card-shadow);
+}
+/* Card titles: small and quiet, the figures carry the card */
+.ui-as-rev__cap {
+  align-self: flex-start;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--as-muted);
+}
+
+.ui-as-rev__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+/* The library's Stat Cards with the same edge as the other cards */
+.ui-as-rev .ui-statc {
+  --ui-statc-shadow: var(--card-shadow);
+  border-radius: calc(var(--aui-radius-lg, 10px) + 2px);
+}
+/* Placeholders while loading: the mini bars' height, and a Trend Chart's plot plus its dates */
+.ui-as-rev__stat { --ui-statc-skel-h: 22px; }
+.ui-as-rev__chart { --ui-statc-skel-h: 176px; }
+/* The chart next to the breakdown fills its card, at a steady minimum height */
+.ui-as-rev__chart--tall .ui-statc__body { flex: 1; grid-template-rows: auto minmax(0, 1fr); }
+.ui-as-rev__chart--tall .ui-statc__chart { display: flex; flex-direction: column; }
+.ui-as-rev__chart--tall .ui-trc { flex: 1; --ui-trc-h: minmax(180px, 1fr); }
+.ui-as-rev__chart--tall .ui-statc__skel--chart { flex: 1; min-height: 204px; }
+
+.ui-as-rev__row { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: stretch; }
+/* Every row as tall as its content – on a tall screen the room left over stays below the cards */
+.ui-as-rev__row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.ui-as-rev__breakdown { display: flex; flex-direction: column; }
+.ui-as-rev__breakdown ul { display: flex; flex-direction: column; margin: 12px -6px 0; padding: 0; list-style: none; }
+.ui-as-rev__breakdown li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 40px;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: calc(var(--aui-radius-sm, 5px) + 3px);
+  font-size: 13px;
+}
+.ui-as-rev__breakdown li:nth-child(even) { background: var(--hover); }
+.ui-as-rev__breakdown li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--as-muted); }
+.ui-as-rev__breakdown li b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ui-as-rev__spark { width: 40px; height: 14px; overflow: visible; }
+.ui-as-rev__spark polyline { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ui-as-rev__spark[data-tone="up"] polyline { stroke: var(--aui-success, #1e8a4f); }
+.ui-as-rev__spark[data-tone="down"] polyline { stroke: var(--aui-red, #f04438); }
+.ui-as-rev__spark[data-tone="flat"] polyline { stroke: var(--faint); }
+
+.ui-as-rev__products { display: flex; flex-direction: column; gap: 14px; }
+.ui-as-rev__product { display: flex; flex-direction: column; gap: 7px; }
+.ui-as-rev__product > span { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--as-muted); }
+.ui-as-rev__product-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-as-rev__product b { flex: none; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ui-as-rev__product i { display: block; height: 6px; border-radius: 3px; background: var(--aui-blue, #4fb0fe); }
+
+/* Empty: one empty state fills the page under the header; inside a card it sits in the card's middle */
+.ui-as-rev__content > .ui-as-empty { flex: 1; justify-content: center; margin-top: 0; }
+.ui-as-rev__card > .ui-as-empty[data-bare] { flex: 1; justify-content: center; padding: 20px 0; }
+
+/* Narrow panels: stat cards 4 → 2, the rows stack */
+@container ui-as-main (max-width: 900px) {
+  .ui-as-rev__row { grid-template-columns: minmax(0, 1fr); }
+  .ui-as-rev__row--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-as-rev__row--3 > .ui-as-rev__products { grid-column: 1 / -1; }
+}
+@container ui-as-main (max-width: 820px) {
+  .ui-as-rev__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container ui-as-main (max-width: 560px) {
+  .ui-as-rev__row--3 { grid-template-columns: minmax(0, 1fr); }
+  .ui-as-rev__stats { gap: 8px; }
+}
+}

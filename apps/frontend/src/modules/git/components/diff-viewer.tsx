@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 /**
  * Diff 查看器（批 11 affectui 接线重写）。
  *
@@ -67,7 +68,12 @@ function buildFileTree(files: DiffFile[]): TreeNode[] {
       meta: (
         <span className="flex items-center gap-1.5">
           {badge ? (
-            <span className={cn('flex size-4 items-center justify-center rounded-sm text-3xs font-semibold', badge.className)}>
+            <span
+              className={cn(
+                'flex size-4 items-center justify-center rounded-sm text-3xs font-semibold',
+                badge.className,
+              )}
+            >
               {badge.label}
             </span>
           ) : null}
@@ -81,34 +87,24 @@ function buildFileTree(files: DiffFile[]): TreeNode[] {
 }
 
 export function DiffViewer({ diff, loading = false }: DiffViewerProps) {
+  const { t } = useTranslation();
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
 
   const files = useMemo(() => diff?.files ?? [], [diff]);
   const tree = useMemo(() => buildFileTree(files), [files]);
   // 首层目录默认展开（树一屏可读，深层折叠）
-  const defaultExpanded = useMemo(
-    () => tree.filter((n) => n.children).map((n) => n.id),
-    [tree],
-  );
+  const defaultExpanded = useMemo(() => tree.filter((n) => n.children).map((n) => n.id), [tree]);
   const selected = useMemo(
     () => (selectedPath ? files.find((f) => f.path === selectedPath) : undefined),
     [files, selectedPath],
   );
 
   if (loading) {
-    return (
-      <div className="p-6 text-center text-muted-foreground">
-        Loading diff...
-      </div>
-    );
+    return <div className="p-6 text-center text-muted-foreground">{t('common.loading')}</div>;
   }
 
   if (!diff || diff.files.length === 0) {
-    return (
-      <div className="p-6 text-center text-muted-foreground">
-        No changes to display
-      </div>
-    );
+    return <div className="p-6 text-center text-muted-foreground">{t('flat.p4NoDiff')}</div>;
   }
 
   const selectedBadge = selected ? STATUS_BADGE[selected.status] : undefined;
@@ -116,22 +112,22 @@ export function DiffViewer({ diff, loading = false }: DiffViewerProps) {
   return (
     <div className="rounded-xl border border-border bg-card shadow-xs">
       {/* 汇总行（数据保持）：总变更 / 增 / 删 */}
-      <div className="flex items-center justify-between border-b border-border/60 px-4 py-2.5">
-        <h3 className="text-sm font-medium text-foreground">Diff Summary</h3>
+      <div className="flex flex-wrap items-center justify-between border-b border-border/60 px-4 py-2.5">
+        <h3 className="text-sm font-medium text-foreground">{t('flat.p4Change')}</h3>
         <div className="flex gap-4 text-sm">
           {diff.totalChanges > 0 && (
             <span className="text-foreground">
-              <strong>{diff.totalChanges}</strong> changes
+              <strong>{diff.totalChanges}</strong>
             </span>
           )}
           {diff.totalAdditions > 0 && (
             <span className="text-accent-green">
-              +<strong>{diff.totalAdditions}</strong> additions
+              +<strong>{diff.totalAdditions}</strong>
             </span>
           )}
           {diff.totalDeletions > 0 && (
             <span className="text-accent-red">
-              -<strong>{diff.totalDeletions}</strong> deletions
+              -<strong>{diff.totalDeletions}</strong>
             </span>
           )}
         </div>
@@ -142,12 +138,12 @@ export function DiffViewer({ diff, loading = false }: DiffViewerProps) {
         <TreeView
           items={tree}
           defaultExpanded={defaultExpanded}
-          selected={selectedPath}
+          selected={selected ? 'file:' + selected.path : null}
           onSelect={(_, node) => {
             const path = node.id.startsWith('file:') ? node.id.slice(5) : null;
             setSelectedPath(path);
           }}
-          emptyText="No files"
+          emptyText={t('flat.p4NoDiff')}
         />
       </div>
 
@@ -155,17 +151,28 @@ export function DiffViewer({ diff, loading = false }: DiffViewerProps) {
       {selected && (
         <div className="flex flex-wrap items-center gap-2 border-t border-border/60 px-4 py-2.5">
           {selectedBadge ? (
-            <span className={cn('flex size-5 items-center justify-center rounded-sm text-3xs font-semibold', selectedBadge.className)}>
+            <span
+              className={cn(
+                'flex size-5 items-center justify-center rounded-sm text-3xs font-semibold',
+                selectedBadge.className,
+              )}
+            >
               {selectedBadge.label}
             </span>
           ) : null}
           <span className="min-w-0 flex-1 truncate font-mono text-xs text-foreground" title={selected.path}>
             {selected.path}
           </span>
-          <span className="flex shrink-0 gap-3 text-xs text-muted-foreground">
-            {selected.changes != null && selected.changes > 0 && <span>Total: {selected.changes} changes</span>}
-            {(selected.additions ?? 0) > 0 && <span className="text-accent-green">+{selected.additions} additions</span>}
-            {(selected.deletions ?? 0) > 0 && <span className="text-accent-red">-{selected.deletions} deletions</span>}
+          <span className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+            {selected.changes != null && selected.changes > 0 && (
+              <span>
+                {t('flat.p4Change')} {selected.changes}
+              </span>
+            )}
+            {(selected.additions ?? 0) > 0 && (
+              <span className="text-accent-green">+{selected.additions}</span>
+            )}
+            {(selected.deletions ?? 0) > 0 && <span className="text-accent-red">-{selected.deletions}</span>}
           </span>
         </div>
       )}

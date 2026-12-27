@@ -1,3 +1,4 @@
+import { IconButton } from '@/components/aui/icon-button';
 /**
  * 创建面板壳级公共件——Header 窗控/类型选择器/项目面包屑、主栏标题与描述输入。
  * 从 unified-create-dialog.tsx 原地迁出；标题/描述经 adapter 驱动（titleField 名
@@ -115,24 +116,10 @@ export function FillTextarea(props: React.ComponentProps<'textarea'>) {
 }
 
 /** Header 窗控图标钮（属性栏开合/最大化/关闭） */
-export function IconBtn({
-  active,
-  children,
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean }) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        'size-7 inline-flex items-center justify-center rounded-md text-muted-foreground transition-colors',
-        'hover:bg-accent hover:text-foreground',
-        active && 'bg-accent text-foreground',
-      )}
-      {...props}
-    >
-      {children}
-    </button>
-  );
+export function IconBtn({active,children,onClick,title}: {
+  active?:boolean; children:React.ReactNode; onClick:()=>void; title:string;
+}) {
+  return <IconButton icon={children} pressed={active} label={title} onClick={onClick}/>;
 }
 
 /** 面包屑内的实体类型选择器（Ctrl+1..5 同序） */
@@ -158,7 +145,7 @@ export function TypeSelector({
         aria-haspopup="dialog"
         aria-expanded={typeOpen}
         onClick={() => setTypeOpen((v) => !v)}
-        className="inline-flex items-center gap-1.5 px-1.5 py-1 rounded-md text-xs text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+        className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 px-1.5 py-1 rounded-md text-xs text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
       >
         {meta.kind
           ? <EntityIcon entity={meta.kind as never} size="sm" />
@@ -174,7 +161,7 @@ export function TypeSelector({
               <button
                 key={ty}
                 type="button"
-                onClick={() => onChange(ty)}
+                onClick={() => {onChange(ty); setTypeOpen(false)}}
                 className={cn(
                   'flex items-center gap-2 px-2 py-1.5 text-xs rounded-md transition-colors text-left',
                   activeType === ty ? 'bg-accent text-accent-foreground' : 'hover:bg-muted',
@@ -232,7 +219,7 @@ function ProjectSelectorPopover({
 }) {
   const [projOpen, setProjOpen] = useState(false);
   return (
-    <span className="inline-flex">
+    <span className="inline-flex min-w-0">
       <button
         type="button"
         aria-haspopup="dialog"
@@ -250,7 +237,7 @@ function ProjectSelectorPopover({
               <button
                 key={p.id}
                 type="button"
-                onClick={() => onSelect(p.id)}
+                onClick={() => {onSelect(p.id);setProjOpen(false)}}
                 className={cn(
                   'flex items-center justify-between px-2 py-1.5 text-xs rounded-md transition-colors text-left',
                   projectId === p.id ? 'bg-accent text-accent-foreground font-medium' : 'hover:bg-muted',

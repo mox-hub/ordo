@@ -90,7 +90,7 @@ function McpServerCard({
 }) {
   const { t } = useTranslation();
   return (
-    <section aria-label={server.name} className="rounded-xl border border-border bg-card">
+    <section aria-label={server.name} className="ui-sg-card">
       <div className="border-b border-border/60 px-5 py-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">
@@ -132,8 +132,7 @@ function McpServerCard({
             {refreshing ? <Spinner className="size-3.5 text-inherit" /> : <RefreshCw size={13} />}
             {t('aiHub.probe')}
           </Button>
-          <Button variant="secondary" size="sm" onClick={onEdit} className="gap-1.5">
-            <Pencil size={13} />
+          <Button icon={<Pencil size={13} />} variant="secondary" size="sm" onClick={onEdit} className="gap-1.5">
             {t('common.edit')}
           </Button>
           <Button variant="secondary" size="sm" onClick={onToggle}>
@@ -309,8 +308,7 @@ export function McpTab() {
             {refreshAllServersMutation.isPending ? <Spinner className="size-3.5 text-inherit" /> : <RefreshCw size={14} />}
             {t('aiHub.refreshAll')}
           </Button>
-          <Button size="sm" onClick={() => { setEditingServer(null); setServerDialogOpen(true); }} className="gap-1.5">
-            <Plus size={14} />
+          <Button icon={<Plus size={14} />} size="sm" onClick={() => { setEditingServer(null); setServerDialogOpen(true); }} className="gap-1.5">
             {t('aiHub.addServer')}
           </Button>
         </div>
@@ -326,8 +324,8 @@ export function McpTab() {
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border p-10 text-center">
           <Server size={20} className="mb-2 text-muted-foreground/50" />
           <p className="text-sm text-muted-foreground">{t('aiHub.noMcpServers')}</p>
-          <Button size="sm" variant="secondary" className="mt-3" onClick={() => { setEditingServer(null); setServerDialogOpen(true); }}>
-            <Plus size={14} className="mr-1" /> {t('aiHub.addFirstServer')}
+          <Button icon={<Plus size={14} />} size="sm" variant="secondary" className="mt-3" onClick={() => { setEditingServer(null); setServerDialogOpen(true); }}>
+             {t('aiHub.addFirstServer')}
           </Button>
         </div>
       ) : (
@@ -408,18 +406,18 @@ export function McpTab() {
 export function McpSettingsSection() {
   const { t } = useTranslation();
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-purple/10 text-accent-purple">
             <Server className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('aiHub.mcpServers')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('aiHub.externalMcpDesc')}</p>
+            <p className="ui-as-page-sub">{t('aiHub.externalMcpDesc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">

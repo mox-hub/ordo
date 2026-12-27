@@ -64,15 +64,16 @@ vi.mock('../components/batch-update-issues-dialog', () => ({
 }));
 
 vi.mock('../components/global-task-export-dialog', () => ({
-  GlobalTaskExportDialog: () => <div data-testid="global-export-dialog" />,
+  GlobalTaskExportDialog: ({open}: {open: boolean}) => open ? <div data-testid="global-export-dialog" /> : null,
 }));
 
 vi.mock('../components/task-import-export', () => ({
-  ImportModal: () => <div data-testid="import-modal" />,
+  ImportModal: ({ open }: { open: boolean }) => open ? <div data-testid="import-modal" /> : null,
 }));
 
+const iterationQuery = vi.hoisted(() => vi.fn((_ids: string[]) => new Map()));
 vi.mock('../hooks/use-iteration-name-map', () => ({
-  useIterationNameMap: () => new Map(),
+  useIterationNameMap: iterationQuery,
 }));
 
 vi.mock('../components/task-simple-list', () => ({
@@ -140,6 +141,19 @@ const renderTasksPage = (initialEntries: string[] = ['/app/issues']) =>
   );
 
 describe('TasksPage', () => {
+  it('按有迭代的项目去重拉取候选，不把迭代号当项目号', () => {
+    useAllTasksMock.mockReturnValue({
+      data: {data: [
+        {...taskItem, iterationId:'iteration-a'},
+        {...taskItem, id:'t2', iterationId:'iteration-b'},
+        {...taskItem, id:'t3', projectId:'p2'},
+      ]},
+      isLoading:false, isError:false, refetch:refetchMock,
+    });
+    renderTasksPage();
+    expect(iterationQuery).toHaveBeenLastCalledWith(['p1']);
+  });
+
   it('renders success data with list view and without error state', async () => {
     renderTasksPage();
 
@@ -253,11 +267,12 @@ describe('TasksPage P1-15 导入导出入口', () => {
     });
   });
 
-  it('opens the export dialog from the download menu instead of disabled CSV/JSON items', async () => {
+  it('opens the export dialog from the actions menu', async () => {
     renderTasksPage();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
-    fireEvent.click(await screen.findByText('CSV'));
+    expect(screen.queryByTestId('global-export-dialog')).toBeNull();
+    fireEvent.click(await screen.findByRole('button', {name:'更多操作'}));
+    fireEvent.click(await screen.findByText(/CSV \/ JSON/));
 
     expect(await screen.findByTestId('global-export-dialog')).toBeTruthy();
   });
@@ -265,7 +280,9 @@ describe('TasksPage P1-15 导入导出入口', () => {
   it('opens the import dialog from the header action', async () => {
     renderTasksPage();
 
-    fireEvent.click(await screen.findByRole('button', { name: '导入' }));
+    expect(screen.queryByTestId('import-modal')).toBeNull();
+    fireEvent.click(await screen.findByRole('button', {name:'更多操作'}));
+    fireEvent.click(await screen.findByText('导入'));
 
     expect(await screen.findByTestId('import-modal')).toBeTruthy();
   });

@@ -13,19 +13,14 @@
  * - 右键菜单：传入 onItemContextMenu（返回 MenuItem[]）时卡片包裹与列表行一致的 ContextMenu
  * - 可选列拖拽重排（enableColumnReorder）、WIP 限制、空列 drop 区、拖拽 overlay
  */
-import {
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
   PointerSensor,
+  MouseSensor,
+  TouchSensor,
   closestCorners,
   useDroppable,
   useSensor,
@@ -53,7 +48,15 @@ export type BoardAccentColor = 'blue' | 'green' | 'yellow' | 'red' | 'purple' | 
 
 const ACCENT_THEME: Record<
   BoardAccentColor,
-  { iconText: string; headerText: string; headerBg: string; badge: string; badgeWipExceeded: string; columnBg: string; columnBorder: string }
+  {
+    iconText: string;
+    headerText: string;
+    headerBg: string;
+    badge: string;
+    badgeWipExceeded: string;
+    columnBg: string;
+    columnBorder: string;
+  }
 > = {
   blue: {
     iconText: 'text-accent-blue',
@@ -148,7 +151,9 @@ export interface BoardViewProps<T extends { id: string }> {
   /** 列内初始排序；缺省保持 items 传入顺序 */
   orderBy?: (a: T, b: T) => number;
   /** 拖拽落点回调（跨列或列内重排均会触发；页面负责持久化属性，顺序默认仅本地生效） */
-  onItemMove?: (item: T, toColumnId: string, toIndex: number) => void;
+  onItemMove?: (item: T, toColumnId: string, toIndex: number) => void | Promise<unknown>;
+  /** 业务整屏可接管列头与列卡，拖拽和排序行为共用。 */
+  kanbanHeader?: (column: BoardColumnDef, count: number) => ReactNode;
   /** 列头默认添加按钮 */
   onItemAdd?: (columnId: string) => void;
   onItemClick?: (item: T, columnId: string) => void;
@@ -248,6 +253,7 @@ export function BoardView<T extends { id: string }>({
   groupBy,
   orderBy,
   onItemMove,
+  kanbanHeader,
   onItemAdd,
   onItemClick,
   onItemContextMenu,
@@ -261,10 +267,18 @@ export function BoardView<T extends { id: string }>({
   columnWidthClassName = 'w-72 shrink-0',
 }: BoardViewProps<T>) {
   const { t } = useTranslation();
-  const sensors = useSensors(
+  const keyboard = useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates });
+  const defaultSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    keyboard,
   );
+  // 触屏上短划保留横向和列内滚动，长按才开始移动卡片。
+  const screenSensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 230, tolerance: 6 } }),
+    keyboard,
+  );
+  const sensors = kanbanHeader ? screenSensors : defaultSensors;
 
   /** 看板根容器：高度自测充满视口剩余空间（见 useFillViewportHeight） */
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -296,7 +310,7 @@ export function BoardView<T extends { id: string }>({
 
   /** 由 props 推导的基础顺序（列定义顺序 + orderBy/传入顺序） */
   const baseOrder = useMemo(() => {
-    const map: Record<string, string[]> = {};
+    const map: Record<string, string[]> = Object.create(null);
     for (const column of effectiveColumns) map[column.id] = [];
     const ordered = orderBy ? [...items].sort(orderBy) : items;
     for (const item of ordered) {
@@ -337,7 +351,8 @@ export function BoardView<T extends { id: string }>({
     if (type === 'item') setActiveItemId(String(event.active.id));
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  const moving = useRef(new Set<string>());
+  const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveItemId(null);
     setDragOverColumnId(null);
@@ -384,26 +399,25 @@ export function BoardView<T extends { id: string }>({
       return;
     }
 
-    // 计算新顺序（乐观更新，页面 mutation 失败后由 items 刷新回同步）
-    const nextOrder: Record<string, string[]> = {};
-    for (const [columnId, ids] of Object.entries(orderMap)) {
-      nextOrder[columnId] = ids.filter((id) => id !== itemId);
-    }
-    nextOrder[targetColumnId] = [
-      ...(nextOrder[targetColumnId] ?? []),
-    ];
-    nextOrder[targetColumnId].splice(
-      Math.min(insertIndex, nextOrder[targetColumnId].length),
-      0,
-      itemId,
-    );
-    setManualOrder(nextOrder);
-
-    if (sourceColumnId !== targetColumnId) {
-      onItemMove?.(item, targetColumnId, insertIndex);
-    } else {
-      // 列内重排：无持久化字段时仅本地生效，仍通知页面（可选持久化）
-      onItemMove?.(item, targetColumnId, insertIndex);
+    if (moving.current.has(itemId)) return;
+    // 跨列由服务端决定归属。成功后再变更本地排序，拒绝时连原插入位置也不变。
+    // 无跨列动作（按项目分组）不能靠本地排序假装已经迁移。
+    if (sourceColumnId !== targetColumnId && !onItemMove) return;
+    moving.current.add(itemId);
+    try {
+      await onItemMove?.(item, targetColumnId, insertIndex);
+      setManualOrder((previous) => {
+        const src = previous?.[sourceColumnId] ?? orderMap[sourceColumnId] ?? [];
+        const dst = previous?.[targetColumnId] ?? orderMap[targetColumnId] ?? [];
+        const source = src.filter((id) => id !== itemId);
+        const target = dst.filter((id) => id !== itemId);
+        target.splice(Math.min(insertIndex, target.length), 0, itemId);
+        return { ...previous, [sourceColumnId]: source, [targetColumnId]: target };
+      });
+    } catch {
+      // mutation.onError 负责展示具体原因。这里保留服务端原来的列和顺序。
+    } finally {
+      moving.current.delete(itemId);
     }
   };
 
@@ -421,7 +435,15 @@ export function BoardView<T extends { id: string }>({
     if (renderCard) {
       return (
         <div
-          className={cn(overlay ? 'w-72 rotate-2 shadow-xs' : 'w-full')}
+          className={
+            kanbanHeader
+              ? overlay
+                ? 'ui-as ordo-drag-card'
+                : 'w-full'
+              : overlay
+                ? 'w-72 rotate-2 shadow-xs'
+                : 'w-full'
+          }
           onClick={() => handleCardClick(item, column.id)}
         >
           {renderCard(item, column)}
@@ -440,12 +462,12 @@ export function BoardView<T extends { id: string }>({
   };
 
   // 首屏加载骨架：无任何数据时以真实列头 + 卡片骨架占位（列结构由页面定义，加载期即可展示）
-  if (loading && items.length === 0) {
+  if (!kanbanHeader && loading && items.length === 0) {
     return (
       <div
         ref={containerRef}
         className={cn('flex h-full min-h-0 flex-col', className)}
-        style={fillHeight ? { height: fillHeight } : undefined}
+        style={fillHeight && !kanbanHeader ? { height: fillHeight } : undefined}
         aria-busy="true"
       >
         <div className="min-h-0 flex-1 overflow-x-auto overflow-y-hidden pb-1">
@@ -503,20 +525,27 @@ export function BoardView<T extends { id: string }>({
       <div
         ref={containerRef}
         className={cn('flex h-full min-h-0 flex-col', className)}
-        style={fillHeight ? { height: fillHeight } : undefined}
+        style={fillHeight && !kanbanHeader ? { height: fillHeight } : undefined}
       >
         {/* 列区：横向滚动仅在看板区内（多列固定宽超出容器时）；纵向滚动交给每列 body */}
-        <div className="min-h-0 flex-1 overflow-x-auto overflow-y-hidden pb-1">
+        <div
+          className={kanbanHeader ? 'contents' : 'min-h-0 flex-1 overflow-x-auto overflow-y-hidden pb-1'}
+        >
           <SortableContext
             items={effectiveColumns.map((column) => column.id)}
             strategy={horizontalListSortingStrategy}
             disabled={!enableColumnReorder}
           >
-            <div className="flex h-full items-stretch gap-3">
+            <div
+              className={kanbanHeader ? 'ui-kbn__board' : 'flex h-full items-stretch gap-3'}
+              aria-busy={loading}
+            >
               {effectiveColumns.map((column) => (
                 <BoardColumnView<T>
                   key={column.id}
                   column={column}
+                  kanbanHeader={kanbanHeader}
+                  onOpen={handleCardClick}
                   itemIds={orderMap[column.id] ?? []}
                   itemMap={itemMap}
                   loading={loading}
@@ -556,9 +585,7 @@ export function BoardView<T extends { id: string }>({
             key={activeItemId ?? 'none'}
             dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.2, 0, 0, 1)' }}
           >
-            {activeItem && activeItemColumn
-              ? renderCardContent(activeItem, activeItemColumn, true)
-              : null}
+            {activeItem && activeItemColumn ? renderCardContent(activeItem, activeItemColumn, true) : null}
           </DragOverlay>,
           document.body,
         )}
@@ -569,6 +596,8 @@ export function BoardView<T extends { id: string }>({
 
 interface BoardColumnViewProps<T extends { id: string }> {
   column: BoardColumnDef;
+  kanbanHeader?: BoardViewProps<T>['kanbanHeader'];
+  onOpen: (item: T, columnId: string) => void;
   itemIds: string[];
   itemMap: Map<string, T>;
   loading: boolean;
@@ -585,6 +614,8 @@ interface BoardColumnViewProps<T extends { id: string }> {
 
 function BoardColumnView<T extends { id: string }>({
   column,
+  kanbanHeader,
+  onOpen,
   itemIds,
   itemMap,
   loading,
@@ -621,74 +652,91 @@ function BoardColumnView<T extends { id: string }>({
           ? { transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }
           : undefined
       }
-      className={cn(
-        'flex flex-col overflow-hidden rounded-xl border transition-colors',
-        columnWidthClassName,
-        theme.columnBg,
-        theme.columnBorder,
-        isDropTarget && 'ring-2 ring-accent-blue/25',
-        enableColumnDrag && 'cursor-grab',
-        enableColumnDrag && sortable.isDragging && 'opacity-70',
-      )}
+      data-over={isDropTarget || undefined}
+      aria-label={typeof column.title === 'string' ? column.title : undefined}
+      className={
+        kanbanHeader
+          ? 'ui-kbn-col'
+          : cn(
+              'flex flex-col overflow-hidden rounded-xl border transition-colors',
+              columnWidthClassName,
+              theme.columnBg,
+              theme.columnBorder,
+              isDropTarget && 'ring-2 ring-accent-blue/25',
+              enableColumnDrag && 'cursor-grab',
+              enableColumnDrag && sortable.isDragging && 'opacity-70',
+            )
+      }
       data-board-column-id={column.id}
     >
-      {/* 列头：图标 + 标题 + 计数 | 按钮组（默认添加） */}
-      <header
-        className={cn(
-          'flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3',
-          theme.headerBg,
-          theme.columnBorder,
-        )}
-        {...(enableColumnDrag ? { ...sortable.attributes, ...sortable.listeners } : {})}
-      >
-        <div className="flex min-w-0 items-center gap-2">
-          {Icon ? (
-            <Icon
-              size={13}
-              className={cn('shrink-0', theme.iconText, column.id === 'in_progress' ? 'animate-spin [animation-duration:3s]' : '')}
-            />
-          ) : null}
-          <h3 className={cn('truncate text-sm font-medium', theme.headerText)}>{column.title}</h3>
-          <span
-            className={cn(
-              'rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none tabular-nums',
-              overWip ? theme.badgeWipExceeded : theme.badge,
-            )}
-          >
-            {itemIds.length}
-          </span>
-          {typeof column.wipLimit === 'number' ? (
-            <span className="text-3xs text-muted-foreground">
-              WIP {itemIds.length}/{column.wipLimit}
-            </span>
-          ) : null}
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {column.actions}
-          {onItemAdd ? (
-            <button
-              type="button"
-              className="inline-flex h-5 w-5 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground dark:hover:bg-muted/50"
-              onClick={() => onItemAdd(column.id)}
-              aria-label={addButtonLabel}
-              title={addButtonLabel}
-              data-board-column-add={column.id}
+      {kanbanHeader ? (
+        kanbanHeader(column, itemIds.length)
+      ) : (
+        <header
+          className={cn(
+            'flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3',
+            theme.headerBg,
+            theme.columnBorder,
+          )}
+          {...(enableColumnDrag ? { ...sortable.attributes, ...sortable.listeners } : {})}
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            {Icon ? (
+              <Icon
+                size={13}
+                className={cn(
+                  'shrink-0',
+                  theme.iconText,
+                  column.id === 'in_progress' ? 'animate-spin [animation-duration:3s]' : '',
+                )}
+              />
+            ) : null}
+            <h3 className={cn('truncate text-sm font-medium', theme.headerText)}>{column.title}</h3>
+            <span
+              className={cn(
+                'rounded-full px-1.5 py-0.5 text-xs font-semibold leading-none tabular-nums',
+                overWip ? theme.badgeWipExceeded : theme.badge,
+              )}
             >
-              <Plus size={12} />
-            </button>
-          ) : null}
-        </div>
-      </header>
+              {itemIds.length}
+            </span>
+            {typeof column.wipLimit === 'number' ? (
+              <span className="text-3xs text-muted-foreground">
+                WIP {itemIds.length}/{column.wipLimit}
+              </span>
+            ) : null}
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            {column.actions}
+            {onItemAdd ? (
+              <button
+                type="button"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground dark:hover:bg-muted/50"
+                onClick={() => onItemAdd(column.id)}
+                aria-label={addButtonLabel}
+                title={addButtonLabel}
+                data-board-column-add={column.id}
+              >
+                <Plus size={12} />
+              </button>
+            ) : null}
+          </div>
+        </header>
+      )}
 
       {/* 列 body：纵向滚动 */}
       <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
         <div
           ref={setBodyNodeRef}
-          className={cn(
-            // 列内纵向滚动：溢出列高时出现可见滚动条，列头固定在上方
-            'flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2',
-            isBodyOver && hasActiveItem && 'bg-background/40',
-          )}
+          className={
+            kanbanHeader
+              ? 'ui-kbn-col__cards'
+              : cn(
+                  // 列内纵向滚动：溢出列高时出现可见滚动条，列头固定在上方
+                  'flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2',
+                  isBodyOver && hasActiveItem && 'bg-background/40',
+                )
+          }
           data-board-column-body={column.id}
         >
           {loading && itemIds.length === 0
@@ -697,20 +745,21 @@ function BoardColumnView<T extends { id: string }>({
                 const item = itemMap.get(itemId);
                 if (!item) return null;
                 const cardNode = renderCardContent(item, column);
-                const menuItems = onItemContextMenu?.(item);
+
                 return (
                   <BoardCardView
                     key={itemId}
                     itemId={itemId}
                     columnId={column.id}
-                    dimmed={false}
+                    dimmed={!!kanbanHeader}
+                    onOpen={kanbanHeader ? () => onOpen(item, column.id) : undefined}
                   >
-                    {menuItems && menuItems.length > 0 ? (
+                    {onItemContextMenu ? (
                       // 与 DataList 行一致：卡片节点包右键菜单（onContextMenu 由 base-ui 注入）。
                       // compat ContextMenu 用 cloneElement 把触发器 props（onContextMenu/data-slot/aria…）
                       // 注入 children——children 必须是 DOM 元素或透传 props 的组件；
                       // DefaultBoardCard 只消费固定字段不透传，故先垫一层 contents 宿主承接再包卡片。
-                      <ContextMenu items={menuItems}>
+                      <ContextMenu items={() => onItemContextMenu(item) ?? []}>
                         <div className="contents">{cardNode}</div>
                       </ContextMenu>
                     ) : (
@@ -720,15 +769,19 @@ function BoardColumnView<T extends { id: string }>({
                 );
               })}
           {!loading && itemIds.length === 0 ? (
-            <div
-              className={cn(
-                'flex flex-1 items-center justify-center rounded-lg border border-dashed border-border bg-card/85 p-3 text-center dark:bg-card/70',
-                !hasActiveItem && 'min-h-35',
-              )}
-              style={hasActiveItem ? { minHeight: DROP_ZONE_MIN_HEIGHT } : undefined}
-            >
-              {emptyColumnState}
-            </div>
+            kanbanHeader ? (
+              <p className="ui-kbn-col__empty">{emptyColumnState}</p>
+            ) : (
+              <div
+                className={cn(
+                  'flex flex-1 items-center justify-center rounded-lg border border-dashed border-border bg-card/85 p-3 text-center dark:bg-card/70',
+                  !hasActiveItem && 'min-h-35',
+                )}
+                style={hasActiveItem ? { minHeight: DROP_ZONE_MIN_HEIGHT } : undefined}
+              >
+                {emptyColumnState}
+              </div>
+            )
           ) : null}
         </div>
       </SortableContext>
@@ -740,11 +793,13 @@ function BoardCardView({
   itemId,
   columnId,
   dimmed,
+  onOpen,
   children,
 }: {
   itemId: string;
   columnId: string;
   dimmed: boolean;
+  onOpen?: () => void;
   children: ReactNode;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -764,9 +819,19 @@ function BoardCardView({
         transform: isDragging ? undefined : CSS.Transform.toString(transform),
         transition: isDragging ? undefined : transition,
       }}
-      className={cn('cursor-grab touch-none select-none active:cursor-grabbing', dimmed && isDragging && 'opacity-40')}
+      className={cn(
+        'cursor-grab select-none active:cursor-grabbing',
+        !onOpen && 'touch-none',
+        dimmed && isDragging && 'opacity-40',
+      )}
       {...attributes}
       {...listeners}
+      onKeyDown={(event) => {
+        if (onOpen && !isDragging && event.key === 'Enter' && !event.repeat) {
+          event.preventDefault();
+          onOpen();
+        } else listeners?.onKeyDown?.(event);
+      }}
     >
       {children}
     </div>
@@ -812,9 +877,7 @@ function DefaultBoardCard<T extends { id: string }>({
       <h4 className="line-clamp-2 text-sm font-semibold leading-[1.35] text-foreground">
         {card.title(item)}
       </h4>
-      {isAi && card.aiExecutionNode ? (
-        <div className="pt-0.5">{card.aiExecutionNode(item)}</div>
-      ) : null}
+      {isAi && card.aiExecutionNode ? <div className="pt-0.5">{card.aiExecutionNode(item)}</div> : null}
       {card.row3 ? <div className="text-xs text-muted-foreground">{card.row3(item)}</div> : null}
     </article>
   );

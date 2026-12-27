@@ -1,51 +1,28 @@
-/**
- * BugDetailPage - Bug 详情页（与 TaskDetailPage 同一套改版；批 7 affectui screens 化重写）
- *
- * - Header: OSubPageToolbar（面包屑 + prev/next 导航 + 收藏 + 侧栏开关；screens 安静语言）
- * - Main: 底框状态图标 + 标题(热编辑) + 元信息 + 描述(markdown 查看/热编辑)
- *         + Bug 专属信息 + 关联文档 + Activity 动态(评论/表情)
- * - Right (360px): 操作条(删除) + Properties(含 Severity) + 关联文档
- * 骨架清偿：DetailPageFrame / SubPageToolbar / SidebarButton* / PageShell 全部退役——
- * 双栏框架以 screens 版式 flex 内联重建（主区自滚动 + max-w-4xl 居中 + 右栏 360px
- * 发丝边框，滚动行为零回退）；分区改 hairline + 安静小节标题。
- */
+/** 详情页复用本地 affectUI KanbanIssue 与 KanbanProperties。原有查询及写入契约不变。 */
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  AlignLeft,
-  CalendarIcon,
-  Diamond as DiamondIcon,
-  FileText,
-  Flag,
-  SlidersHorizontal,
-  Tag,
-  Trash2,
-  User as UserIcon,
-} from 'lucide-react';
+import { Flag } from 'lucide-react';
 import { Spinner } from '@/components/aui/spinner';
-import { OSubPageToolbar } from '@/components/aui/o-subpage-toolbar';
-import { EntityIcon } from '@/shared/entity-icons/entity-icons';
+import {
+  IssueDetailBar,
+  IssueDetailScreen,
+  IssueField,
+  IssueChecklist,
+} from '../components/issue-detail-screen';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SubscribeButton } from '@/shared/subscription/subscribe-button';
 import { MarkdownView } from '@/shared/components/markdown-view';
 import { Button } from '@/components/aui/button';
-import {
-  Dialog,
-} from '@/components/aui/dialog';
-import {
-  CapsuleSelect, DateCapsuleField,
-  PropertyRow, PropsCard, MemberAvatar,
-} from '@/shared/components/property-panel';
+import { Dialog } from '@/components/aui/dialog';
+import { CapsuleSelect, DateCapsuleField, MemberAvatar } from '@/shared/components/property-panel';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
 import { MarkdownLiveEditor } from '@/shared/components/markdown-live-editor';
+import { TONE_TEXT_CLASS, PRIORITY_VISUALS, TASK_STATUS_VISUALS } from '@/shared/status/status-visuals';
 import {
-  TONE_TEXT_CLASS,
-  PRIORITY_VISUALS,
-  TASK_STATUS_VISUALS,
-} from '@/shared/status/status-visuals';
-import {
-  useTaskDetail, useUpdateTask, useDeleteTask,
+  useTaskDetail,
+  useUpdateTask,
+  useDeleteTask,
   useProjectMilestones,
 } from '../hooks/use-project-tasks';
 import { useAssigneeSync } from '../hooks/use-assignee-sync';
@@ -85,7 +62,7 @@ const SEVERITY_TONES: Record<BugSeverity, string> = {
 function DetailGuard({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="ui-kbn ordo-detail"
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
@@ -103,11 +80,12 @@ export function BugDetailPage() {
   const { updateTabByPath } = useTabs();
   const { t } = useTranslation();
 
-  const [propsCollapsed, setPropsCollapsed] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
   // 右栏隐藏态受控（Frame 双模）
-  const [asideHidden, setAsideHidden] = useState(false);
+  const [asideHidden, setAsideHidden] = useState(
+    () => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 900px)').matches,
+  );
 
   const { data: bug, isLoading: bugLoading } = useTaskDetail(bugId);
   // 向 AI 助手侧边栏上报「正在查看」上下文（卸载自动清除）
@@ -148,30 +126,38 @@ export function BugDetailPage() {
     queryClient.invalidateQueries({ queryKey: ['activities', bugId] });
   };
 
-  const persistTitle = useDebouncedCallback(async (value: string) => {
-    if (!bugId) return;
-    const trimmed = value.trim();
-    if (!trimmed || trimmed === bug?.title) return;
-    setMutationError(null);
-    try {
-      await updateTask.mutateAsync({ issueId: bugId, data: { title: trimmed } });
-      invalidateActivities();
-    } catch {
-      setMutationError(t('bugDetail.titleSaveFailed'));
-    }
-  }, 1500);
+  const persistTitle = useDebouncedCallback(
+    async (value: string) => {
+      if (!bugId) return;
+      const trimmed = value.trim();
+      if (!trimmed || trimmed === bug?.title) return;
+      setMutationError(null);
+      try {
+        await updateTask.mutateAsync({ issueId: bugId, data: { title: trimmed } });
+        invalidateActivities();
+      } catch {
+        setMutationError(t('bugDetail.titleSaveFailed'));
+      }
+    },
+    1500,
+    { flushOnUnmount: true },
+  );
 
-  const persistDescription = useDebouncedCallback(async (value: string) => {
-    if (!bugId) return;
-    if ((value || '') === (bug?.description || '')) return;
-    setMutationError(null);
-    try {
-      await updateTask.mutateAsync({ issueId: bugId, data: { description: value } });
-      invalidateActivities();
-    } catch {
-      setMutationError(t('bugDetail.descSaveFailed'));
-    }
-  }, 1500);
+  const persistDescription = useDebouncedCallback(
+    async (value: string) => {
+      if (!bugId) return;
+      if ((value || '') === (bug?.description || '')) return;
+      setMutationError(null);
+      try {
+        await updateTask.mutateAsync({ issueId: bugId, data: { description: value } });
+        invalidateActivities();
+      } catch {
+        setMutationError(t('bugDetail.descSaveFailed'));
+      }
+    },
+    1500,
+    { flushOnUnmount: true },
+  );
 
   // 描述本地草稿（块级所见即所得，切 bug 时重置）
   const [descriptionDraft, setDescriptionDraft] = useState<string | null>(null);
@@ -196,12 +182,14 @@ export function BugDetailPage() {
     return <DetailGuard>{t('bugDetail.notFound')}</DetailGuard>;
   }
 
-  const statusVisual = TASK_STATUS_VISUALS[bug.status] ?? TASK_STATUS_VISUALS.todo;
   const severity = (bug.severity || 'medium') as BugSeverity;
-  const priorityVisual = PRIORITY_VISUALS[bug.priority] ?? PRIORITY_VISUALS.medium;
 
   const shortId = bug.shortId || bug.id.slice(0, 8);
-  const currentAssigneeId = assigneeSync.primary?.memberId ?? bug.assignee?.id ?? '';
+  const currentAssigneeId =
+    assigneeSync.primary?.memberId ??
+    (bug.assignee?.id ? members.find((m) => m.userId === bug.assignee?.id)?.id : undefined) ??
+    bug.assignee?.id ??
+    '';
   const currentProjectId = bug.projectId ?? '';
   const currentMilestoneId = bug.milestoneId ?? '';
   const currentLabelIds = (bug.issueTags ?? []).map((t) => t.tag.id);
@@ -260,24 +248,26 @@ export function BugDetailPage() {
   return (
     <>
       <div
-        className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+        className="ui-kbn ordo-detail"
         data-ai-page={AI_PAGE}
         data-ai-component={`${AI_PAGE}.shell`}
         data-ai-role="page"
       >
-        <OSubPageToolbar
+        <IssueDetailBar
+          onDelete={() => setShowDeleteDialog(true)}
           aiId={AI_PAGE}
           backLabel={t('common.back')}
           breadcrumbs={[
-            { label: t('task.bug.title'), to: '/app/bugs' },
+            { label: t('flat.bugs'), to: '/app/bugs' },
             ...(project ? [{ label: project.name, to: `/app/projects/${bug.projectId}` }] : []),
             { label: shortId },
           ]}
-          titleIcon={<EntityIcon entity="bug" />}
-          actions={<>
-            <FavoriteToggle label={bug?.title ?? ''} />
-            <SubscribeButton />
-          </>}
+          actions={
+            <>
+              <FavoriteToggle label={bug?.title ?? ''} />
+              <SubscribeButton />
+            </>
+          }
           pager={
             bug.projectId
               ? {
@@ -292,244 +282,231 @@ export function BugDetailPage() {
           sidebar={{ open: !asideHidden, onToggle: () => setAsideHidden((v) => !v) }}
         />
 
-        {/* 双栏：主区自滚动 + 居中宽档；右栏 360px 发丝边框（screens 详情母版） */}
-        <div className="flex min-h-0 flex-1 overflow-hidden">
-          <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-            <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
-              {mutationError && (
-                <div className="mx-6 mt-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  {mutationError}
-                </div>
-              )}
-
-              {/* Title：状态框 + 热编辑标题 + 来源行 + 元信息行（Heading 件收编） */}
-              <IssueDetailHeading
-                title={bug.title}
-                titleKey={`bug-title-${bug.id}`}
-                placeholder={t('bugDetail.unnamedTitle')}
-                onTitleChange={persistTitle}
-                statusVisual={statusVisual}
-                parentIssue={
-                  bug.parentIssueId
-                    ? { id: bug.parentIssueId, title: parentTask?.title }
-                    : undefined
-                }
-                meta={
-                  <>
-                    <span className="font-mono">{shortId}</span>
-                    <span className="opacity-50">•</span>
-                    <span>{t('common.createdAt')} {formatDate(bug.createdAt)}</span>
-                  </>
-                }
-              />
-
-              {/* Description: 块级所见即所得（点哪编哪、输入与渲染同屏，与任务详情页一致） */}
-              <section className="shrink-0 border-t border-border/60 px-6 pb-4 pt-3">
-                <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                  <AlignLeft className="size-3.5" />
-                  <span>{t('bugDetail.description')}</span>
-                </div>
-                <MarkdownLiveEditor
-                  value={descriptionDraft ?? bug.description ?? ''}
-                  onChange={(v) => {
-                    setDescriptionDraft(v);
-                    persistDescription(v);
-                  }}
-                  placeholder={t('bugDetail.addDescription')}
-                  className="w-full"
-                  maxHeight={320}
+        <IssueDetailScreen
+          shortId={shortId}
+          hidden={asideHidden}
+          label={t('bugDetail.propertiesLabel')}
+          updated={formatDate(bug.updatedAt)}
+          fields={
+            <>
+              <IssueField label={t('common.status')}>
+                <CapsuleSelect
+                  kanban
+                  value={bug.status}
+                  active
+                  placeholder={t('flat.state_' + bug.status, bug.status)}
+                  options={statusOptions}
+                  onChange={(v) => updateField({ status: v || 'todo' })}
                 />
-              </section>
+              </IssueField>
 
-              {/* Bug specific info（hairline 分区 + 安静小节标题） */}
-              <section className="shrink-0 border-t border-border/60 px-6 py-4">
-                <h3 className="mb-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                  <FileText className="size-3.5" />
-                  {t('bugDetail.infoTitle')}
-                </h3>
+              <IssueField label={t('bugDetail.severityLabel')}>
+                <CapsuleSelect
+                  kanban
+                  value={severity}
+                  active
+                  options={severityOptions}
+                  onChange={(v) => updateField({ severity: (v || 'medium') as BugSeverity })}
+                />
+              </IssueField>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('bugDetail.expectedResult')}</label>
-                    <MarkdownView
-                      content={bug.bugExpectedResult || `*${t('bugDetail.emptyValue')}*`}
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('bugDetail.actualResult')}</label>
-                    <MarkdownView
-                      content={bug.bugActualResult || `*${t('bugDetail.emptyValue')}*`}
-                    />
-                  </div>
-                </div>
+              <IssueField label={t('bugDetail.priorityLabel')}>
+                <CapsuleSelect
+                  kanban
+                  value={bug.priority}
+                  active
+                  placeholder={t('common.none')}
+                  options={priorityOptions}
+                  onChange={(v) => updateField({ priority: (v || 'medium') as TaskPriority })}
+                />
+              </IssueField>
 
-                <div className="mt-4 grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('bugDetail.environment')}</label>
-                    <p className="text-sm">{bug.bugEnvironment || '-'}</p>
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('bugDetail.reproducibility')}</label>
-                    <p className="text-sm">{bug.bugReproducibility || '-'}</p>
-                  </div>
-                </div>
-              </section>
+              <IssueField label={t('bugDetail.assigneeLabel')}>
+                <CapsuleSelect
+                  kanban
+                  value={currentAssigneeId}
+                  active={!!currentAssigneeId}
+                  placeholder={t('bugDetail.unassigned')}
+                  contentClassName="w-60"
+                  options={members.map((m) => ({
+                    value: m.id,
+                    label:
+                      m.type === 'ai_agent'
+                        ? `${m.displayName || m.handle} (AI)`
+                        : m.displayName || m.handle,
+                    icon: <MemberAvatar name={m.displayName || m.handle} avatarUrl={m.avatarUrl} />,
+                  }))}
+                  onChange={(v) => void assigneeSync.assignTo(v || undefined)}
+                />
+              </IssueField>
 
-              {/* 产物区块（CAP-A-32）：上传附件 + AI 执行产出自动纳管，标准嵌入件 */}
-              {bug.projectId && <ArtifactSection projectId={bug.projectId} issueId={bug.id} />}
+              <IssueField label={t('bugDetail.milestoneLabel')}>
+                <CapsuleSelect
+                  kanban
+                  value={currentMilestoneId}
+                  active={!!currentMilestoneId}
+                  placeholder={t('common.none')}
+                  options={milestones.map((m) => ({
+                    value: m.id,
+                    label: m.name,
+                  }))}
+                  onChange={(v) => updateField({ milestoneId: v || null })}
+                />
+              </IssueField>
 
-              {/* Linked documents 已移至右侧栏 */}
-              <div className="flex min-h-0 flex-1 flex-col px-6 py-4">
-                <ActivityFeed entityType="bug" entityId={bugId} />
-              </div>
+              <IssueField label={t('bugDetail.projectLabel')}>
+                <CapsuleSelect
+                  kanban
+                  value={currentProjectId}
+                  active={!!currentProjectId}
+                  placeholder={t('bugDetail.inbox')}
+                  options={projectList.map((p) => ({
+                    value: p.id,
+                    label: p.name,
+                    icon: <Flag className="size-3.5 text-accent-blue" />,
+                  }))}
+                  onChange={(v) => updateField({ projectId: v || null })}
+                />
+              </IssueField>
+
+              <IssueField label={t('bugDetail.labelsLabel')}>
+                <CapsuleSelect
+                  kanban
+                  value={currentTagId}
+                  active={currentLabelIds.length > 0}
+                  placeholder={
+                    currentLabelIds.length > 0
+                      ? `${currentTag?.name}${currentLabelIds.length > 1 ? ` +${currentLabelIds.length - 1}` : ''}`
+                      : t('common.none')
+                  }
+                  options={tags.map((tg) => ({
+                    value: tg.id,
+                    label: tg.name,
+                    icon: tg.color ? (
+                      <span
+                        className="inline-block size-2.5 rounded-full"
+                        style={{ backgroundColor: tg.color }}
+                      />
+                    ) : undefined,
+                  }))}
+                  onChange={(v) => updateField({ tags: v ? [v] : [] })}
+                />
+              </IssueField>
+
+              <IssueField label={t('bugDetail.dueDateLabel')}>
+                <DateCapsuleField
+                  value={dueDate}
+                  placeholder={t('common.none')}
+                  clearLabel={t('bugDetail.clearDueDate')}
+                  onChange={(v) => updateField({ dueDate: v || null })}
+                />
+              </IssueField>
+            </>
+          }
+        >
+          {mutationError && (
+            <div
+              role="alert"
+              className="mb-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
+              {mutationError}
             </div>
-          </div>
-
-          {!asideHidden && (
-            <aside className="w-90 shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
-              <div className="flex flex-col gap-3 px-3 py-3">
-                {/* Top action bar — 靠右对齐 */}
-                <div className="flex justify-end">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    data-ai-action="bug.bug-detail.delete.click"
-                    onClick={() => setShowDeleteDialog(true)}
-                    className="text-destructive hover:text-destructive"
-                  >
-                    <Trash2 className="size-3.5" />
-                    {t('common.delete')}
-                  </Button>
-                </div>
-
-                <PropsCard
-                  title={t('bugDetail.propertiesLabel')}
-                  icon={<SlidersHorizontal className="size-3" />}
-                  collapsed={propsCollapsed}
-                  onToggleCollapse={() => setPropsCollapsed((v) => !v)}
-                >
-                  <PropertyRow
-                    icon={<StatusIconFrame icon={statusVisual.icon} tone={statusVisual.tone} size="xs" spin={statusVisual.icon === TASK_STATUS_VISUALS.in_progress.icon} />}
-                    label={t('common.status')}
-                  >
-                    <CapsuleSelect
-                      value={bug.status}
-                      active
-                      placeholder={t('common.none')}
-                      options={statusOptions}
-                      onChange={(v) => updateField({ status: v || 'todo' })}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow
-                    icon={<span className={cn('inline-block size-2.5 rounded-full bg-current', SEVERITY_TONES[severity])} />}
-                    label={t('bugDetail.severityLabel')}
-                  >
-                    <CapsuleSelect
-                      value={severity}
-                      active
-                      options={severityOptions}
-                      onChange={(v) => updateField({ severity: (v || 'medium') as BugSeverity })}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow
-                    icon={<priorityVisual.icon className={cn('size-3.5', TONE_TEXT_CLASS[priorityVisual.tone])} />}
-                    label={t('bugDetail.priorityLabel')}
-                  >
-                    <CapsuleSelect
-                      value={bug.priority}
-                      active
-                      placeholder={t('common.none')}
-                      options={priorityOptions}
-                      onChange={(v) => updateField({ priority: (v || 'medium') as TaskPriority })}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow icon={<UserIcon className="size-3.5" />} label={t('bugDetail.assigneeLabel')}>
-                    <CapsuleSelect
-                      value={currentAssigneeId}
-                      active={!!assigneeSync.primary}
-                      placeholder={t('bugDetail.unassigned')}
-                      contentClassName="w-60"
-                      options={members.map((m) => ({
-                        value: m.id,
-                        label: m.type === 'ai_agent' ? `${m.displayName || m.handle} (AI)` : m.displayName || m.handle,
-                        icon: <MemberAvatar name={m.displayName || m.handle} avatarUrl={m.avatarUrl} />,
-                      }))}
-                      onChange={(v) => void assigneeSync.assignTo(v || undefined)}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow icon={<DiamondIcon className="size-3.5 text-accent-yellow" />} label={t('bugDetail.milestoneLabel')}>
-                    <CapsuleSelect
-                      value={currentMilestoneId}
-                      active={!!currentMilestoneId}
-                      placeholder={t('common.none')}
-                      options={milestones.map((m) => ({
-                        value: m.id,
-                        label: m.name,
-                      }))}
-                      onChange={(v) => updateField({ milestoneId: v || null })}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow icon={<Flag className="size-3.5" />} label={t('bugDetail.projectLabel')}>
-                    <CapsuleSelect
-                      value={currentProjectId}
-                      active={!!currentProjectId}
-                      placeholder={t('bugDetail.inbox')}
-                      options={projectList.map((p) => ({
-                        value: p.id,
-                        label: p.name,
-                        icon: <Flag className="size-3.5 text-accent-blue" />,
-                      }))}
-                      onChange={(v) => updateField({ projectId: v || null })}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow icon={<Tag className="size-3.5" />} label={t('bugDetail.labelsLabel')}>
-                    <CapsuleSelect
-                      value={currentTagId}
-                      active={currentLabelIds.length > 0}
-                      placeholder={currentLabelIds.length > 0 ? `${currentTag?.name}${currentLabelIds.length > 1 ? ` +${currentLabelIds.length - 1}` : ''}` : t('common.none')}
-                      options={tags.map((tg) => ({
-                        value: tg.id,
-                        label: tg.name,
-                        icon: tg.color ? <span className="inline-block size-2.5 rounded-full" style={{ backgroundColor: tg.color }} /> : undefined,
-                      }))}
-                      onChange={(v) => updateField({ tags: v ? [v] : [] })}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow icon={<CalendarIcon className="size-3.5" />} label={t('bugDetail.dueDateLabel')}>
-                    <DateCapsuleField
-                      value={dueDate}
-                      placeholder={t('common.none')}
-                      clearLabel={t('bugDetail.clearDueDate')}
-                      onChange={(v) => updateField({ dueDate: v || null })}
-                    />
-                  </PropertyRow>
-                </PropsCard>
-              </div>
-            </aside>
           )}
-        </div>
+
+          <IssueDetailHeading
+            title={bug.title}
+            titleKey={`bug-title-${bug.id}`}
+            placeholder={t('bugDetail.unnamedTitle')}
+            onTitleChange={persistTitle}
+            parentIssue={
+              bug.parentIssueId ? { id: bug.parentIssueId, title: parentTask?.title } : undefined
+            }
+            meta={
+              <>
+                <span>
+                  {t('common.createdAt')} {formatDate(bug.createdAt)}
+                </span>
+              </>
+            }
+          />
+
+          <section className="ordo-detail-description" aria-label={t('bugDetail.description')}>
+            <MarkdownLiveEditor
+              value={descriptionDraft ?? bug.description ?? ''}
+              onChange={(v) => {
+                setDescriptionDraft(v);
+                persistDescription(v);
+              }}
+              placeholder={t('bugDetail.addDescription')}
+              className="w-full"
+              maxHeight={320}
+            />
+          </section>
+          <IssueChecklist items={bug.todoItems} />
+
+          <section className="ui-kbn-issue__section" aria-label={t('flat.defectInfo')}>
+            <h3 className="ui-kbn-issue__head">{t('flat.defectInfo')}</h3>
+            <dl className="ordo-repro">
+              <div>
+                <dt>{t('flat.reproduce')}</dt>
+                <dd>{bug.bugStepsToReproduce || t('bugDetail.emptyValue')}</dd>
+              </div>
+              <div>
+                <dt>{t('bugDetail.expectedResult')}</dt>
+                <dd>
+                  <MarkdownView content={bug.bugExpectedResult || t('bugDetail.emptyValue')} />
+                </dd>
+              </div>
+              <div>
+                <dt>{t('bugDetail.actualResult')}</dt>
+                <dd>
+                  <MarkdownView content={bug.bugActualResult || t('bugDetail.emptyValue')} />
+                </dd>
+              </div>
+              <div>
+                <dt>{t('bugDetail.environment')}</dt>
+                <dd>{bug.bugEnvironment || t('bugDetail.emptyValue')}</dd>
+              </div>
+              <div>
+                <dt>{t('bugDetail.reproducibility')}</dt>
+                <dd>{bug.bugReproducibility || t('bugDetail.emptyValue')}</dd>
+              </div>
+            </dl>
+          </section>
+          {bug.projectId && (
+            <div className="ordo-detail-related">
+              <ArtifactSection projectId={bug.projectId} issueId={bug.id} />
+            </div>
+          )}
+
+          <div className="ordo-detail-feed">
+            <ActivityFeed entityType="bug" entityId={bugId} />
+          </div>
+        </IssueDetailScreen>
       </div>
 
       {/* Delete dialog */}
-      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}
+      <Dialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
         title={t('bugDetail.deleteTitle')}
         description={t('bugDetail.deleteConfirm', { title: bug.title })}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setShowDeleteDialog(false)}>{t('common.cancel')}</Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={deleteTask.isPending}>
+            <Button variant="secondary" onClick={() => setShowDeleteDialog(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              variant="destructive"
+              data-ai-action="bug.bug-detail.delete.confirm"
+              onClick={handleDelete}
+              disabled={deleteTask.isPending}
+            >
               {deleteTask.isPending ? <Spinner className="size-3 text-inherit" /> : t('common.delete')}
             </Button>
           </>
-        }>
-      </Dialog>
+        }
+      ></Dialog>
     </>
   );
 }

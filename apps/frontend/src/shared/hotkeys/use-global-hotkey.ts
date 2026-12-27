@@ -15,7 +15,11 @@ const handlers = new Map<string, () => void>();
 let listening = false;
 
 function handleKeyDown(event: KeyboardEvent) {
-  const combo = eventToCombo(event);
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat) return;
+  // 录制器禁止普通字符，但注册表内置的 N 在非输入区必须可用。
+  const singleLetter = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
+    && /^[a-z]$/i.test(event.key);
+  const combo = singleLetter ? event.key.toLowerCase() : eventToCombo(event);
   if (!combo) return;
 
   const hasModifier = event.ctrlKey || event.metaKey || event.altKey;

@@ -1,0 +1,51 @@
+/* 页面自有的批量操作、筛选和深链。原屏的行高与栅格来自 agent-tasks.css。 */
+@layer components {
+  .ordo-issue-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .ordo-issue-actions .ui-as-icon-btn[aria-expanded=true] { background: var(--chip); color: var(--ink); }
+  .ordo-issue-tools:not([hidden]) { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .ordo-issue-tools > div:first-of-type { max-width: 100%; }
+  .ordo-task-group { display: flex; align-items: center; }
+  .ordo-task-group .ui-at-ghead { flex: 1; min-width: 0; }
+  .ordo-task-group > .ui-as-icon-btn { opacity: 0; }
+  .ordo-task-group:is(:hover,:focus-within) > .ui-as-icon-btn { opacity: 1; }
+  .ui-at-row { content-visibility: auto; contain-intrinsic-size: auto 40px; }
+  .ui-at-row .ui-at-row__main:focus-visible { outline-offset: -2px; }
+  .ui-at-row[data-current], .ui-at-row[data-checked] { background: var(--chip); }
+  .ui-at-row[data-nested] { margin-inline-start: 24px; }
+  .ui-at-tree:focus-visible .ui-at-row[data-cursor] { outline: 2px solid var(--ui-at-focus); outline-offset: -2px; }
+  .ui-at-row .ui-at-row__main { text-align: start; align-self: stretch; align-items: center; border-radius: var(--aui-radius-sm); }
+  .ordo-task-time { overflow: hidden; text-overflow: ellipsis; width: 76px; text-align: end; color: var(--as-muted); font-size: 12px; white-space: nowrap; }
+  .ordo-task-check { display: flex; align-items: center; flex: none; }
+  .ordo-task-check > button { display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--line-strong); border-radius: 4px; opacity: 0; }
+  .ordo-task-check > button[aria-checked=true] { background: var(--ink); color: var(--panel); }
+  .ui-at-row:is(:hover,:has([role=checkbox]:focus-visible),[data-checked]) .ordo-task-check > button { opacity: 1; }
+  .ui-at-row button, .ui-at-head button, .ordo-task-group button { cursor: pointer; }
+  .ui-at-row__title, .ui-at-row__status { text-align: start; }
+  .ui-at-row__status { max-width: 42%; }
+  .ui-at-row .ui-at-row__files:empty { display: none; }
+  .ui-at-task { overflow-wrap: anywhere; }
+  .ordo-issue-title { color: var(--ink); font-weight: 600; font-size: 16px; line-height: 1.5; }
+  .ordo-issue-docs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ordo-issue-docs a { max-width: 100%; color: var(--ink); background: var(--chip); padding: 4px 8px; border-radius: var(--aui-radius); font-size: 12px; display: flex; gap: 6px; align-items: center; }
+  .ordo-issue-docs a:hover { background: var(--select); }
+  .ordo-issue-actions > .ui-at-head__new { margin-left: 2px; }
+  @container ui-at (max-width: 560px) {
+    .ordo-issue-actions { gap: 2px; }
+    .ui-at-head { padding-right: 8px; }
+    .ui-at-row .ui-at-row__main { align-items: stretch; justify-content: center; }
+    .ui-at-row__status { max-width: 100%; }
+    .ordo-task-time { font-size: 11px; width: auto; }
+    .ui-at-title__count { display: none; }
+    .ui-at-head .ui-at-seg button { padding: 0 5px; }
+    .ordo-issue-tools { gap: 4px; }
+    .ordo-issue-tools > div { min-width: 0; max-width: 100%; overflow-x: auto; }
+  }
+  @container ui-at (max-width: 465px) {
+    .ui-at-head .ui-at-seg { display: none; }
+    .ordo-task-time { display: none; }
+  }
+  @media (hover: none) {
+    .ordo-task-group > .ui-as-icon-btn, .ordo-task-check > button { opacity: 1; }
+    .ordo-task-check > button { width: 22px; height: 22px; }
+  }
+}

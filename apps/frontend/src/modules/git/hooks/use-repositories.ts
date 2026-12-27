@@ -1,11 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/components/aui/toaster';
-import { gitApi, type CreateRepositoryDto, type UpdateRepositoryDto } from '../api/git-api';
+import { gitApi, type CreateRepositoryDto } from '../api/git-api';
 
-export function useRepositories(params?: {
-  projectId?: string;
-  provider?: string;
-}) {
+export function useRepositories(params?: { projectId?: string; provider?: string }) {
   return useQuery({
     queryKey: ['repositories', params],
     queryFn: () => gitApi.getRepositories(params),
@@ -43,32 +40,9 @@ export function useCreateRepository() {
   });
 }
 
-export function useUpdateRepository() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ repoId, dto }: { repoId: string; dto: UpdateRepositoryDto }) =>
-      gitApi.updateRepository(repoId, dto),
-    onSuccess: (_data, { repoId }) => {
-      queryClient.invalidateQueries({ queryKey: ['repositories'] });
-      queryClient.invalidateQueries({ queryKey: ['repository', repoId] });
-    },
-    onError: (err) => {
-      toast.error('更新仓库失败: ' + (err instanceof Error ? err.message : '未知错误'));
-    },
-  });
-}
-
-export function useDeleteRepository() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (repoId: string) => gitApi.deleteRepository(repoId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['repositories'] });
-    },
-    onError: (err) => {
-      toast.error('删除仓库失败: ' + (err instanceof Error ? err.message : '未知错误'));
-    },
-  });
+export function useRepositoryPath(projectId: string) {
+  return {
+    validate: (path: string) => gitApi.validateWorkspacePath(projectId, path),
+    create: (path: string) => gitApi.ensureWorkspaceDirectory(projectId, path),
+  };
 }

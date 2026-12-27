@@ -1,0 +1,258 @@
+/* affectUI screens/files.tsx @32459ff · 由 scripts/sync-affectui-screens.mjs 生成 */
+@layer components {
+.ui-as-page {
+  padding: 46px 32px 56px;
+}
+.ui-as-page-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.24px;
+  color: var(--strong);
+}
+.ui-as-page-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text);
+}
+.ui-as-page-sub a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.ui-as-page-sub a:hover { color: var(--ink); text-decoration-color: currentColor; }
+
+.ui-as-section-head { margin-top: 36px; }
+/* Without tabs the tools sit on the same line as the title */
+.ui-as-section-head[data-inline] { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ui-as-section-head[data-inline] .ui-as-toolbar { margin-top: 0; }
+/* A section's title: a small uppercase label */
+.ui-as-section-head__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--as-muted);
+}
+.ui-as-section-head__count { font-variant-numeric: tabular-nums; color: var(--faint); }
+.ui-as-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+}
+.ui-as-toolbar__left, .ui-as-toolbar__right { display: flex; align-items: center; gap: 6px; }
+
+.ui-as-meta { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; color: var(--as-muted); }
+.ui-as-meta svg { color: var(--faint); }
+
+/* File card – used for templates and for the files inside a folder */
+.ui-as-template { display: grid; grid-template-columns: minmax(0, 1fr); width: 239px; text-align: left; }
+.ui-as-template__preview {
+  display: block;
+  height: 152px;
+  padding: 3px;
+  border-radius: calc(var(--aui-radius-lg, 10px) + 2px);
+  background: var(--frame);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+  transition: box-shadow 160ms ease;
+}
+.ui-as-template__preview .ui-as-doc { box-shadow: var(--card-shadow); }
+.ui-as-template:hover .ui-as-template__preview { box-shadow: inset 0 0 0 0.5px var(--line-strong); }
+/* One line at every width – the full name on hover */
+.ui-as-template__name { margin-top: 8px; overflow: hidden; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--strong); white-space: nowrap; text-overflow: ellipsis; }
+.ui-as-template .ui-as-meta { margin-top: 0; }
+
+/* File illustration: a small white page with hairline rows, a colored type tag over its lower left corner */
+.ui-as-doc {
+  --doc-tag: var(--aui-blue, #4fb0fe);
+  --doc-tag-shade: 30, 64, 175;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border-radius: var(--aui-radius-lg, 10px);
+  background: var(--as-card);
+}
+.ui-as-doc[data-color="rose"] { --doc-tag: var(--aui-red, #f04438); --doc-tag-shade: 159, 18, 57; }
+.ui-as-doc[data-color="emerald"] { --doc-tag: var(--aui-teal, #13b3a0); --doc-tag-shade: 6, 95, 70; }
+/* Moved right by what the tag adds on the left, so the drawing sits in the middle */
+.ui-as-doc__art { position: relative; display: block; width: 52px; translate: 4px 0; }
+
+/* The page: white with a hairline ring and a soft shadow; the top right corner is cut (rounded where cuts aren't supported) */
+.ui-as-doc__page {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* The lower room the closing stroke had stays, so the page keeps its height */
+  padding: 10px 10px 22px;
+  border-radius: 5px 9px 5px 5px;
+  corner-top-right-shape: bevel;
+  background: var(--as-card);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 4px 8px -2px rgba(0, 0, 0, 0.065), 0 2px 3px -2px rgba(0, 0, 0, 0.065);
+  transition: transform 420ms var(--ease);
+}
+.ui-as-doc__rows { display: flex; flex-direction: column; gap: 5px; }
+.ui-as-doc__row { display: flex; gap: 3px; }
+.ui-as-doc__row i { display: block; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+/* A spreadsheet's first row is its header */
+.ui-as-doc__page[data-type="XLS"] .ui-as-doc__row:first-child i { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.ui-as-doc__image { display: block; height: 14px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+/* The type tag overlaps the page's lower left corner; the box is trimmed to the capitals, so they sit in its
+   exact middle (a slightly deeper top padding stands in where trimming isn't supported) */
+.ui-as-doc__type {
+  position: absolute;
+  left: -8px;
+  bottom: 11px;
+  z-index: 2;
+  display: block;
+  padding: 3.5px 4px 2.5px;
+  border-radius: 3px;
+  background: var(--doc-tag);
+  box-shadow: 0 4px 8px -3px rgba(var(--doc-tag-shade), 0.3);
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #fff;
+  transition: transform 420ms var(--ease);
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .ui-as-doc__type { padding: 3.5px 4px; text-box: trim-both cap alphabetic; }
+}
+.ui-as-template:hover .ui-as-doc__page { transform: translateY(-2px); }
+.ui-as-template:hover .ui-as-doc__type { transform: translate(-1px, -3px); }
+/* Files overview – folders and file templates */
+
+.ui-as-folders {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 16px;
+}
+.ui-as-folder-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 14px 0 12px;
+  border-radius: var(--aui-radius-lg, 10px);
+  background: var(--as-card);
+  box-shadow: var(--card-shadow);
+  text-align: left;
+  text-decoration: none;
+  transition: box-shadow 160ms ease;
+}
+.ui-as-folder-card:hover { box-shadow: var(--card-shadow-hover); }
+.ui-as-folder-card__mark { flex: none; width: 26px; height: 26px; transition: transform 320ms var(--ease); }
+.ui-as-folder-card:hover .ui-as-folder-card__mark { transform: translateY(-1px) scale(1.04); }
+.ui-as-folder-card__text { display: grid; min-width: 0; }
+.ui-as-folder-card__text b { overflow: hidden; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--strong); white-space: nowrap; text-overflow: ellipsis; }
+
+.ui-as-templates { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+/* Long names and owner lines stay on one line with an ellipsis; the full name is in the tooltip */
+/* Clip with a little margin, so letters that reach past their box are not cut */
+.ui-as-templates .ui-as-template__name { overflow: clip; overflow-clip-margin: 2px; white-space: nowrap; text-overflow: ellipsis; }
+.ui-as-templates .ui-as-template { grid-template-columns: minmax(0, 1fr); }
+.ui-as-templates .ui-as-meta { max-width: 100%; white-space: nowrap; }
+.ui-as-main .ui-as-templates.ui-as-file-grid .ui-as-meta { display: flex; align-items: center; gap: 0; min-width: 0; }
+.ui-as-files-meta { overflow: hidden; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.ui-as-files-access { display: inline-flex; flex: none; align-items: center; gap: 4px; white-space: nowrap; }
+.ui-as-files-access::before { content: "·"; margin: 0 4px; }
+
+.ui-as-files-empty { margin-top: 16px; }
+
+/* List view: one folder per row */
+.ui-as-folders[data-view="list"] { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.ui-as-folders[data-view="list"] .ui-as-folder-card { height: 48px; }
+
+/* Narrow panels: folders 4 → 2 → 1 per row */
+@container ui-as-main (max-width: 760px) {
+  .ui-as-folders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container ui-as-main (max-width: 760px) {
+  .ui-as-folder-card { text-align: left; }
+  .ui-as-folder-card__text { flex: 1; }
+}
+@container ui-as-main (max-width: 480px) {
+  .ui-as-folders { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+/* A single folder – breadcrumb, back link, header with actions and the empty drop area */
+
+/* The path stays on top while the folder scrolls under it */
+.ui-as-crumbs {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--as-head-h, 48px);
+  padding: 0 16px;
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--as-muted);
+}
+/* Room for the sidebar icon on narrow screens, where the sidebar is a drawer */
+.ui-as-crumbs { transition: padding-left 420ms var(--ease); }
+.ui-as-crumbs button { color: inherit; text-decoration: none; }
+.ui-as-crumbs button:hover { color: var(--ink); }
+.ui-as-crumbs i { font-style: normal; color: var(--faint); }
+.ui-as-crumbs [aria-current] { overflow: hidden; min-width: 0; font-weight: 500; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+
+.ui-as-page.ui-as-page--folder { padding-top: 12px; }
+.ui-as-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--as-muted);
+  text-decoration: none;
+}
+.ui-as-back:hover { color: var(--ink); }
+
+.ui-as-folder-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+/* Long names wrap in the title, even without spaces */
+/* It shares the line with the folder mark, also when the actions wrap below on narrow screens */
+.ui-as-folder-head .ui-as-page-title { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+/* The folder of the chat composer, as tall as the title's capitals and centred on them */
+.ui-as-folder-head__mark { flex: none; align-self: flex-start; width: 26px; height: 26px; margin: 3px -2px 0 0; }
+.ui-as-folder-head__actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.ui-as-page--folder .ui-as-empty { margin-top: 20px; padding: 48px 24px 56px; }
+
+/* The folder's files as cards */
+/* Same cards and spacing as the templates on the Files page */
+.ui-as-folder-files { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+/* Long names and dates stay on one line with an ellipsis; the full name is in the tooltip */
+/* Clip with a little margin, so letters that reach past their box are not cut */
+.ui-as-folder-files .ui-as-template__name { overflow: clip; overflow-clip-margin: 2px; white-space: nowrap; text-overflow: ellipsis; }
+.ui-as-folder-files .ui-as-template { grid-template-columns: minmax(0, 1fr); }
+.ui-as-folder-files .ui-as-meta { max-width: 100%; white-space: nowrap; }
+.ui-as-folder-meta { overflow: hidden; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Touch: the path, back link and small buttons grow to a comfortable 32px */
+@media (pointer: coarse) {
+  .ui-as-crumbs button, .ui-as-back { display: inline-flex; align-items: center; min-height: 32px; }
+}
+
+@container ui-as (max-width: 600px) {
+  .ui-as-crumbs { padding-right: 12px; }
+  .ui-as-folder-head { margin-top: 18px; }
+  .ui-as-folder-head__actions { width: 100%; margin-left: 0; }
+  /* Share and Upload first, the "more" menu at the far end */
+  .ui-as-folder-head__actions > .ui-as-anchor { order: 3; margin-left: auto; }
+  .ui-as-page--folder .ui-as-empty { padding: 36px 18px 40px; }
+}
+}
+.ui-as { --asset-folder-back:#00A1FF; --asset-folder-front:#3CC7FF; }

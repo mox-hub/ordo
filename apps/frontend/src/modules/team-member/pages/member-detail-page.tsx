@@ -1,3 +1,5 @@
+import './people.css';
+import '@/shared/layout/affectui/collection.css';
 /**
  * 成员详情页 — 按 detail-page 模板重写（2026-09-30 AI 成员工作台重构；
  * 批 13 affectui screens 化重写）
@@ -210,10 +212,10 @@ export default function MemberDetailPage() {
       />
 
       {/* 页签条（旧 SubPageToolbar 中段页签迁移为 underline 分段控件） */}
-      <div className="flex h-9 shrink-0 items-center border-b border-border/60 px-6">
+      <div className="people-tabs">
         <SegmentedControl<DetailTab>
           size="sm"
-          variant="underline"
+          variant="buttons"
           kind="tabs"
           value={activeTab}
           onChange={(v) => setActiveTab(v)}
@@ -223,16 +225,9 @@ export default function MemberDetailPage() {
       </div>
 
       {/* 双栏：主区自滚动 + 居中宽档；右栏 360px 发丝边框（screens 详情母版） */}
-      <div
-        className={
-          asideHidden
-            ? 'flex min-h-0 flex-1 overflow-hidden'
-            : 'grid min-h-0 flex-1 grid-cols-[1fr_360px] overflow-hidden'
-        }
-      >
+<div className="people-work" data-hide={asideHidden||undefined}>
         {/* 主区：标题热编辑 + 描述热编辑 + 页签内容 */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-6 py-4">
+<div className="people-center"><div className="people-copy">
             {mutationError && (
               <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                 {mutationError}
@@ -243,14 +238,14 @@ export default function MemberDetailPage() {
             <section className="rounded-xl border border-border bg-card shadow-xs px-4 py-3">
               <div className="flex items-start gap-3">
                 <MemberAvatar member={member} size="lg" />
-                <AutoSizeTextarea
+{isAdmin ? (                <AutoSizeTextarea
                   key={`title-${member.id}`}
                   defaultValue={member.displayName}
                   rows={1}
                   placeholder={t('memberDetail.unnamedTitle', '未命名成员')}
                   onChange={(e) => persistTitle(e.target.value)}
                   className="w-full text-2xl font-semibold leading-tight placeholder:text-muted-foreground/40 focus-visible:ring-0"
-                />
+                />) : <h1 className="ui-as-page-title">{member.displayName}</h1>}
               </div>
               <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="truncate">@{member.handle}</span>
@@ -294,13 +289,13 @@ export default function MemberDetailPage() {
               <label className="mb-2 block text-xs font-medium text-muted-foreground">
                 {t('memberDetail.description', '描述')}
               </label>
-              <AutoSizeTextarea
+{isAdmin ? (              <AutoSizeTextarea
                 rows={2}
                 defaultValue={member.description ?? member.bio ?? ''}
                 onChange={(e) => persistDescription(e.target.value)}
                 placeholder={t('memberDetail.addDescription', '添加描述…')}
                 className="w-full text-sm leading-relaxed placeholder:text-muted-foreground/40"
-              />
+              />) : <p className="ui-as-page-sub">{member.description || member.bio || '—'}</p>}
             </section>
 
             {/* 页签内容 */}
@@ -351,7 +346,7 @@ export default function MemberDetailPage() {
 
         {/* 右栏 360px：操作钮 + 属性 + 团队/项目速览 */}
         {!asideHidden && (
-          <aside className="shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
+          <aside className="people-aside">
             <div className="flex flex-col gap-3 px-3 py-3">
               <SidebarButtonGroup className="px-1">
                 <SidebarButton
@@ -385,12 +380,12 @@ export default function MemberDetailPage() {
                   </Capsule>
                 </PropertyRow>
                 <PropertyRow icon={<Sparkles className="size-3.5" />} label={t('memberDetail.fields.trustLevel', '信任等级')}>
-                  <CapsuleSelect
+{isAdmin ? (                  <CapsuleSelect
                     value={member.trustLevel === null || member.trustLevel === undefined ? '' : String(member.trustLevel)}
                     options={trustOptions}
                     placeholder={t('memberDetail.fields.unrated', '未评估')}
                     onChange={(v) => updateField({ trustLevel: v === '' ? null : Number(v) })}
-                  />
+                  />) : <span>{trustOptions.find(o=>o.value===String(member.trustLevel))?.label || t('memberDetail.fields.unrated')}</span>}
                 </PropertyRow>
                 {member.title && (
                   <PropertyRow icon={<UserIcon className="size-3.5" />} label={t('memberDetail.fields.title', '职务')}>
@@ -421,7 +416,7 @@ export default function MemberDetailPage() {
                 )}
                 <PropertyRow icon={<UserIcon className="size-3.5" />} label={t('memberDetail.fields.avatar', '头像')}>
                   <AvatarPickerField
-                    value={member.avatarUrl}
+disabled={!isAdmin} value={member.avatarUrl}
                     onValueChange={(v) => updateField({ avatarUrl: v ?? undefined })}
                     memberType={isAI ? 'ai' : 'human'}
                   />

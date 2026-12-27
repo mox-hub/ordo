@@ -637,6 +637,7 @@
    未定义的 --aui-pink / --aui-teal / --aui-shadow-popover 有意留空 → affectui 组件回落自带默认（禁设无值 token）。 */
 @layer base {
   :root {
+    --sheet-scrim: rgb(0 0 0 / 16%);
     --aui-font: var(--font-sans);
     --aui-font-mono: var(--font-mono);
     --aui-radius: var(--radius-md);

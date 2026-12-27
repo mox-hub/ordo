@@ -18,10 +18,43 @@ import { cn } from '@/lib/utils';
 export type PreviewMode = 'image' | 'markdown' | 'code' | 'pdf' | 'fallback';
 
 const CODE_EXTENSIONS = new Set([
-  'ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'py', 'go', 'rs', 'java', 'c', 'h',
-  'cpp', 'hpp', 'cs', 'rb', 'php', 'swift', 'kt', 'sh', 'bat', 'ps1', 'sql',
-  'html', 'htm', 'css', 'scss', 'less', 'json', 'yaml', 'yml', 'toml', 'xml',
-  'vue', 'svelte', 'graphql', 'prisma',
+  'ts',
+  'tsx',
+  'js',
+  'jsx',
+  'mjs',
+  'cjs',
+  'py',
+  'go',
+  'rs',
+  'java',
+  'c',
+  'h',
+  'cpp',
+  'hpp',
+  'cs',
+  'rb',
+  'php',
+  'swift',
+  'kt',
+  'sh',
+  'bat',
+  'ps1',
+  'sql',
+  'html',
+  'htm',
+  'css',
+  'scss',
+  'less',
+  'json',
+  'yaml',
+  'yml',
+  'toml',
+  'xml',
+  'vue',
+  'svelte',
+  'graphql',
+  'prisma',
 ]);
 
 /** 文本预览上限：超过则降级为下载（1MB，避免大文件渲染卡顿） */
@@ -33,9 +66,7 @@ export function resolvePreviewMode(artifact: {
   sizeBytes?: number | null;
 }): PreviewMode {
   const mime = artifact.mimeType ?? '';
-  const ext = artifact.name.includes('.')
-    ? (artifact.name.split('.').pop() ?? '').toLowerCase()
-    : undefined;
+  const ext = artifact.name.includes('.') ? (artifact.name.split('.').pop() ?? '').toLowerCase() : undefined;
 
   if (mime === 'image/svg+xml') return 'fallback'; // svg 有内联脚本面，一律下载
   if (mime.startsWith('image/')) return 'image';
@@ -92,12 +123,10 @@ export function FilePreviewer({ artifact, version, className }: FilePreviewerPro
     const isExecution = artifact.kind === 'execution';
     const load = isExecution
       ? artifactApi.getExecutionSource(artifact.id, version)
-      : artifactApi
-          .fetchBlob(artifact.id, version)
-          .then(async (blob) => ({
-            kind: (mode === 'image' || mode === 'pdf' ? 'image' : 'text') as 'image' | 'text',
-            blob,
-          }));
+      : artifactApi.fetchBlob(artifact.id, version).then(async (blob) => ({
+          kind: (mode === 'image' || mode === 'pdf' ? 'image' : 'text') as 'image' | 'text',
+          blob,
+        }));
 
     void load
       .then(async (result) => {
@@ -153,16 +182,10 @@ export function FilePreviewer({ artifact, version, className }: FilePreviewerPro
           <p className="max-w-sm text-sm text-muted-foreground">{unavailable}</p>
         </div>
       )}
-      {state === 'ready' && mode === 'fallback' && (
-        <FallbackPreview artifact={artifact} />
-      )}
+      {state === 'ready' && mode === 'fallback' && <FallbackPreview artifact={artifact} version={version} />}
       {state === 'ready' && mode === 'image' && blobUrl && (
         <div className="flex flex-1 items-center justify-center overflow-auto rounded-lg border border-border bg-muted/30 p-4">
-          <img
-            src={blobUrl}
-            alt={artifact.name}
-            className="max-h-full max-w-full object-contain"
-          />
+          <img src={blobUrl} alt={artifact.name} className="max-h-full max-w-full object-contain" />
         </div>
       )}
       {state === 'ready' && mode === 'pdf' && blobUrl && (
@@ -183,9 +206,7 @@ export function FilePreviewer({ artifact, version, className }: FilePreviewerPro
             rehypePlugins={[rehypeHighlight]}
             components={{
               pre: ({ children }) => (
-                <pre className="hljs m-0 p-4 font-mono text-xs leading-relaxed">
-                  {children}
-                </pre>
+                <pre className="hljs m-0 p-4 font-mono text-xs leading-relaxed">{children}</pre>
               ),
             }}
           >
@@ -199,12 +220,18 @@ export function FilePreviewer({ artifact, version, className }: FilePreviewerPro
 }
 
 /** 降级态：元数据卡 + 下载（Office/压缩包等二进制格式的诚实呈现） */
-function FallbackPreview({ artifact }: { artifact: Artifact }) {
+function FallbackPreview({ artifact, version }: { artifact: Artifact; version?: number }) {
   const { t } = useTranslation();
+  const [failed, setFailed] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
 
   const handleDownload = async () => {
-    const blob = await artifactApi.fetchBlob(artifact.id);
+    setFailed(false);
+    const blob = await artifactApi.fetchBlob(artifact.id, version).catch(() => null);
+    if (!blob) {
+      setFailed(true);
+      return;
+    }
     const url = URL.createObjectURL(blob);
     setDownloadUrl(url);
     // 触发浏览器下载后不立刻 revoke（下载线程可能未读完）
@@ -214,9 +241,12 @@ function FallbackPreview({ artifact }: { artifact: Artifact }) {
     anchor.click();
   };
 
-  useEffect(() => () => {
-    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-  }, [downloadUrl]);
+  useEffect(
+    () => () => {
+      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    },
+    [downloadUrl],
+  );
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-border p-10">
@@ -232,16 +262,22 @@ function FallbackPreview({ artifact }: { artifact: Artifact }) {
             .join(' · ')}
         </p>
         <p className="mt-2 max-w-sm text-xs text-muted-foreground">
-          {t(
-            'artifact.preview.fallbackHint',
-            '该格式暂不支持在线预览，可下载后查看。',
-          )}
+          {t('artifact.preview.fallbackHint', '该格式暂不支持在线预览，可下载后查看。')}
         </p>
       </div>
-      <Button variant="secondary" size="sm" onClick={() => void handleDownload()}>
-        <Download className="size-4" />
-        {t('artifact.preview.download', '下载')}
-      </Button>
+      {failed && <p role="alert">{t('flat.p4DownloadError')}</p>}
+      {artifact.kind === 'upload' ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={<Download size={14} />}
+          onClick={() => void handleDownload()}
+        >
+          {t('artifact.preview.download', '下载')}
+        </Button>
+      ) : (
+        <span>{t('flat.p4NoPreview')}</span>
+      )}
     </div>
   );
 }

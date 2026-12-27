@@ -69,7 +69,7 @@ async function gotoBugs(page: Page) {
 test('B01 报告Bug-对话框与严重度', async ({ page, api }) => {
   const p = await newProject(api, '建Bug项目')
   await gotoBugs(page)
-  await page.getByRole('button', { name: '报告 Bug' }).click()
+  await page.getByRole('button', { name: '报告 Bug', exact:true }).click()
   const dialog = modalDialog(page)
   await dialog.waitFor({ state: 'visible' })
   const title = uniq('页面Bug')
@@ -77,15 +77,11 @@ test('B01 报告Bug-对话框与严重度', async ({ page, api }) => {
   await dialog.getByRole('textbox', { name: /Bug 标题/ }).fill(title)
   // 项目胶囊触发钮无障碍名 = 当前值「无关联项目」
   await pickCreateCapsuleOption(page, dialog, '无关联项目', p.name, new RegExp(`^${p.name}$`))
-  await page.waitForTimeout(1200) // 模块查询加载
+  await pickCreateCapsuleOption(page, dialog, 'S2 一般', 'S1 严重', /^S1 严重$/)
   await page.getByRole('button', { name: /创建 Bug|Report bug/ }).click()
   await expect(dialog).toBeHidden({ timeout: 25_000 })
 
-  // 已知缺口（登记主线程）：创建对话框的严重度胶囊选项恒空（仅 None，无法创建时选严重度）。
-  // 测试意图（严重度可设置且落库）改走列表行右键菜单「严重度 → High」，断言强度不变。
-  await openRowContextMenu(page, title)
-  await pickContextMenu(page, ['严重度', 'High'])
-
+  // 直接查询创建结果，不经列表二次修改。
   await expect
     .poll(
       async () => {
@@ -102,23 +98,24 @@ test('B01 报告Bug-对话框与严重度', async ({ page, api }) => {
 test('B02 Bug列表-搜索与严重度筛选', async ({ page, api }) => {
   const p = await newProject(api, 'Bug筛选项目')
   const a = await newBug(api, uniq('崩溃Bug'), p.id, { severity: 'critical' })
-  await newBug(api, uniq('样式Bug'), p.id, { severity: 'low' })
+  const low = await newBug(api, uniq('样式Bug'), p.id, { severity: 'low' })
   await gotoBugs(page)
 
-  // 筛选级联菜单：字段名回退英文 Severity
+  // 原生筛选弹层内选择严重度，验证包含而非排除。
   await openBugFilter(page)
-  const sevField = page.getByRole('menuitem', { name: /^Severity/ }).first()
-  await sevField.hover()
-  await page.getByRole('menuitemcheckbox', { name: /^严重/ }).last().click()
+  const picker=page.locator('.ui-popc')
+  await picker.getByRole('button',{name:'严重度',exact:true}).click()
+  await picker.getByRole('checkbox',{name:'包含 严重'}).click()
   // 条件条出现所选值（Linear 形态 chips）
   await expect(page.locator('body')).toContainText(/严重|Critical/, { timeout: 10_000 })
   await openBugFilter(page)
   await expect(page.getByText(a.title, { exact: true }).first()).toBeVisible({ timeout: 15_000 })
 
+  await expect(page.getByText(low.title,{exact:true})).toHaveCount(0)
   // 搜索在弹层内
   await openBugFilter(page)
   // 严重度筛选仍生效：搜索命中筛选内目标（a 为严重）
-  const search = page.getByRole('menu').getByPlaceholder(/搜索|Search/)
+  const search = page.locator('.ui-popc').getByPlaceholder(/搜索|Search/)
   await search.fill(a.title)
   await expect(page.getByText(a.title, { exact: true }).first()).toBeVisible({ timeout: 15_000 })
   await page.keyboard.press('Escape')
@@ -132,7 +129,7 @@ test('B03 Bug Board 拖拽改严重度', async ({ page, api }) => {
   await gotoBugs(page)
   // 工具栏视图样式为中文文案（viewDisplay.views.*），现行渲染为 radiogroup 内 radio
   await switchViewStyle(page, '看板')
-  // 看板切入时默认按状态分组：拖拽改严重度前先在「显示」弹层（aui Popover，分组区为
+  // 校验缺陷视图严重度分组（aui Popover，分组区为
   // role=radio 的 button）切到「严重度」
   await page.getByRole('button', { name: '显示', exact: true }).click()
   await page.locator('.ui-popc').getByRole('radio', { name: '严重度' }).first().click()
@@ -140,17 +137,16 @@ test('B03 Bug Board 拖拽改严重度', async ({ page, api }) => {
 
   const card = page.getByText(t.title, { exact: true }).first()
   await card.waitFor({ state: 'visible' })
-  // dnd-kit 落点以列容器为准（卡片重叠时命中判定不稳）：拖「低」列卡片到「严重」列
+  // 先验证列标题，再拖到目标列的锚点卡。
   const criticalColumn = page
-    .getByRole('heading', { name: '严重', exact: true })
-    .locator('xpath=..')
+    .getByRole('region', { name: '严重', exact: true })
   await criticalColumn.waitFor({ state: 'visible' })
   const anchorCard = page.getByText(anchor.title, { exact: true }).first()
   await anchorCard.waitFor({ state: 'visible' })
   await dragUntil(
     page,
     card,
-    criticalColumn,
+    anchorCard,
     () =>
       api
         .getTask(t.id)

@@ -51,7 +51,6 @@ import {
   Bot,
   TableProperties,
   SlidersHorizontal,
-  Download,
   Search,
   Columns3,
 } from 'lucide-react';
@@ -59,9 +58,10 @@ import { useTranslation } from 'react-i18next';
 import { ListActionButton } from '@/shared/components/data-list';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
-import { TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
+import { toast } from '@/components/aui/toaster';
+import { FolderHeading } from '@/shared/layout/affectui/collection';
+import '@/shared/layout/delivery.css';
 import { CORE_AI_PAGE_IDS } from '@/shared/layout/ai-identifiers';
-import { cn } from '@/lib/utils';
 
 /** 页头/空态实体图标：统一从 entity-icons 注册表取（规范 v0） */
 const PROJECT_ENTITY = getEntityIcon('project');
@@ -95,17 +95,17 @@ type ProjectListColumnKey =
 type ViewMode = 'list' | 'board' | 'gantt' | 'table';
 
 const getColumnOptions = (t: (key: string) => string): { key: ProjectListColumnKey; label: string }[] => [
-  { key: 'icon', label: t("project.columns.icon") },
-  { key: 'name', label: t("project.columns.name") },
-  { key: 'health', label: t("project.columns.health") },
-  { key: 'priority', label: t("project.columns.priority") },
-  { key: 'owner', label: t("project.columns.owner") },
-  { key: 'members', label: t("project.columns.members") },
-  { key: 'start', label: t("project.columns.start") },
-  { key: 'target', label: t("project.columns.target") },
-  { key: 'progress', label: t("project.columns.progress") },
-  { key: 'updated', label: t("project.columns.updated") },
-  { key: 'status', label: t("project.columns.status") },
+  { key: 'icon', label: t('project.columns.icon') },
+  { key: 'name', label: t('project.columns.name') },
+  { key: 'health', label: t('project.columns.health') },
+  { key: 'priority', label: t('project.columns.priority') },
+  { key: 'owner', label: t('project.columns.owner') },
+  { key: 'members', label: t('project.columns.members') },
+  { key: 'start', label: t('project.columns.start') },
+  { key: 'target', label: t('project.columns.target') },
+  { key: 'progress', label: t('project.columns.progress') },
+  { key: 'updated', label: t('project.columns.updated') },
+  { key: 'status', label: t('project.columns.status') },
 ];
 
 export function ProjectListPage() {
@@ -129,17 +129,19 @@ export function ProjectListPage() {
   // 已保存视图：快照记忆搜索 + 全部筛选 + 显示样式（useIssueViews = 旧 useToolbarViews 移植）
   const toolbar = useIssueViews({
     key: 'project-list-page',
-    defaults: [{
-      id: 'active',
-      name: t('project.status.active', 'Active'),
-      icon: 'folder',
-      builtIn: true,
-      snapshot: {
-        q: '',
-        filterState: { status: ['active'] } as FilterState,
-        viewStyle: 'list',
+    defaults: [
+      {
+        id: 'active',
+        name: t('project.status.active', 'Active'),
+        icon: 'folder',
+        builtIn: true,
+        snapshot: {
+          q: '',
+          filterState: { status: ['active'] } as FilterState,
+          viewStyle: 'list',
+        },
       },
-    }],
+    ],
     onApply: (snapshot) => {
       const snap = (snapshot ?? {}) as Partial<{ q: string; filterState: FilterState; viewStyle: ViewMode }>;
       setFilters(
@@ -200,7 +202,11 @@ export function ProjectListPage() {
       return;
     }
     const next = [...visibleColumns, key];
-    setVisibleColumns(getColumnOptions(t).map((option) => option.key).filter((column) => next.includes(column)));
+    setVisibleColumns(
+      getColumnOptions(t)
+        .map((option) => option.key)
+        .filter((column) => next.includes(column)),
+    );
   };
 
   useEffect(() => {
@@ -257,48 +263,40 @@ export function ProjectListPage() {
     });
   })();
 
-  const activeFilterCount = Object.values(currentFilterState).reduce((count, values) => count + (values?.length ?? 0), 0);
+  const activeFilterCount = Object.values(currentFilterState).reduce(
+    (count, values) => count + (values?.length ?? 0),
+    0,
+  );
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="ui-as-page p4-main p4-projects"
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
     >
-      {/* Header（screens 安静头部：实体图标 + 标题 + 计数 + 动作） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[PROJECT_ENTITY.tone])}>
-          <PROJECT_ENTITY.icon className="size-4" />
-        </span>
-        <h1 className="truncate text-sm font-medium leading-normal text-foreground">
-          {t('project.title')}
-        </h1>
-        <span className="text-xs font-normal tabular-nums text-muted-foreground/70">
-          {/* 计数文案复用 task.pagination.total（zh/en 双语已有，批 7 tasks-page 母版同款） */}
-          {t('task.pagination.total', '共 {{total}} 条', { total })}
-        </span>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <FavoriteToggle label={t('project.title').toString().trim()} aiId={AI_PAGE} />
-          <Button
-            size="sm"
-            icon={<Plus className="size-3.5" />}
-            onClick={() => openCreateDialog({ type: 'project' })}
-            data-ai-component="project.project-list.header.new-project"
-            data-ai-action="project.project-list.header.new-project.click"
-            data-ai-role="submit"
-          >
-            {t('project.create')}
-          </Button>
-        </div>
-      </header>
-
-      {/* Toolbar（screens 安静工具行：视图 pills | 视图样式 | AI 徽标 + 筛选/显示/下载） */}
-      <header
-        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
-        data-ai-component={`${AI_PAGE}.context-bar`}
-        data-ai-role="filter"
-      >
+      <FolderHeading
+        title={t('project.title')}
+        actions={
+          <>
+            <FavoriteToggle label={t('project.title').toString().trim()} aiId={AI_PAGE} />
+            <Button
+              size="sm"
+              icon={<Plus className="size-3.5" />}
+              onClick={() => openCreateDialog({ type: 'project' })}
+              data-ai-component="project.project-list.header.new-project"
+              data-ai-action="project.project-list.header.new-project.click"
+              data-ai-role="submit"
+            >
+              {t('project.create')}
+            </Button>
+          </>
+        }
+      />
+      <p className="ui-as-page-sub">
+        {t('task.pagination.total', { total })} · {t('flat.p4Introduce')}
+      </p>
+      <div className="p4-bar" data-ai-component={AI_PAGE + '.context-bar'} data-ai-role="filter">
         <OIssueViews
           aiId={AI_PAGE}
           views={toolbar.views}
@@ -316,14 +314,30 @@ export function ProjectListPage() {
           value={viewMode}
           onChange={(v) => setViewMode(v as ViewMode)}
           options={[
-            { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: <List className="size-3.5" /> },
-            { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: <Kanban className="size-3.5" /> },
-            { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: <TableProperties className="size-3.5" /> },
-            { value: 'gantt', label: t('viewDisplay.views.gantt', 'Gantt'), icon: <CalendarRange className="size-3.5" /> },
+            {
+              value: 'list',
+              label: t('viewDisplay.views.list', 'List'),
+              icon: <List className="size-3.5" />,
+            },
+            {
+              value: 'board',
+              label: t('viewDisplay.views.board', 'Board'),
+              icon: <Kanban className="size-3.5" />,
+            },
+            {
+              value: 'table',
+              label: t('viewDisplay.views.table', 'Table'),
+              icon: <TableProperties className="size-3.5" />,
+            },
+            {
+              value: 'gantt',
+              label: t('viewDisplay.views.gantt', 'Gantt'),
+              icon: <CalendarRange className="size-3.5" />,
+            },
           ]}
           aria-label={t('viewDisplay.display', 'Display')}
         />
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="p4-filters">
           {activeCount > 0 ? (
             <span
               className="inline-flex h-7 items-center gap-1.5 rounded-md bg-accent-purple/10 px-2 text-xs font-medium text-accent-purple"
@@ -333,6 +347,14 @@ export function ProjectListPage() {
               <span>{t('project.messages.aiExecutingCount', { count: activeCount })}</span>
             </span>
           ) : null}
+          <TextField
+            size="sm"
+            className="p4-search"
+            prefix={<Search size={14} />}
+            placeholder={t('flat.p4ProjectName')}
+            value={filters.q ?? ''}
+            onChange={(e) => applyFilterState(currentFilterState, e.target.value)}
+          />
           {/* 筛选（旧 ContextMenu 等价：搜索 + 分组 checkbox，keepOpen 多选） */}
           <DropdownMenu
             align="end"
@@ -342,10 +364,10 @@ export function ProjectListPage() {
                 <TextField
                   value={filterSearch}
                   onChange={(e) => setFilterSearch(e.target.value)}
-                  placeholder={t('project.messages.searchPlaceholder')}
+                  placeholder={t('flat.p4FilterCandidates')}
                   size="sm"
                   prefix={<Search className="size-3.5 text-muted-foreground" />}
-                  aria-label={t('project.messages.searchPlaceholder')}
+                  aria-label={t('flat.p4FilterCandidates')}
                 />
               </div>
             }
@@ -393,32 +415,11 @@ export function ProjectListPage() {
               onSelect: () => toggleColumn(column.key),
             }))}
           />
-          {/* 下载（导出端点未就绪：项保持禁用，与旧 downloadMenu 一致） */}
-          <DropdownMenu
-            align="end"
-            aria-label={t('common.download', 'Download')}
-            trigger={({ open: menuOpen, toggle }) => (
-              <button
-                type="button"
-                aria-haspopup="menu"
-                aria-expanded={menuOpen}
-                onClick={toggle}
-                className="flex h-7 items-center gap-1.5 rounded-full border border-border/60 bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors select-none hover:border-border hover:text-foreground"
-              >
-                <Download className="size-3.5" />
-                {t('common.download', 'Download')}
-              </button>
-            )}
-            items={[
-              { label: 'CSV', disabled: true },
-              { label: 'Excel', disabled: true },
-            ]}
-          />
         </div>
-      </header>
+      </div>
 
       {/* Content：主区自滚动（PageShell flex 链灭后等价结构）；空态由页面统一接管 */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 pt-4">
+      <div className="p4-content">
         {isLoading ? (
           <div className="flex flex-col gap-3">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -437,9 +438,7 @@ export function ProjectListPage() {
           <div className="flex flex-1 items-center justify-center">
             <Alert variant="destructive" className="max-w-md">
               <AlertTriangle className="size-4" />
-              <AlertDescription>
-                {error?.message ?? t('project.messages.loadError')}
-              </AlertDescription>
+              <AlertDescription>{error?.message ?? t('project.messages.loadError')}</AlertDescription>
               <div className="mt-3">
                 <Button size="sm" variant="destructive" onClick={() => refetch()}>
                   {t('common.retry')}
@@ -513,7 +512,7 @@ export function ProjectListPage() {
                         cancelText: t('common.cancel'),
                       });
                       if (!ok) return;
-                      await Promise.allSettled(
+                      const results = await Promise.allSettled(
                         selected.map((project) =>
                           updateProject.mutateAsync({
                             projectId: project.id,
@@ -521,6 +520,7 @@ export function ProjectListPage() {
                           }),
                         ),
                       );
+                      if (results.some((r) => r.status === 'rejected')) toast.error(t('flat.p4ArchiveFail'));
                       close();
                       refetch();
                     }}
@@ -533,6 +533,8 @@ export function ProjectListPage() {
               />
             ) : (
               <ProjectSimpleList
+                className="p4-project-list"
+                visibleColumns={visibleColumns}
                 projects={projects}
                 loading={isLoading}
                 getProjectExecutionCount={getProjectExecutionCount}
@@ -547,7 +549,7 @@ export function ProjectListPage() {
                         cancelText: t('common.cancel'),
                       });
                       if (!ok) return;
-                      await Promise.allSettled(
+                      const results = await Promise.allSettled(
                         selected.map((project) =>
                           updateProject.mutateAsync({
                             projectId: project.id,
@@ -555,6 +557,7 @@ export function ProjectListPage() {
                           }),
                         ),
                       );
+                      if (results.some((r) => r.status === 'rejected')) toast.error(t('flat.p4ArchiveFail'));
                       close();
                       refetch();
                     }}

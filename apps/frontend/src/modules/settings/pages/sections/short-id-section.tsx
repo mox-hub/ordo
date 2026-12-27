@@ -16,18 +16,18 @@ export function ShortIdSettingsSection() {
   const { t } = useTranslation();
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <Hash className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.shortId')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('settings.shortIdDesc')}</p>
+            <p className="ui-as-page-sub">{t('settings.shortIdDesc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -88,8 +88,8 @@ function ShortIdSettingsCard() {
   return (
     <div className="space-y-6">
       {/* 统计卡片 */}
-      <section aria-label={t('settings.shortIdStatsTitle')} className="rounded-xl border border-border bg-card">
-        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+      <section aria-label={t('settings.shortIdStatsTitle')} className="ui-sg-card">
+        <div className="ui-sg-head settings-card-header">
           <div className="flex min-w-0 items-center gap-2">
             <Hash className="size-4 shrink-0 text-accent-blue" />
             <h2 className="text-sm font-medium text-foreground">{t('settings.shortIdStatsTitle')}</h2>
@@ -175,7 +175,7 @@ function ShortIdSettingsCard() {
       </section>
 
       {/* 前缀设置卡片 */}
-      <section aria-label={t('settings.shortIdPrefixTitle')} className="rounded-xl border border-border bg-card">
+      <section aria-label={t('settings.shortIdPrefixTitle')} className="ui-sg-card">
         <div className="border-b border-border/60 px-5 py-4">
           <div className="flex items-center gap-2">
             <Hash className="size-4 shrink-0 text-accent-blue" />

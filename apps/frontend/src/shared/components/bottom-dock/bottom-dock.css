@@ -1,0 +1,45 @@
+.ordo-dock {
+  width:max-content; max-width:100%; user-select:none; color:var(--aui-ink);
+}
+.dock-fixed { position:fixed; bottom:calc(14px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); }
+.dock-preview { position:relative; margin-inline:auto; }
+.dock-tools {
+  display:flex; align-items:center; gap:5px; padding:6px; border-radius:16px;
+  box-shadow:var(--aui-shadow-popover, var(--shadow-lg)); background:var(--aui-overlay);
+  border:1px solid var(--aui-border); transition:transform 160ms ease-out, opacity 120ms ease-out;
+}
+.ordo-dock[data-dock-visible="false"] .dock-tools { transform:translateY(10px); }
+.dock-action { position:relative; display:flex; }
+.dock-tools .dock-action .ui-icbc { width:34px; height:34px; border-radius:10px; }
+.dock-tools .dock-action .ui-icbc__icon svg { width:17px; height:17px; }
+.dock-tools .dock-action .ui-buttonc {
+  --h:34px; height:34px; border-radius:10px; padding-inline:10px; background:var(--aui-subtle); color:var(--aui-muted);
+}
+.dock-action .ui-buttonc:hover { background:var(--aui-hover, var(--aui-subtle)); color:var(--aui-ink); }
+.dock-action .ui-buttonc .ui-buttonc__icon:has(kbd) { width:auto; height:auto; overflow:visible; }
+.dock-action .ui-buttonc kbd { white-space:nowrap; font-family:inherit; font-weight:500; font-size:11px; line-height:18px;
+  padding-inline:5px; border-radius:5px; border:1px solid var(--aui-border); background:var(--aui-overlay); }
+.dock-count { position:absolute; top:-3px; right:-3px; pointer-events:none; line-height:1; }
+.dock-count > span { box-shadow:0 0 0 2px var(--aui-overlay); }
+.dock-identity { display:flex; align-items:center; gap:7px; height:34px; padding:4px 6px; border-radius:10px; font-size:13px; }
+.dock-identity[aria-expanded="true"], .dock-identity:hover { background:var(--aui-subtle); }
+.dock-identity > svg { color:var(--aui-muted); transition:transform 130ms ease; }
+.dock-identity[aria-expanded="true"] > svg { transform:rotate(180deg); }
+.dock-workspace { max-width:104px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dock-tools button:focus-visible { outline:2px solid var(--aui-blue,var(--ring)); outline-offset:2px; }
+.ordo-workspace:has(~ .dock-fixed[data-pinned]) > .ui-as-main { margin-bottom:calc(74px + env(safe-area-inset-bottom)); }
+.ordo-workspace:has(> .ui-as-main[inert]) ~ .dock-fixed { visibility:hidden; }
+@media (max-width:600px) {
+  .dock-tools { gap:3px; padding:5px; }
+  .dock-workspace, .dock-identity > svg, .dock-action .ui-buttonc kbd,
+  .dock-action .ui-buttonc .ui-buttonc__label, .dock-action .ui-buttonc .ui-buttonc__icon:has(kbd) { display:none; }
+  .dock-tools .dock-action .ui-buttonc { padding-inline:0; width:36px; }
+  .dock-fixed { bottom:calc(8px + env(safe-area-inset-bottom)); }
+}
+@media (hover:none) and (pointer:coarse) {
+  .dock-tools .dock-action :is(.ui-icbc,.ui-buttonc), .dock-identity { min-width:40px; min-height:40px; }
+  .ordo-workspace:has(:is(input,textarea,[contenteditable="true"]):focus) ~ .dock-fixed { visibility:hidden; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .dock-tools, .dock-identity > svg { transition:none; }
+}

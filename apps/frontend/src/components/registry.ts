@@ -69,7 +69,7 @@ export const COMPONENT_REGISTRY: ComponentEntry[] = [
   // G7 倒置收编迁出 ui/，保留登记保 LU（2026-09-29）
   // JEV 快速判断徽注（CAP-A-27 扩展批）：离散判定+置信度统一呈现，advisory 声明恒挂
   // 审批操作统一件（组件规划账本 B2 · CAP-A-27）：Agent 行动前请示的风险档 + 行动预览 +
-  // 单键批准/拒绝 + 决后收场仪式（确认层 1s → 凭证行）。消费方：executions 审批段。
+  // 执行审批段展示风险摘要和审阅入口，凭证仅在服务端完成后展示。
   // 自治边界拨盘（账本 B5）：「哪些动作它可以自己跑、哪些必先问我」的运行时边界操作 UI。
   // 三档段选（锁定必问/先问我/自己跑，从严到宽），locked 档带锁标；滑块 translateX 归位
   // 对齐 segmented-control 视觉语言；样例滑轨展示该成员近期真实动作的落档分布（只读）。
@@ -185,11 +185,8 @@ export const COMPONENT_REGISTRY: ComponentEntry[] = [
   { name: 'auth-guard', file: 'modules/auth/components/auth-guard.tsx', section: 'App Components', status: 'canonical' },
   { name: 'auth-shell', file: 'modules/auth/components/auth-shell.tsx', section: 'App Components', status: 'canonical' },
   { name: 'auth-visual-card', file: 'modules/auth/components/auth-visual-card.tsx', section: 'App Components', status: 'canonical' },
-  { name: 'auth-visual', file: 'modules/auth/components/auth-visual.tsx', section: 'App Components', status: 'canonical' },
   { name: 'member-card', file: 'modules/auth/components/member-card.tsx', section: 'App Components', status: 'canonical' },
   { name: 'server-config-dialog', file: 'modules/auth/components/server-config-dialog.tsx', section: 'App Components', status: 'canonical' },
-  { name: 'blueprint-canvas', file: 'modules/auth/components/visuals/blueprint-canvas.tsx', section: 'App Components', status: 'canonical' },
-  { name: 'prism-canvas', file: 'modules/auth/components/visuals/prism-canvas.tsx', section: 'App Components', status: 'canonical' },
   { name: 'boot-checklist', file: 'modules/boot/components/boot-checklist.tsx', section: 'App Components', status: 'canonical' },
   { name: 'boot-error-drawer', file: 'modules/boot/components/boot-error-drawer.tsx', section: 'App Components', status: 'canonical' },
   { name: 'boot-progress-bar', file: 'modules/boot/components/boot-progress-bar.tsx', section: 'App Components', status: 'canonical' },
@@ -199,6 +196,7 @@ export const COMPONENT_REGISTRY: ComponentEntry[] = [
   { name: 'status-manager', file: 'modules/core-config/components/status-manager.tsx', section: 'App Components', status: 'canonical' },
   { name: 'tag-manager', file: 'modules/core-config/components/tag-manager.tsx', section: 'App Components', status: 'canonical' },
   { name: 'template-manager', file: 'modules/core-config/components/template-manager.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'decision-reader', file: 'shared/decision-card/decision-reader.tsx', section: 'App Components', status: 'canonical' },
   { name: 'decision-review-modal', file: 'shared/decision-card/decision-review-modal.tsx', section: 'App Components', status: 'canonical' },
   { name: 'BackendStatusBadge', file: 'modules/desktop/components/BackendStatusBadge.tsx', section: 'App Components', status: 'canonical' },
   { name: 'desktop-gate', file: 'modules/desktop/components/desktop-gate.tsx', section: 'App Components', status: 'canonical' },
@@ -210,6 +208,7 @@ export const COMPONENT_REGISTRY: ComponentEntry[] = [
   { name: 'run-info-panel', file: 'modules/executions/components/run-info-panel.tsx', section: 'App Components', status: 'canonical' },
   { name: 'run-overview-card', file: 'modules/executions/components/run-overview-card.tsx', section: 'App Components', status: 'canonical' },
   { name: 'run-status', file: 'modules/executions/components/run-status.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'run-trace', file: 'modules/executions/components/run-trace.tsx', section: 'App Components', status: 'canonical' },
   { name: 'run-timeline', file: 'modules/executions/components/run-timeline.tsx', section: 'App Components', status: 'canonical' },
   { name: 'step-detail-panel', file: 'modules/executions/components/step-detail-panel.tsx', section: 'App Components', status: 'canonical' },
   { name: 'bind-repository-dialog', file: 'modules/git/components/bind-repository-dialog.tsx', section: 'App Components', status: 'canonical' },
@@ -240,6 +239,13 @@ export const COMPONENT_REGISTRY: ComponentEntry[] = [
   { name: 'iteration-form-dialog', file: 'modules/issue/components/iteration-form-dialog.tsx', section: 'App Components', status: 'canonical' },
   { name: 'task-gantt', file: 'modules/issue/components/task-gantt.tsx', section: 'App Components', status: 'canonical' },
   { name: 'task-import-export', file: 'modules/issue/components/task-import-export.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'app-shell', file: 'shared/layout/app-shell.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'issue-board', file: 'modules/issue/components/issue-board.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'kanban-toolbar', file: 'modules/issue/components/kanban-toolbar.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'issue-detail-screen', file: 'modules/issue/components/issue-detail-screen.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'agent-task-rows', file: 'modules/issue/components/agent-task-rows.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'agent-tasks-header', file: 'modules/issue/components/agent-tasks-header.tsx', section: 'App Components', status: 'canonical' },
+  { name: 'issue-work-area', file: 'modules/issue/components/issue-work-area.tsx', section: 'App Components', status: 'canonical' },
   { name: 'task-simple-list', file: 'modules/issue/components/task-simple-list.tsx', section: 'App Components', status: 'canonical' },
   { name: 'task-table-view', file: 'modules/issue/components/task-table-view.tsx', section: 'App Components', status: 'canonical' },
   { name: 'inbox-item-row', file: 'modules/notification/components/inbox-item-row.tsx', section: 'App Components', status: 'canonical' },

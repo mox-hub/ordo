@@ -1,0 +1,51 @@
+/* affectUI screens/../components/project-card-clean.tsx @32459ff · 由 scripts/sync-affectui-screens.mjs 生成 */
+@layer components {
+/* Colors and motion as variables – override them on .ui-pcc */
+.ui-pcc {
+  --ui-pcc-card: #ffffff;
+  --ui-pcc-ink: rgba(0, 0, 0, 0.88);
+  --ui-pcc-strong: #000000;
+  --ui-pcc-text: rgba(0, 0, 0, 0.61);
+  --ui-pcc-muted: rgba(0, 0, 0, 0.45);
+  --ui-pcc-faint: rgba(0, 0, 0, 0.27);
+  --ui-pcc-icon: rgba(0, 0, 0, 0.447);
+  --ui-pcc-line: rgba(0, 0, 0, 0.06);
+  --ui-pcc-fill: rgba(0, 0, 0, 0.06);
+  --ui-pcc-wash: rgba(0, 0, 0, 0.03);
+  --ui-pcc-ring: rgba(0, 0, 0, 0.08);
+  --ui-pcc-ring-hot: rgba(0, 0, 0, 0.2);
+  --ui-pcc-accent: rgba(0, 96, 226, 0.765);
+  --ui-pcc-primary: rgba(0, 0, 0, 0.88);
+  --ui-pcc-on-primary: #fcfcfc;
+  /* Strokes are shadows: a 0.5px hairline plus a soft lift */
+  --ui-pcc-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --ui-pcc-focus: rgba(0, 96, 226, 0.35);
+  --ui-pcc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-pcc-time: 520ms;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 320px;
+  container-type: inline-size;
+  font-family: "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--ui-pcc-ink);
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ui-pcc__head { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px; }
+
+/* The ring: one segment per subtask, done ones in the accent */
+.ui-pcc__progress { display: grid; flex: none; place-items: center; width: 32px; height: 32px; }
+.ui-pcc__progress > * { grid-area: 1 / 1; }
+.ui-pcc__seg { fill: none; stroke: var(--ui-pcc-ring); stroke-width: 3; stroke-linecap: round; cursor: pointer; transition: stroke 220ms ease, stroke-width 240ms var(--ui-pcc-ease), opacity 220ms ease; }
+.ui-pcc__seg[data-done] { stroke: var(--ui-pcc-accent); }
+
+.ui-pcc__num { font-size: 12px; font-weight: 500; line-height: 1; color: var(--ui-pcc-strong); font-variant-numeric: tabular-nums; pointer-events: none; animation: ui-pcc-num 320ms var(--ui-pcc-ease) both; }
+
+.ui-pcc__titles { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; min-width: 0; }
+.ui-pcc__name { overflow: hidden; text-align: start; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ui-pcc-strong); white-space: nowrap; text-overflow: ellipsis; }
+.ui-pcc__sub { display: flex; align-items: center; gap: 6px; min-width: 0; height: 20px; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--ui-pcc-muted); white-space: nowrap; }
+}

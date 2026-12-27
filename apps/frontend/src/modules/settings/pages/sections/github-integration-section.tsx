@@ -26,26 +26,25 @@ export function GithubIntegrationSection() {
   const [connectOpen, setConnectOpen] = useState(false);
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-purple/10 text-accent-purple">
             <Github className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.integration.githubIntegration.title')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="ui-as-page-sub">
               {t('settings.integration.githubIntegration.desc')}
             </p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <FavoriteToggle label={t('settings.integration.githubIntegration.title').trim()} />
-          <Button size="sm" onClick={() => setConnectOpen(true)}>
-            <Github className="mr-1 h-3.5 w-3.5" />
+          <Button icon={<Github className="h-3.5 w-3.5" />} size="sm" onClick={() => setConnectOpen(true)}>
             {t('settings.integration.githubIntegration.connect')}
           </Button>
         </div>
@@ -54,8 +53,8 @@ export function GithubIntegrationSection() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 space-y-4">
           {githubInts.length === 0 ? (
-            <section className="rounded-xl border border-border bg-card">
-              <div className="flex items-start justify-between gap-4 px-5 py-4">
+            <section className="ui-sg-card">
+              <div className="ui-sg-head settings-card-header">
                 <div className="flex min-w-0 items-center gap-2">
                   <AlertCircle className="size-4 shrink-0 text-accent-yellow" />
                   <h2 className="text-sm font-medium text-foreground">
@@ -67,8 +66,7 @@ export function GithubIntegrationSection() {
                 <p className="text-xs text-muted-foreground">
                   {t('settings.integration.githubIntegration.emptyDesc')}
                 </p>
-                <Button size="sm" onClick={() => setConnectOpen(true)}>
-                  <Github className="mr-1 h-3.5 w-3.5" />
+                <Button icon={<Github className="h-3.5 w-3.5" />} size="sm" onClick={() => setConnectOpen(true)}>
                   {t('settings.integration.githubIntegration.emptyCta')}
                 </Button>
               </div>
@@ -96,7 +94,7 @@ export function GithubIntegrationSection() {
 function PrLifecycleExplainerCard() {
   const { t } = useTranslation();
   return (
-    <section className="rounded-xl border border-border bg-card">
+    <section className="ui-sg-card">
       <div className="border-b border-border/60 px-5 py-4">
         <h2 className="text-sm font-medium text-foreground">
           {t('settings.integration.githubIntegration.prLifecycleTitle')}

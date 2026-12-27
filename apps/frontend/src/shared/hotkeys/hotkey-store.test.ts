@@ -10,10 +10,10 @@ beforeAll(() => {
 });
 
 describe('hotkey-definitions 注册表单一真相源', () => {
-  it('global 组恰为四个壳层动作（命令面板/全局搜索/AI 助理/创建面板），均非 readonly', () => {
+  it('global 组恰为三个壳层动作（命令面板/全局搜索/创建面板），均非 readonly', () => {
     const globals = HOTKEY_DEFINITIONS.filter((d) => d.group === 'global');
     expect(globals.map((d) => d.id)).toEqual([
-      'command-palette', 'global-search', 'ai-assistant', 'create-dialog',
+      'command-palette', 'global-search', 'create-dialog',
     ]);
     expect(globals.every((d) => !d.readonly)).toBe(true);
   });
@@ -48,29 +48,29 @@ describe('hotkey-store override 语义', () => {
 
   it('override 写入 persist 落 localStorage（hotkey-storage）', () => {
     useHotkeyStore.getState().resetAll();
-    useHotkeyStore.getState().setOverride('ai-assistant', 'alt+j');
+    useHotkeyStore.getState().setOverride('global-search', 'alt+j');
     const raw = localStorage.getItem('hotkey-storage');
     expect(raw).toBeTruthy();
-    expect(JSON.parse(raw as string).state.overrides).toEqual({ 'ai-assistant': 'alt+j' });
+    expect(JSON.parse(raw as string).state.overrides).toEqual({ 'global-search': 'alt+j' });
     useHotkeyStore.getState().resetAll();
   });
 
   it('findConflictingActionId：撞车返回对方动作 id，含自身与空闲键返回 null', () => {
     useHotkeyStore.getState().resetAll();
-    // mod+k 是 command-palette 的缺省键：ai-assistant 想占用即冲突
-    expect(findConflictingActionId('mod+k', 'ai-assistant')).toBe('command-palette');
-    expect(findConflictingActionId('mod+j', 'ai-assistant')).toBeNull();
+    // mod+k 是 command-palette 的缺省键：global-search 想占用即冲突
+    expect(findConflictingActionId('mod+k', 'global-search')).toBe('command-palette');
+    expect(findConflictingActionId('mod+j', 'global-search')).toBeNull();
     // 自己的当前键不算冲突
     expect(findConflictingActionId('mod+k', 'command-palette')).toBeNull();
   });
 
   it('getKeyConflicts 兜底检测：人为构造同键后可发现（设置页正常路径已拦截）', () => {
     useHotkeyStore.getState().resetAll();
-    useHotkeyStore.getState().setOverride('ai-assistant', 'mod+k');
+    useHotkeyStore.getState().setOverride('global-search', 'mod+k');
     const conflicts = getKeyConflicts();
     expect(conflicts).toHaveLength(1);
     expect(conflicts[0].combo).toBe('mod+k');
-    expect([...conflicts[0].ids].sort()).toEqual(['ai-assistant', 'command-palette']);
+    expect([...conflicts[0].ids].sort()).toEqual(['command-palette', 'global-search']);
     useHotkeyStore.getState().resetAll();
   });
 

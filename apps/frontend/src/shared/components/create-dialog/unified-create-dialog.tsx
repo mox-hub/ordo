@@ -1,3 +1,5 @@
+import './quick-create.css';
+import { isMacPlatform } from '@/shared/hotkeys/hotkey-utils';
 /**
  * UnifiedCreateDialog - 统一创建对话框主壳（CAP-A-18 / 批二拆分）
  *
@@ -60,7 +62,6 @@ import {
 import type { TaskPriority } from '@/modules/issue/api/issue-api';
 import {
   X,
-  ChevronRight,
   PanelRightClose,
   PanelRight,
   Maximize2,
@@ -205,10 +206,16 @@ export function UnifiedCreateDialog({
 
   }, [forms]);
 
-  const handleClose = () => {
-    onOpenChange(false);
-    setTimeout(reset, 150);
-  };
+  useEffect(() => {
+    if (open) {
+      const frame = requestAnimationFrame(() => mainColRef.current?.querySelector('textarea')?.focus());
+      return () => cancelAnimationFrame(frame);
+    }
+    const timer = window.setTimeout(reset, 150);
+    return () => window.clearTimeout(timer);
+  }, [open, activeType, reset]);
+
+  const handleClose = () => onOpenChange(false);
 
   /** 是否有未提交输入（Esc/关闭守卫用；事件回调内调用，非渲染期） */
   const hasUnsavedInput = () => {
@@ -303,30 +310,29 @@ export function UnifiedCreateDialog({
   };
   const currentTitle = titleWatches[activeType];
 
-  // ── Keyboard shortcuts
-  useEffect(() => {
-    if (!open) return;
-    const TYPE_ORDER = ENTITY_ADAPTERS.map((a) => a.type);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); requestClose(); return; }
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); handleSubmit(); return; }
-      if ((e.ctrlKey || e.metaKey) && /^[1-9]$/.test(e.key)) {
+  // 仅活动弹窗处理组合键，输入法选字时不提交。
+  const handleKey = (e: React.KeyboardEvent<HTMLDialogElement>) => {
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.repeat ||
+        confirmDiscard || isSubmitting || !(e.ctrlKey || e.metaKey)) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (currentTitle.trim()) handleSubmit();
+    } else if (/^[1-9]$/.test(e.key)) {
+      const next = ENTITY_ADAPTERS[Number(e.key) - 1];
+      if (next) {
         e.preventDefault();
-        const idx = Number(e.key) - 1;
-        if (idx < TYPE_ORDER.length) setActiveType(TYPE_ORDER[idx]);
-        return;
+        setActiveType(next.type);
       }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, activeType, createMore]);
+    }
+  };
 
   // ── Render ─────────────────────────────────────────────
 
   return (
     <>
     <Dialog
+      className="quick-create"
+      onKeyDown={handleKey}
       open={open}
       onOpenChange={(o) => {
         // aui 受控浮层：Esc/背板关闭也走脏检查守卫——requestClose 拒绝时 open 不变，壳保持展开
@@ -336,16 +342,11 @@ export function UnifiedCreateDialog({
       width={maximized ? 1040 : 720}
       closeButton={false}
       title={t(`unifiedCreate.title.${activeType}`)}
-      description={t(`unifiedCreate.descHint.${activeType}`)}
     >
 
         {/* ──────────── Header ──────────── */}
-        <div className="flex items-center justify-between px-4 h-11 shrink-0 border-b border-border/50 bg-muted/20">
-          <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0">
-            <span className="px-1 rounded-sm hover:bg-accent hover:text-foreground transition-colors cursor-pointer shrink-0">
-              Ordo
-            </span>
-            <ChevronRight className="size-3 opacity-40 shrink-0" />
+        <div className="quick-header">
+          <div className="quick-path">
             <ProjectBreadcrumbSelector
               projectId={activeProjectId}
               projectList={projectList}
@@ -384,10 +385,10 @@ export function UnifiedCreateDialog({
         </div>
 
         {/* ──────────── Body ──────────── */}
-        <div className="flex overflow-hidden flex-1 min-h-0" style={{ minHeight: 320 }}>
+        <div className="quick-body">
           {/* ── Main ── */}
           <div ref={mainColRef} className="flex-1 min-w-0 overflow-y-auto flex flex-col">
-            <div className="p-5 pb-3 flex flex-col gap-3.5 flex-1 min-h-0 w-full transition-all">
+            <div key={activeType} className="quick-fields">
               {error && (
                 <Alert variant="destructive" className="py-2 text-xs">
                   <AlertCircle className="size-3.5 shrink-0" />
@@ -456,7 +457,7 @@ export function UnifiedCreateDialog({
         </div>
 
         {/* ──────────── Footer ──────────── */}
-        <div className="flex items-center justify-between gap-3 px-5 h-13 shrink-0 border-t border-border/50 bg-muted/15">
+        <div className="quick-footer">
           {/* 左侧：连续创建 */}
           <div className="flex items-center gap-3">
             <Switch
@@ -472,31 +473,12 @@ export function UnifiedCreateDialog({
               {t('unifiedCreate.cancel')}
             </Button>
 
-            <Button
-              size="sm"
-              onClick={handleSubmit}
-              disabled={isSubmitting || !currentTitle.trim()}
+            <Button onClick={handleSubmit} disabled={isSubmitting || !currentTitle.trim()}
+              icon={isSubmitting ? <Spinner className="size-3 text-inherit"/> : <Plus size={14}/>}
+              iconRight={<kbd aria-hidden="true">{isMacPlatform() ? '⌘' : 'Ctrl'} ↵</kbd>}
               aria-label={t(`unifiedCreate.title.${activeType}`)}
-              data-ai-action={`create-${activeType}`}
-              className="gap-1.5 font-medium"
-            >
-              {isSubmitting ? (
-                <>
-                  <Spinner className="size-3 text-inherit" />
-                  {t('unifiedCreate.creating')}
-                </>
-              ) : (
-                <>
-                  <Plus className="size-3" />
-                  <span>{t(`unifiedCreate.title.${activeType}`)}</span>
-                  <kbd
-                    aria-hidden="true"
-                    className="inline-flex items-center px-1 py-0.5 rounded-sm bg-primary-foreground/20 text-3xs font-mono opacity-80 ml-0.5"
-                  >
-                    Ctrl ↵
-                  </kbd>
-                </>
-              )}
+              data-ai-action={`create-${activeType}`}>
+              {isSubmitting ? t('unifiedCreate.creating') : t(`unifiedCreate.title.${activeType}`)}
             </Button>
           </div>
         </div>

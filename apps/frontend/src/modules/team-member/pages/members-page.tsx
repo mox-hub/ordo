@@ -1,3 +1,7 @@
+import { TextField } from '@/components/aui/text-field';
+import {Search} from 'lucide-react';
+import '@/shared/layout/affectui/collection.css';
+import './people.css';
 /**
  * 成员列表页（批 13 affectui screens 化重写）。
  *
@@ -32,8 +36,8 @@ import { StatsCard } from '@/shared/components/stats-card';
 import { DataListSkeleton, ListActionButton } from '@/shared/components/data-list';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
-import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
-import { TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
+
+
 import { useMembers, useDeactivateMember } from '../hooks';
 import { useTeamViews } from '../hooks/use-team-views';
 import { MemberCard } from '../components/member-card';
@@ -41,12 +45,12 @@ import { MemberList, type MemberListItem } from '../components/member-list';
 import { MemberTableView } from '../components/member-table-view';
 import { MemberCreateDialog } from '../components/member-create-dialog';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
-import { cn } from '@/lib/utils';
+
 
 type ViewMode = 'grid' | 'list' | 'table';
 
 const AI_PAGE = 'member-list';
-const MEMBER_ENTITY = getEntityIcon('member');
+
 
 export default function MembersPage() {
   const { t } = useTranslation();
@@ -137,7 +141,7 @@ export default function MembersPage() {
     updateActiveSnapshot({ search, conditions, viewMode });
   }, [updateActiveSnapshot, search, conditions, viewMode]);
 
-  const { data, isLoading } = useMembers({
+  const { data, isLoading, isError,refetch } = useMembers({
     q: search || undefined,
     type: serverType as 'human' | 'ai_agent' | undefined,
     limit: 200,
@@ -205,32 +209,27 @@ export default function MembersPage() {
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="ui-as-page p4-main people-screen"
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
     >
       {/* Header（screens 安静头部：实体图标 + 标题 + 总数 + 动作） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[MEMBER_ENTITY.tone])}>
-          <MEMBER_ENTITY.icon className="size-4" />
-        </span>
-        <h1 className="flex items-baseline gap-2 truncate text-sm font-medium leading-normal text-foreground">
-          <span>{t('members.title', '成员管理')}</span>
-          <span className="text-xs font-normal tabular-nums text-muted-foreground/70">{members.length}</span>
-        </h1>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+      <header className="people-title"><div>
+      <h1 className="ui-as-page-title">{t('members.title')} <span>{members.length}</span></h1>
+      <p className="ui-as-page-sub">{t('flat.memberIntro')}</p>
+      </div>
+        <div className="p4-actions">
           <FavoriteToggle label={t('members.title', '成员管理').toString().trim()} aiId="team-member.members" />
           <Button
             variant="ghost"
             size="sm"
-            aria-pressed={stats.visible}
+            icon={<BarChart3 size={15}/>} aria-pressed={stats.visible}
             title={t('members.statsToggle', '统计')}
             data-ai-component="team-member.members.stats-toggle"
             data-ai-action="team-member.members.stats-toggle.click"
             onClick={stats.toggle}
           >
-            <BarChart3 className="size-3.5" />
             {t('members.statsToggle', '统计')}
           </Button>
           {isAdmin && (
@@ -268,7 +267,7 @@ export default function MembersPage() {
 
       {/* Toolbar（screens 安静工具行：视图 pills | 视图样式 | 筛选/搜索） */}
       <header
-        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
+        className="p4-bar"
         data-ai-component="team-member.members.context-bar"
         data-ai-role="filter"
       >
@@ -295,14 +294,14 @@ export default function MembersPage() {
           ]}
           aria-label={t('viewDisplay.display', 'Display')}
         />
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="p4-filters">
+          <TextField size="sm" className="p4-search" value={search} onChange={e=>setSearch(e.target.value)} prefix={<Search size={14}/>} placeholder={t('flat.findMember')}/>
           <OFilterCascadeButton
             aiId="team-member.members"
             fields={filterFields}
             conditions={conditions}
             onChange={setConditions}
             badge={(typeSets.include.length > 0 || typeSets.exclude.length > 0 ? 1 : 0) + (search.trim() ? 1 : 0)}
-            search={{ value: search, onChange: setSearch, placeholder: t('members.searchPlaceholder', '搜索 displayName / handle / email...') }}
             label={t('common.filters', 'Filter')}
           />
         </div>
@@ -322,8 +321,8 @@ export default function MembersPage() {
       ) : null}
 
       {/* 内容区：卡片/列表/表格三视图 */}
-      <div className="min-h-0 flex-1 overflow-y-auto p-6">
-        {viewMode === 'grid' ? (
+      <div className="people-collection">
+        {isError ? <EmptyState title={t('common.loadFailed')} action={<Button variant="secondary" onClick={()=>refetch()}>{t('common.retry')}</Button>}/> : viewMode === 'grid' ? (
           isLoading ? (
             <DataListSkeleton />
           ) : members.length === 0 ? (
@@ -333,7 +332,7 @@ export default function MembersPage() {
               title={t('members.empty', '暂无成员')}
             />
           ) : (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="people-grid">
               {members.map((m) => (
                 <MemberCard key={m.id} member={m} isAdmin={isAdmin} onDeactivate={handleDeactivate} />
               ))}

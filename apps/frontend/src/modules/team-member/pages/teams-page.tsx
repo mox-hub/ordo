@@ -1,3 +1,7 @@
+import { TextField } from '@/components/aui/text-field';
+import {Search} from 'lucide-react';
+import '@/shared/layout/affectui/collection.css';
+import './people.css';
 /**
  * 团队列表页（批 13 affectui screens 化重写）。
  *
@@ -32,8 +36,8 @@ import { StatsCard } from '@/shared/components/stats-card';
 import { DataListSkeleton, ListActionButton } from '@/shared/components/data-list';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
-import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
-import { TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
+
+
 import { useTeams, useArchiveTeam } from '../hooks';
 import { useTeamViews } from '../hooks/use-team-views';
 import { TeamCard } from '../components/team-card';
@@ -41,12 +45,12 @@ import { TeamList, type TeamListItem } from '../components/team-list';
 import { TeamTableView } from '../components/team-table-view';
 import { TeamCreateDialog } from '../components/team-create-dialog';
 import { useAuth } from '@/modules/auth/hooks/use-auth';
-import { cn } from '@/lib/utils';
+
 
 type ViewMode = 'grid' | 'list' | 'table';
 
 const AI_PAGE = 'team-list';
-const TEAM_ENTITY = getEntityIcon('team');
+
 
 export default function TeamsPage() {
   const { t } = useTranslation();
@@ -120,7 +124,7 @@ export default function TeamsPage() {
     updateActiveSnapshot({ search, conditions, viewMode });
   }, [updateActiveSnapshot, search, conditions, viewMode]);
 
-  const { data, isLoading } = useTeams({
+  const { data, isLoading, isError,refetch } = useTeams({
     q: search || undefined,
     status: serverStatus,
     limit: 200,
@@ -193,32 +197,27 @@ export default function TeamsPage() {
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="ui-as-page p4-main people-screen"
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
     >
       {/* Header（screens 安静头部：实体图标 + 标题 + 总数 + 动作） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[TEAM_ENTITY.tone])}>
-          <TEAM_ENTITY.icon className="size-4" />
-        </span>
-        <h1 className="flex items-baseline gap-2 truncate text-sm font-medium leading-normal text-foreground">
-          <span>{t('teams.title', '团队')}</span>
-          <span className="text-xs font-normal tabular-nums text-muted-foreground/70">{teams.length}</span>
-        </h1>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+      <header className="people-title"><div>
+      <h1 className="ui-as-page-title">{t('teams.title')} <span>{teams.length}</span></h1>
+      <p className="ui-as-page-sub">{t('flat.teamIntro')}</p>
+      </div>
+        <div className="p4-actions">
           <FavoriteToggle label={t('teams.title', '团队').toString().trim()} aiId="team-member.teams" />
           <Button
             variant="ghost"
             size="sm"
-            aria-pressed={stats.visible}
+            icon={<BarChart3 size={15}/>} aria-pressed={stats.visible}
             title={t('teams.statsToggle', '统计')}
             data-ai-component="team-member.teams.stats-toggle"
             data-ai-action="team-member.teams.stats-toggle.click"
             onClick={stats.toggle}
           >
-            <BarChart3 className="size-3.5" />
             {t('teams.statsToggle', '统计')}
           </Button>
           {isAdmin && (
@@ -236,7 +235,7 @@ export default function TeamsPage() {
         </div>
       </header>
 
-      <TeamCreateDialog open={showCreate} onOpenChange={setShowCreate} />
+      {isAdmin && <TeamCreateDialog open={showCreate} onOpenChange={setShowCreate} />}
 
       {/* 统计卡区（默认隐藏，页头幽灵按钮切换） */}
       {stats.visible ? (
@@ -247,7 +246,7 @@ export default function TeamsPage() {
 
       {/* Toolbar（screens 安静工具行：视图 pills | 视图样式 | 筛选/搜索） */}
       <header
-        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
+        className="p4-bar"
         data-ai-component="team-member.teams.context-bar"
         data-ai-role="filter"
       >
@@ -274,14 +273,14 @@ export default function TeamsPage() {
           ]}
           aria-label={t('viewDisplay.display', 'Display')}
         />
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="p4-filters">
+          <TextField size="sm" className="p4-search" value={search} onChange={e=>setSearch(e.target.value)} prefix={<Search size={14}/>} placeholder={t('flat.findTeam')}/>
           <OFilterCascadeButton
             aiId="team-member.teams"
             fields={filterFields}
             conditions={conditions}
             onChange={setConditions}
             badge={(statusSets.include.length > 0 || statusSets.exclude.length > 0 ? 1 : 0) + (search.trim() ? 1 : 0)}
-            search={{ value: search, onChange: setSearch, placeholder: t('teams.searchPlaceholder', '搜索团队...') }}
             label={t('common.filters', 'Filter')}
           />
         </div>
@@ -301,8 +300,8 @@ export default function TeamsPage() {
       ) : null}
 
       {/* 内容区：卡片/列表/表格三视图 */}
-      <div className="min-h-0 flex-1 overflow-y-auto p-6">
-        {viewMode === 'grid' ? (
+      <div className="people-collection">
+        {isError ? <EmptyState title={t('common.loadFailed')} action={<Button variant="secondary" onClick={()=>refetch()}>{t('common.retry')}</Button>}/> : viewMode === 'grid' ? (
           isLoading ? (
             <DataListSkeleton />
           ) : teams.length === 0 ? (
@@ -312,9 +311,9 @@ export default function TeamsPage() {
               title={t('teams.empty', '暂无团队，点击右上角创建第一个团队。')}
             />
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="people-grid">
               {teams.map((team) => (
-                <TeamCard key={team.id} team={team} onArchive={handleArchive} />
+                <TeamCard key={team.id} team={team} onArchive={isAdmin?handleArchive:undefined} />
               ))}
             </div>
           )
@@ -323,9 +322,9 @@ export default function TeamsPage() {
             teams={teams}
             loading={isLoading}
             onTeamClick={(team) => navigate(`/app/teams/${team.id}`)}
-            onArchive={handleArchive}
+            onArchive={isAdmin?handleArchive:undefined}
             selectionActions={(selected, close) =>
-              selected.some((tm) => tm.status === 'active') ? (
+              isAdmin && selected.some((tm) => tm.status === 'active') ? (
                 <ListActionButton
                   onClick={() => handleBatchArchive(selected.filter((tm) => tm.status === 'active'), close)}
                   title={t('teams.archive', '归档')}
@@ -342,9 +341,9 @@ export default function TeamsPage() {
             loading={isLoading}
             emptyMessage={search || conditions.length > 0 ? t('teams.emptyFiltered', '没有符合条件的团队') : t('teams.emptyList', '暂无团队')}
             onTeamClick={(team) => navigate(`/app/teams/${team.id}`)}
-            onArchive={handleArchive}
+            onArchive={isAdmin?handleArchive:undefined}
             selectionActions={(selected, close) =>
-              selected.some((tm) => tm.status === 'active') ? (
+              isAdmin && selected.some((tm) => tm.status === 'active') ? (
                 <ListActionButton
                   onClick={() => handleBatchArchive(selected.filter((tm) => tm.status === 'active'), close)}
                   title={t('teams.archive', '归档')}

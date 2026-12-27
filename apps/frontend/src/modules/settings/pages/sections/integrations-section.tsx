@@ -1,3 +1,7 @@
+import { IntegrationRow } from '@/shared/layout/affectui/account';
+import { IconButton } from '@/components/aui/icon-button';
+import { Button } from '@/components/aui/button';
+import { useConfirm } from '@/shared/confirm/use-confirm';
 /**
  * IntegrationsSettingsSection - 设置页「集成管理」子页
  * @description 由 integration 模块的 IntegrationListPage 迁移而来（原路由 /app/integrations，2026-08-19 迁入设置页）
@@ -279,119 +283,27 @@ function IntegrationCard({ integration, status, connectedAs, lastSync, onConnect
 
   const enabledCount = integration.features.filter((f) => f.enabled).length;
 
+  const confirmAction=useConfirm();
   return (
-    <div
-      className={cn(
-        'rounded-xl border transition-all duration-normal',
-        status === 'connected' ? 'border-border bg-card' : status === 'error' ? 'border-destructive/30 bg-card' : 'border-border/60 bg-card/60',
-      )}
-    >
-      {/* Card header */}
-      <div className="p-5">
-        <div className="flex items-start gap-4">
-          <LogoBadge logo={integration.logo} color={integration.logoColor} size="md" />
-
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap mb-1">
-              <span className="text-sm font-semibold">{integration.name}</span>
-              <StatusBadge status={status} />
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">{t(integration.descKey)}</p>
-
-            {/* Connected meta */}
-            {status === 'connected' && connectedAs && (
-              <div className="flex items-center gap-3 mt-2 text-2xs text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <Check className="w-3 h-3 text-accent-green" />
-                  {connectedAs}
-                </span>
-                {lastSync && (
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {lastSync}
-                  </span>
-                )}
-              </div>
-            )}
-
-            {/* Error state */}
-            {status === 'error' && (
-              <div className="flex items-center gap-1.5 mt-2 text-2xs text-destructive">
-                <AlertTriangle className="w-3 h-3" />
-                {t('settings.integration.errorConnectionLost')} · {lastSync ?? t('settings.integration.errorCheckProvider')}
-              </div>
-            )}
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex items-center gap-2 shrink-0">
-            {status === 'disconnected' && (
-              <button
-                onClick={handleConnect}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
-                style={{ backgroundColor: integration.logoColor }}
-              >
-                {t('settings.integration.connect', { name: integration.name })}
-              </button>
-            )}
-            {status === 'pending' && (
-              <button
-                disabled
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-muted text-muted-foreground cursor-not-allowed"
-              >
-                <Spinner className="size-3 text-inherit" />
-                {t('settings.integration.connecting')}
-              </button>
-            )}
-            {status === 'connected' && (
-              <>
-                <button
-                  onClick={onConfigure}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border border-border hover:bg-accent transition-colors"
-                >
-                  <RefreshCw className="w-3 h-3" />
-                  {t('settings.integration.sync')}
-                </button>
-                <button
-                  onClick={handleDisconnect}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs border border-border hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
-                >
-                  <X className="w-3 h-3" />
-                  {t('settings.integration.disconnect')}
-                </button>
-              </>
-            )}
-            {status === 'error' && (
-              <button
-                onClick={handleConnect}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-destructive/10 text-destructive border border-destructive/30 hover:bg-destructive/10 transition-colors"
-              >
-                <RefreshCw className="w-3 h-3" />
-                {t('settings.integration.reconnect')}
-              </button>
-            )}
-
-            {/* Expand toggle */}
-            {status !== 'disconnected' && (
-              <button
-                onClick={() => setExpanded((v) => !v)}
-                className="w-8 h-8 flex items-center justify-center rounded-lg border border-border hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
-              >
-                <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', expanded && 'rotate-180')} />
-              </button>
-            )}
-
-            <a
-              href={integration.docsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-8 h-8 flex items-center justify-center rounded-lg border border-border hover:bg-accent transition-colors text-muted-foreground hover:text-foreground"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </div>
-        </div>
-      </div>
+    <div className="settings-integration">
+      <IntegrationRow name={integration.name} description={t(integration.descKey)} status={<StatusBadge status={status}/>}
+        logo={<LogoBadge logo={integration.logo} color={integration.logoColor} size="md"/>}
+        actions={<div className="integration-actions">
+          {status==='pending'?<Spinner className="size-4"/>:
+          status==='connected'?<>
+            {onConfigure&&<Button size="sm" variant="secondary" onClick={onConfigure}>{t('flat.changeLink')}</Button>}
+            {onDisconnect&&<IconButton size="sm" icon={<X size={15}/>} label={t('settings.integration.disconnect')} onClick={async()=>{
+              if(await confirmAction({title:t('flat.connectionRemove',{name:integration.name}), description:t('flat.connectionRemoveHint'),variant:'destructive'}))handleDisconnect()
+            }}/>}</>:
+          onConnect?<Button size="sm" variant="secondary" onClick={handleConnect}>{status==='error'?t('settings.integration.reconnect'):t('settings.integration.connect',{name:integration.name})}</Button>:
+          <Badge tone="neutral">{t('settings.integration.soon')}</Badge>}
+          <IconButton size="sm" label={t(expanded?'flat.hideDetails':'flat.expanded')+' · '+integration.name} icon={<ChevronDown size={15}/>} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}/>
+        </div>}/>
+      {status==='error'&&<p role="alert" className="text-xs text-accent-red">{t('settings.integration.errorConnectionLost')} · {lastSync ?? t('settings.integration.errorCheck')}</p>}
+      {expanded && status!=='connected' && <div className="settings-integration-details"><p>{t(integration.longDescKey)}</p>
+         <ul>{integration.features.map(f=><li key={f.labelKey}>{t(f.labelKey)}</li>)}</ul>
+         <a href={integration.docsUrl} rel="noopener noreferrer" target="_blank">{t('flat.integrationHelp',{name:integration.name})}</a>
+      </div>}
 
       {/* Expanded: features + webhook */}
       {expanded && status === 'connected' && (
@@ -451,56 +363,6 @@ function IntegrationCard({ integration, status, connectedAs, lastSync, onConnect
         </div>
       )}
 
-      {/* Disconnected: description + connect CTA */}
-      {status === 'disconnected' && (
-        <div className="border-t border-border/60 px-5 pb-5 pt-4">
-          <p className="text-xs text-muted-foreground leading-relaxed mb-4">{t(integration.longDescKey)}</p>
-
-          {/* Feature preview (greyed) */}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4">
-            {integration.features.slice(0, 4).map((f) => {
-              const Icon = f.icon;
-              return (
-                <div key={f.labelKey} className="flex items-center gap-2 text-2xs text-muted-foreground/60">
-                  <Icon className="w-3 h-3 shrink-0" />
-                  {t(f.labelKey)}
-                </div>
-              );
-            })}
-            {integration.features.length > 4 && (
-              <div className="text-2xs text-muted-foreground/40">
-                {t('settings.integration.moreFeatures', { count: integration.features.length - 4 })}
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            {onConnect ? (
-              <button
-                onClick={handleConnect}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white transition-opacity hover:opacity-90"
-                style={{ backgroundColor: integration.logoColor }}
-              >
-                {t('settings.integration.connect', { name: integration.name })}
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            ) : (
-              <span className="text-3xs px-1.5 py-0.5 rounded-sm bg-muted text-muted-foreground shrink-0">
-                {t('settings.integration.soon')}
-              </span>
-            )}
-            <a
-              href={integration.docsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs border border-border hover:bg-accent transition-colors text-muted-foreground"
-            >
-              <ExternalLink className="w-3 h-3" />
-              {t('settings.integration.docs')}
-            </a>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -591,22 +453,22 @@ export function IntegrationsSettingsSection() {
 
   return (
     <div
-      className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8"
+      className="ui-as-page ui-sg settings-sheet"
       data-ai-page={CORE_AI_PAGE_IDS.integrationList}
       data-ai-component={`${CORE_AI_PAGE_IDS.integrationList}.shell`}
       data-ai-role="page"
     >
       {/* 页头（screens 安静形态）：标题 + 副题 + 连接/异常指标 + 收藏槽 */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <Plug2 className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.integration.title')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('settings.integration.subtitle')}</p>
+            <p className="ui-as-page-sub">{t('settings.integration.subtitle')}</p>
             <div className="mt-1.5 flex items-center gap-3">
               {errorCount > 0 ? (
                 <span className="text-xs font-medium text-accent-red tabular-nums">
@@ -628,10 +490,7 @@ export function IntegrationsSettingsSection() {
       </header>
 
         {/* Toolbar: 左说明 / 中分类页签 / 右搜索 */}
-        <div className="grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-border pb-2">
-          <p className="min-w-0 truncate text-xs text-muted-foreground">
-            {t('settings.integration.subtitle')}
-          </p>
+        <div className="integration-toolbar">
           <div className="justify-self-center">
             <SegmentedControl
               variant="tray"
@@ -640,17 +499,7 @@ export function IntegrationsSettingsSection() {
               onChange={(value) => setActiveTab(value)}
             />
           </div>
-          <div className="flex items-center justify-end">
-            <div className="relative shrink-0">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t('settings.integration.searchPlaceholder')}
-                className="pl-8 pr-3 py-1.5 text-xs bg-background border border-border rounded-lg focus:outline-hidden focus:border-ring w-44 h-8"
-              />
-            </div>
-          </div>
+          <Input size="sm" className="integration-search" prefix={<Search size={15}/>} value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('settings.integration.searchPlaceholder')}/>
         </div>
 
         {/* Content：外层 ScrollArea 统一滚动（验收调整） */}
@@ -682,7 +531,7 @@ export function IntegrationsSettingsSection() {
                   </p>
                 )}
 
-                <div className="space-y-3">
+<div className="ui-as-int-grid">
                   {items.map((i) => {
                     const config = configByProvider.get(i.id);
                     return (

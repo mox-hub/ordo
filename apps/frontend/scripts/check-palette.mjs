@@ -141,7 +141,7 @@ const NEUTRAL_LEGACY_ALLOWLIST = new Set([
   //     补 token 要同时改 index.css 与 check-semantic-classes.mjs 允许表 ⇒ 属人裁决。
   //     ⚠️ 严禁机械替换成 `text-foreground`：暗色底 + 暗色前景 = 对比度崩坏。
   "modules/analytics/pages/analytics-page.tsx:text-white",
-  "modules/auth/components/auth-visual-card.tsx:bg-black", // Canvas 画布底色，与 C3 的三处 hex 成对；单改一处即破配对
+
   "modules/core-config/components/tag-manager.tsx:text-white", // 定色胶囊底 #6b7280 + 白字
   "modules/delivery/pages/delivery-page.tsx:text-white",
   "modules/git/components/diff-viewer.tsx:text-white",
@@ -162,50 +162,8 @@ const NEUTRAL_LEGACY_ALLOWLIST = new Set([
   "modules/ai-hub/components/ai-readiness-banner.tsx:text-white", // accent-red 实底警示横幅白字，同 (b) 组 accent 实底先例；橙态已用 text-background 自适应
 ]);
 
-// C3 内联裸色（84 处 / 64 键）。分五类：
+// C3 内联裸色，已移除退役登录画布的例外。
 const INLINE_COLOR_LEGACY_ALLOWLIST = new Set([
-  // (a) Canvas 插画调色板 56 处（prism-canvas 46 / blueprint-canvas 10）：
-  //     `isDark ? '#38bdf8' : '#1d4ed8'` 式硬编码霓虹色，**尚未换实现**。
-  //     ⚠️ 不得登记为「技术豁免」——技术豁免的前提是「已改为读 CSS 变量」，这两个没有。
-  //     待办：换实现（读 CSS 变量后传入 canvas/2D API），本批不动（属人裁决）。
-  "modules/auth/components/visuals/prism-canvas.tsx:#000000",
-  "modules/auth/components/visuals/prism-canvas.tsx:#0284c7",
-  "modules/auth/components/visuals/prism-canvas.tsx:#05070e",
-  "modules/auth/components/visuals/prism-canvas.tsx:#0a0f1d",
-  "modules/auth/components/visuals/prism-canvas.tsx:#0ea5e9",
-  "modules/auth/components/visuals/prism-canvas.tsx:#10b981",
-  "modules/auth/components/visuals/prism-canvas.tsx:#38bdf8",
-  "modules/auth/components/visuals/prism-canvas.tsx:#818cf8",
-  "modules/auth/components/visuals/prism-canvas.tsx:#8b5cf6",
-  "modules/auth/components/visuals/prism-canvas.tsx:#94a3b8",
-  "modules/auth/components/visuals/prism-canvas.tsx:#a855f7",
-  "modules/auth/components/visuals/prism-canvas.tsx:#bae6fd",
-  "modules/auth/components/visuals/prism-canvas.tsx:#cbd5e1",
-  "modules/auth/components/visuals/prism-canvas.tsx:#e0f2fe",
-  "modules/auth/components/visuals/prism-canvas.tsx:#f1f5f9",
-  "modules/auth/components/visuals/prism-canvas.tsx:#f43f5e",
-  "modules/auth/components/visuals/prism-canvas.tsx:#f97316",
-  "modules/auth/components/visuals/prism-canvas.tsx:#fcfcfd",
-  "modules/auth/components/visuals/prism-canvas.tsx:#ffffff",
-  "modules/auth/components/visuals/prism-canvas.tsx:rgba(15, 23, 42, 0.04)",
-  "modules/auth/components/visuals/prism-canvas.tsx:rgba(15,23,42,0.18)",
-  "modules/auth/components/visuals/prism-canvas.tsx:rgba(15,23,42,0.22)",
-  "modules/auth/components/visuals/prism-canvas.tsx:rgba(15,23,42,0.32)",
-  "modules/auth/components/visuals/prism-canvas.tsx:rgba(255, 255, 255, 0.06)",
-  "modules/auth/components/visuals/prism-canvas.tsx:rgba(255,255,255,0.22)",
-  "modules/auth/components/visuals/prism-canvas.tsx:rgba(255,255,255,0.32)",
-  "modules/auth/components/visuals/prism-canvas.tsx:rgba(255,255,255,0.36)",
-  "modules/auth/components/visuals/prism-canvas.tsx:rgba(255,255,255,0.55)",
-  "modules/auth/components/visuals/blueprint-canvas.tsx:#059669",
-  "modules/auth/components/visuals/blueprint-canvas.tsx:#080d1a",
-  "modules/auth/components/visuals/blueprint-canvas.tsx:#0f172a",
-  "modules/auth/components/visuals/blueprint-canvas.tsx:#1d4ed8",
-  "modules/auth/components/visuals/blueprint-canvas.tsx:#34d399",
-  "modules/auth/components/visuals/blueprint-canvas.tsx:#38bdf8",
-  "modules/auth/components/visuals/blueprint-canvas.tsx:#eef2ff",
-  "modules/auth/components/visuals/blueprint-canvas.tsx:#f8fafc",
-  "modules/auth/components/visuals/blueprint-canvas.tsx:rgba(29, 78, 216, 0.16)",
-  "modules/auth/components/visuals/blueprint-canvas.tsx:rgba(56, 189, 248, 0.2)",
 
   // (b) 集成品牌色 12 处（integrations-section）：github/gitlab/slack/sentry/notion/figma/
   //     vercel/datadog/pagerduty/loom 的官方色号——**品牌 token 缺口**。仓内已有
@@ -242,11 +200,7 @@ const INLINE_COLOR_LEGACY_ALLOWLIST = new Set([
   //     单改一处即破配对。
   "modules/core-config/components/tag-manager.tsx:#6b7280",
 
-  // (e) Canvas 配对底色 3 处（auth-visual-card）：与 prism/blueprint canvas 的同款画布底色成对，
-  //     须与 Canvas 一起换实现，单改此处即破配对。
-  "modules/auth/components/auth-visual-card.tsx:#060810",
-  "modules/auth/components/auth-visual-card.tsx:#091224",
-  "modules/auth/components/auth-visual-card.tsx:rgba(248, 250, 252, 0.95)",
+
 ]);
 
 // 注释感知（2026-09-27 补，批 7a 扩面后暴露）：

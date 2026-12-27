@@ -72,7 +72,11 @@ function ProductivityPanel({ data }: { data: Trends['productivity'] }) {
   const sumCreated = data.reduce((acc, item) => acc + item.velocity, 0);
   const hasActivity = sumDone > 0 || sumCreated > 0;
   const conclusionKey =
-    sumDone > sumCreated ? 'conclusionDraining' : sumDone < sumCreated ? 'conclusionGrowing' : 'conclusionBalanced';
+    sumDone > sumCreated
+      ? 'conclusionDraining'
+      : sumDone < sumCreated
+        ? 'conclusionGrowing'
+        : 'conclusionBalanced';
   const title = hasActivity ? t(`dashboard.panel.${conclusionKey}`) : t('dashboard.panel.deliveryTitle');
   const hint = hasActivity
     ? `${t('dashboard.panel.deliveryEncoding')} · ${t('dashboard.panel.qualityHint', { value: data[data.length - 1].quality })}`
@@ -129,14 +133,32 @@ function ProductivityPanel({ data }: { data: Trends['productivity'] }) {
             />
             <ChartTooltip content={<ChartTooltipContent />} />
             <ChartLegend content={<ChartLegendContent />} />
-            <Bar dataKey="tasks" fill="var(--color-tasks)" radius={BAR_RADIUS_V} barSize={10} {...CHART_MOTION} />
-            <Bar dataKey="velocity" fill="var(--color-velocity)" radius={BAR_RADIUS_V} barSize={10} animationBegin={80} {...CHART_MOTION} />
+            <Bar
+              dataKey="tasks"
+              fill="var(--color-tasks)"
+              radius={BAR_RADIUS_V}
+              barSize={10}
+              {...CHART_MOTION}
+            />
+            <Bar
+              dataKey="velocity"
+              fill="var(--color-velocity)"
+              radius={BAR_RADIUS_V}
+              barSize={10}
+              animationBegin={80}
+              {...CHART_MOTION}
+            />
           </BarChart>
         </ChartContainer>
       ) : (
         <ChartEmpty />
       )}
-      <LupiChartDialog kind="delivery" payload={lupiPayload} open={lupiOpen} onClose={() => setLupiOpen(false)} />
+      <LupiChartDialog
+        kind="delivery"
+        payload={lupiPayload}
+        open={lupiOpen}
+        onClose={() => setLupiOpen(false)}
+      />
     </ChartCard>
   );
 }
@@ -181,7 +203,13 @@ function HealthTrendPanel({ data }: { data: Trends['health'] }) {
             <XAxis dataKey="week" tickLine={false} axisLine={false} />
             <YAxis domain={[0, 100]} tickLine={false} axisLine={false} width={24} hide />
             <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="score" fill="var(--color-score)" radius={BAR_RADIUS_V} barSize={12} {...CHART_MOTION}>
+            <Bar
+              dataKey="score"
+              fill="var(--color-score)"
+              radius={BAR_RADIUS_V}
+              barSize={12}
+              {...CHART_MOTION}
+            >
               <LabelList dataKey="score" position="top" className="fill-foreground font-medium" />
             </Bar>
           </BarChart>
@@ -189,7 +217,12 @@ function HealthTrendPanel({ data }: { data: Trends['health'] }) {
       ) : (
         <ChartEmpty />
       )}
-      <LupiChartDialog kind="health" payload={lupiPayload} open={lupiOpen} onClose={() => setLupiOpen(false)} />
+      <LupiChartDialog
+        kind="health"
+        payload={lupiPayload}
+        open={lupiOpen}
+        onClose={() => setLupiOpen(false)}
+      />
     </ChartCard>
   );
 }
@@ -217,15 +250,15 @@ function PerformancePanel({ data }: { data: Trends['performance'] }) {
         >
           <BarChart data={data} layout="vertical" margin={{ right: 32 }}>
             <XAxis type="number" domain={[0, 100]} hide />
-            <YAxis
-              type="category"
-              dataKey="metric"
-              tickLine={false}
-              axisLine={false}
-              width={88}
-            />
+            <YAxis type="category" dataKey="metric" tickLine={false} axisLine={false} width={88} />
             <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-            <Bar dataKey="value" fill="var(--color-value)" radius={BAR_RADIUS_H} barSize={12} {...CHART_MOTION}>
+            <Bar
+              dataKey="value"
+              fill="var(--color-value)"
+              radius={BAR_RADIUS_H}
+              barSize={12}
+              {...CHART_MOTION}
+            >
               <LabelList dataKey="value" position="right" className="fill-foreground font-medium" />
             </Bar>
           </BarChart>
@@ -273,8 +306,7 @@ function CostPanel({ data, monthTotal }: { data: CostCategory[]; monthTotal: num
   const { t } = useTranslation();
   const rows = data.filter((item) => item.amount > 0);
   const total = monthTotal > 0 ? monthTotal : rows.reduce((acc, item) => acc + item.amount, 0);
-  const formatCost = (value: number) =>
-    value > 0 && value < 0.01 ? '<$0.01' : `$${value.toFixed(2)}`;
+  const formatCost = (value: number) => (value > 0 && value < 0.01 ? '<$0.01' : `$${value.toFixed(2)}`);
 
   return (
     <ChartCard
@@ -314,11 +346,11 @@ export function GlobalOverviewPanels({
 }) {
   return (
     <>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+      <div className="ui-as-rev__row ui-as-rev__row--main">
         <ProductivityPanel data={trends.productivity} />
         <HealthTrendPanel data={trends.health} />
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div className="ui-as-rev__row ui-as-rev__row--3">
         <PerformancePanel data={trends.performance} />
         <PriorityPanel data={delivery.byPriority} totalTasks={delivery.totalTasks} />
         <CostPanel data={cost.byCategory} monthTotal={cost.monthTotal} />

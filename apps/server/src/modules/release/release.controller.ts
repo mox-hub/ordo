@@ -42,7 +42,7 @@ class ApprovalProposalRequestDto {
 /**
  * 发版 REST 面（CAP-K-03 驱动型发版）。
  * 链路：创建草案 → 圈定范围 → submitGate 门禁 → approval-request 决策卡
- * → （人 accept）approve 自动发布 → released；gated 可 reject 打回。
+ * → （人 accept）approve → 手动确认 publish → released；gated 可 reject 打回。
  */
 @ApiTags('Releases')
 @ApiBearerAuth('JWT-auth')

@@ -16,11 +16,7 @@ import { Popover } from '@/components/aui/popover';
 import { ODetailSection } from '@/components/aui/o-detail-section';
 import { EmptyState } from '@/shared/components/empty-state';
 import { toast } from '@/hooks/use-toast';
-import {
-  useBindTeamProject,
-  useTeams,
-  useUnbindTeamProject,
-} from '@/modules/team-member/hooks';
+import { useBindTeamProject, useTeams, useUnbindTeamProject } from '@/modules/team-member/hooks';
 import { useProjectDetail } from '../hooks/use-project-detail';
 
 export function ProjectTeamBindings({ projectId }: { projectId: string }) {
@@ -82,99 +78,99 @@ export function ProjectTeamBindings({ projectId }: { projectId: string }) {
         headerClassName="px-4 pt-2.5"
         contentClassName="px-4 pb-3 pt-1"
         action={
-        /* aui Popover：受控 + 锚点取父元素（触发钮与浮层同包裹层） */
-        <span className="inline-flex">
-          <Button
-            variant="secondary"
-            size="sm"
-            className="h-7 text-xs"
-            aria-haspopup="dialog"
-            aria-expanded={addOpen}
-            onClick={() => setAddOpen(true)}
-          >
-            <Plus className="size-3.5" />
-            {t('project.team.bindings.add')}
-          </Button>
-          <Popover open={addOpen} onClose={() => setAddOpen(false)} align="end" width={256}>
-            {/* 搜索图标走 aui TextField 的 prefix 槽（旧实现是 absolute 覆盖裸 input） */}
-            <TextField
-              autoFocus
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder={t('project.team.bindings.search')}
-              prefix={<Search className="size-3.5 text-muted-foreground" />}
+          /* aui Popover：受控 + 锚点取父元素（触发钮与浮层同包裹层） */
+          <span className="inline-flex">
+            <Button
+              variant="secondary"
               size="sm"
-            />
-            <div className="mt-1.5 max-h-64 overflow-y-auto">
-              {candidates.length === 0 ? (
-                <p className="px-2 py-4 text-center text-xs text-muted-foreground">
-                  {t('project.team.bindings.noneLeft')}
-                </p>
-              ) : (
-                candidates.map((team) => (
-                  <button
-                    key={team.id}
-                    type="button"
-                    disabled={bindTeam.isPending}
-                    onClick={() => handleBind(team.id, team.name)}
-                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/60 disabled:opacity-50"
-                  >
-                    <span
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: team.color || 'var(--color-brand-linear)' }}
-                    />
-                    <span className="truncate">{team.name}</span>
-                    <span className="ml-auto shrink-0 text-3xs text-muted-foreground">
-                      {t('project.sidebar.memberCount', { count: team.memberCount ?? 0 })}
-                    </span>
-                  </button>
-                ))
-              )}
-            </div>
-          </Popover>
-        </span>
+              className="h-7 text-xs"
+              aria-haspopup="dialog"
+              icon={<Plus size={14} />}
+              aria-expanded={addOpen}
+              onClick={() => setAddOpen(true)}
+            >
+              {t('project.team.bindings.add')}
+            </Button>
+            <Popover open={addOpen} onClose={() => setAddOpen(false)} align="end" width={256}>
+              {/* 搜索图标走 aui TextField 的 prefix 槽（旧实现是 absolute 覆盖裸 input） */}
+              <TextField
+                autoFocus
+                value={keyword}
+                onChange={(event) => setKeyword(event.target.value)}
+                placeholder={t('project.team.bindings.search')}
+                prefix={<Search className="size-3.5 text-muted-foreground" />}
+                size="sm"
+              />
+              <div className="mt-1.5 max-h-64 overflow-y-auto">
+                {candidates.length === 0 ? (
+                  <p className="px-2 py-4 text-center text-xs text-muted-foreground">
+                    {t('project.team.bindings.noneLeft')}
+                  </p>
+                ) : (
+                  candidates.map((team) => (
+                    <button
+                      key={team.id}
+                      type="button"
+                      disabled={bindTeam.isPending}
+                      onClick={() => handleBind(team.id, team.name)}
+                      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted/60 disabled:opacity-50"
+                    >
+                      <span
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: team.color || 'var(--color-brand-linear)' }}
+                      />
+                      <span className="truncate">{team.name}</span>
+                      <span className="ml-auto shrink-0 text-3xs text-muted-foreground">
+                        {t('project.sidebar.memberCount', { count: team.memberCount ?? 0 })}
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            </Popover>
+          </span>
         }
       >
-      <p className="text-xs text-muted-foreground">{t('project.team.bindings.desc')}</p>
-      {isLoading ? (
-        <p className="px-1 py-2 text-xs text-muted-foreground">{t('common.loading')}</p>
-      ) : boundTeams.length === 0 ? (
-        <EmptyState
-          title={t('project.team.bindings.emptyTitle')}
-          description={t('project.team.bindings.emptyDesc')}
-        />
-      ) : (
-        <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1">
-          {boundTeams.map((team) => (
-            <span
-              key={team.id}
-              className="group inline-flex h-6 items-center gap-1.5 rounded-full border border-border pl-2 pr-1 text-xs transition-colors hover:bg-muted/60"
-            >
-              <button
-                type="button"
-                onClick={() => navigate(`/app/teams/${team.id}`)}
-                className="flex min-w-0 items-center gap-1.5"
-                title={team.name}
+        <p className="text-xs text-muted-foreground">{t('project.team.bindings.desc')}</p>
+        {isLoading ? (
+          <p className="px-1 py-2 text-xs text-muted-foreground">{t('common.loading')}</p>
+        ) : boundTeams.length === 0 ? (
+          <EmptyState
+            title={t('project.team.bindings.emptyTitle')}
+            description={t('project.team.bindings.emptyDesc')}
+          />
+        ) : (
+          <div className="flex flex-wrap items-center gap-1.5 px-1 pb-1">
+            {boundTeams.map((team) => (
+              <span
+                key={team.id}
+                className="group inline-flex h-6 items-center gap-1.5 rounded-full border border-border pl-2 pr-1 text-xs transition-colors hover:bg-muted/60"
               >
-                <span
-                  className="size-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: team.color || 'var(--color-brand-linear)' }}
-                />
-                <span className="max-w-40 truncate">{team.name}</span>
-              </button>
-              <button
-                type="button"
-                disabled={unbindTeam.isPending}
-                onClick={() => handleUnbind(team.id, team.name)}
-                className="flex size-4 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100 disabled:opacity-50"
-                title={t('project.team.bindings.unbind')}
-              >
-                <X className="size-3" />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
+                <button
+                  type="button"
+                  onClick={() => navigate(`/app/teams/${team.id}`)}
+                  className="flex min-w-0 items-center gap-1.5"
+                  title={team.name}
+                >
+                  <span
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: team.color || 'var(--color-brand-linear)' }}
+                  />
+                  <span className="max-w-40 truncate">{team.name}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={unbindTeam.isPending}
+                  onClick={() => handleUnbind(team.id, team.name)}
+                  className="flex size-4 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-hover:opacity-100 disabled:opacity-50"
+                  title={t('project.team.bindings.unbind')}
+                >
+                  <X className="size-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </ODetailSection>
     </section>
   );

@@ -9,7 +9,7 @@ tags:
   - modules
 version: 4.5.0
 created: 2026-03-14
-modified: 2026-12-24 00:00:00
+modified: '2026-12-27'
 projects: "[[APM-项目中心]]"
 title: 后端模块结构
 id: ARCH-BACKEND-MODULES-001
@@ -307,6 +307,12 @@ mcp-server / mcp-servers 双控制器 + 双 service + `mcp-client.registry.ts` +
 - 终端会话 2：`TerminalSession`、`CommandExecution`
 - Linear 链接 1：`IssueProviderLink`
 - 其它零引用 4：`CommitFile`、`MilestoneTask`、`GlobalSequence`、`IssueTemplateItem`
+
+### 发布执行边界（ADR-025，2026-12-27）
+
+1. 发布审批只把 gated 推进到 approved。决策卡驳回退到 draft。release.approved 仅用作事件通知，不触发 Git、推送或外部 Release。
+2. 人工确认后调用 POST /releases/:id/publish。发布服务以 approved 条件抢占，进入 publishing 后记录每个步骤。以 released 或 failed 的回读为准。失败重开需再次走门禁与审批。
+3. POST /releases/:id/deploy 仅在 released 时登记部署结果。此动作不执行部署。查询、审批、发布、登记均使用既有接口和权限。客户端确认属于交互保护，服务端约束是状态与权限。
 
 ## 八、阅读顺序
 

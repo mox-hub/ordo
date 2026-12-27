@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 /**
  * PropertyPanel - 通用属性面板组件
  * 从 unified-create-dialog 抽出，供详情页等场景复用
@@ -189,6 +190,7 @@ export function CapsuleSelect({
   active,
   placeholder = 'None',
   contentClassName,
+  kanban = false,
 }: {
   value: string;
   options: CapsuleSelectOption[];
@@ -196,6 +198,8 @@ export function CapsuleSelect({
   active?: boolean;
   placeholder?: string;
   contentClassName?: string;
+  /** 使用本地 kanban 属性槽的原屏触发器。 */
+  kanban?: boolean;
 }) {
   const current = options.find((o) => o.value === value);
   const [open, setOpen] = useState(false);
@@ -207,13 +211,13 @@ export function CapsuleSelect({
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={cn(
+        className={kanban ? "ui-kbn-props__value" : cn(
           'inline-flex items-center gap-1.5 max-w-32.5 h-6 px-2 rounded-md border border-border/80 bg-background/60 text-xs font-medium text-muted-foreground whitespace-nowrap transition-colors hover:bg-accent hover:text-foreground hover:border-border',
           active && 'bg-accent border-border text-foreground',
         )}
       >
         {current?.icon}
-        <span className="overflow-hidden text-ellipsis max-w-22.5 truncate">
+        <span title={current?.label ?? placeholder} className={kanban ? undefined : "overflow-hidden text-ellipsis max-w-22.5 truncate"}>
           {current?.label ?? placeholder}
         </span>
         <ChevronDown className="size-3 opacity-50 shrink-0" />
@@ -413,6 +417,7 @@ export function SubTaskCard({
   onDescChange: (v: string) => void;
   smallChips?: { icon: ComponentType<SVGProps<SVGSVGElement> & { className?: string }>; label: string; onClick?: () => void }[];
 }) {
+  const { t } = useTranslation();
   if (!open) {
     return (
       <div className="px-3 py-2 border-t border-border/40 bg-card/80 backdrop-blur-xs">
@@ -422,7 +427,7 @@ export function SubTaskCard({
           className="flex items-center gap-1.5 text-xs text-muted-foreground/70 hover:text-muted-foreground transition-colors w-full px-1 py-0.5"
         >
           <Plus className="size-3.5" />
-          <span>Add sub-task</span>
+          <span>{t('taskDetail.addSubtask')}</span>
         </button>
       </div>
     );
@@ -433,7 +438,7 @@ export function SubTaskCard({
         <div className="flex items-center justify-between px-3 py-1.5 border-b border-border/40 bg-muted/30">
           <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <ListTodo className="size-3.5" />
-            <span>Sub-task</span>
+            <span>{t('taskDetail.subtasks')}</span>
           </div>
           <button
             type="button"
@@ -448,14 +453,14 @@ export function SubTaskCard({
           <AutoSizeTextarea
             autoFocus
             rows={1}
-            placeholder="Sub-task title"
+            placeholder={t('taskDetail.subtaskTitle')}
             value={title}
             onChange={(e) => onTitleChange(e.target.value)}
             className="w-full text-sm font-semibold placeholder:text-muted-foreground/50 focus-visible:ring-0"
           />
           <AutoSizeTextarea
             rows={1}
-            placeholder="Add description…"
+            placeholder={t('flat.subDesc')}
             value={desc}
             onChange={(e) => onDescChange(e.target.value)}
             className="w-full text-xs font-normal placeholder:text-muted-foreground/50 focus-visible:ring-0"

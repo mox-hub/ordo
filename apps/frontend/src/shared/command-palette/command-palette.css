@@ -1,0 +1,35 @@
+/* 由 Dialog 承载焦点和唯一外框，命令输入行固定在视窗上方。 */
+dialog.ui-dlgc.command-dialog {
+  align-items: flex-start;
+  padding: clamp(12px, calc(50dvh - 252px), 20dvh) 16px 12px;
+}
+.command-dialog .ui-dlgc__head {
+  position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%);
+}
+.command-dialog .ui-dlgc__panel { padding:0; gap:0; margin:0; border-radius:16px; }
+.command-dialog .ui-dlgc__body { padding:0; background:none; margin:0; }
+.command-dialog .ui-cmc__card { box-shadow:none; }
+.command-dialog .ui-cmc__search { height:56px; padding:0 15px 0 18px; }
+.command-dialog .ui-cmc__search input { font-size:15px; }
+.command-dialog .ui-cmc__search > svg { width:18px; height:18px; }
+.command-dialog .ui-cmc__list { max-height: min(405px, 58dvh); padding:0 6px 6px; overscroll-behavior:contain; }
+.command-dialog .ui-cmc__list:has(.ui-cmc__inner:empty) { display:none; }
+.command-dialog .ui-cmc__label { font-size:12px; padding:12px 10px 5px; }
+.command-dialog .ui-cmc__item { height:39px; padding:0 10px; }
+.command-dialog .ui-cmc__hint { font-size:12px; max-width:44%; flex-shrink:3; }
+.command-dialog .ui-cmc__pill { inset-inline:6px; border-radius:8px; }
+.command-dialog .ui-cmc__foot { padding:0 16px; height:42px; background:var(--aui-subtle); }
+.command-status, .command-empty { color:var(--aui-muted); font-size:13px; }
+.command-status > span:not(.sr-only) { display:flex; align-items:center; justify-content:center; padding:12px; gap:8px; }
+.command-empty { display:grid; justify-items:center; gap:8px; padding:40px 24px; }
+.command-empty strong { color:var(--aui-ink); font-weight:500; }
+.command-empty > span { max-width:100%; overflow-wrap:anywhere; }
+@media (max-width:640px) {
+  dialog.ui-dlgc.command-dialog { padding: max(12px, env(safe-area-inset-top)) 10px 12px; }
+  .command-dialog .ui-dlgc__panel { width:100%; min-width:0; }
+  .command-dialog .ui-cmc__search input { font-size:16px; }
+  .command-dialog .ui-cmc__list { max-height: min(450px, 62dvh); }
+  .command-dialog .ui-cmc__item { min-height:44px; height:auto; }
+  .command-dialog .ui-cmc__text { flex-direction:column; align-items:stretch; gap:1px; padding:6px 0; }
+  .command-dialog .ui-cmc__hint { display:block; max-width:100%; }
+}

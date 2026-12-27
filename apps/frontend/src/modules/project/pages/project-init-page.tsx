@@ -1,3 +1,4 @@
+import { SettingsGroup } from '@/shared/layout/affectui/preferences';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, GitBranch, LayoutDashboard, ScrollText } from 'lucide-react';
@@ -25,15 +26,18 @@ function InitCard({
   children: React.ReactNode;
 } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <section className="overflow-hidden rounded-lg border border-border bg-card" {...rest}>
-      <div className="border-b border-border px-4 py-3">
-        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-          {icon}
-          {title}
-        </div>
-        {description ? <p className="mt-1 text-xs text-muted-foreground">{description}</p> : null}
-      </div>
-      <div className="px-4 py-4">{children}</div>
+    <section {...rest}>
+      <SettingsGroup
+        title={
+          <span className="flex items-center gap-2">
+            {icon}
+            {title}
+          </span>
+        }
+        hint={description}
+      >
+        <div className="p-4">{children}</div>
+      </SettingsGroup>
     </section>
   );
 }
@@ -54,11 +58,7 @@ export function ProjectInitPage() {
   const contractPanelKey = workspace?.localPath || 'no-workspace';
 
   if (isLoading || !projectId) {
-    return (
-      <div className="p-6 text-sm text-muted-foreground">
-        {t('project.detail.loading')}
-      </div>
-    );
+    return <div className="p-6 text-sm text-muted-foreground">{t('project.detail.loading')}</div>;
   }
 
   const nextSteps = [
@@ -79,7 +79,7 @@ export function ProjectInitPage() {
       hideBreadcrumb
       description={t('project.detail.initDesc')}
     >
-      <div className="mx-auto max-w-3xl space-y-6 px-8 py-6">
+      <div className="ui-sg p4-init">
         <InitCard
           data-ai-component="project.init.workspace"
           data-ai-role="content"
@@ -97,11 +97,7 @@ export function ProjectInitPage() {
           title={t('project.init.contract.title')}
           description={t('project.init.contract.desc')}
         >
-          <ContractBindingsPanel
-            key={contractPanelKey}
-            projectId={projectId}
-            hintWorkspace={false}
-          />
+          <ContractBindingsPanel key={contractPanelKey} projectId={projectId} hintWorkspace={false} />
         </InitCard>
 
         <InitCard
@@ -125,12 +121,8 @@ export function ProjectInitPage() {
                 >
                   <Icon className="size-4 text-muted-foreground" />
                   <span className="flex-1">
-                    <span className="block text-sm font-medium">
-                      {step.title}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {step.desc}
-                    </span>
+                    <span className="block text-sm font-medium">{step.title}</span>
+                    <span className="block text-xs text-muted-foreground">{step.desc}</span>
                   </span>
                   <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                 </Link>

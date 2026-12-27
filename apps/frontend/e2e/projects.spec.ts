@@ -10,7 +10,7 @@
  * 说明：项目无删除端点，测试数据清理统一走归档；任务数据用 DELETE 真删。
  */
 import { test as base, expect, type Page } from '@playwright/test'
-import { makeApi, uniq, type OrdoApi } from './helpers/api'
+import { API_BASE, makeApi, uniq, type OrdoApi } from './helpers/api'
 import {
   openRowContextMenu,
   pickContextMenu,
@@ -60,7 +60,7 @@ test('P01 创建项目-统一创建对话框', async ({ page, api }) => {
   await gotoProjects(page)
   await page.locator('[data-ai-component="project.project-list.header.new-project"]').click()
   // 批 4 aui 化后统一创建对话框：标题输入 aria-label「项目名称」，描述「项目目标…」
-  await page.getByRole('textbox', { name: /项目名称/ }).fill(name)
+  await modalDialog(page).getByRole('textbox', { name: /项目名称/ }).fill(name)
   await page.getByRole('textbox', { name: /目标、范围与成功标准/ }).fill('E2E 创建流程验证')
   await page.getByRole('button', { name: '创建项目', exact: true }).last().click()
   await expect(page.getByText(name, { exact: true })).toBeVisible()
@@ -72,17 +72,20 @@ test('P01 创建项目-统一创建对话框', async ({ page, api }) => {
 })
 
 // ---------------------------------------------------------------------------
-// P02 搜索项目（搜索框在 Filter 弹层内部）
+// P02 名称搜索直达服务端，筛选菜单内部的搜索只过滤选项
 // ---------------------------------------------------------------------------
 test('P02 搜索项目过滤列表', async ({ page, api }) => {
-  await newProject(api, '搜索甲')
-  await newProject(api, '搜索乙')
+  const a=await newProject(api, '搜索甲')
+  const b=await newProject(api, '搜索乙')
   await gotoProjects(page)
+  const projectSearch=page.getByPlaceholder('搜索项目名称',{exact:true})
+  await projectSearch.fill(a.name)
+  await expect(page.getByText(a.name,{exact:true})).toBeVisible()
+  await expect(page.getByText(b.name,{exact:true})).toHaveCount(0)
+  await projectSearch.fill('')
+  await expect(page.getByText(b.name,{exact:true})).toBeVisible()
   await page.getByRole('button', { name: '筛选' }).click()
-  // 现行为登记（主线程）：筛选弹层内搜索框只过滤弹层内的字段/值项（按值标签匹配，
-  // 如「High」），不再过滤项目列表（列表无独立名称搜索框）。搜索期字段组 menuitem
-  // 转 aria-disabled，命中的值项保持可选。字段集见 use-project-filter-options.tsx。
-  const search = page.getByPlaceholder(/搜索项目|Search projects/)
+  const search = page.getByPlaceholder('查找筛选项', {exact:true})
   const menu = page.getByRole('menu')
   await expect(menu.getByRole('menuitem', { name: /^Status/ }).first()).toBeVisible()
   await search.fill('High')
@@ -291,7 +294,7 @@ test('P12 已保存视图管理', async ({ page }) => {
   await page.getByRole('button', { name: 'Add view' }).click()
   // 新建视图为内联表单：aui TextField（aria-label「视图名称」，无 placeholder）
   await page.getByRole('textbox', { name: /视图名称/ }).fill(viewName)
-  await page.getByRole('button', { name: /创建|Create/, exact: true }).last().click()
+  await page.getByRole('button', { name: /^(创建|Create)$/ }).last().click()
   await expect(page.getByText(viewName).first()).toBeVisible()
 
   // 切回内置视图再切回自定义视图（视图条目为按名称可寻的普通按钮：内置「活跃」/自定义名）
@@ -368,7 +371,7 @@ test('P15 项目详情-行内添加任务', async ({ page, api }) => {
     .toBe(true)
 
   // 同一项目经统一对话框建任务同样可用（任务 tab → 创建任务）
-  await page.getByRole('button', { name: '任务', exact: true }).click()
+  await page.getByRole('radio', { name: '任务', exact: true }).click()
   await page.getByRole('button', { name: '创建任务' }).first().click()
   const dialogTitle = uniq('对话框任务')
   // 批 4 aui 化后创建对话框标题输入 aria-label「任务标题」
@@ -467,7 +470,7 @@ test('P19 新建里程碑', async ({ page, api }) => {
   await expect(page.getByText(name, { exact: true }).first()).toBeVisible({ timeout: 15_000 })
 
   const milestones = await page.request
-    .get(`http://localhost:4300/_api/projects/${p.id}/milestones`, {
+    .get(`${API_BASE}/projects/${p.id}/milestones`, {
       headers: { Authorization: `Bearer ${api.token}` },
     })
     .then((r) => r.json())

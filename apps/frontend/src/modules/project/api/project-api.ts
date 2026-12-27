@@ -40,6 +40,7 @@ export interface ProjectOwner {
 }
 
 export interface ProjectCounts {
+  issues?: number;
   tasks?: number;
   iterations?: number;
   milestones?: number;

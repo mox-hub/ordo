@@ -174,12 +174,12 @@ export function ReleaseDeliverablesCard({ release }: { release: ReleaseRecord })
             </div>
             <div className="flex items-center justify-between">
               <Button
+                icon={<Plus className="size-3" />}
                 variant="secondary"
                 size="sm"
                 className="h-7 text-xs"
                 onClick={() => setDraft((prev) => [...prev, { ...EMPTY_ITEM }])}
               >
-                <Plus className="mr-1 size-3" />
                 {t('release.deliverables.addItem')}
               </Button>
               <div className="flex gap-2">

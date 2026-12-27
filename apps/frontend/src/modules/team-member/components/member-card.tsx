@@ -24,7 +24,7 @@ export interface MemberCardProps {
 }
 
 /** clean 卡壳（批 8 口径：0.5px 发丝描边由 border 承载 + 柔和抬升 shadow-xs） */
-const QUIET_CARD = 'rounded-xl border border-border bg-card shadow-xs';
+const QUIET_CARD = 'people-card';
 
 export function MemberCard({ member, isAdmin, onDeactivate }: MemberCardProps) {
   const { t } = useTranslation();
@@ -33,8 +33,8 @@ export function MemberCard({ member, isAdmin, onDeactivate }: MemberCardProps) {
   // clean 发丝卡默认 border-border，悬停把边色加深即可，无需新增阴影。
   return (
     <div className={cn(QUIET_CARD, 'transition-colors hover:border-border/80')} data-ai-entity={`member:${member.id}`}>
-      <div className="px-3.5 py-2.5">
-        <div className="flex items-start gap-3">
+      <div className="people-card-content">
+        <div className="ui-smb-person people-identity">
           <MemberCardPopover
             memberId={member.id}
             trigger={
@@ -45,7 +45,7 @@ export function MemberCard({ member, isAdmin, onDeactivate }: MemberCardProps) {
               />
             }
           />
-          <div className="min-w-0 flex-1">
+          <div className="ui-smb-person__text">
             <div className="flex items-center gap-1.5">
               <Link
                 to={`/app/members/${member.id}`}

@@ -118,22 +118,22 @@ export function AccessTokensSettingsSection() {
 
   return (
     <div
-      className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8"
+      className="ui-as-page ui-sg settings-sheet"
       data-ai-page="settings.tokens"
       data-ai-component="settings.tokens.shell"
       data-ai-role="page"
     >
       {/* 页头（screens 安静形态）：标题 + 副题 + 收藏 + 创建入口 */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-yellow/10 text-accent-yellow">
             <KeyRound className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.tokensTitle')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('settings.tokensDesc')}</p>
+            <p className="ui-as-page-sub">{t('settings.tokensDesc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -153,7 +153,7 @@ export function AccessTokensSettingsSection() {
       </header>
 
       {/* Token 列表卡 */}
-      <section aria-label={t('settings.tokensListTitle')} className="rounded-xl border border-border bg-card">
+      <section aria-label={t('settings.tokensListTitle')} className="ui-sg-card">
         <div className="border-b border-border/60 px-5 py-4">
           <div className="flex items-center gap-2">
             <KeyRound className="size-4 shrink-0 text-accent-yellow" />
@@ -216,12 +216,12 @@ export function AccessTokensSettingsSection() {
                         <TableCell>
                           {!item.revokedAt && (
                             <Button
+                              icon={<Trash2 />}
                               size="sm"
                               variant="ghost"
                               disabled={revokeToken.isPending}
                               onClick={() => void handleRevoke(item)}
                             >
-                              <Trash2 />
                               {t('settings.tokenRevoke')}
                             </Button>
                           )}
@@ -237,7 +237,7 @@ export function AccessTokensSettingsSection() {
       </section>
 
       {/* CLI 用法卡 */}
-      <section aria-label={t('settings.tokenCliTitle')} className="rounded-xl border border-border bg-card">
+      <section aria-label={t('settings.tokenCliTitle')} className="ui-sg-card">
         <div className="border-b border-border/60 px-5 py-4">
           <div className="flex items-center gap-2">
             <Terminal className="size-4 shrink-0 text-accent-yellow" />

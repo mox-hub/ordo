@@ -1,0 +1,190 @@
+/* affectUI screens/agent-run-detail.tsx @32459ff · 由 scripts/sync-affectui-screens.mjs 生成 */
+@layer components {
+.ui-ard, .ui-ard-panel {
+  --ui-ard-focus: var(--aui-focus, rgba(0, 96, 226, 0.7));
+  --ard-edge: rgba(0, 0, 0, 0.09);
+  --ard-well: color-mix(in srgb, var(--ink) 3.5%, var(--as-card));
+  --ard-blue: #0190fe;
+  --ard-blue-ink: #0a6fc2;
+  --ard-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ard-ease: cubic-bezier(0.32, 0.72, 0.24, 1);
+  /* Each kind: a light tint, a hairline edge, an ink for its words and a stronger mark – as in Trace Waterfall */
+  --ard-agent-bg: rgba(0, 0, 0, 0.045); --ard-agent-edge: rgba(0, 0, 0, 0.1); --ard-agent-ink: rgba(0, 0, 0, 0.61); --ard-agent-mark: rgba(0, 0, 0, 0.3);
+  --ard-llm-bg: color-mix(in srgb, #a651f0 10%, transparent); --ard-llm-edge: color-mix(in srgb, #a651f0 30%, transparent); --ard-llm-ink: #8a35d6; --ard-llm-mark: color-mix(in srgb, #a651f0 72%, transparent);
+  --ard-tool-bg: color-mix(in srgb, #14b3f0 8.5%, transparent); --ard-tool-edge: color-mix(in srgb, #14b3f0 28%, transparent); --ard-tool-ink: #08658c; --ard-tool-mark: color-mix(in srgb, #14b3f0 62%, transparent);
+  --ard-error-bg: #f52b0018; --ard-error-edge: color-mix(in srgb, #f04438 34%, transparent); --ard-error-ink: #d72400da; --ard-error-mark: color-mix(in srgb, #f04438 62%, transparent);
+}
+:where(.dark, [data-theme="dark"]) :is(.ui-ard, .ui-ard-panel) {
+  --ui-ard-focus: var(--aui-focus, rgba(77, 141, 255, 0.8));
+  --ard-edge: rgba(255, 255, 255, 0.09);
+  --ard-blue: #4fb0fe;
+  --ard-blue-ink: #7cc3fe;
+  --ard-agent-bg: rgba(255, 255, 255, 0.07); --ard-agent-edge: rgba(255, 255, 255, 0.14); --ard-agent-ink: rgba(255, 255, 255, 0.7); --ard-agent-mark: rgba(255, 255, 255, 0.4);
+  --ard-llm-bg: color-mix(in srgb, #b98af0 16%, transparent); --ard-llm-edge: color-mix(in srgb, #b98af0 38%, transparent); --ard-llm-ink: #d1b3f5; --ard-llm-mark: color-mix(in srgb, #b98af0 80%, transparent);
+  --ard-tool-bg: color-mix(in srgb, #5cc6ee 13%, transparent); --ard-tool-edge: color-mix(in srgb, #5cc6ee 34%, transparent); --ard-tool-ink: #5cc6ee; --ard-tool-mark: color-mix(in srgb, #5cc6ee 75%, transparent);
+  --ard-error-bg: #ff35232b; --ard-error-edge: color-mix(in srgb, #ff6b5f 40%, transparent); --ard-error-ink: #ff8a7a; --ard-error-mark: color-mix(in srgb, #ff6b5f 75%, transparent);
+}
+.ui-ard { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; container: ui-ard / inline-size; }
+:is(.ui-ard, .ui-ard-panel) :focus-visible { outline: 2px solid var(--ui-ard-focus); outline-offset: 2px; }
+.ui-ard ul { margin: 0; padding: 0; list-style: none; }
+.ui-ard-num { font-variant-numeric: tabular-nums; }
+.ui-ard-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-ard [data-skel], .ui-ard-panel--skel { pointer-events: none; }
+.ui-ard-skel { display: flex; align-items: center; height: 20px; }
+.ui-ard-skel--sm { height: 16px; }
+
+/* Kinds */
+:is(.ui-ard, .ui-ard-panel) [data-kind] { --k-bg: var(--ard-agent-bg); --k-edge: var(--ard-agent-edge); --k-ink: var(--ard-agent-ink); --k-mark: var(--ard-agent-mark); }
+:is(.ui-ard, .ui-ard-panel) [data-kind="llm"] { --k-bg: var(--ard-llm-bg); --k-edge: var(--ard-llm-edge); --k-ink: var(--ard-llm-ink); --k-mark: var(--ard-llm-mark); }
+:is(.ui-ard, .ui-ard-panel) [data-kind="tool"] { --k-bg: var(--ard-tool-bg); --k-edge: var(--ard-tool-edge); --k-ink: var(--ard-tool-ink); --k-mark: var(--ard-tool-mark); }
+:is(.ui-ard, .ui-ard-panel) [data-kind="error"] { --k-bg: var(--ard-error-bg); --k-edge: var(--ard-error-edge); --k-ink: var(--ard-error-ink); --k-mark: var(--ard-error-mark); }
+
+/* ---------- Layout: one column, capped like the other agent screens ---------- */
+.ui-ard__scroll { flex: 1; min-height: 0; overflow: auto; }
+.ui-ard__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; box-sizing: border-box; width: 100%; margin: 0; padding: 18px 20px 40px; }
+
+/* Head */
+.ui-ard-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.ui-ard-head__who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ui-ard-head__titles { display: grid; min-width: 0; }
+.ui-ard-head__title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-ard-head__title { margin: 0; overflow: hidden; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.ui-ard-head__sub { overflow: hidden; font-size: 12px; line-height: 16px; color: var(--as-muted); white-space: nowrap; text-overflow: ellipsis; }
+.ui-ard-head__acts { display: flex; flex: none; align-items: center; gap: 10px; }
+.ui-ard-tile { display: grid; flex: none; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: var(--as-card); box-shadow: 0 0 0 0.5px var(--ard-edge), 0 1px 1.5px rgba(0, 0, 0, 0.06); color: var(--k-ink, var(--ink)); }
+.ui-ard-tile > svg { width: 11px; height: 11px; }
+.ui-ard-tile--agent { width: 22px; height: 22px; border-radius: 6px; }
+.ui-ard-status { display: inline-flex; flex: none; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--chip); font-size: 11.5px; font-weight: 500; color: var(--as-muted); white-space: nowrap; }
+.ui-ard-status[data-status="running"] { background: color-mix(in srgb, var(--ard-blue) 12%, var(--as-card)); color: var(--ard-blue-ink); }
+.ui-ard-status[data-status="failed"] { background: var(--ard-error-bg); color: var(--ard-error-ink); }
+.ui-ard-status[data-status="done"] { background: color-mix(in srgb, #1e8a4f 12%, var(--as-card)); color: #1e7a47; }
+:where(.dark, [data-theme="dark"]) .ui-ard-status[data-status="done"] { background: color-mix(in srgb, #5fc88a 14%, var(--as-card)); color: #7dcf9f; }
+.ui-ard-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 10px; border-radius: calc(var(--aui-radius, 7px) + 1px); background: var(--as-card); box-shadow: var(--card-shadow); font-size: 12.5px; font-weight: 500; color: var(--ink); transition: box-shadow 140ms ease; }
+.ui-ard-btn:hover:not(:disabled) { box-shadow: var(--card-shadow-hover); }
+.ui-ard-btn:disabled { opacity: 0.4; }
+.ui-ard-btn > svg { color: var(--as-muted); }
+
+/* Stats */
+/* Four cards side by side */
+.ui-ard-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.ui-ard-stat { display: grid; gap: 2px; min-width: 0; padding: 12px 14px; border-radius: 12px; background: var(--as-card); box-shadow: inset 0 0 0 0.5px var(--ard-edge); }
+.ui-ard-stat dt { font-size: 12px; line-height: 16px; color: var(--as-muted); }
+.ui-ard-stat dd { display: flex; align-items: center; min-height: 22px; margin: 0; overflow: hidden; font-size: 15px; font-weight: 500; line-height: 22px; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.ui-ard-stat[data-failed] dd { color: var(--ard-error-ink); }
+
+/* ---------- Trace ---------- */
+.ui-ard-trace { display: grid; gap: 10px; min-width: 0; }
+.ui-ard-trace__top { display: flex; justify-content: flex-end; }
+.ui-ard-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--as-muted); }
+.ui-ard-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.ui-ard-legend > span::before { content: ""; width: 10px; height: 8px; border-radius: 2px; background: var(--k-bg); box-shadow: inset 0 0 0 0.5px var(--k-mark); }
+.ui-ard-grid { --ard-label: 260px; position: relative; display: grid; min-width: 0; }
+.ui-ard-axis, .ui-ard-row__main, .ui-ard-lines, .ui-ard-row[data-skel] { display: grid; grid-template-columns: var(--ard-label) minmax(0, 1fr); column-gap: 12px; }
+.ui-ard-axis { height: 24px; padding: 0 10px; }
+.ui-ard-axis__track { position: relative; }
+.ui-ard-axis__tick { position: absolute; top: 4px; font-size: 11px; color: var(--faint); transform: translateX(-50%); white-space: nowrap; }
+.ui-ard-axis__tick[data-first] { transform: none; }
+.ui-ard-axis__tick[data-last] { transform: translateX(-100%); }
+.ui-ard-rows { position: relative; display: grid; gap: 2px; }
+/* Tick lines and now – behind the rows, across them all */
+.ui-ard-lines { position: absolute; inset: 0; padding: 0 10px; pointer-events: none; }
+.ui-ard-lines__track { position: relative; }
+.ui-ard-lines__track > i { position: absolute; top: -4px; bottom: 0; width: 0; border-left: 1px dashed color-mix(in srgb, var(--ink) 7%, transparent); }
+.ui-ard-now { position: absolute; top: -2px; bottom: 0; width: 1.5px; margin-left: -0.75px; border-radius: 1px; background: var(--ard-blue); transition: left 1s linear; }
+.ui-ard-now::before { content: ""; position: absolute; top: -3px; left: -2.25px; width: 6px; height: 6px; border-radius: 50%; background: var(--ard-blue); }
+.ui-ard-row { position: relative; border-radius: 8px; transition: background-color 120ms ease; }
+.ui-ard-row--step:hover, .ui-ard-row[data-open] { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.ui-ard-row--step { animation: ui-ard-in 320ms var(--ard-out) both; }
+.ui-ard-row__main { width: 100%; height: 32px; padding: 0 10px; border-radius: inherit; text-align: left; }
+.ui-ard-row[data-skel] { height: 32px; padding: 0 10px; }
+.ui-ard-row__main:focus-visible { outline-offset: -2px; }
+.ui-ard-row__label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-ard-row[data-depth] .ui-ard-row__label { padding-left: 18px; }
+.ui-ard-row[data-depth] .ui-ard-row__label::before { content: ""; position: absolute; left: 19px; top: -8px; width: 8px; height: 24px; border: 0 solid var(--line-strong); border-width: 0 0 1px 1px; border-bottom-left-radius: 5px; }
+.ui-ard-row__name { min-width: 0; overflow: hidden; font-size: 13px; line-height: 20px; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.ui-ard-row__track { position: relative; min-width: 0; height: 100%; }
+
+/* A bar: a light tint with a hairline edge; it grows in from the left. While it runs, a sheen sweeps along it and its
+   leading edge glows */
+.ui-ard-bar { position: absolute; top: calc(50% - 7px); height: 14px; overflow: hidden; border-radius: 4px; background: var(--k-bg); box-shadow: inset 0 0 0 0.5px var(--k-edge); transition: box-shadow 160ms ease, width 1s linear; animation: ui-ard-grow 560ms var(--ard-ease) backwards; }
+.ui-ard-row:is(:hover, [data-open]) .ui-ard-bar { box-shadow: inset 0 0 0 1px var(--k-mark); }
+.ui-ard-bar[data-running]::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--as-card), transparent) -60px 0 / 60px 100% no-repeat; opacity: 0.7; animation: ui-ard-sweep 1500ms linear infinite; }
+.ui-ard-bar[data-running]::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: min(28px, 100%); background: linear-gradient(90deg, transparent, var(--k-edge)); animation: ui-ard-glow 1100ms ease-in-out infinite alternate; }
+/* How long it took – on the card's color, so the lines pass behind it */
+.ui-ard-tag { position: absolute; top: calc(50% - 9px); height: 18px; padding: 0 4px; border-radius: 4px; background: var(--as-card); font-size: 12px; line-height: 18px; color: var(--as-muted); white-space: nowrap; pointer-events: none; transition: left 1s linear; }
+.ui-ard-tag[data-kind="error"] { color: var(--ard-error-ink); }
+.ui-ard-row:is(:hover, [data-open]) .ui-ard-tag { background: none; }
+.ui-ard-skelbar { position: absolute; top: calc(50% - 7px); height: 14px; border-radius: 4px; background: var(--chip); }
+.ui-ard-none { padding: 24px 0; }
+
+/* The agent's pixel mark */
+.ui-ard-mark { --ard-mark: rgba(0, 96, 226, 0.78); display: grid; flex: none; grid-template-columns: repeat(3, 3px); grid-auto-rows: 3px; gap: 1.5px; place-content: center; width: 16px; height: 16px; }
+:where(.dark, [data-theme="dark"]) .ui-ard-mark:not([style]) { --ard-mark: rgba(77, 141, 255, 0.85); }
+.ui-ard-tile .ui-ard-mark { transform: scale(0.82); }
+.ui-ard-tile--agent .ui-ard-mark { transform: none; }
+.ui-ard-mark i { border-radius: 0.75px; background: var(--ard-mark); opacity: 0; }
+.ui-ard-mark i[data-on] { opacity: 1; }
+.ui-ard-mark[data-busy] i { animation: ui-ard-pixel 1.2s ease-in-out infinite both; }
+.ui-ard-mark[data-busy] i:not([data-on]) { opacity: 0.16; }
+
+/* ---------- Panel ---------- */
+.ui-ard-panel { display: flex; flex-direction: column; gap: 28px; padding: 8px 8px 28px; }
+.ui-ard-panel--empty { display: grid; min-height: 240px; place-items: center; }
+.ui-ard-panel__head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ui-ard-panel__head > .ui-ard-tile { width: 22px; height: 22px; border-radius: 6px; }
+.ui-ard-panel__titles { display: grid; flex: 1; min-width: 0; }
+.ui-ard-panel__name { margin: 0; overflow: hidden; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.ui-ard-panel__sub { overflow: hidden; font-size: 12px; line-height: 16px; color: var(--as-muted); white-space: nowrap; text-overflow: ellipsis; }
+.ui-ard-props { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; row-gap: 4px; margin: 0; font-size: 13px; }
+.ui-ard-props dt { color: var(--as-muted); }
+.ui-ard-props dd { display: flex; align-items: center; min-height: 24px; margin: 0; color: var(--ink); }
+.ui-ard-props--skel { grid-auto-rows: 24px; }
+.ui-ard-props__skel { display: contents; }
+.ui-ard-props__skel > * { align-self: center; }
+.ui-ard-panel__section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ui-ard-panel__label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--as-muted); }
+.ui-ard-panel__label--split { justify-content: space-between; }
+.ui-ard-link { display: inline-flex; align-items: center; gap: 4px; height: 22px; margin: -3px -6px -3px 0; padding: 0 6px; border-radius: 6px; font-size: 12px; font-weight: 400; color: var(--as-muted); transition: background-color 140ms ease, color 140ms ease; }
+.ui-ard-link:hover { background: var(--chip); color: var(--ink); }
+.ui-ard-code { margin: 0; max-height: 240px; overflow: auto; padding: 12px 14px; border-radius: 10px; background: var(--ard-well); font: 12px/18px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-ard-error { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--ard-error-bg); font-size: 13px; line-height: 20px; color: var(--ard-error-ink); overflow-wrap: anywhere; }
+.ui-ard-waiting { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--ard-well); font-size: 13px; color: var(--as-muted); }
+
+@keyframes ui-ard-grow { from { clip-path: inset(0 100% 0 0 round 4px); } to { clip-path: inset(0 0 0 0 round 4px); } }
+@keyframes ui-ard-sweep { to { background-position: calc(100% + 60px) 0; } }
+@keyframes ui-ard-glow { from { opacity: 0.45; } to { opacity: 1; } }
+@keyframes ui-ard-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes ui-ard-pixel { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+/* With the work area folded away its button sits top right – the head keeps clear of it on wide screens */
+@container ui-as (min-width: 901px) {
+  .ui-as-app[data-panel="closed"] .ui-ard-head { padding-right: 40px; }
+}
+@container ui-ard (max-width: 640px) {
+  .ui-ard-grid { --ard-label: 150px; }
+  .ui-ard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Phones: the name over its bar */
+@container ui-ard (max-width: 480px) {
+  .ui-ard__in { padding: 56px 12px 32px; }
+  .ui-ard-axis, .ui-ard-lines { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0; }
+  .ui-ard-row__main, .ui-ard-row[data-skel] { grid-template-columns: minmax(0, 1fr); height: auto; padding: 6px 10px 4px; row-gap: 2px; }
+  .ui-ard-row__track { height: 20px; }
+  /* Every other label, so they never run into each other */
+  .ui-ard-axis__tick[data-odd] { display: none; }
+  /* The name sits on the card color, so the tick lines and now pass behind it */
+  .ui-ard-row__label { position: relative; z-index: 1; width: fit-content; max-width: 100%; padding-right: 6px; border-radius: 6px; background: var(--as-card); }
+  .ui-ard-row--step:hover .ui-ard-row__label, .ui-ard-row[data-open] .ui-ard-row__label { background: color-mix(in srgb, var(--ink) 3%, var(--as-card)); }
+  .ui-ard-row[data-depth] .ui-ard-row__label::before { display: none; }
+  .ui-ard-legend { gap: 10px; }
+}
+@container ui-as (max-width: 900px) {
+  .ui-ard__in { padding-top: 56px; }
+}
+@media (pointer: coarse) {
+  .ui-ard-btn, .ui-ard-link { min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ui-ard, .ui-ard-panel) *, :is(.ui-ard, .ui-ard-panel) *::before, :is(.ui-ard, .ui-ard-panel) *::after { animation: none !important; transition: none !important; }
+}
+}

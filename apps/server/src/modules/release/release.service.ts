@@ -583,7 +583,7 @@ export class ReleaseService {
     return proposal;
   }
 
-  /** 审批通过：gated → approved（决策卡 applier 与本方法共用），广播触发自动发布 */
+  /** 审批通过：gated → approved（决策卡 applier 与本方法共用），广播仅用于通知，等待人工发布 */
   async approve(releaseId: string, userId: string) {
     const release = await this.getRelease(releaseId);
     assertReleaseTransition(release.status, 'approved');

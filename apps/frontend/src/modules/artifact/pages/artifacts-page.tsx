@@ -1,118 +1,99 @@
-/**
- * 产物列表页（CAP-A-32，批 9 affectui screens 化重写）：双源统一视图（upload/execution；
- * document 源已随文档管理退役），list/table 双视图 + 项目/kind 筛选 + 上传入口。
- *
- * 版式参考：D:/workspace/affectui/screens/files.tsx（中贴合：安静头部 + 计数 + 工具行 +
- * 列表区）；数据层 hooks/api 零改动复用（服务端分页/筛选契约原样）。
- * 骨架清偿：PageShell / ToolbarRow 消费退役；布局 = screens 版式自绘 flex 链 +
- * aui 件（OFilterCascadeButton / OFilterChipsRow / SegmentedControl / DataList /
- * DataTable(o-data-table)）。筛选从旧多选下拉迁移为条件条口径（is 算子），
- * 服务端参数（kind/projectId/q）仍为单值直传契约。
- */
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { List, Package, Plus, TableProperties } from 'lucide-react';
-import type { ColumnDef } from '@/components/aui/o-data-table';
+import { Grid2X2, List, Package, Plus, Search, TableProperties, MoreHorizontal } from 'lucide-react';
+import { DataTable, type ColumnDef } from '@/components/aui/o-data-table';
 import { Button } from '@/components/aui/button';
+import { Select } from '@/components/aui/select';
+import { Skeleton } from '@/components/aui/skeleton';
+import { TextField } from '@/components/aui/text-field';
+import { DropdownMenu } from '@/components/aui/dropdown-menu';
+import { IconButton } from '@/components/aui/icon-button';
 import { SegmentedControl } from '@/components/aui/segmented-control';
-import {
-  DataList,
-  ListDate,
-  ListText,
-} from '@/shared/components/data-list';
-import { DataTable } from '@/components/aui/o-data-table';
+import { DataList, ListDate, ListText } from '@/shared/components/data-list';
+import { EmptyState } from '@/shared/components/empty-state';
 import { FileTypeIcon } from '@/shared/components/file-type-icon';
 import { ArtifactSourceBadge } from '@/shared/components/artifact-source-badge';
 import { ArtifactUploadDialog } from '@/shared/components/artifact/artifact-upload-dialog';
-import {
-  OFilterCascadeButton,
-  OFilterChipsRow,
-  filterConditionSets,
-  type FilterCondition,
-  type FilterFieldDef,
-} from '@/components/aui/o-issue-filter';
-import { useArtifacts, useDeleteArtifact } from '@/modules/artifact/hooks/use-artifacts';
-import type { Artifact, ArtifactKind } from '@/modules/artifact/api/artifact-api';
+import { useArtifacts, useDeleteArtifact } from '../hooks/use-artifacts';
+import type { Artifact } from '../api/artifact-api';
 import { useProjectList } from '@/modules/project/hooks/use-project-list';
-import { formatBytes, formatNumber } from '@/lib/format';
-import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
-import { TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
-import { cn } from '@/lib/utils';
+import { formatBytes } from '@/lib/format';
+import { useConfirm } from '@/shared/confirm/use-confirm';
+import { toast } from '@/components/aui/toaster';
+import { FolderButton, FileCard, SectionHead } from '@/shared/layout/affectui/collection';
+import './files.css';
 
 const AI_PAGE = 'artifact-list';
-/** 页头实体图标：统一从 entity-icons 注册表取（规范 v0） */
-const ARTIFACT_ENTITY = getEntityIcon('artifact');
 
-/**
- * 产物列表页。kind/project 筛选走条件条（is 算子），搜索直达服务端 q 参数。
- */
 export function ArtifactsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [search, setSearch] = useState('');
-  const [conditions, setConditions] = useState<FilterCondition[]>([]);
-  const [viewMode, setViewMode] = useState('list');
-  const [page, setPage] = useState(1);
+  const confirmAction = useConfirm();
+  const [params, setParams] = useSearchParams();
+  const change = (key: string, value: string) => {
+    setParams(
+      (prev) => {
+        if (value) prev.set(key, value);
+        else prev.delete(key);
+        if (!['page', 'view'].includes(key)) prev.delete('page');
+        return prev;
+      },
+      { replace: true },
+    );
+  };
+  const page = Math.max(1, parseInt(params.get('page') ?? '1', 10) || 1);
+  const setPage = (p: number) => change('page', String(p));
+  const projectId = params.get('projectId') || '';
+  const key = params.get('kind');
+  const kind = key === 'upload' || key === 'execution' ? key : 'all';
+  const search = params.get('q') || '';
+  const viewMode = params.get('view') || 'grid';
   const [uploadOpen, setUploadOpen] = useState(false);
   const deleteMutation = useDeleteArtifact();
-
-  const projectsQuery = useProjectList();
-  const projects = useMemo(() => projectsQuery.data?.items ?? [], [projectsQuery.data]);
-
-  // kind/project 条件集合（服务端单值契约：include 单值直传，多值由客户端兜底口径外不做——
-  // 列表接口 kind/projectId 为单值参数，与旧版单选语义一致）
-  const kindSets = useMemo(() => filterConditionSets(conditions, 'kind'), [conditions]);
-  const projectSets = useMemo(() => filterConditionSets(conditions, 'project'), [conditions]);
-
-  const { data, isLoading } = useArtifacts({
+  const { data: projectList } = useProjectList({ pageSize: 100 });
+  const projects = projectList?.items ?? [];
+  const { data, isLoading, isError, refetch } = useArtifacts({
     q: search || undefined,
-    kind: kindSets.include.length === 1 ? (kindSets.include[0] as ArtifactKind) : 'all',
-    projectId: projectSets.include.length === 1 ? projectSets.include[0] : undefined,
+    kind,
+    projectId: projectId || undefined,
     page,
     pageSize: 20,
   });
-  const items = data?.data ?? [];
-  const meta = data?.meta;
-
-  // 筛选字段定义（值面板与条件条共用；列表接口分页拉取，计数 hint 不造假——省略）
-  const filterFields = useMemo<FilterFieldDef[]>(
-    () => [
-      {
-        id: 'kind',
-        label: t('artifact.filter.kindGroup', '来源类型'),
-        icon: <Package className="size-3.5" />,
-        operators: ['is', 'isNot'],
-        options: [
-          { value: 'upload', label: t('artifact.kind.upload', '上传') },
-          { value: 'execution', label: t('artifact.kind.execution', '执行产物') },
-        ],
-      },
-      {
-        id: 'project',
-        label: t('artifact.filter.projectGroup', '项目'),
-        icon: <Package className="size-3.5 text-accent-blue" />,
-        operators: ['is', 'isNot'],
-        searchable: true,
-        options: projects.map((p) => ({ value: p.id, label: p.name })),
-      },
-    ],
-    [t, projects],
-  );
-
-  const hasActiveFilters = search.trim() !== '' || conditions.some((c) => c.values.length > 0);
-
-  // document 来源已随文档管理退役（2026-12）：产物只剩 upload / execution，一律进详情页
-  const handleItemClick = (item: Artifact) => {
-    navigate(`/app/artifacts/${item.id}`);
-  };
-
-  const clearFilters = () => {
-    setSearch('');
-    setConditions([]);
-    setPage(1);
-  };
-
+  const items = data?.data ?? [],
+    meta = data?.meta;
+  const current = projects.find((p) => p.id === projectId);
+  const hasActiveFilters = !!projectId || !!search || kind !== 'all';
+  const clearFilters = () => setParams(viewMode === 'grid' ? {} : { view: viewMode }, { replace: true });
+  const handleItemClick = (item: Artifact) =>
+    navigate('/app/artifacts/' + item.id, { state: { returnTo: '/app/artifacts?' + params.toString() } });
+  const actions = (item: Artifact) => [
+    { label: t('artifact.menu.open'), onSelect: () => handleItemClick(item) },
+    ...(item.kind === 'upload'
+      ? [
+          {
+            label: t('common.delete'),
+            danger: true,
+            disabled: deleteMutation.isPending,
+            onSelect: async () => {
+              if (
+                !(await confirmAction({
+                  title: t('flat.p4FileRemove', { name: item.name }),
+                  variant: 'destructive',
+                }))
+              )
+                return;
+              try {
+                await deleteMutation.mutateAsync(item.id);
+                if (items.length === 1 && page > 1) setPage(page - 1);
+              } catch (e) {
+                toast.error(e instanceof Error ? e.message : t('flat.accFailed'));
+              }
+            },
+          },
+        ]
+      : []),
+  ];
   const columns: ColumnDef<Artifact, unknown>[] = [
     {
       accessorKey: 'name',
@@ -127,9 +108,7 @@ export function ArtifactsPage() {
     {
       accessorKey: 'kind',
       header: t('artifact.columns.kind', '来源'),
-      cell: ({ row }) => (
-        <ArtifactSourceBadge kind={row.original.kind as Artifact['kind']} />
-      ),
+      cell: ({ row }) => <ArtifactSourceBadge kind={row.original.kind as Artifact['kind']} />,
     },
     {
       accessorKey: 'issueId',
@@ -157,95 +136,186 @@ export function ArtifactsPage() {
       cell: ({ row }) => <ListDate value={row.original.updatedAt} />,
     },
   ];
-
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="ui-as-page p4-main p4-files"
       data-ai-page={AI_PAGE}
-      data-ai-component={`${AI_PAGE}.shell`}
+      data-ai-component="artifact-list.shell"
       data-ai-role="page"
     >
-      {/* Header（screens 安静头部：实体图标 + 标题 + 计数 + 动作） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[ARTIFACT_ENTITY.tone])}>
-          <ARTIFACT_ENTITY.icon className="size-4" />
-        </span>
-        <h1 className="flex items-baseline gap-2 truncate text-sm font-medium leading-normal text-foreground">
-          <span>{t('artifact.title', '产物')}</span>
-          <span className="text-xs font-normal tabular-nums text-muted-foreground/70">
-            {t('artifact.metrics.total', '产物总数')}{' '}
-            <span className="tabular-nums">{formatNumber(meta?.total ?? 0)}</span>
-          </span>
-        </h1>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <Button
-            size="sm"
-            icon={<Plus className="size-3.5" />}
-            data-ai-action="artifact.artifact-list.upload.click"
-            onClick={() => setUploadOpen(true)}
-          >
-            {t('artifact.list.upload', '上传产物')}
-          </Button>
+      <header className="p4-title">
+        <div>
+          <h1 className="ui-as-page-title">{t('artifact.title')}</h1>
+          <p className="ui-as-page-sub">{t('flat.p4FileIntro')}</p>
         </div>
-      </header>
-
-      {/* Toolbar（screens 安静工具行：视图样式 | 筛选/搜索；旧页无已保存视图，功能口径持平） */}
-      <header
-        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
-        data-ai-component="artifacts.list.context-bar"
-        data-ai-role="filter"
-      >
-        <SegmentedControl<string>
+        <Button
           size="sm"
-          variant="buttons"
-          value={viewMode}
-          onChange={(v) => setViewMode(v)}
-          options={[
-            { value: 'list', label: t('viewDisplay.views.list', '列表'), icon: <List className="size-3.5" /> },
-            { value: 'table', label: t('viewDisplay.views.table', '表格'), icon: <TableProperties className="size-3.5" /> },
-          ]}
-          aria-label={t('viewDisplay.display', 'Display')}
-        />
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          <OFilterCascadeButton
-            aiId="artifacts.list"
-            fields={filterFields}
-            conditions={conditions}
-            onChange={(next) => {
-              setConditions(next);
-              setPage(1);
-            }}
-            badge={conditions.filter((c) => c.values.length > 0).length}
-            search={{
-              value: search,
-              onChange: (v) => {
-                setSearch(v);
-                setPage(1);
-              },
-              placeholder: t('artifact.filter.searchPlaceholder', '搜索产物名称…'),
-            }}
-            label={t('common.filters', 'Filter')}
-          />
-        </div>
+          icon={<Plus size={14} />}
+          data-ai-action="artifact.artifact-list.upload.click"
+          onClick={() => setUploadOpen(true)}
+          disabled={!projects.length && !projectId}
+        >
+          {t('artifact.list.upload')}
+        </Button>
       </header>
-
-      {/* 筛选条件条（Linear 形态，单开一行；有条件才占行） */}
-      {conditions.length > 0 ? (
-        <OFilterChipsRow
-          aiId="artifacts.list.filter-chips"
-          className="mx-5 mb-2 mt-2"
-          fields={filterFields}
-          conditions={conditions}
-          onChange={(next) => {
-            setConditions(next);
-            setPage(1);
-          }}
+      {projects.length > 0 && (
+        <>
+          <SectionHead
+            title={t('flat.p4Group')}
+            count={projectList?.total}
+            right={
+              projects.length > 4 ? (
+                <Select
+                  size="sm"
+                  aria-label={t('flat.p4ChooseProject')}
+                  value={projectId || 'all'}
+                  onChange={(id) => change('projectId', id === 'all' ? '' : id)}
+                  options={[
+                    { value: 'all', label: t('flat.p4AllProjects') },
+                    ...projects.map((p) => ({ value: p.id, label: p.name })),
+                  ]}
+                />
+              ) : projectId ? (
+                <Button size="sm" variant="ghost" onClick={() => change('projectId', '')}>
+                  {t('flat.p4AllProjects')}
+                </Button>
+              ) : null
+            }
+          />
+          <div className="ui-as-folders">
+            {projects.slice(0, 4).map((p, i) => (
+              <FolderButton
+                key={p.id}
+                name={p.name}
+                meta={p.projectCode || t('project.type.' + p.type)}
+                index={i}
+                selected={projectId === p.id}
+                onOpen={() => change('projectId', projectId === p.id ? '' : p.id)}
+              />
+            ))}
+          </div>
+        </>
+      )}
+      <div data-ai-component="artifacts.list.context-bar" data-ai-role="filter">
+        <SectionHead
+          title={current?.name || t('flat.p4AllFiles')}
+          count={meta?.total}
+          left={
+            <SegmentedControl
+              size="sm"
+              variant="buttons"
+              value={kind}
+              onChange={(v) => change('kind', v === 'all' ? '' : v)}
+              aria-label={t('flat.p4Source')}
+              options={[
+                { value: 'all', label: t('common.all') },
+                { value: 'upload', label: t('artifact.kind.upload') },
+                { value: 'execution', label: t('artifact.kind.execution') },
+              ]}
+            />
+          }
+          right={
+            <>
+              <TextField
+                size="sm"
+                value={search}
+                prefix={<Search size={14} />}
+                className="p4-search"
+                placeholder={t('artifact.filter.searchPlaceholder')}
+                onChange={(e) => change('q', e.target.value)}
+              />
+              <SegmentedControl
+                size="sm"
+                variant="buttons"
+                value={viewMode}
+                onChange={(v) => change('view', v)}
+                aria-label={t('flat.p4Display')}
+                options={[
+                  { value: 'grid', label: t('flat.p4Grid'), icon: <Grid2X2 size={14} /> },
+                  { value: 'list', label: t('flat.p4List'), icon: <List size={14} /> },
+                  {
+                    value: 'table',
+                    label: t('viewDisplay.views.table'),
+                    icon: <TableProperties size={14} />,
+                  },
+                ]}
+              />
+            </>
+          }
         />
-      ) : null}
-
-      {/* 内容区：list = DataList 行；table = o-data-table（服务端分页） */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        {viewMode === 'list' ? (
+      </div>
+      <div className="mt-4">
+        {isLoading ? (
+          <div className="ui-as-folders">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} height={156} />
+            ))}
+          </div>
+        ) : isError ? (
+          <EmptyState
+            title={t('flat.p4Lost')}
+            action={
+              <Button variant="secondary" onClick={() => refetch()}>
+                {t('common.retry')}
+              </Button>
+            }
+          />
+        ) : !items.length ? (
+          <EmptyState
+            icon={Package}
+            title={t('artifact.list.empty')}
+            action={
+              hasActiveFilters ? (
+                <Button variant="secondary" onClick={clearFilters}>
+                  {t('flat.p4Clear')}
+                </Button>
+              ) : page > 1 ? (
+                <Button onClick={() => setPage(1)}>{t('flat.p4AllFiles')}</Button>
+              ) : undefined
+            }
+          />
+        ) : viewMode === 'grid' ? (
+          <div className="ui-as-folder-files ui-as-file-grid">
+            {items.map((item) => {
+              const ext = item.name.includes('.')
+                ? item.name.split('.').at(-1)?.slice(0, 6).toUpperCase()
+                : undefined;
+              const type = ext === 'PDF' ? 'PDF' : ['CSV', 'XLSX', 'XLS'].includes(ext || '') ? 'XLS' : 'DOC';
+              return (
+                <div className="p4-file-tile" key={item.id}>
+                  <FileCard
+                    file={{ name: item.name, type, extension: ext }}
+                    onOpen={() => handleItemClick(item)}
+                    meta={
+                      <span className="ui-as-folder-meta">
+                        {[
+                          t('artifact.kind.' + item.kind),
+                          item.sizeBytes != null && formatBytes(item.sizeBytes),
+                          item.versionsCount != null &&
+                            t('artifact.list.versions', { count: item.versionsCount }),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    }
+                  />
+                  <DropdownMenu
+                    align="end"
+                    items={actions(item)}
+                    trigger={({ triggerProps }) => (
+                      <IconButton
+                        {...triggerProps}
+                        label={t('flat.p4MoreFiles') + ' · ' + item.name}
+                        size="sm"
+                        icon={<MoreHorizontal size={15} />}
+                      />
+                    )}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        ) : viewMode === 'list' ? (
           <DataList
             items={items}
             loading={isLoading}
@@ -258,9 +328,7 @@ export function ArtifactsPage() {
             renderLeading={(item) => (
               <span className="flex min-w-0 items-center gap-2">
                 <FileTypeIcon name={item.name} mimeType={item.mimeType} />
-                <span className="truncate text-sm font-medium text-foreground">
-                  {item.name}
-                </span>
+                <span className="truncate text-sm font-medium text-foreground">{item.name}</span>
               </span>
             )}
             renderTrailing={(item) => (
@@ -280,24 +348,9 @@ export function ArtifactsPage() {
                 </ListText>
               </span>
             )}
+
             onItemClick={handleItemClick}
-            onItemContextMenu={(item) => [
-              {
-                id: 'open',
-                label: t('artifact.menu.open', '打开'),
-                onSelect: () => handleItemClick(item),
-              },
-              ...(item.kind === 'upload'
-                ? [
-                    {
-                      id: 'delete',
-                      label: t('artifact.menu.delete', '删除'),
-                      danger: true,
-                      onSelect: () => deleteMutation.mutate(item.id),
-                    },
-                  ]
-                : []),
-            ]}
+            onItemContextMenu={actions}
           />
         ) : (
           <DataTable
@@ -319,54 +372,31 @@ export function ArtifactsPage() {
           />
         )}
 
-        {viewMode === 'list' && meta && meta.totalPages > 1 && (
-          <div className="flex items-center justify-end gap-2 py-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-            >
-              {t('common.previousPage', '上一页')}
+        {viewMode !== 'table' && meta && meta.totalPages > 1 && (
+          <div className="flex items-center justify-end gap-3 py-4">
+            <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              {t('flat.accPrev')}
             </Button>
-            <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            <span>
               {meta.page} / {meta.totalPages}
             </span>
             <Button
               variant="secondary"
               size="sm"
               disabled={page >= meta.totalPages}
-              onClick={() => setPage((p) => p + 1)}
+              onClick={() => setPage(page + 1)}
             >
-              {t('common.nextPage', '下一页')}
+              {t('flat.accNext')}
             </Button>
           </div>
         )}
-
-        {!isLoading && items.length === 0 && hasActiveFilters ? (
-          <div className="pt-2 text-center">
-            <Button variant="secondary" size="sm" onClick={clearFilters}>
-              {t('common.filterClear', '清除筛选')}
-            </Button>
-          </div>
-        ) : null}
       </div>
-
       <ArtifactUploadDialog
         open={uploadOpen}
         onOpenChange={setUploadOpen}
-        projectId={projectIdOf(conditions, projects) || projects[0]?.id || ''}
+        projectId={projectId || (projects.length === 1 ? projects[0].id : '')}
+        projects={projects}
       />
     </div>
   );
-}
-
-/** 上传对话框预选项目：当前项目筛选条件优先（单值时），否则回落项目列表首项 */
-function projectIdOf(
-  conditions: FilterCondition[],
-  projects: Array<{ id: string; name: string }>,
-): string {
-  const sets = filterConditionSets(conditions, 'project');
-  const single = sets.include.length === 1 ? sets.include[0] : '';
-  return single && projects.some((p) => p.id === single) ? single : '';
 }

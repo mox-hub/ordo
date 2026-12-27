@@ -25,15 +25,6 @@ export interface Repository {
 
 export type CreateRepositoryDto = RequestBodyOf<'GitController_createRepository'>;
 
-export interface UpdateRepositoryDto {
-  name?: string;
-  localPath?: string;
-  remoteUrl?: string;
-  role?: string;
-  defaultBranch?: string;
-  provider?: string;
-}
-
 export interface RepositoryStatus {
   clean: boolean;
   ahead: number;
@@ -169,7 +160,7 @@ export interface BranchListResult {
 export const gitApi = {
   // Repository APIs
   getRepositories: (params?: { projectId?: string; provider?: string }) => {
-    return api.get<Repository[]>('/git/repos', { params });
+    return api.get<Repository[]>('/git/repos', params);
   },
 
   createRepository: (dto: CreateRepositoryDto) => {
@@ -178,14 +169,6 @@ export const gitApi = {
 
   getRepositoryById: (repoId: string) => {
     return api.get<Repository>(`/git/repos/${repoId}`);
-  },
-
-  updateRepository: (repoId: string, dto: UpdateRepositoryDto) => {
-    return api.patch<Repository>(`/git/repos/${repoId}`, dto);
-  },
-
-  deleteRepository: (repoId: string) => {
-    return api.delete<void>(`/git/repos/${repoId}`);
   },
 
   getRepositoryStatus: (repoId: string) => {
@@ -226,10 +209,7 @@ export const gitApi = {
   },
 
   // Pull Request APIs
-  getPullRequests: (
-    repoId: string,
-    params?: { status?: string; author?: string },
-  ) => {
+  getPullRequests: (repoId: string, params?: { status?: string; author?: string }) => {
     return api.get<PullRequest[]>(`/git/repos/${repoId}/pull-requests`, params);
   },
 
@@ -275,29 +255,25 @@ export const gitApi = {
   },
 
   validateWorkspace: (projectId: string) => {
-    return api.post<WorkspaceValidationResult>(`/git/projects/${projectId}/workspace/validate`, );
+    return api.post<WorkspaceValidationResult>(`/git/projects/${projectId}/workspace/validate`);
   },
 
   /** 直验输入框当前值（不读不写已存配置）——path-input「验证」动作（CAP-A-28） */
   validateWorkspacePath: (projectId: string, localPath: string) => {
-    return api.post<WorkspaceValidationResult>(
-      `/git/projects/${projectId}/workspace/validate`,
-      { localPath },
-    );
+    return api.post<WorkspaceValidationResult>(`/git/projects/${projectId}/workspace/validate`, {
+      localPath,
+    });
   },
 
   /** 确保目录存在（mkdir -p 幂等）并回检验结果——path-input「创建目录」动作 */
   ensureWorkspaceDirectory: (projectId: string, localPath: string) => {
-    return api.post<WorkspaceValidationResult>(
-      `/git/projects/${projectId}/workspace/directory`,
-      { localPath },
-    );
+    return api.post<WorkspaceValidationResult>(`/git/projects/${projectId}/workspace/directory`, {
+      localPath,
+    });
   },
 
-  cloneRepository: (
-    projectId: string,
-    dto: { remoteUrl: string; localPath: string },) => {
-    return api.post(`/git/projects/${projectId}/workspace/clone`, dto,);
+  cloneRepository: (projectId: string, dto: { remoteUrl: string; localPath: string }) => {
+    return api.post(`/git/projects/${projectId}/workspace/clone`, dto);
   },
 
   // Git Command APIs
@@ -309,7 +285,7 @@ export const gitApi = {
       options?: { timeout?: number; allowDangerous?: boolean };
     },
   ) => {
-    return api.post<GitCommandResult>(`/git/repos/${repoId}/commands/execute`, dto,);
+    return api.post<GitCommandResult>(`/git/repos/${repoId}/commands/execute`, dto);
   },
 
   getCommandHistory: (repoId: string, limit?: number) => {
@@ -321,28 +297,21 @@ export const gitApi = {
   // Branch APIs
   getBranches: (repoId: string, includeRemote?: boolean) => {
     return api.get<BranchListResult>(`/git/repos/${repoId}/branches`, {
-      params: includeRemote ? { includeRemote: true } : undefined,
+      includeRemote: includeRemote || undefined,
     });
   },
 
-  createBranch: (
-    repoId: string,
-    dto: { name: string; from?: string; checkout?: boolean },
-  ) => {
+  createBranch: (repoId: string, dto: { name: string; from?: string; checkout?: boolean }) => {
     return api.post(`/git/repos/${repoId}/branches`, dto);
   },
 
   deleteBranch: (repoId: string, branchName: string, force?: boolean) => {
-    return api.delete(`/git/repos/${repoId}/branches/${branchName}`, {
+    return api.delete(`/git/repos/${repoId}/branches/${encodeURIComponent(branchName)}`, {
       params: force ? { force: true } : undefined,
     });
   },
 
-  checkoutBranch: (
-    repoId: string,
-    branchName: string,
-    dto?: { create?: boolean; from?: string },
-  ) => {
-    return api.post(`/git/repos/${repoId}/branches/${branchName}/checkout`, dto,);
+  checkoutBranch: (repoId: string, branchName: string, dto?: { create?: boolean; from?: string }) => {
+    return api.post(`/git/repos/${repoId}/branches/${encodeURIComponent(branchName)}/checkout`, dto);
   },
 };

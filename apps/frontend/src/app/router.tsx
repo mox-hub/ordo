@@ -8,7 +8,7 @@ import { ShellLayout } from '@/shared/layout/shell-layout';
 import { ErrorPage } from '@/shared/pages/error-page';
 import { BootPage } from '@/modules/boot/pages/boot-page';
 import { DesktopInitPage } from '@/modules/desktop/pages/desktop-init-page';
-import { OPEN_COMMAND_PALETTE_EVENT } from '@/shared/command-palette/open-command-palette-event';
+import { useCommandPalette } from '@/shared/command-palette/command-palette-provider';
 
 /**
  * 路由级代码分割（启动提速批）：页面一律 lazy，登录/引导/错误页保持静态
@@ -299,9 +299,8 @@ function LegacyTaskDetailRedirect() {
  */
 function SearchOverlayRedirect() {
   const { search, state } = useLocation();
-  useEffect(() => {
-    window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT));
-  }, []);
+  const { setOpen } = useCommandPalette();
+  useEffect(() => { setOpen(true); }, [setOpen]);
   return <Navigate to={{ pathname: '/app/projects', search }} state={state} replace />;
 }
 
@@ -701,7 +700,7 @@ export const router = createBrowserRouter([
       },
       // 文档管理已退役（2026-12 定位重审：文档真相在 git 仓库）：旧路径落项目列表兜底
       {
-        path: 'documents',
+        path: 'documents/*',
         element: <Navigate to="/app/projects" replace />,
         errorElement: <ErrorPage />,
       },

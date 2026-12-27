@@ -1,3 +1,6 @@
+import { useAuth } from '@/modules/auth/hooks/use-auth';
+import './people.css';
+import '@/shared/layout/affectui/collection.css';
 /**
  * 团队详情页 — 按 detail-page 模板重写（批 13 affectui screens 化重写）
  *
@@ -88,7 +91,8 @@ export default function TeamDetailPage() {
   const { teamId } = useParams<{ teamId: string }>();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { t } = useTranslation();
+  const {t}=useTranslation();const {isAdmin,roles}=useAuth();
+  const canReadMail=roles.some(role=>role.role==='admin');
   const confirmDialog = useConfirm();
 
   const { data: team, isLoading } = useTeamDetail(teamId);
@@ -160,13 +164,13 @@ export default function TeamDetailPage() {
   const { data: outbox } = useQuery({
     queryKey: ['mail-outbox'],
     queryFn: () => listMailOutbox({ limit: 20 }),
-    staleTime: 30 * 1000,
+    enabled:canReadMail&&activeTab==='invites', staleTime:30000,
   });
 
   const { data: userHits } = useQuery({
     queryKey: ['users-direct-search', userQuery],
     queryFn: () => searchUsers(userQuery, 8),
-    enabled: isLocalMode && userQuery.trim().length >= 1,
+    enabled: isAdmin && activeTab==='invites' && isLocalMode && userQuery.trim().length>=1,
   });
 
   const updateField = async (patch: Record<string, unknown>) => {
@@ -293,10 +297,10 @@ export default function TeamDetailPage() {
       />
 
       {/* 页签条（旧 SubPageToolbar 中段页签迁移为 underline 分段控件） */}
-      <div className="flex h-9 shrink-0 items-center border-b border-border/60 px-6">
+      <div className="people-tabs">
         <SegmentedControl<DetailTab>
           size="sm"
-          variant="underline"
+          variant="buttons"
           kind="tabs"
           value={activeTab}
           onChange={(v) => setActiveTab(v)}
@@ -306,16 +310,9 @@ export default function TeamDetailPage() {
       </div>
 
       {/* 双栏：主区自滚动 + 居中宽档；右栏 360px 发丝边框（screens 详情母版） */}
-      <div
-        className={
-          asideHidden
-            ? 'flex min-h-0 flex-1 overflow-hidden'
-            : 'grid min-h-0 flex-1 grid-cols-[1fr_360px] overflow-hidden'
-        }
-      >
+<div className="people-work" data-hide={asideHidden||undefined}>
         {/* 主区：标题热编辑 + 描述热编辑 + 页签内容 */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-6 py-4">
+<div className="people-center"><div className="people-copy">
             {mutationError && (
               <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                 {mutationError}
@@ -339,14 +336,14 @@ export default function TeamDetailPage() {
                     {team.name.slice(0, 2).toUpperCase()}
                   </div>
                 )}
-                <AutoSizeTextarea
+{isAdmin ? (                <AutoSizeTextarea
                   key={`title-${team.id}`}
                   defaultValue={team.name}
                   rows={1}
                   placeholder={t('teamDetail.unnamedTitle', '未命名团队')}
                   onChange={(e) => persistTitle(e.target.value)}
                   className="w-full text-2xl font-semibold leading-tight placeholder:text-muted-foreground/40 focus-visible:ring-0"
-                />
+                />) : <h1 className="ui-as-page-title">{team.name}</h1>}
               </div>
               <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="font-mono">@{team.slug}</span>
@@ -386,13 +383,13 @@ export default function TeamDetailPage() {
               <label className="mb-2 block text-xs font-medium text-muted-foreground">
                 {t('teamDetail.description', '描述')}
               </label>
-              <AutoSizeTextarea
+{isAdmin ? (              <AutoSizeTextarea
                 rows={2}
                 defaultValue={team.description ?? ''}
                 onChange={(e) => persistDescription(e.target.value)}
                 placeholder={t('teamDetail.addDescription', '添加描述…')}
                 className="w-full text-sm leading-relaxed placeholder:text-muted-foreground/40"
-              />
+              />) : <p className="ui-as-page-sub">{team.description || t("flat.adminTeamHint")}</p>}
             </section>
 
             {/* 页签内容 */}
@@ -403,12 +400,10 @@ export default function TeamDetailPage() {
                   <div className="text-sm text-muted-foreground">
                     {t('teamDetail.members.hint', '团队成员包含人类与 AI 成员，角色: owner / maintainer / member / guest')}
                   </div>
-                  <Button size="sm" onClick={() => setPickerOpen(!pickerOpen)}>
-                    <UserPlus className="mr-1 size-4" /> {t('teamDetail.members.add', '添加成员')}
-                  </Button>
+{isAdmin && <Button size="sm" icon={<UserPlus size={15}/>} onClick={()=>setPickerOpen(!pickerOpen)}>{t('teamDetail.members.add','添加成员')}</Button>}
                 </div>
 
-                {pickerOpen && (
+{isAdmin && pickerOpen && (
                   <section className={cn(QUIET_CARD, 'space-y-2 p-3')}>
                       <MemberPicker
                         value={selectedMembers}
@@ -492,14 +487,14 @@ export default function TeamDetailPage() {
                               {new Date(tm.joinedAt).toLocaleDateString()}
                             </TableCell>
                             <TableCell className="p-2 text-right">
-                              <Button
+{isAdmin ? (                              <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => removeMember.mutate(tm.memberId)}
+                                aria-label={t('common.remove','移除')} icon={<Trash2 size={14}/>} onClick={async()=>{if(await confirmDialog({title:t('flat.removeFromTeam'),variant:'destructive'}))removeMember.mutate(tm.memberId)}}
                                 className="size-6 p-0 text-accent-red"
                               >
-                                <Trash2 className="size-3" />
-                              </Button>
+
+                              </Button>) : null}
                             </TableCell>
                           </TableRow>
                         ))}
@@ -523,11 +518,11 @@ export default function TeamDetailPage() {
 
             {activeTab === 'projects' && (
               <section className={cn(QUIET_CARD, 'overflow-hidden')}>
-                  <div className="flex items-center justify-between gap-2 px-3 py-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                     <span className="text-xs text-muted-foreground">
                       {t('teamDetail.projects.hint', '绑定后全体团队成员自动获得项目成员身份')}
                     </span>
-                    {bindProjectOpen ? (
+{isAdmin && (bindProjectOpen ? (
                       <div className="flex items-center gap-2">
                         <Select
                           value={bindProjectId || '__none__'}
@@ -573,6 +568,7 @@ export default function TeamDetailPage() {
                       </div>
                     ) : (
                       <Button
+                        icon={<Plus className="size-3.5" />}
                         size="sm"
                         variant="secondary"
                         onClick={() => {
@@ -580,10 +576,9 @@ export default function TeamDetailPage() {
                           setBindProjectOpen(true);
                         }}
                       >
-                        <Plus className="size-3.5" />
                         {t('teamDetail.projects.bind', '绑定项目')}
                       </Button>
-                    )}
+))}
                   </div>
                   <Table className="w-full text-sm">
                     <TableHeader className="text-xs text-muted-foreground">
@@ -612,7 +607,7 @@ export default function TeamDetailPage() {
                             {new Date(tp.createdAt).toLocaleDateString()}
                           </TableCell>
                           <TableCell className="p-2">
-                            <Button
+{isAdmin ? (                            <Button
                               size="sm"
                               variant="ghost"
                               disabled={unbindTeamProject.isPending}
@@ -624,7 +619,7 @@ export default function TeamDetailPage() {
                               }
                             >
                               <Trash2 className="size-3.5" />
-                            </Button>
+                            </Button>) : null}
                           </TableCell>
                         </TableRow>
                       ))}
@@ -641,13 +636,13 @@ export default function TeamDetailPage() {
             )}
 
             {activeTab === 'hierarchy' && <TeamHierarchySection teamId={team.id} />}
-            {activeTab === 'tags' && <TeamTagsSection team={team} />}
+{activeTab==='tags' && (isAdmin?<TeamTagsSection team={team}/>:<div className="flex flex-wrap gap-2">{team.tags?.length?team.tags.map(tag=><Badge key={tag} tone="neutral">{tag}</Badge>):t('flat.noDataYet')}</div>)}
             {activeTab === 'stats' && <TeamStatsSection teamId={team.id} />}
 
             {activeTab === 'invites' && (
               <>
                 {/* 邮件邀请 */}
-                <section className={cn(QUIET_CARD, 'space-y-2 p-3')}>
+{isAdmin ? (                <section className={cn(QUIET_CARD, 'space-y-2 p-3')}>
                     <div className="flex items-center gap-2">
                       <Mail className="size-4 text-accent-blue" />
                       <span className="text-sm font-medium">{t('teamDetail.invite.mailTitle', '邮件邀请')}</span>
@@ -674,10 +669,10 @@ export default function TeamDetailPage() {
                         {inviteBusy ? t('teamDetail.invite.pending', '创建中…') : t('teamDetail.invite.create', '创建邀请')}
                       </Button>
                     </div>
-                </section>
+                </section>) : null}
 
                 {/* 本地部署直邀 */}
-                {isLocalMode && (
+{isAdmin && isLocalMode && (
                   <section className={cn(QUIET_CARD, 'space-y-2 p-3')}>
                       <div className="flex items-center gap-2">
                         <HardDriveDownload className="size-4 text-accent-green" />
@@ -760,7 +755,7 @@ export default function TeamDetailPage() {
                                 {new Date(inv.expiresAt).toLocaleString()}
                               </TableCell>
                               <TableCell className="p-2">
-                                {!dead && (
+{isAdmin && !dead && (
                                   <button
                                     type="button"
                                     title={t('teamDetail.invites.copyLink', '复制邀请链接')}
@@ -775,7 +770,7 @@ export default function TeamDetailPage() {
                                 )}
                               </TableCell>
                               <TableCell className="p-2 text-right">
-                                {!dead && (
+{isAdmin && !dead && (
                                   <Button
                                     variant="ghost"
                                     size="sm"
@@ -809,7 +804,7 @@ export default function TeamDetailPage() {
                 </section>
 
                 {/* 发件箱（最新 20 封） */}
-                <section className={cn(QUIET_CARD, 'space-y-2 p-3')}>
+{canReadMail && <section className={cn(QUIET_CARD,"space-y-2 p-3")}>
                     <div className="text-sm font-medium">
                       {t('teamDetail.invites.outbox', '邮件发件箱（Outbox）')}
                     </div>
@@ -854,7 +849,7 @@ export default function TeamDetailPage() {
                         ))}
                       </ul>
                     )}
-                </section>
+</section>}
               </>
             )}
             </div>
@@ -862,9 +857,9 @@ export default function TeamDetailPage() {
         </div>
 
         {/* 右栏 360px：操作钮 + 属性 */}
-        <aside className="shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
+        <aside className="people-aside">
           <div className="flex flex-col gap-3 px-3 py-3">
-          <SidebarButtonGroup className="px-1">
+{isAdmin ? (          <SidebarButtonGroup className="px-1">
             <SidebarButton
               variant="capsule"
               icon={UserPlus}
@@ -882,7 +877,7 @@ export default function TeamDetailPage() {
                 className="text-destructive hover:text-destructive"
               />
             )}
-          </SidebarButtonGroup>
+          </SidebarButtonGroup>) : null}
 
           <PropsCard
             title={t('teamDetail.properties', '属性')}
@@ -893,14 +888,14 @@ export default function TeamDetailPage() {
               <span className="font-mono text-xs text-muted-foreground">@{team.slug}</span>
             </PropertyRow>
             <PropertyRow icon={<BarChart3 className="size-3.5" />} label={t('teamDetail.fields.status', '状态')}>
-              <CapsuleSelect
+{isAdmin ? (              <CapsuleSelect
                 value={team.status}
                 options={[
                   { value: 'active', label: t('teams.status.active', '活跃') },
                   { value: 'archived', label: t('teams.status.archived', '已归档') },
                 ]}
                 onChange={(v) => v && updateField({ status: v })}
-              />
+              />) : <span>{t('teams.status.'+team.status)}</span>}
             </PropertyRow>
             <PropertyRow icon={<Users className="size-3.5" />} label={t('teamDetail.fields.members', '成员数')}>
               <span className="text-xs text-muted-foreground">

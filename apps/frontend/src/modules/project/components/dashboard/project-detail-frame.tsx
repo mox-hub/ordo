@@ -1,3 +1,7 @@
+import '@/shared/layout/affectui/collection.css';
+import { useNarrowPane } from '@/shared/layout/use-narrow-pane';
+import { Dialog } from '@/components/aui/dialog';
+import { ProjectRightSidebarContent } from './project-right-sidebar';
 /**
  * ProjectDetailFrame - 项目详情页框架（批 10 affectui screens 化重写）
  *
@@ -15,10 +19,7 @@ import { SidebarToggle } from '@/shared/components/right-sidebar';
 import { cn } from '@/lib/utils';
 import { ProjectDetailNav } from './project-detail-nav';
 import { ProjectDetailHeaderCard } from './project-detail-header-card';
-import {
-  useProjectSidebar,
-  PROJECT_SIDEBAR_DEFAULT_WIDTH,
-} from './project-sidebar-context';
+import { useProjectSidebar, PROJECT_SIDEBAR_DEFAULT_WIDTH } from './project-sidebar-context';
 import { ProjectRightSidebar } from './project-right-sidebar';
 
 interface ProjectDetailFrameProps {
@@ -59,6 +60,7 @@ export function ProjectDetailFrame({
   enableSharedSidebar = true,
 }: ProjectDetailFrameProps) {
   const safeProjectName = projectName?.trim() || 'Project';
+  const { ref, narrow } = useNarrowPane(960);
   const sidebarCtx = useProjectSidebar();
   const [localHidden, setLocalHidden] = useState(false);
   const [localWidth] = useState(PROJECT_SIDEBAR_DEFAULT_WIDTH);
@@ -75,7 +77,11 @@ export function ProjectDetailFrame({
 
   return (
     <div
-      className={cn('flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text', className)}
+      className={cn(
+        'flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text',
+        className,
+      )}
+      ref={ref}
       data-ai-page={aiPage}
       data-ai-component={`${aiPage}.shell`}
       data-ai-role="page"
@@ -108,11 +114,16 @@ export function ProjectDetailFrame({
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* ── Main（可独立滚动） ── */}
         <div className="min-w-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-7xl px-6 pb-8 pt-5 sm:px-8 lg:px-10">
+          <div className="ui-as-page p4-frame">
             {!hideHeader ? (
               /* sticky 头部卡片：负 margin 抵消容器左右 padding，背景铺满横向防止内容穿缝 */
-              <div className="sticky top-0 z-dropdown -mx-6 bg-content-bg px-6 pb-4 sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
-                <ProjectDetailHeaderCard title={title} description={description} actions={actions} className="mb-0" />
+              <div className="p4-frame-head">
+                <ProjectDetailHeaderCard
+                  title={title}
+                  description={description}
+                  actions={actions}
+                  className="mb-0"
+                />
               </div>
             ) : null}
 
@@ -123,7 +134,17 @@ export function ProjectDetailFrame({
         </div>
 
         {/* ── Right sidebar：与主区域完全左右并列（width 样式由共享件注入，收起时整体不挂载） ── */}
-        {sidebarMounted ? (
+        {sidebarMounted && narrow ? (
+          <Dialog
+            open
+            title={safeProjectName}
+            onOpenChange={(next) => {
+              if (!next) toggleSidebar();
+            }}
+          >
+            <ProjectRightSidebarContent projectId={projectId} />
+          </Dialog>
+        ) : sidebarMounted ? (
           <ProjectRightSidebar projectId={projectId} width={sidebarWidth} />
         ) : null}
       </div>

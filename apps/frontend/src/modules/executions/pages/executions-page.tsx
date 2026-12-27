@@ -1,21 +1,6 @@
-/**
- * 执行记录页 - AI Agent 执行运行管理（批 9 affectui screens 化重写）
- *
- * 版式参考：D:/workspace/affectui/screens/agent-executions.tsx（中贴合：安静头部
- * + 计数 + 工具行 + 瀑布时间轴列表）；数据层 hooks/api 零改动复用。
- * 骨架清偿：PageShell / PageHeader / ToolbarRow / QuickCardsToggle / HeaderActionButton /
- * IconStack / DataList 消费全部退役；布局 = screens 版式自绘 flex 链 + aui 件
- * （OIssueViews / OFilterCascadeButton / OFilterChipsRow / SegmentedControl /
- * StatsCard 适配器 / EmptyState / aui Button）。列表视图由 DataList 行升级为
- * RunWaterfall 瀑布（参考屏 rows 版式，台账真实时间窗）；表格视图零改动。
- * 滚动架构：页面自管滚动（主区 overflow-y-auto），与旧 PageShell flex 链等价。
- *
- * 裁剪登记：瀑布视图无参考屏「now 蓝线」（渲染期时钟红线 + 台账无当前时刻契约，
- * 见 run-waterfall.tsx 裁剪段）。
- */
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   Activity,
@@ -65,8 +50,12 @@ import { ExecutionTableView } from '../components/execution-table-view';
 import { RUN_STATUS_CONFIG } from '../components/run-status';
 import { projectApi } from '@/modules/project/api/project-api';
 import { api } from '@/infrastructure/api-client';
-import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
-import { TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
+import { AlertDialog } from '@/components/aui/dialog';
+import { useNarrowPane } from '@/shared/layout/use-narrow-pane';
+import { RunTrace } from '../components/run-trace';
+import { toast } from '@/components/aui/toaster';
+import '@/shared/layout/affectui/agent-executions.css';
+import './executions-page.css';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
 
 const STATUS_KEYS = Object.keys(RUN_STATUS_CONFIG) as ExecutionRunStatus[];
@@ -101,7 +90,7 @@ export function ExecutionsPage() {
   const projectSets = useMemo(() => filterConditionSets(conditions, 'project'), [conditions]);
 
   // 数据查询（服务端单值契约：status/projectId 仅在单选时直传，多值由客户端过滤兜底）
-  const { data, isLoading } = useExecutionRuns({
+  const { data, isLoading, isError, refetch } = useExecutionRuns({
     projectId: projectSets.include.length === 1 ? projectSets.include[0] : undefined,
     status: statusSets.include.length === 1 ? statusSets.include[0] : undefined,
     limit: 100,
@@ -118,10 +107,10 @@ export function ExecutionsPage() {
   const { data: agentsData } = useQuery({
     queryKey: ['ai-members', 'filter'],
     queryFn: () =>
-      api.get<{ data: { id: string; displayName: string }[]; total: number }>(
-        '/members',
-        { type: 'ai_agent', limit: 100 },
-      ),
+      api.get<{ data: { id: string; displayName: string }[]; total: number }>('/members', {
+        type: 'ai_agent',
+        limit: 100,
+      }),
   });
   const agents = useMemo(() => agentsData?.data ?? [], [agentsData]);
 
@@ -136,10 +125,7 @@ export function ExecutionsPage() {
         if (!matchesConditionSets(r.project?.id, projectSets)) return false;
         if (search) {
           const keyword = search.toLowerCase();
-          if (
-            !r.goal.toLowerCase().includes(keyword) &&
-            !r.issue?.title?.toLowerCase().includes(keyword)
-          ) {
+          if (!r.goal.toLowerCase().includes(keyword) && !r.issue?.title?.toLowerCase().includes(keyword)) {
             return false;
           }
         }
@@ -152,21 +138,37 @@ export function ExecutionsPage() {
   const statsItems = useMemo<StatsCardItem[]>(() => {
     const runningCount = runs.filter((r) => r.status === 'in_progress').length;
     const completedCount = runs.filter((r) => r.status === 'completed').length;
-    const failedCount = runs.filter(
-      (r) => r.status === 'failed' || r.status === 'blocked',
-    ).length;
-    const totalCost = runs.reduce((sum, r) => sum + (r.totalCost ?? 0), 0);
+    const failedCount = runs.filter((r) => r.status === 'failed' || r.status === 'blocked').length;
+    const totalCost = runs.some((r) => r.totalCost == null)
+      ? null
+      : runs.reduce((sum, r) => sum + (r.totalCost ?? 0), 0);
     const successRate =
-      runs.length > 0
-        ? Math.round((completedCount / (completedCount + failedCount || 1)) * 100)
-        : 0;
+      runs.length > 0 ? Math.round((completedCount / (completedCount + failedCount || 1)) * 100) : 0;
     return [
       { key: 'total', value: runs.length, label: t('execution.kpi.total'), icon: Activity },
       { key: 'running', value: runningCount, label: t('execution.kpi.running'), icon: Clock, tone: 'blue' },
-      { key: 'completed', value: completedCount, label: t('execution.kpi.completed'), icon: CheckCircle2, tone: 'green' },
+      {
+        key: 'completed',
+        value: completedCount,
+        label: t('execution.kpi.completed'),
+        icon: CheckCircle2,
+        tone: 'green',
+      },
       { key: 'failed', value: failedCount, label: t('execution.kpi.failed'), icon: XCircle, tone: 'red' },
-      { key: 'successRate', value: `${successRate}%`, label: t('execution.kpi.successRate'), icon: Target, tone: 'yellow' },
-      { key: 'cost', value: `$${totalCost.toFixed(2)}`, label: t('execution.kpi.cost'), icon: DollarSign, tone: 'purple' },
+      {
+        key: 'successRate',
+        value: completedCount + failedCount ? `${successRate}%` : '—',
+        label: t('execution.kpi.successRate'),
+        icon: Target,
+        tone: 'yellow',
+      },
+      {
+        key: 'cost',
+        value: totalCost == null ? '—' : '$' + totalCost.toFixed(2),
+        label: t('execution.kpi.cost'),
+        icon: DollarSign,
+        tone: 'purple',
+      },
     ];
   }, [runs, t]);
 
@@ -247,11 +249,13 @@ export function ExecutionsPage() {
       setConditions(
         Array.isArray(snap.conditions)
           ? snap.conditions
-          : ([
-              ['status', normalizeFilterSelection(snap.status)],
-              ['agent', normalizeFilterSelection(snap.agent)],
-              ['project', normalizeFilterSelection(snap.project)],
-            ] as const).flatMap(([fieldId, values]) =>
+          : (
+              [
+                ['status', normalizeFilterSelection(snap.status)],
+                ['agent', normalizeFilterSelection(snap.agent)],
+                ['project', normalizeFilterSelection(snap.project)],
+              ] as const
+            ).flatMap(([fieldId, values]) =>
               values.length > 0
                 ? [{ id: `legacy-${fieldId}`, fieldId, operator: 'is' as const, values }]
                 : [],
@@ -266,12 +270,33 @@ export function ExecutionsPage() {
     updateActiveSnapshot({ search, conditions, viewMode });
   }, [updateActiveSnapshot, search, conditions, viewMode]);
 
-  const entity = getEntityIcon('execution');
+  const [params, setParams] = useSearchParams();
+  const selected = params.get('run');
+  const { ref, narrow } = useNarrowPane(990);
+  const selectRun = (id?: string) =>
+    setParams(
+      (prev) => {
+        if (id) prev.set('run', id);
+        else prev.delete('run');
+        return prev;
+      },
+      { replace: !!selected },
+    );
+  const [cancel, setCancel] = useState<ExecutionRunRecord>();
+  const client = useQueryClient();
 
   const rowMenuItems = (run: ExecutionRunRecord): MenuItem[] => {
     const items: MenuItem[] = [
-      { label: t('runDetails.viewDetail'), icon: <FileText className="size-3.5" />, onSelect: () => setDetailRunId(run.id) },
-      { label: t('runDetails.card.title'), icon: <ExternalLink className="size-3.5" />, onSelect: () => setOverviewRun(run) },
+      {
+        label: t('runDetails.viewDetail'),
+        icon: <FileText className="size-3.5" />,
+        onSelect: () => setDetailRunId(run.id),
+      },
+      {
+        label: t('runDetails.card.title'),
+        icon: <ExternalLink className="size-3.5" />,
+        onSelect: () => setOverviewRun(run),
+      },
     ];
     if (run.acceptanceId) {
       items.push({
@@ -286,7 +311,7 @@ export function ExecutionsPage() {
         icon: <Ban className="size-3.5" />,
         danger: true,
         divider: true,
-        onSelect: () => executionApi.cancel(run.id),
+        onSelect: () => setCancel(run),
       });
     }
     return items;
@@ -301,164 +326,203 @@ export function ExecutionsPage() {
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      ref={ref}
+      className="ordo-executions"
+      data-inspect={!!selected || undefined}
+      data-narrow={narrow || undefined}
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
     >
-      {/* Header（screens 安静头部：实体图标 + 标题 + 计数 + 动作） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[entity.tone])}>
-          <entity.icon className="size-4" />
-        </span>
-        <h1 className="flex items-baseline gap-2 truncate text-sm font-medium leading-normal text-foreground">
-          <span>{t('nav.executions')}</span>
-          <span className="text-xs font-normal tabular-nums text-muted-foreground/70">
-            {hasActiveFilters ? (
-              <>
-                <span>{t('execution.header.showingFiltered', '当前显示')}</span>{' '}
-                <span className="tabular-nums">{filteredRuns.length}</span>
-              </>
-            ) : (
-              <span>{t('execution.header.total', '共 {{count}} 条', { count: filteredRuns.length })}</span>
-            )}
-          </span>
-        </h1>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <FavoriteToggle label={t('nav.executions').toString().trim()} aiId={AI_PAGE} />
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={<Activity className="size-3.5" />}
-            title={t('execution.stats.toggle', '快捷统计')}
-            onClick={stats.toggle}
-            className="text-muted-foreground"
-            data-ai-component={`${AI_PAGE}.stats-toggle`}
-            data-ai-action={`${AI_PAGE}.stats-toggle.click`}
+      {(!selected || !narrow) && (
+        <div className="ui-aex">
+          <header className="ui-aex-head">
+            <div className="flex min-w-0 items-center gap-2">
+              <h1 className="ui-aex-head__title">{t('flat.runLedger')}</h1>
+              <span className="ui-aex-num text-xs text-muted-foreground">{filteredRuns.length}</span>
+            </div>
+            <div className="ui-aex-head__acts">
+              <FavoriteToggle label={t('nav.executions').toString().trim()} aiId={AI_PAGE} />
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<Activity className="size-3.5" />}
+                title={t('execution.stats.toggle', '快捷统计')}
+                onClick={stats.toggle}
+                className="text-muted-foreground"
+                data-ai-component={`${AI_PAGE}.stats-toggle`}
+                data-ai-action={`${AI_PAGE}.stats-toggle.click`}
+              >
+                {t('execution.stats.toggle', '快捷统计')}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Bot className="size-3.5" />}
+                onClick={() => navigate('/app/settings/mcp')}
+                data-ai-component={`${AI_PAGE}.agent-console`}
+                data-ai-action={`${AI_PAGE}.agent-console.click`}
+              >
+                {t('execution.agentConsole', 'Agent 接入')}
+              </Button>
+            </div>
+          </header>
+
+          {/* 统计卡区（默认隐藏，页头幽灵按钮切换） */}
+          {stats.visible ? (
+            <div className="shrink-0 border-b border-border/60 bg-background px-5 py-4">
+              <StatsCard items={statsItems} columns={6} />
+            </div>
+          ) : null}
+
+          {/* Toolbar（screens 安静工具行：视图 pills | 视图样式 | 筛选） */}
+          <header
+            className="ordo-run-tools"
+            data-ai-component={`${AI_PAGE}.context-bar`}
+            data-ai-role="filter"
           >
-            {t('execution.stats.toggle', '快捷统计')}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<Bot className="size-3.5" />}
-            onClick={() => navigate('/app/settings/mcp')}
-            data-ai-component={`${AI_PAGE}.agent-console`}
-            data-ai-action={`${AI_PAGE}.agent-console.click`}
-          >
-            {t('execution.agentConsole', 'Agent 接入')}
-          </Button>
-        </div>
-      </header>
+            <OIssueViews
+              aiId={AI_PAGE}
+              views={toolbar.views}
+              activeViewId={toolbar.activeViewId}
+              onSelectView={toolbar.selectView}
+              onCreateView={toolbar.createView}
+              onUpdateView={toolbar.updateView}
+              onDeleteView={toolbar.deleteView}
+              isDirty={toolbar.isDirty}
+              onSaveCurrentView={toolbar.saveCurrentToActive}
+            />
+            <SegmentedControl<string>
+              size="sm"
+              variant="buttons"
+              value={viewMode}
+              onChange={(v) => setViewMode(v as ViewMode)}
+              options={[
+                { value: 'list', label: t('flat.runWaterfall'), icon: <List className="size-3.5" /> },
+                {
+                  value: 'table',
+                  label: t('viewDisplay.views.table', 'Table'),
+                  icon: <TableProperties className="size-3.5" />,
+                },
+              ]}
+              aria-label={t('viewDisplay.display', 'Display')}
+            />
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              <OFilterCascadeButton
+                aiId={AI_PAGE}
+                fields={filterFields}
+                conditions={conditions}
+                onChange={setConditions}
+                badge={conditions.filter((c) => c.values.length > 0).length}
+                search={{
+                  value: search,
+                  onChange: setSearch,
+                  placeholder: t('execution.filter.searchPlaceholder'),
+                }}
+                label={t('common.filters', 'Filter')}
+              />
+            </div>
+          </header>
 
-      {/* 统计卡区（默认隐藏，页头幽灵按钮切换） */}
-      {stats.visible ? (
-        <div className="shrink-0 border-b border-border/60 bg-background px-5 py-4">
-          <StatsCard items={statsItems} columns={6} />
-        </div>
-      ) : null}
+          {/* 筛选条件条（Linear 形态，单开一行；有条件才占行） */}
+          {conditions.length > 0 ? (
+            <OFilterChipsRow
+              aiId={`${AI_PAGE}.filter-chips`}
+              className="mx-5 mb-2 mt-2"
+              fields={filterFields}
+              conditions={conditions}
+              onChange={setConditions}
+              onSaveToView={() => updateActiveSnapshot({ search, conditions, viewMode })}
+              onSaveAsNewView={(name) => toolbar.createView(name)}
+            />
+          ) : null}
 
-      {/* Toolbar（screens 安静工具行：视图 pills | 视图样式 | 筛选） */}
-      <header
-        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
-        data-ai-component={`${AI_PAGE}.context-bar`}
-        data-ai-role="filter"
-      >
-        <OIssueViews
-          aiId={AI_PAGE}
-          views={toolbar.views}
-          activeViewId={toolbar.activeViewId}
-          onSelectView={toolbar.selectView}
-          onCreateView={toolbar.createView}
-          onUpdateView={toolbar.updateView}
-          onDeleteView={toolbar.deleteView}
-          isDirty={toolbar.isDirty}
-          onSaveCurrentView={toolbar.saveCurrentToActive}
-        />
-        <SegmentedControl<string>
-          size="sm"
-          variant="buttons"
-          value={viewMode}
-          onChange={(v) => setViewMode(v as ViewMode)}
-          options={[
-            { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: <List className="size-3.5" /> },
-            { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: <TableProperties className="size-3.5" /> },
-          ]}
-          aria-label={t('viewDisplay.display', 'Display')}
-        />
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          <OFilterCascadeButton
-            aiId={AI_PAGE}
-            fields={filterFields}
-            conditions={conditions}
-            onChange={setConditions}
-            badge={conditions.filter((c) => c.values.length > 0).length}
-            search={{ value: search, onChange: setSearch, placeholder: t('execution.filter.searchPlaceholder') }}
-            label={t('common.filters', 'Filter')}
-          />
-        </div>
-      </header>
-
-      {/* 筛选条件条（Linear 形态，单开一行；有条件才占行） */}
-      {conditions.length > 0 ? (
-        <OFilterChipsRow
-          aiId={`${AI_PAGE}.filter-chips`}
-          className="mx-5 mb-2 mt-2"
-          fields={filterFields}
-          conditions={conditions}
-          onChange={setConditions}
-          onSaveToView={() => updateActiveSnapshot({ search, conditions, viewMode })}
-          onSaveAsNewView={(name) => toolbar.createView(name)}
-        />
-      ) : null}
-
-      {/* 内容区：空态由页面接管（区分「无记录」与「筛选无结果」）；瀑布 = 列表视图 */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        {!isLoading && filteredRuns.length === 0 ? (
-          runs.length === 0 ? (
-            <EmptyState
-              variant="page"
-              icon={Activity}
-              title={t('execution.empty.none')}
-              description={t('execution.empty.noneDesc')}
-              action={
-                <Button variant="secondary" size="sm" onClick={() => navigate('/app/tasks')}>
-                  {t('execution.empty.goTasks')}
+          {/* 内容区：空态由页面接管（区分「无记录」与「筛选无结果」）；瀑布 = 列表视图 */}
+          <div className="ui-aex__scroll">
+            {isError ? (
+              <p role="alert" className="p-5">
+                {t('runDetails.loadFailed')}{' '}
+                <Button variant="secondary" size="sm" onClick={() => refetch()}>
+                  {t('common.retry')}
                 </Button>
-              }
-            />
-          ) : (
-            <EmptyState
-              icon={SearchX}
-              title={t('execution.empty.filtered')}
-              description={t('execution.empty.filteredDesc')}
-              action={
-                hasActiveFilters ? (
-                  <Button variant="secondary" size="sm" onClick={clearFilters}>
-                    {t('common.filterClear')}
-                  </Button>
-                ) : undefined
-              }
-            />
-          )
-        ) : viewMode === 'table' ? (
-          <ExecutionTableView
-            runs={filteredRuns}
-            loading={isLoading}
-            onRunClick={(run) => setDetailRunId(run.id)}
-            onRowContextMenu={rowMenuItems}
-          />
-        ) : (
-          <RunWaterfall
-            runs={filteredRuns}
-            loading={isLoading}
-            onRunClick={(run) => setDetailRunId(run.id)}
-            onOpenRunId={(id) => setDetailRunId(id)}
-            onRowContextMenu={rowMenuItems}
-          />
-        )}
-      </div>
-
+              </p>
+            ) : !isLoading && filteredRuns.length === 0 ? (
+              !hasActiveFilters ? (
+                <EmptyState
+                  variant="page"
+                  icon={Activity}
+                  title={t('execution.empty.none')}
+                  description={t('execution.empty.noneDesc')}
+                  action={
+                    <Button variant="secondary" size="sm" onClick={() => navigate('/app/tasks')}>
+                      {t('execution.empty.goTasks')}
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  icon={SearchX}
+                  title={t('execution.empty.filtered')}
+                  description={t('execution.empty.filteredDesc')}
+                  action={
+                    hasActiveFilters ? (
+                      <Button variant="secondary" size="sm" onClick={clearFilters}>
+                        {t('common.filterClear')}
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              )
+            ) : viewMode === 'table' ? (
+              <ExecutionTableView
+                runs={filteredRuns}
+                loading={isLoading}
+                onRunClick={(run) => selectRun(run.id)}
+                onRowContextMenu={rowMenuItems}
+              />
+            ) : (
+              <RunWaterfall
+                runs={filteredRuns}
+                loading={isLoading}
+                onRunClick={(run) => selectRun(run.id)}
+                selected={selected}
+                onRowContextMenu={rowMenuItems}
+              />
+            )}
+          </div>
+        </div>
+      )}
+      {selected && (
+        <RunTrace
+          key={selected}
+          id={selected}
+          runs={runs}
+          select={selectRun}
+          inspect={() => setDetailRunId(selected)}
+          close={() => selectRun()}
+        />
+      )}
+      <AlertDialog
+        open={!!cancel}
+        onOpenChange={(open) => {
+          if (!open) setCancel(undefined);
+        }}
+        title={t('flat.runConfirm')}
+        danger
+        description={cancel?.goal}
+        confirmLabel={t('execution.row.cancel')}
+        cancelLabel={t('common.back')}
+        onConfirm={async () => {
+          if (!cancel) return;
+          try {
+            await executionApi.cancel(cancel.id);
+            await client.invalidateQueries({ queryKey: ['executions'] });
+          } catch (e) {
+            toast.error(e instanceof Error ? e.message : t('flat.inFail'));
+            throw e;
+          }
+        }}
+      />
       <RunDetailsDialog
         runId={detailRunId}
         open={!!detailRunId}

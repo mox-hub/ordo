@@ -39,18 +39,18 @@ export function AboutSection() {
   }, [isDesktop]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8" data-ai-page="settings.about">
+    <div className="ui-as-page ui-sg settings-sheet" data-ai-page="settings.about">
       {/* 页头（screens 安静形态：标题 + 副题 + 收藏槽） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <Info className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.aboutTitle')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('settings.aboutDesc')}</p>
+            <p className="ui-as-page-sub">{t('settings.aboutDesc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -62,9 +62,9 @@ export function AboutSection() {
       <section
         id="about-product"
         aria-label={t('settings.aboutProductTitle')}
-        className="rounded-xl border border-border bg-card"
+        className="ui-sg-card"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+        <div className="ui-sg-head settings-card-header">
           <div className="flex min-w-0 items-center gap-2">
             <Package className="size-4 shrink-0 text-accent-blue" />
             <h2 className="text-sm font-medium text-foreground">{t('settings.aboutProductTitle')}</h2>

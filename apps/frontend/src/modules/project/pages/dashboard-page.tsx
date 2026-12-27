@@ -1,3 +1,5 @@
+import '@/shared/layout/affectui/overview.css';
+import '@/shared/layout/affectui/collection.css';
 /**
  * DashboardPage - 全局仪表盘（批 10 affectui screens 化重写）
  *
@@ -16,11 +18,7 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Users, Bug, CheckSquare, AlertTriangle,
-  GitBranch, Shield,
-  LayoutDashboard,
-} from 'lucide-react';
+import { Users, Bug, CheckSquare, AlertTriangle, GitBranch, Shield, LayoutDashboard } from 'lucide-react';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { Badge } from '@/components/aui/badge';
 import { Progress } from '@/components/aui/o-progress';
@@ -56,32 +54,15 @@ function QuietTile({ label, value }: { label: string; value: React.ReactNode }) 
   );
 }
 
-/** 展示卡（ui/card 退役后的安静卡壳：发丝边框 + 标题行 + 内容区） */
-function QuietCard({
-  title,
-  icon,
-  action,
-  children,
+function TeamDialog({
+  data,
+  open,
+  onClose,
 }: {
-  title: React.ReactNode;
-  icon?: React.ReactNode;
-  action?: React.ReactNode;
-  children: React.ReactNode;
+  data: DashboardOverview['team'];
+  open: boolean;
+  onClose: () => void;
 }) {
-  return (
-    <section className="rounded-lg border border-border bg-card">
-      <div className="flex items-center gap-2 px-4 pt-3.5 text-sm font-medium text-foreground">
-        {icon}
-        <span className="min-w-0 flex-1 truncate">{title}</span>
-        {action}
-      </div>
-      <div className="px-4 pb-4 pt-2">{children}</div>
-    </section>
-  );
-}
-
-// ─── Drill-down 弹窗 ─────────────────────────────────────────────────────────
-function TeamDialog({ data, open, onClose }: { data: DashboardOverview['team']; open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   return (
     <Dialog
@@ -110,8 +91,12 @@ function TeamDialog({ data, open, onClose }: { data: DashboardOverview['team']; 
                 <p className="text-xs text-muted-foreground">{member.role}</p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-xs font-medium">{member.activeTasks} {t('dashboard.team.active')}</p>
-                <p className="text-xs text-muted-foreground">{member.completedThisWeek} {t('dashboard.team.done')}</p>
+                <p className="text-xs font-medium">
+                  {member.activeTasks} {t('dashboard.team.active')}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {member.completedThisWeek} {t('dashboard.team.done')}
+                </p>
               </div>
             </div>
           ))}
@@ -121,7 +106,15 @@ function TeamDialog({ data, open, onClose }: { data: DashboardOverview['team']; 
   );
 }
 
-function BugsDialog({ data, open, onClose }: { data: DashboardOverview['delivery']; open: boolean; onClose: () => void }) {
+function BugsDialog({
+  data,
+  open,
+  onClose,
+}: {
+  data: DashboardOverview['delivery'];
+  open: boolean;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <Dialog
@@ -136,15 +129,32 @@ function BugsDialog({ data, open, onClose }: { data: DashboardOverview['delivery
       }
     >
       <div className="grid grid-cols-3 gap-3">
-        <QuietTile label={t('dashboard.bugs.critical')} value={<span className="text-destructive">{data.criticalBugs}</span>} />
-        <QuietTile label={t('dashboard.bugs.open')} value={<span className="text-accent-blue">{data.openBugs}</span>} />
-        <QuietTile label={t('dashboard.bugs.resolved')} value={<span className="text-accent-green">{data.resolvedBugs}</span>} />
+        <QuietTile
+          label={t('dashboard.bugs.critical')}
+          value={<span className="text-destructive">{data.criticalBugs}</span>}
+        />
+        <QuietTile
+          label={t('dashboard.bugs.open')}
+          value={<span className="text-accent-blue">{data.openBugs}</span>}
+        />
+        <QuietTile
+          label={t('dashboard.bugs.resolved')}
+          value={<span className="text-accent-green">{data.resolvedBugs}</span>}
+        />
       </div>
     </Dialog>
   );
 }
 
-function TasksDialog({ data, open, onClose }: { data: DashboardOverview['delivery']; open: boolean; onClose: () => void }) {
+function TasksDialog({
+  data,
+  open,
+  onClose,
+}: {
+  data: DashboardOverview['delivery'];
+  open: boolean;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <Dialog
@@ -177,7 +187,15 @@ function TasksDialog({ data, open, onClose }: { data: DashboardOverview['deliver
   );
 }
 
-function RisksDialog({ data, open, onClose }: { data: DashboardOverview['risks']; open: boolean; onClose: () => void }) {
+function RisksDialog({
+  data,
+  open,
+  onClose,
+}: {
+  data: DashboardOverview['risks'];
+  open: boolean;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <Dialog
@@ -197,16 +215,22 @@ function RisksDialog({ data, open, onClose }: { data: DashboardOverview['risks']
             <div key={risk.id} className="p-3 rounded-lg border border-border bg-muted/30">
               <div className="flex items-start justify-between mb-2">
                 <p className="text-sm font-medium flex-1">{risk.title}</p>
-                <Badge tone={RISK_SEVERITY_TONE[risk.severity]} className="ml-2 capitalize">{risk.severity}</Badge>
+                <Badge tone={RISK_SEVERITY_TONE[risk.severity]} className="ml-2 capitalize">
+                  {risk.severity}
+                </Badge>
               </div>
               <div className="space-y-1.5 text-xs">
                 <div className="flex items-start gap-1.5">
                   <AlertTriangle className="size-3 shrink-0 mt-0.5 opacity-70" />
-                  <p><span className="font-medium">{t('dashboard.risks.impact')}</span> {risk.impact}</p>
+                  <p>
+                    <span className="font-medium">{t('dashboard.risks.impact')}</span> {risk.impact}
+                  </p>
                 </div>
                 <div className="flex items-start gap-1.5">
                   <Shield className="size-3 shrink-0 mt-0.5 opacity-70" />
-                  <p><span className="font-medium">{t('dashboard.risks.mitigation')}</span> {risk.mitigation}</p>
+                  <p>
+                    <span className="font-medium">{t('dashboard.risks.mitigation')}</span> {risk.mitigation}
+                  </p>
                 </div>
               </div>
             </div>
@@ -239,104 +263,116 @@ export function DashboardPage() {
       data-ai-role="page"
     >
       {/* Header（analytics 屏安静头部：实体图标 + 标题 + 动作） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-md text-accent-blue">
-          <LayoutDashboard className="size-4" />
-        </span>
-        <h1 className="truncate text-sm font-medium leading-normal text-foreground">
-          {t('dashboard.title')}
+      <header className="ui-as-rev__head p4-dash-header">
+        <h1 className="ui-as-rev__path">
+          <LayoutDashboard size={15} />
+          <b>{t('dashboard.title')}</b>
+          <FavoriteToggle label={t('dashboard.title')} />
         </h1>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <FavoriteToggle label={t('dashboard.title').toString().trim()} />
+        <div className="p4-actions">
+          <span className="sr-only">{t('dashboard.actions.title')}</span>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<CheckSquare size={14} />}
+            onClick={() => navigate('/app/issues')}
+          >
+            {t('dashboard.actions.tasks')}
+          </Button>
+          <Button variant="ghost" size="sm" icon={<Bug size={14} />} onClick={() => navigate('/app/bugs')}>
+            {t('dashboard.actions.bugs')}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<GitBranch size={14} />}
+            onClick={() => navigate('/app/repositories')}
+          >
+            {t('dashboard.actions.repos')}
+          </Button>
         </div>
       </header>
 
       {/* Content：主区自滚动 + 居中宽档（analytics 屏 content 版式） */}
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-7xl px-6 py-5 sm:px-8 sm:py-6 lg:px-10 space-y-4">
-          {isLoading ? (
-            <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                {Array.from({ length: 4 }, (_, i) => (
-                  <StatCard key={i} label={t('dashboard.kpis.team')} value="" loading />
-                ))}
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} height={112} radius={12} />)}
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-                <Skeleton height={224} radius={12} />
-                <Skeleton height={224} radius={12} />
-              </div>
-            </>
-          ) : error ? (
-            <EmptyState
-              variant="card"
-              icon={AlertTriangle}
-              title={t('common.loadFailed', '加载失败')}
-              description={error instanceof Error ? error.message : String(error)}
-              action={
-                <Button size="sm" variant="secondary" onClick={() => refetch()}>
-                  {t('common.retry', '重试')}
-                </Button>
-              }
-            />
-          ) : data ? (
-            <>
-              {/* KPI 行（aui StatCard 统计瓦片；点击下钻，analytics 屏 stats 网格版式） */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3" data-ai-component="stat-cards">
-                <StatCard
-                  label={t('dashboard.kpis.team')}
-                  value={data.team.totalMembers}
-                  footer={t('dashboard.kpis.teamSub')}
-                  icon={<Users className="size-4" />}
-                  onClick={() => setOpenDialog('team')}
-                />
-                <StatCard
-                  label={t('dashboard.kpis.bugs')}
-                  value={data.delivery.criticalBugs}
-                  footer={t('dashboard.kpis.bugsSub', { count: data.delivery.openBugs })}
-                  icon={<Bug className="size-4" />}
-                  onClick={() => setOpenDialog('bugs')}
-                />
-                <StatCard
-                  label={t('dashboard.kpis.tasks')}
-                  value={data.delivery.activeTasks}
-                  footer={t('dashboard.kpis.tasksSub', { count: data.delivery.totalTasks })}
-                  icon={<CheckSquare className="size-4" />}
-                  onClick={() => setOpenDialog('tasks')}
-                />
-                <StatCard
-                  label={t('dashboard.kpis.risks')}
-                  value={data.risks.items.length}
-                  footer={t('dashboard.kpis.risksSub')}
-                  icon={<AlertTriangle className="size-4" />}
-                  onClick={() => setOpenDialog('risks')}
-                />
-              </div>
-
-              {/* Trends：五张趋势面板（ChartCard + ChartContainer 正式图表栈，图表内核零改动） */}
-              <GlobalOverviewPanels trends={data.trends} cost={data.cost} delivery={data.delivery} />
-
-              {/* Quick Actions（安静卡壳自绘，ui/card 退役） */}
-              <QuietCard title={t('dashboard.actions.title')}>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  <Button variant="secondary" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/issues')}>
-                    <CheckSquare className="size-4.5" />
-                    <span className="text-xs">{t('dashboard.actions.tasks')}</span>
-                  </Button>
-                  <Button variant="secondary" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/bugs')}>
-                    <Bug className="size-4.5" />
-                    <span className="text-xs">{t('dashboard.actions.bugs')}</span>
-                  </Button>
-                  <Button variant="secondary" className="h-auto py-2.5 flex-col gap-1.5" onClick={() => navigate('/app/repositories')}>
-                    <GitBranch className="size-4.5" />
-                    <span className="text-xs">{t('dashboard.actions.repos')}</span>
-                  </Button>
+        <div className="ui-as-rev p4-dashboard">
+          <div className="ui-as-rev__content">
+            {isLoading ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {Array.from({ length: 4 }, (_, i) => (
+                    <StatCard key={i} label={t('dashboard.kpis.team')} value="" loading />
+                  ))}
                 </div>
-              </QuietCard>
-            </>
-          ) : null}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {Array.from({ length: 3 }, (_, i) => (
+                    <Skeleton key={i} height={112} radius={12} />
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                  <Skeleton height={224} radius={12} />
+                  <Skeleton height={224} radius={12} />
+                </div>
+              </>
+            ) : error ? (
+              <EmptyState
+                variant="card"
+                icon={AlertTriangle}
+                title={t('common.loadFailed', '加载失败')}
+                description={error instanceof Error ? error.message : String(error)}
+                action={
+                  <Button size="sm" variant="secondary" onClick={() => refetch()}>
+                    {t('common.retry', '重试')}
+                  </Button>
+                }
+              />
+            ) : data ? (
+              <>
+                {/* KPI 行（aui StatCard 统计瓦片；点击下钻，analytics 屏 stats 网格版式） */}
+                <div className="ui-as-rev__stats" data-ai-component="stat-cards">
+                  <StatCard
+                    layout="inline"
+                    className="ui-as-rev__stat"
+                    label={t('dashboard.kpis.team')}
+                    value={data.team.totalMembers}
+                    footer={t('dashboard.kpis.teamSub')}
+                    icon={<Users className="size-4" />}
+                    onClick={() => setOpenDialog('team')}
+                  />
+                  <StatCard
+                    layout="inline"
+                    className="ui-as-rev__stat"
+                    label={t('dashboard.kpis.bugs')}
+                    value={data.delivery.criticalBugs}
+                    footer={t('dashboard.kpis.bugsSub', { count: data.delivery.openBugs })}
+                    icon={<Bug className="size-4" />}
+                    onClick={() => setOpenDialog('bugs')}
+                  />
+                  <StatCard
+                    layout="inline"
+                    className="ui-as-rev__stat"
+                    label={t('dashboard.kpis.tasks')}
+                    value={data.delivery.activeTasks}
+                    footer={t('dashboard.kpis.tasksSub', { count: data.delivery.totalTasks })}
+                    icon={<CheckSquare className="size-4" />}
+                    onClick={() => setOpenDialog('tasks')}
+                  />
+                  <StatCard
+                    layout="inline"
+                    className="ui-as-rev__stat"
+                    label={t('dashboard.kpis.risks')}
+                    value={data.risks.items.length}
+                    footer={t('dashboard.kpis.risksSub')}
+                    icon={<AlertTriangle className="size-4" />}
+                    onClick={() => setOpenDialog('risks')}
+                  />
+                </div>
+
+                {/* Trends：五张趋势面板（ChartCard + ChartContainer 正式图表栈，图表内核零改动） */}
+                <GlobalOverviewPanels trends={data.trends} cost={data.cost} delivery={data.delivery} />
+              </>
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -346,7 +382,11 @@ export function DashboardPage() {
         <>
           <TeamDialog data={data.team} open={openDialog === 'team'} onClose={() => setOpenDialog(null)} />
           <BugsDialog data={data.delivery} open={openDialog === 'bugs'} onClose={() => setOpenDialog(null)} />
-          <TasksDialog data={data.delivery} open={openDialog === 'tasks'} onClose={() => setOpenDialog(null)} />
+          <TasksDialog
+            data={data.delivery}
+            open={openDialog === 'tasks'}
+            onClose={() => setOpenDialog(null)}
+          />
           <RisksDialog data={data.risks} open={openDialog === 'risks'} onClose={() => setOpenDialog(null)} />
         </>
       )}

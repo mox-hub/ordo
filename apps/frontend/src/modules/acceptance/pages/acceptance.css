@@ -1,0 +1,48 @@
+.ordo-acceptance-list, .ordo-acceptance-reader { display: flex; flex-direction: column; width: 100%; height: 100%; flex: 1; min-width: 0; min-height: 0; color: var(--ink); background: var(--panel); overflow: hidden; }
+.ordo-acc-header, .ordo-acc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: var(--as-head-h); padding: 7px 16px 7px 20px; border-bottom: 1px solid var(--line); flex: none; }
+.ordo-acc-header { justify-content: space-between; }
+.ordo-acc-tools { padding-block: 8px; }
+.ordo-acc-overview { max-height: 40%; padding: 14px 20px; overflow-y: auto; border-bottom: 1px solid var(--line); }
+.ordo-acc-inbox.ui-ib { flex: 1; --ib-list-w: clamp(320px, 28%, 390px); }
+.ordo-acc-inbox .ui-ib-list__head { padding-inline: 18px 10px; }
+.ordo-acc-inbox .ui-ib-row { cursor: pointer; }
+.ordo-acc-inbox .ui-ib-row__q { font-weight: 500; }
+.ordo-acc-pages:not(:empty) { display: flex; justify-content: center; border-top: 1px solid var(--line); padding: 6px; color: var(--as-muted); font-size: 12px; }
+.ordo-acc-work { display: grid; grid-template-columns: minmax(0,1fr) 310px; margin-inline: auto; width: 100%; max-width: 1320px; min-height: 100%; }
+.ordo-acc-main { min-width: 0; overflow-wrap: anywhere; padding-bottom: 24px; }
+.ordo-acc-title { padding: 28px 24px 6px; }
+.ordo-acc-title .ui-ib-meta { flex-wrap: wrap; }
+.ordo-acc-title .ui-ib-context { display: block; white-space: pre-wrap; }
+.ordo-acc-title .ui-ard-stats { margin-top: 24px; }
+.ordo-acc-hint { margin-top: 16px; display: flex; align-items: center; gap: 6px; color: var(--aui-warning, var(--text)); font-size: 13px; }
+.ordo-acc-add { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ordo-acc-add .ui-tfc { flex: 1; min-width: 150px; }
+.ordo-acc-side { display: flex; flex-direction: column; gap: 24px; align-items: start; padding: 28px 20px; border-left: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
+.ordo-acc-side section { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; width: 100%; }
+.ordo-acc-side h3 { font-size: 13px; font-weight: 500; }
+.ordo-acc-side a { color: var(--as-accent); }
+.ordo-acc-side .ui-ib-facts { padding: 0; box-shadow: none; background: none; }
+.ordo-acc-side .ui-ib-fact dd { white-space: normal; overflow-wrap: anywhere; }
+.ordo-criterion { margin: 0; border-bottom: 1px solid var(--line); }
+.ordo-criterion:hover { background: var(--page); }
+.ordo-criterion > div:first-child { padding: 13px 2px; }
+.ordo-criterion button { cursor: pointer; }
+.ordo-criterion button:disabled { cursor: default; }
+@container ui-ard (max-width: 1000px) {
+  .ordo-acc-work { grid-template-columns: minmax(0, 1fr); max-width: 880px; align-content: start; }
+  .ordo-acc-side { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border: none; border-top: 1px solid var(--line); padding: 20px 24px; }
+  .ordo-acc-side > button { justify-self: start; }
+}
+@container ui-ard (max-width: 600px) {
+  .ordo-acc-side { grid-template-columns: 1fr; }
+  .ordo-acc-add { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+  .ordo-acc-add > :first-child { grid-column: 1 / -1; justify-self:start; }
+  #acceptance-tab-audit > div:first-child, #acceptance-tab-audit > div:first-child > div { flex-wrap: wrap; }
+  .ordo-acc-header { padding-inline: 12px; }
+  .ordo-acc-title .ui-ib-q { font-size: 20px; line-height: 28px; }
+  .ordo-acc-main > div, .ordo-acc-title { padding-inline: 16px; }
+  .ordo-acc-main [role=tablist] { display: flex; max-width: 100%; overflow-x: auto; }
+}
+@media (max-width: 580px) {
+  .ordo-acc-tools, .ordo-acc-header { padding-inline: 10px; gap: 5px; }
+}

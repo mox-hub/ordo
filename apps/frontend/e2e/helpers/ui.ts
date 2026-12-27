@@ -22,6 +22,9 @@ export function modalDialog(page: Page): Locator {
 export async function openRowContextMenu(page: Page, title: string) {
   const titleEl = page.getByText(title, { exact: true }).first()
   await titleEl.waitFor({ state: 'visible' })
+  // 长清单需要先滚到目标行。若滚动事件和右键在同一帧派发，ContextMenu 会按设计随滚动关闭。
+  await titleEl.scrollIntoViewIfNeeded()
+  await titleEl.evaluate(() => new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
   await titleEl.click({ button: 'right' })
   await expect(page.getByRole('menu').first()).toBeVisible()
 }

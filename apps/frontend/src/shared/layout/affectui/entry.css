@@ -1,0 +1,85 @@
+/* affectUI screens/onboarding-website.tsx @32459ff · 由 scripts/sync-affectui-screens.mjs 生成 */
+@layer components {
+.ui-obw {
+  --ui-obw-focus: rgba(0, 96, 226, 0.7);
+  --obw-bg: #fff;
+  --obw-ink: rgba(0, 0, 0, 0.88);
+  --obw-muted: rgba(0, 0, 0, 0.61);
+  --obw-faint: rgba(0, 0, 0, 0.45);
+  --obw-line: rgba(0, 0, 0, 0.06);
+  --obw-card: #fff;
+  --obw-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --obw-shadow-firm: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 2px 6px 0 rgba(0, 0, 0, 0.06);
+  --obw-sk: rgba(0, 0, 0, 0.05);
+  --obw-side: rgba(0, 0, 0, 0.018);
+  --obw-page: #f8f8f8;
+  --obw-dark: rgba(0, 0, 0, 0.88);
+  --obw-on-dark: #fcfcfc;
+  --obw-blue: var(--aui-blue, #0190fe);
+  --obw-purple: var(--aui-purple, #a651f0);
+  --obw-pink: var(--aui-pink, #ee3e9e);
+  --obw-red: var(--aui-danger, #d93a2b);
+  --obw-out: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  container: ui-obw / inline-size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--obw-bg);
+  color: var(--obw-ink);
+  font: 400 13px/20px var(--font-sans, "Inter", ui-sans-serif, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+:where(.dark, [data-theme="dark"]) .ui-obw {
+  --ui-obw-focus: rgba(77, 141, 255, 0.8);
+  --obw-bg: #0f0f10;
+  --obw-ink: rgba(255, 255, 255, 0.92);
+  --obw-muted: rgba(255, 255, 255, 0.6);
+  --obw-faint: rgba(255, 255, 255, 0.42);
+  --obw-line: rgba(255, 255, 255, 0.07);
+  --obw-card: #18181a;
+  --obw-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --obw-shadow-firm: 0 0 0 0.5px rgba(255, 255, 255, 0.18), 0 2px 6px 0 rgba(0, 0, 0, 0.4);
+  --obw-sk: rgba(255, 255, 255, 0.06);
+  --obw-side: rgba(255, 255, 255, 0.015);
+  --obw-page: #0e0e10;
+  --obw-dark: rgba(255, 255, 255, 0.92);
+  --obw-on-dark: #111;
+  --obw-blue: var(--aui-blue, #4fb0fe);
+  --obw-purple: var(--aui-purple, #b98af0);
+  --obw-pink: var(--aui-pink, #f06db5);
+  --obw-red: var(--aui-danger, #ff8a7a);
+}
+.ui-obw :focus-visible { outline: 2px solid var(--ui-obw-focus); outline-offset: 2px; }
+
+.ui-obw-top { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 20px 0 24px; }
+.ui-obw-logo { display: grid; place-items: center; margin-right: 4px; color: var(--obw-dark); }
+.ui-obw-account { margin-left: auto; font-size: 12px; line-height: 16px; color: var(--obw-faint); }
+.ui-obw-account b { font-weight: 400; color: var(--obw-muted); }
+
+.ui-obw-foot { position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 24px; font-size: 12px; line-height: 16px; color: var(--obw-faint); }
+.ui-obw-foot a { color: inherit; text-decoration: none; }
+.ui-obw-foot a:hover { color: var(--obw-muted); }
+
+/* ---------- Layout: the step centered in the left half, the dashboard from the middle off the right edge ---------- */
+.ui-obw-main { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; width: 50%; min-height: 0; padding: 24px 40px; }
+/* Every step's content sits centered in the left half – a field or a form, its middle is the half's middle */
+.ui-obw-step { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: 100%; min-width: 0; max-width: 440px; text-align: center; }
+
+.ui-obw-steps { display: flex; gap: 4px; margin-bottom: 20px; }
+.ui-obw-steps i { width: 16px; height: 3px; border-radius: 2px; background: var(--obw-line); }
+.ui-obw-steps i[data-on] { background: var(--obw-dark); }
+.ui-obw-title { margin: 0; font-size: 24px; font-weight: 500; line-height: 32px; letter-spacing: -0.24px; color: var(--obw-ink); text-wrap: balance; }
+.ui-obw-sub { margin: 6px 0 0; color: var(--obw-muted); text-wrap: balance; }
+.ui-obw-form { width: 100%; margin-top: 28px; }
+/* The summary: no card, no lines – a label column and the answers, left-aligned, Edit at the end of each */
+.ui-obr { display: grid; gap: 22px; text-align: left; }
+.ui-obr-list { display: grid; gap: 4px; margin: 0; }
+.ui-obr-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 36px; }
+.ui-obr-row dt { color: var(--obw-faint); }
+.ui-obr-row dd { display: flex; min-width: 0; margin: 0; color: var(--obw-ink); font-weight: 500; white-space: nowrap; }
+.ui-obr-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-obr-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}

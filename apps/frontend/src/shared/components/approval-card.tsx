@@ -62,6 +62,7 @@ export interface ApprovalCardProps {
   riskSignal?: ConfidenceSignal | null;
   riskLabel?: ReactNode;
   riskNote?: ReactNode;
+  reviewLink?: ReactNode;
   preview?: ReactNode;
   busy?: boolean;
   disabled?: boolean;
@@ -126,6 +127,7 @@ export function ApprovalCard({
   riskSignal,
   riskLabel,
   riskNote,
+  reviewLink,
   preview,
   busy = false,
   disabled = false,
@@ -258,7 +260,7 @@ export function ApprovalCard({
       data-approval-card=""
       data-approval-state={controlled ? 'pending' : phase}
       data-risk-tier={tier}
-      onKeyDown={handleKeyDown}
+      onKeyDown={reviewLink ? undefined : handleKeyDown}
       className={cn('relative rounded-xl border border-border bg-card py-0 text-card-foreground shadow-xs', className)}
     >
       <span aria-hidden="true" className="absolute inset-y-0 start-0 w-0.5 rounded-l-xl bg-accent-yellow" />
@@ -298,7 +300,7 @@ export function ApprovalCard({
           <div className="flex flex-wrap items-center gap-1 text-xs text-content-text-muted">{riskNote}</div>
         ) : null}
 
-        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 border-t border-border/40 pt-2">
+        {reviewLink ?? <div className="mt-0.5 flex flex-wrap items-center gap-1.5 border-t border-border/40 pt-2">
           <span aria-hidden="true" className="me-auto inline-flex flex-wrap items-center gap-1 text-xs text-content-text-muted">
             <kbd className="rounded border border-border bg-muted px-1 font-mono text-2xs">Ctrl</kbd>
             <kbd className="rounded border border-border bg-muted px-1 font-mono text-2xs">↵</kbd>
@@ -335,7 +337,7 @@ export function ApprovalCard({
           >
             {text.reject}
           </button>
-        </div>
+        </div>}
       </div>
 
       {/* 收场仪式（确认层 1s → 凭证行）：提交中不渲染，落定后 overlay 展示 */}

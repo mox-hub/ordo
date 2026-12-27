@@ -21,11 +21,12 @@ describe('ShortcutsSettingsSection 快捷键设置页', () => {
     render(<ShortcutsSettingsSection />);
 
     expect(screen.getByTestId('shortcut-row-command-palette')).toBeTruthy();
-    expect(screen.getByTestId('shortcut-row-ai-assistant')).toBeTruthy();
-    expect(screen.getByTestId('shortcut-row-document-save')).toBeTruthy();
+    expect(screen.getByTestId('shortcut-row-global-search')).toBeTruthy();
+    expect(screen.queryByTestId('shortcut-row-document-save')).toBeNull();
+    expect(screen.queryByTestId('shortcut-row-ai-assistant')).toBeNull();
     expect(screen.getByTestId('shortcut-row-decision-review')).toBeTruthy();
     // 上下文行只读：无修改按钮
-    expect(screen.queryByTestId('shortcut-modify-document-save')).toBeNull();
+    expect(screen.queryByTestId('shortcut-modify-decision-review')).toBeNull();
     expect(screen.getByTestId('shortcut-modify-command-palette')).toBeTruthy();
   });
 
@@ -46,32 +47,32 @@ describe('ShortcutsSettingsSection 快捷键设置页', () => {
   it('录制中 Esc 取消且不落库；单修饰键不算完成', async () => {
     render(<ShortcutsSettingsSection />);
 
-    fireEvent.click(screen.getByTestId('shortcut-modify-ai-assistant'));
+    fireEvent.click(screen.getByTestId('shortcut-modify-global-search'));
     // 先按一个纯 Ctrl（无主键）：仍是录制态
     fireEvent.keyDown(window, { key: 'Control', ctrlKey: true });
-    expect(screen.getByTestId('shortcut-recording-ai-assistant')).toBeTruthy();
-    expect(useHotkeyStore.getState().overrides['ai-assistant']).toBeUndefined();
+    expect(screen.getByTestId('shortcut-recording-global-search')).toBeTruthy();
+    expect(useHotkeyStore.getState().overrides['global-search']).toBeUndefined();
 
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => {
-      expect(screen.queryByTestId('shortcut-recording-ai-assistant')).toBeNull();
+      expect(screen.queryByTestId('shortcut-recording-global-search')).toBeNull();
     });
-    expect(useHotkeyStore.getState().overrides['ai-assistant']).toBeUndefined();
+    expect(useHotkeyStore.getState().overrides['global-search']).toBeUndefined();
   });
 
   it('冲突检测：录制与其他动作生效键相同的组合 → 红字提示且不落库', async () => {
     render(<ShortcutsSettingsSection />);
 
-    fireEvent.click(screen.getByTestId('shortcut-modify-ai-assistant'));
+    fireEvent.click(screen.getByTestId('shortcut-modify-global-search'));
     // mod+k 是 command-palette 的当前生效键：必须拒绝
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
 
     await waitFor(() => {
-      expect(screen.getByTestId('shortcut-conflict-ai-assistant')).toBeTruthy();
+      expect(screen.getByTestId('shortcut-conflict-global-search')).toBeTruthy();
     });
-    expect(useHotkeyStore.getState().overrides['ai-assistant']).toBeUndefined();
+    expect(useHotkeyStore.getState().overrides['global-search']).toBeUndefined();
     // 冲突文案携带对方动作名（t 透传 mock 以 : 分隔）
-    expect(screen.getByTestId('shortcut-conflict-ai-assistant').textContent)
+    expect(screen.getByTestId('shortcut-conflict-global-search').textContent)
       .toContain('hotkeys.commandPalette');
   });
 

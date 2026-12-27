@@ -1,132 +1,136 @@
-import { useTranslation } from '@/hooks/useTranslation';
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  Pie,
-  PieChart,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { ChartCard } from '@/shared/components/chart-card';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from '@/components/ui/chart';
-import { cn } from '@/lib/utils';
+import { Link, useNavigate } from 'react-router-dom';
+import { CheckCircle2, ChevronRight, Circle, CircleDashed, Clock, ListTodo } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Badge } from '@/components/aui/badge';
+import { StatCard } from '@/components/aui/stat-card';
+import { TrendChart } from '@/components/aui/trend-chart';
+import { AnalyticsContent, Distribution } from '@/shared/layout/affectui/overview';
+import { formatDate } from '@/shared/lib/date-format';
 import type { ProjectDashboardSummary } from '../../api/project-api';
 
-// TODO: 接入真实燃尽 API——当前为 Figma 基线 mock 数据（data-mock 标记）
-const burndownData = [
-  { day: 'Mar 1', remaining: 48, ideal: 48 },
-  { day: 'Mar 4', remaining: 44, ideal: 42 },
-  { day: 'Mar 7', remaining: 38, ideal: 35 },
-  { day: 'Mar 10', remaining: 31, ideal: 28 },
-  { day: 'Mar 13', remaining: 27, ideal: 21 },
-  { day: 'Mar 16', remaining: 22, ideal: 14 },
-  { day: 'Mar 19', remaining: 18, ideal: 8 },
-];
-
-interface ProjectOverviewChartsProps {
-  /** 页面已拉取的 dashboard summary（含 taskStats），组件不自发请求 */
-  summary: ProjectDashboardSummary;
-}
-
-export function ProjectOverviewCharts({ summary }: ProjectOverviewChartsProps) {
+/** 数据全部来自同一次项目聚合查询。只有一个快照时不构造时间序列。 */
+export function ProjectOverviewCharts({ summary }: { summary: ProjectDashboardSummary }) {
   const { t } = useTranslation();
-  const { taskStats } = summary;
-
-  const burndownConfig = {
-    remaining: { label: t('project.detail.remaining'), color: 'hsl(var(--accent-blue))' },
-    ideal: { label: t('project.detail.ideal'), color: 'hsl(var(--muted-foreground))' },
-  } satisfies ChartConfig;
-
-  const distribution = [
-    { key: 'done', label: t('project.detail.done'), value: taskStats.done, dotClass: 'bg-accent-green', color: 'hsl(var(--accent-green))' },
-    { key: 'inProgress', label: t('project.detail.inProgress'), value: taskStats.inProgress, dotClass: 'bg-accent-blue', color: 'hsl(var(--accent-blue))' },
-    { key: 'inReview', label: t('project.detail.inReviewTask'), value: taskStats.inReview, dotClass: 'bg-accent-yellow', color: 'hsl(var(--accent-yellow))' },
-    { key: 'todo', label: t('project.detail.todo'), value: taskStats.todo, dotClass: 'bg-muted-foreground', color: 'hsl(var(--muted-foreground))' },
-  ] as const;
-  const distributionConfig = Object.fromEntries(
-    distribution.map((item) => [item.key, { label: item.label, color: item.color }]),
-  ) satisfies ChartConfig;
-  const distributionData = distribution.map((item) => ({
-    status: item.key,
-    value: item.value,
-    fill: `var(--color-${item.key})`,
+  const navigate = useNavigate();
+  const { taskStats: stats, projectMeta: project } = summary;
+  const base = '/app/projects/' + project.id;
+  const issues = base + '/issues';
+  const distribution = (
+    [
+      ['todo', 'p4Todo'],
+      ['inProgress', 'p4Doing'],
+      ['inReview', 'p4Review'],
+      ['done', 'p4Done'],
+    ] as const
+  ).map(([key, label]) => ({
+    id: key,
+    label: t('flat.' + label),
+    value: stats[key],
+    share: stats.total ? (100 * stats[key]) / stats.total : 0,
   }));
-
+  const queue = summary.boardPreview
+    .filter((c) => c.id !== 'done')
+    .flatMap((c) => c.tasks.map((issue) => ({ ...issue, state: c.id })));
+  const rank: Record<string, number> = { urgent: 0, critical: 0, high: 1, medium: 2, low: 3 };
+  queue.sort((a, b) => (rank[a.priority] ?? 4) - (rank[b.priority] ?? 4));
+  const trend = (summary.analytics?.deliveryTimeline ?? []).filter(
+    (d) => d.date && Number.isFinite(d.completionRate),
+  );
+  const dates = summary.milestones
+    .filter((m) => m.targetDate && !['reached', 'cancelled'].includes(m.status))
+    .sort((a, b) => a.targetDate!.localeCompare(b.targetDate!));
+  const open = () => navigate(issues);
   return (
-    <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      {/* 卡壳换 semantic/chart-card（2026-09-29）：col-span 与 data-mock 标记留在网格包装层；
-          内容内距由原 px-2 pb-3 就近映射到卡壳基线 px-4 pb-4，定高 h-40 移交卡壳 height="md" */}
-      <div className="lg:col-span-2" data-mock="true">
-        <ChartCard
-          title={t('project.detail.sprintBurndown')}
-          hint={t('project.detail.last7Days')}
-          height="md"
-        >
-          <ChartContainer config={burndownConfig} className="h-full w-full">
-            <AreaChart data={burndownData}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="day" tickLine={false} axisLine={false} />
-              <YAxis tickLine={false} axisLine={false} width={32} />
-              <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
-              <Area
-                type="monotone"
-                dataKey="ideal"
-                stroke="var(--color-ideal)"
-                strokeWidth={1.5}
-                strokeDasharray="4 4"
-                fill="none"
-              />
-              <Area
-                type="monotone"
-                dataKey="remaining"
-                stroke="var(--color-remaining)"
-                strokeWidth={2}
-                fill="var(--color-remaining)"
-                fillOpacity={0.12}
-              />
-            </AreaChart>
-          </ChartContainer>
-        </ChartCard>
-      </div>
-
-      <ChartCard title={t('project.detail.taskDistribution')} height="lg">
-        {/* 分布卡：图 + 图例两段，children 内 flex 填满卡壳定高区（h-56），
-            图表实现不动，仅高度从自带 h-30 改为随卡壳填充 */}
-        <div className="flex h-full flex-col">
-          <div className="flex min-h-0 flex-1 items-center justify-center">
-            <ChartContainer config={distributionConfig} className="h-full w-full">
-              <PieChart>
-                <ChartTooltip content={<ChartTooltipContent hideLabel />} />
-                <Pie
-                  data={distributionData}
-                  dataKey="value"
-                  nameKey="status"
-                  innerRadius={35}
-                  outerRadius={55}
-                  paddingAngle={2}
-                />
-              </PieChart>
-            </ChartContainer>
-          </div>
-          <div className="mt-1 space-y-1.5">
-            {distribution.map((item) => (
-              <div key={item.key} className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-1.5">
-                  <div className={cn('h-2.5 w-2.5 rounded-full', item.dotClass)} />
-                  <span className="text-muted-foreground">{item.label}</span>
-                </div>
-                <span className="font-medium">{item.value}</span>
-              </div>
+    <AnalyticsContent
+      stats={
+        <>
+          <StatCard
+            label={t('flat.p4AllIssues')}
+            value={stats.total}
+            icon={<ListTodo size={16} />}
+            onClick={open}
+          />
+          <StatCard
+            label={t('project.detail.tasksCompleted')}
+            value={stats.done}
+            icon={<CheckCircle2 size={16} />}
+            onClick={open}
+          />
+          <StatCard
+            label={t('flat.p4Doing')}
+            value={stats.inProgress}
+            icon={<CircleDashed size={16} />}
+            onClick={open}
+          />
+          <StatCard
+            label={t('project.detail.overdueTasks')}
+            value={stats.overdue}
+            icon={<Clock size={16} />}
+            onClick={open}
+          />
+        </>
+      }
+      main={
+        <section className="ui-as-rev__card">
+          <header className="p4-panel-head">
+            <h2>{t('flat.p4Queue')}</h2>
+            <Link className="flex items-center text-xs text-muted-foreground" to={issues}>
+              {t('flat.p4Board')}
+              <ChevronRight size={14} />
+            </Link>
+          </header>
+          {queue.slice(0, 6).map((issue) => {
+            const Icon = issue.state === 'todo' ? Circle : issue.state === 'in_review' ? Clock : CircleDashed;
+            const priority = rank[issue.priority];
+            return (
+              <Link key={issue.id} className="p4-entry" to={'/app/issues/' + issue.id}>
+                <Icon size={15} className="shrink-0 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate">{issue.title}</span>
+                {issue.dueDate && <time>{formatDate(issue.dueDate)}</time>}
+                <small>{issue.assignee?.displayName || t('flat.p4NoName')}</small>
+                <Badge tone={priority === 0 ? 'danger' : priority === 1 ? 'warning' : 'neutral'}>
+                  {t('flat.' + (['p4Urgent', 'p4High', 'p4Normal', 'p4Low'][priority] ?? 'p4Normal'))}
+                </Badge>
+              </Link>
+            );
+          })}
+          {!queue.length && <p className="py-5 text-muted-foreground">{t('flat.p4QueueEmpty')}</p>}
+        </section>
+      }
+      side={
+        <div className="grid content-start gap-4">
+          <Distribution title={t('project.detail.taskDistribution')} rows={distribution} />
+          <section className="ui-as-rev__card">
+            <div className="p4-panel-head">
+              <h3>{t('flat.p4Upcoming')}</h3>
+              <Link to={base + '/milestones'} className="text-xs text-muted-foreground">
+                {t('flat.p4Schedule')}
+              </Link>
+            </div>
+            {dates.slice(0, 3).map((m) => (
+              <Link key={m.id} to={base + '/milestones'} className="p4-entry">
+                <span className="truncate">{m.name}</span>
+                <time>{formatDate(m.targetDate)}</time>
+              </Link>
             ))}
-          </div>
+            {!dates.length && <small>{t('flat.p4MilestoneMissing')}</small>}
+          </section>
         </div>
-      </ChartCard>
-    </section>
+      }
+    >
+      {trend.length > 1 && (
+        <section className="ui-as-rev__card">
+          <h2>{t('flat.p4Delivery')}</h2>
+          <TrendChart
+            labels={trend.map((d) => d.date)}
+            series={[
+              { label: t('project.detail.tasksCompleted'), values: trend.map((d) => d.completionRate) },
+            ]}
+            label={t('flat.p4Delivery')}
+            height={172}
+          />
+        </section>
+      )}
+    </AnalyticsContent>
   );
 }

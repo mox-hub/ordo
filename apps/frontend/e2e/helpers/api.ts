@@ -23,7 +23,10 @@ export async function ensureE2EUser(request: APIRequestContext): Promise<string>
   let lastErr: unknown
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      const reg = await request.post(`${API_BASE}/auth/register`, { data: E2E_USER })
+      const reg = await request.post(`${API_BASE}/auth/register`, {
+        // 注册 DTO 由邮箱派生 username，提交多余字段会触发白名单校验。
+        data: { email: E2E_USER.email, password: E2E_USER.password, displayName: E2E_USER.displayName },
+      })
       if (!reg.ok() && reg.status() !== 409 && reg.status() !== 400) {
         throw new Error(`注册 E2E 用户失败: ${reg.status()} ${await reg.text()}`)
       }
@@ -263,7 +266,7 @@ export async function makeApi(request: APIRequestContext): Promise<OrdoApi> {
     listTeams: () => call('GET', '/teams').then((d: unknown) => {
       if (Array.isArray(d)) return d
       const obj = d as { data?: unknown; items?: unknown }
-      return (obj.data ?? obj.items ?? []) as OrdoApi['listTeams'] extends () => Promise<infer T> ? T : never
+      return ((d as {teams?:unknown}).teams ?? obj.data ?? obj.items ?? []) as OrdoApi['listTeams'] extends () => Promise<infer T> ? T : never
     }),
     archiveTeam: async (id) => {
       await fetchWithRetry(`${API_BASE}/teams/${id}/archive`, {

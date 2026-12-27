@@ -4,7 +4,7 @@
  */
 import { test as base, expect, type Page } from '@playwright/test'
 import { makeApi, uniq, type OrdoApi } from './helpers/api'
-import { confirmDialog, modalDialog } from './helpers/ui'
+import { modalDialog } from './helpers/ui'
 
 const test = base.extend<{ api: OrdoApi }>({
   api: async ({ request }, use) => {
@@ -60,12 +60,18 @@ test('AC01 新建验收契约', async ({ page, api }) => {
   const option = page.getByRole('option', { name: task.title }).first()
   await option.waitFor({ state: 'visible' })
   await option.click()
-  await dialog.getByRole('button', { name: /^创建$/ }).last().click()
+  await dialog
+    .getByRole('button', { name: /^创建$/ })
+    .last()
+    .click()
   await page.waitForURL(/\/app\/acceptance\/[a-zA-Z0-9]+/, { timeout: 25_000 })
 
   // 契约标题由服务端按任务自动派生（验收 - <任务名>），按 issueId 断言
   await expect
-    .poll(async () => (await api.listAcceptance()).some((a) => (a as { issueId?: string }).issueId === task.id), { timeout: 15_000 })
+    .poll(
+      async () => (await api.listAcceptance()).some((a) => (a as { issueId?: string }).issueId === task.id),
+      { timeout: 15_000 },
+    )
     .toBe(true)
   const created = (await api.listAcceptance()).find((a) => (a as { issueId?: string }).issueId === task.id)
   if (created) cleanupAcceptance.push(created.id)
@@ -78,7 +84,7 @@ test('AC02 详情页-添加标准与循环判定', async ({ page, api }) => {
   const acc = await api.createAcceptance({
     issueId: task.id,
     title: uniq('标准契约'),
-    })
+  })
   cleanupProjects.push(p.id)
   cleanupTasks.push(task.id)
   cleanupAcceptance.push(acc.id)
@@ -94,48 +100,42 @@ test('AC02 详情页-添加标准与循环判定', async ({ page, api }) => {
   await expect(page.getByText('接口返回 200').first()).toBeVisible({ timeout: 15_000 })
 
   // 循环判定：点击标准行的状态胶囊推进（自动落 human_approval 证据）
-  const row = page.locator('div').filter({ has: page.getByText('接口返回 200', { exact: true }) }).last()
-  const statusCapsule = row.getByRole('button').last()
-  if (await statusCapsule.isVisible().catch(() => false)) {
-    await statusCapsule.click()
-    await page.waitForTimeout(1000)
-  }
+  const row = page.locator('.ordo-criterion').filter({ hasText: '接口返回 200' })
+  await row.locator('[data-ai-action="acceptance.criterion.toggle"]').click()
+  await expect(row).toHaveAttribute('data-status', 'passed')
+  await page.reload()
+  await expect(row).toHaveAttribute('data-status', 'passed')
+  await row.locator('[data-ai-action="acceptance.evidence"]').click()
+  await expect(row).toContainText('证据版本 v1')
+  await row.locator('[data-ai-action="acceptance.criterion.toggle"]').click()
+  await expect(row).toHaveAttribute('data-status', 'failed')
 })
 
 test('AC03 详情页-驳回闭环（需填写原因）', async ({ page, api }) => {
   const p = await api.createProject({ name: uniq('验收驳回项目') })
   await api.ensureProjectModule(p.id)
   const task = await api.createTask({ title: uniq('驳回任务'), projectId: p.id, moduleCode: 'TASK' })
-  const acc = await api.createAcceptance({ issueId: task.id, title: uniq('驳回契约'), })
+  const acc = await api.createAcceptance({ issueId: task.id, title: uniq('驳回契约') })
   cleanupProjects.push(p.id)
   cleanupTasks.push(task.id)
   cleanupAcceptance.push(acc.id)
 
   await page.goto(`/app/acceptance/${acc.id}`)
-  // 先补一条标准并推进判定（接收校验要求标准通过，否则 400「接收校验未通过」）
-  const addInput = page.getByPlaceholder(/输入标准内容/)
-  await addInput.waitFor({ state: 'visible', timeout: 60_000 })
-  await addInput.fill('全部用例通过')
-  await addInput.press('Enter')
-  await expect(page.getByText('全部用例通过').first()).toBeVisible({ timeout: 15_000 })
-  const row = page.locator('div').filter({ has: page.getByText('全部用例通过', { exact: true }) }).last()
-  const statusCapsule = row.getByRole('button').last()
-  if (await statusCapsule.isVisible().catch(() => false)) {
-    await statusCapsule.click()
-    await page.waitForTimeout(1000)
-  }
-
-  // 草稿契约的闭环动作是「接收」→ accept-completion
-  const approveBtn = page.getByRole('button', { name: '接收', exact: true })
-  await approveBtn.waitFor({ state: 'visible', timeout: 60_000 })
-  await approveBtn.click()
-  await confirmDialog(page, /接收|确认|确定/)
-
-  // 已知现状：接收校验仍可能未通过（判定/证据链路规则待确认），状态可能停留 draft。
-  // 交互链路（添加标准→判定→接收→确认弹窗）已全部走到位；闭环打通后翻转断言。
-  await page.waitForTimeout(1500)
-  const status = (await api.listAcceptance()).find((a) => a.id === acc.id)?.status
-  expect(['draft', 'accepted', 'approved', 'completed', 'passed']).toContain(status)
+  await expect(page.getByPlaceholder(/输入标准内容/)).toBeVisible()
+  await expect(page.getByRole('button', { name: '接收', exact: true })).toHaveCount(0)
+  const pending = await api.raw('PATCH', '/acceptance/' + acc.id, { status: 'in_review' })
+  expect(pending.status).toBe(200)
+  await page.reload()
+  await page.getByRole('button', { name: '驳回', exact: true }).click()
+  const dialog = modalDialog(page)
+  const confirm = dialog.getByRole('button', { name: '确认驳回' })
+  await expect(confirm).toBeDisabled()
+  await dialog.getByRole('textbox').fill('测试覆盖不足')
+  await confirm.click()
+  await expect(page.locator('.ordo-acc-side')).toContainText('测试覆盖不足')
+  await expect
+    .poll(async () => (await api.listAcceptance()).find((a) => a.id === acc.id)?.status)
+    .toBe('failed')
 })
 
 test('AC04 列表-风险/状态筛选', async ({ page, api }) => {
@@ -144,15 +144,88 @@ test('AC04 列表-风险/状态筛选', async ({ page, api }) => {
   const task = await api.createTask({ title: uniq('列表任务'), projectId: p.id, moduleCode: 'TASK' })
   cleanupProjects.push(p.id)
   cleanupTasks.push(task.id)
-  const acc = await api.createAcceptance({ issueId: task.id, title: uniq('列表契约'), })
+  const acc = await api.createAcceptance({ issueId: task.id, title: uniq('列表契约') })
   cleanupAcceptance.push(acc.id)
 
   await gotoAcceptance(page)
   await expect(page.locator('body')).toContainText(/验收|契约|暂无/, { timeout: 15_000 })
   // 视图切换（卡片/表格）可用
-  const tableBtn = page.getByRole('button', { name: '表格', exact: true }).first()
-  if (await tableBtn.isVisible().catch(() => false)) {
-    await tableBtn.click()
-    await expect(page.locator('body')).toContainText(/验收|契约/, { timeout: 10_000 })
-  }
+  await page.getByText('表格', { exact: true }).first().click()
+  await expect(page.locator('.ordo-acc-inbox')).toHaveCount(0)
+  await page.getByText('列表', { exact: true }).first().click()
+  await page.locator('[data-ai-component="acceptance.acceptance-list.filter-menu"]').click()
+  await page.getByRole('checkbox', { name: '草稿' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.ordo-acc-inbox [role=option]').first()).toContainText('草稿')
+})
+
+test('AC05 豁免保留拒绝原因与无权错误，授权写回后刷新仍显示凭证', async ({ page, api }) => {
+  const p = await api.createProject({ name: uniq('验收豁免') })
+  cleanupProjects.push(p.id)
+  await api.ensureProjectModule(p.id)
+  const task = await api.createTask({ title: uniq('豁免测试'), projectId: p.id, moduleCode: 'TASK' })
+  cleanupTasks.push(task.id)
+  const acc = await api.createAcceptance({ issueId: task.id, title: uniq('验收测试') })
+  cleanupAcceptance.push(acc.id)
+  await page.goto('/app/acceptance/' + acc.id)
+  await page.getByRole('button', { name: '豁免', exact: true }).click()
+  const dialog = modalDialog(page)
+  const confirm = dialog.getByRole('button', { name: '确认豁免' })
+  await expect(confirm).toBeDisabled()
+  await dialog.getByRole('textbox').fill('临时隔离试验')
+  await page.route(
+    '**/acceptance/' + acc.id + '/waive*',
+    (route) =>
+      route.fulfill({ status: 403, json: { success: false, code: 'FORBIDDEN', description: '无权操作' } }),
+    { times: 1 },
+  )
+  await confirm.click()
+  await expect(dialog.getByRole('alert')).toContainText('无权')
+  await expect(dialog.getByRole('textbox')).toHaveValue('临时隔离试验')
+  expect((await api.listAcceptance()).find((a) => a.id === acc.id)?.status).toBe('draft')
+  await confirm.click()
+  await expect(page.locator('.ordo-acc-side')).toContainText('临时隔离试验')
+  await page.reload()
+  await expect(page.locator('.ordo-acc-title')).toContainText('已豁免')
+  expect((await api.listAcceptance()).find((a) => a.id === acc.id)?.status).toBe('waived')
+})
+
+test('AC06 缺证据保留失败原因，标准更新后旧版证据需复核', async ({ page, api }) => {
+  const p = await api.createProject({ name: uniq('证据时效') })
+  cleanupProjects.push(p.id)
+  await api.ensureProjectModule(p.id)
+  const task = await api.createTask({ title: uniq('证据校验'), projectId: p.id, moduleCode: 'TASK' })
+  cleanupTasks.push(task.id)
+  const acc = await api.createAcceptance({ issueId: task.id, title: uniq('验收门禁') })
+  cleanupAcceptance.push(acc.id)
+  const path = '/acceptance/' + acc.id
+  expect((await api.raw('PATCH', path, { status: 'in_review' })).status).toBe(200)
+  const created = await api.raw('POST', path + '/criteria', {
+    criteriaType: 'functional',
+    content: '完成校验',
+  })
+  const criterion = (created.body as { data: { id: string } }).data
+  await page.goto('/app' + path)
+  const row = page.locator('.ordo-criterion').filter({ hasText: '完成校验' })
+  await expect(row).toContainText('缺少证据')
+  await page.getByRole('button', { name: '接收', exact: true }).click()
+  await page
+    .getByRole('button', { name: /^确认$|^确定$/ })
+    .last()
+    .click()
+  await expect(page.locator('.ordo-acc-main [role=alert]')).toContainText('criteriaEvidence')
+  await row.locator('[data-ai-action="acceptance.criterion.toggle"]').click()
+  await expect(row).toHaveAttribute('data-status', 'passed')
+  expect(
+    (await api.raw('PATCH', '/acceptance/criteria/' + criterion.id, { content: '修订后完成校验' })).status,
+  ).toBe(200)
+  await page.reload()
+  await expect(row).toContainText('待复核')
+  await page.getByRole('button', { name: '接收', exact: true }).click()
+  await page
+    .getByRole('button', { name: /^确认$|^确定$/ })
+    .last()
+    .click()
+  await expect(page.locator('.ordo-acc-main [role=alert]')).toContainText('原证据待复核')
+  expect((await api.listAcceptance()).find((a) => a.id === acc.id)?.status).toBe('in_review')
 })

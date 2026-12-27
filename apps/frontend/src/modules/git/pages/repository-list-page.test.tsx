@@ -86,9 +86,9 @@ const renderPage = () =>
     </QueryClientProvider>,
   );
 
-/** 搜索框在筛选下拉内：先点开工具栏筛选按钮 */
+/** 原屏搜索框直接位于工具行 */
 async function openFilterAndSearch() {
-  fireEvent.click(screen.getByRole('button', { name: /filter|筛选/i }));
+  expect(screen.getByRole('button', { name: /filter|筛选/i })).toBeTruthy();
   return screen.findByPlaceholderText('Search repositories...');
 }
 

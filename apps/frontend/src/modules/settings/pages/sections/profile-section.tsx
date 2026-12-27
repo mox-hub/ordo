@@ -1,3 +1,4 @@
+import { ProfileRow } from '@/shared/layout/affectui/account';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { UserRound, KeyRound, Pencil } from 'lucide-react';
@@ -47,10 +48,7 @@ function timezoneLabel(value: string, t: (key: string) => string): string {
 /** 只读键值行（settings-* 屏行卡形态：label 左 / 值右，发丝分隔） */
 function ReadonlyRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex min-h-11 items-start justify-between gap-6 px-5 py-2.5 text-sm">
-      <span className="shrink-0 text-muted-foreground">{label}</span>
-      <span className="min-w-0 break-words text-right text-foreground">{value || '—'}</span>
-    </div>
+<ProfileRow label={label}>{value||'—'}</ProfileRow>
   );
 }
 
@@ -110,18 +108,18 @@ export function ProfileSettingsSection() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <UserRound className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.profile')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('settings.profileDesc')}</p>
+            <p className="ui-as-page-sub">{t('settings.profileDesc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -130,8 +128,8 @@ export function ProfileSettingsSection() {
       </header>
 
       {/* 基本资料只读卡（卡头右侧「编辑」开弹窗） */}
-      <section aria-label={t('settings.profileBasic')} className="rounded-xl border border-border bg-card">
-        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+<section aria-label={t('settings.profileBasic')} className="ui-sp-card">
+        <div className="ui-sg-head settings-card-header">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <UserRound className="size-4 shrink-0 text-accent-blue" />
@@ -139,21 +137,19 @@ export function ProfileSettingsSection() {
             </div>
             <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.profileBasicDesc')}</p>
           </div>
-          <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)} disabled={isLoading}>
-            <Pencil className="size-3.5" />
+<Button size="sm" icon={<Pencil size={14}/>} variant="secondary" onClick={() => setEditOpen(true)} disabled={isLoading}>
             {t('common.edit')}
           </Button>
         </div>
         <div className="py-1">
-          <div className="flex items-center gap-3 px-5 py-3">
+<ProfileRow label={t('settings.profileAvatar')}>
             <AvatarPickerField
               value={avatarUrl}
               onValueChange={setAvatarUrl}
               memberType="human"
               disabled
             />
-          </div>
-          <div className="divide-y divide-border border-t border-border/60">
+</ProfileRow><div>
             <ReadonlyRow label={t('settings.profileDisplayName')} value={currentUser?.displayName ?? ''} />
             <ReadonlyRow label={t('settings.profileEmail')} value={currentUser?.email ?? ''} />
             <ReadonlyRow label={t('settings.profileUsername')} value={currentUser?.username ?? ''} />
@@ -272,8 +268,8 @@ function PasswordCard() {
 
   return (
     <>
-      <section aria-label={t('settings.profilePassword')} className="rounded-xl border border-border bg-card">
-        <div className="flex items-start justify-between gap-4 px-5 py-4">
+      <section aria-label={t('settings.profilePassword')} className="ui-sg-card">
+        <div className="ui-sg-head settings-card-header">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <KeyRound className="size-4 shrink-0 text-accent-yellow" />
@@ -281,8 +277,7 @@ function PasswordCard() {
             </div>
             <p className="mt-0.5 text-xs text-muted-foreground">{t('settings.profilePasswordDesc')}</p>
           </div>
-          <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)}>
-            <KeyRound className="size-3.5" />
+          <Button icon={<KeyRound className="size-3.5" />} size="sm" variant="secondary" onClick={() => setEditOpen(true)}>
             {t('settings.profilePasswordSubmit')}
           </Button>
         </div>

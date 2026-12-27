@@ -15,7 +15,7 @@
 
 import { useState } from 'react';
 import {
-  HelpCircle,
+
   Search,
   Book,
   Keyboard,
@@ -27,7 +27,9 @@ import {
   ShieldCheck,
   Plug,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { SectionHead } from '@/shared/layout/affectui/collection';
+import '@/shared/layout/affectui/account.css';
+import './help.css';
 import { TextField } from '@/components/aui/text-field';
 import { Button } from '@/components/aui/button';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
@@ -135,104 +137,37 @@ export function HelpPage() {
 
   const KEYBOARD_SHORTCUTS = getKeyboardShortcuts(t);
 
-  const currentSection = HELP_SECTIONS.find((s) => s.id === selectedSection);
-  const currentArticle = currentSection?.articles.find((a) => a.id === selectedArticle);
-
-  // 搜索匹配译文（标题/摘要），而非 id
-  const query = searchQuery.trim().toLowerCase();
-  const filteredSections = HELP_SECTIONS.filter((section) => {
-    if (!query) return true;
-    const sectionMatched =
-      t(`help.sections.${section.id}`).toLowerCase().includes(query) ||
-      t(`help.sectionDescriptions.${section.id}`).toLowerCase().includes(query);
-    const articleMatched = section.articles.some((article) =>
-      (['title', 'summary'] as const).some((field) =>
-        t(articleKey(section.id, article.id, field)).toLowerCase().includes(query),
-      ),
-    );
-    return sectionMatched || articleMatched;
+  const query=searchQuery.trim().toLowerCase();
+  const matches=HELP_SECTIONS.flatMap(section=>{
+    const all=t('help.sections.'+section.id).toLowerCase().includes(query);
+    return section.articles.filter(article=>all || (['title','summary','content'] as const).some(field=>t(articleKey(section.id,article.id,field)).toLowerCase().includes(query))).map(article=>({section,article}));
   });
+  const currentSection=HELP_SECTIONS.find(s=>s.id===selectedSection);
+  const currentArticle=currentSection?.articles.find(a=>a.id===selectedArticle);
+  const entries=query?matches:matches.filter(row=>row.section===currentSection);
+
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="ui-as-page p4-main help-screen"
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
     >
-      {/* Header（screens 安静头部：实体图标 + 标题 + 收藏） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-md text-accent-blue">
-          <HelpCircle className="size-4" />
-        </span>
-        <h1 className="truncate text-sm font-medium leading-normal text-foreground">
-          {t('help.title')}
-        </h1>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <FavoriteToggle label={t('help.title').toString().trim()} aiId={AI_PAGE} />
-        </div>
-      </header>
+      <header className="p4-title"><h1 className="ui-as-page-title">{t('help.title')}</h1><FavoriteToggle label={t('help.title')} aiId={AI_PAGE}/></header>
+      <div className="help-columns">
+        <aside>
+          <TextField placeholder={t('help.searchPlaceholder')} prefix={<Search size={15}/>} value={searchQuery}
+            onChange={e=>{setSearchQuery(e.target.value);setSelectedArticle(null)}}
+            onKeyDown={e=>{if(e.key==='Escape')setSearchQuery('')}}/>
+          <nav aria-label={t('flat.helpSections')}>
+            {HELP_SECTIONS.map(section=><Button key={section.id} variant="ghost" size="sm" icon={section.icon}
+              aria-pressed={!query&&selectedSection===section.id}
+              onClick={()=>{setSelectedSection(section.id);setSelectedArticle(null);setSearchQuery('')}}>{t('help.sections.'+section.id)}</Button>)}
+          </nav>
+        </aside>
+        <div className="min-w-0">
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar（目录自滚动） */}
-        <div className="w-80 shrink-0 flex-col border-r border-border/60 bg-background flex">
-          {/* Search */}
-          <div className="border-b border-border/60 p-4">
-            {/* 搜索图标走 aui TextField 的 prefix 槽 */}
-            <TextField
-              placeholder={t('help.searchPlaceholder')}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              prefix={<Search className="size-4 text-muted-foreground" />}
-            />
-          </div>
-
-          {/* Sections */}
-          <div className="flex-1 overflow-y-auto p-4">
-            {filteredSections.map((section) => (
-              <div key={section.id} className="mb-4">
-                <button
-                  onClick={() => {
-                    setSelectedSection(section.id);
-                    setSelectedArticle(null);
-                  }}
-                  className={cn(
-                    'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors',
-                    selectedSection === section.id
-                      ? 'bg-primary/10 text-primary'
-                      : 'hover:bg-muted',
-                  )}
-                >
-                  {section.icon}
-                  {t(`help.sections.${section.id}`)}
-                </button>
-                {selectedSection === section.id && (
-                  <div className="ml-8 mt-1 space-y-1">
-                    {section.articles.map((article) => (
-                      <button
-                        key={article.id}
-                        onClick={() => setSelectedArticle(article.id)}
-                        className={cn(
-                          'flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-xs transition-colors',
-                          selectedArticle === article.id
-                            ? 'bg-primary/5 text-primary'
-                            : 'text-muted-foreground hover:text-foreground',
-                        )}
-                      >
-                        <ChevronRight className="size-3" />
-                        {t(articleKey(section.id, article.id, 'title'))}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Content（自滚动 + 居中宽档） */}
-        <div className="w-full flex-1 overflow-y-auto px-6 py-6 sm:px-8 sm:py-8">
-          <div className="mx-auto w-full max-w-4xl space-y-6">
           {currentArticle ? (
             <div>
               <button
@@ -253,50 +188,23 @@ export function HelpPage() {
                 </p>
               </div>
             </div>
-          ) : currentSection ? (
-            <div>
-              <h2 className="mb-2 text-xl font-semibold leading-tight">{t(`help.sections.${currentSection.id}`)}</h2>
-              <p className="mb-6 text-muted-foreground">
-                {t(`help.sectionDescriptions.${currentSection.id}`)}
-              </p>
-              <div className="grid gap-4">
-                {currentSection.articles.map((article) => (
-                  <article
-                    key={article.id}
-                    className="cursor-pointer rounded-lg border border-border bg-card transition-colors hover:border-primary/50"
-                    onClick={() => setSelectedArticle(article.id)}
-                  >
-                    <div className="px-4 pt-3">
-                      <h3 className="text-base font-medium leading-snug">
-                        {t(articleKey(currentSection.id, article.id, 'title'))}
-                      </h3>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {t(articleKey(currentSection.id, article.id, 'summary'))}
-                      </p>
-                    </div>
-                    <div className="px-4 pb-3 pt-1">
-                      <p className="text-sm text-muted-foreground">
-                        {t(articleKey(currentSection.id, article.id, 'content'))}
-                      </p>
-                      <Button variant="ghost" size="sm" className="mt-2 p-0">
-                        {t('help.readMore')} <ExternalLink className="ml-1 size-3" />
-                      </Button>
-                    </div>
-                  </article>
-                ))}
+          ):(<>
+              <SectionHead title={query?t('flat.helpResults'):t('help.sections.'+currentSection?.id)} count={entries.length}/>
+              {!query && <p className="ui-as-page-sub">{t('help.sectionDescriptions.'+currentSection?.id)}</p>}
+              <div className="help-articles">
+              {entries.map(({section,article})=><button type="button" className="ui-as-int-row" key={section.id+article.id} onClick={()=>{
+                setSelectedSection(section.id);setSelectedArticle(article.id)
+              }}>
+                <span className="ui-as-int-row__text">
+                 <span className="ui-as-int-row__name">{t(articleKey(section.id,article.id,'title'))}</span>
+                 <span className="ui-as-int-row__desc">{t(articleKey(section.id,article.id,'summary'))}</span>
+                </span><ChevronRight size={15}/>
+              </button>)}
+              {!entries.length && query && <EmptyState icon={Book} title={t('flat.helpNothing')} action={<Button variant="secondary" onClick={()=>setSearchQuery('')}>{t('flat.p4Clear')}</Button>}/>}
               </div>
-            </div>
-          ) : (
-            <EmptyState
-              variant="page"
-              icon={Book}
-              title={t('help.searchTitle')}
-              description={t('help.searchHint')}
-            />
-          )}
+            </>)}
 
-          {/* Keyboard Shortcuts Section */}
-          {selectedSection === 'keyboard-shortcuts' && !selectedArticle && (
+          {!query && selectedSection==='keyboard-shortcuts' && !selectedArticle && (
             <div className="mt-8">
               <h3 className="mb-4 text-lg font-semibold leading-tight">{t('help.shortcuts.title')}</h3>
               <div className="overflow-hidden rounded-lg border border-border">
@@ -342,7 +250,7 @@ export function HelpPage() {
               {t('help.feedback.action')}
             </a>
           </div>
-          </div>
+
         </div>
       </div>
     </div>

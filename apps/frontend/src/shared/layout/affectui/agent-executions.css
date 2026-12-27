@@ -1,0 +1,231 @@
+/* affectUI screens/agent-executions.tsx @32459ff · 由 scripts/sync-affectui-screens.mjs 生成 */
+@layer components {
+.ui-aex, .ui-aex-panel {
+  --ui-aex-focus: var(--aui-focus, rgba(0, 96, 226, 0.7));
+  --aex-edge: rgba(0, 0, 0, 0.09);
+  --aex-bg: var(--panel, var(--as-card));
+  --aex-blue: #0190fe;
+  --aex-blue-ink: #0a6fc2;
+  --aex-warn: #e8a200;
+  --aex-warn-ink: #b25e00;
+  --aex-warn-bg: #ff9c0021;
+  --aex-bad: #f04438;
+  --aex-bad-ink: #d72400da;
+  --aex-bad-bg: #f52b0018;
+  --aex-ok: #1e7a47;
+  --aex-ok-bg: color-mix(in srgb, #1e8a4f 12%, var(--as-card));
+  --aex-mark: rgba(0, 96, 226, 0.78);
+  --aex-ease: cubic-bezier(0.32, 0.72, 0.24, 1);
+}
+:where(.dark, [data-theme="dark"]) :is(.ui-aex, .ui-aex-panel) {
+  --ui-aex-focus: var(--aui-focus, rgba(77, 141, 255, 0.8));
+  --aex-edge: rgba(255, 255, 255, 0.09);
+  --aex-blue: #4fb0fe;
+  --aex-blue-ink: #7cc3fe;
+  --aex-warn: #ffb224;
+  --aex-warn-ink: #ffb84d;
+  --aex-warn-bg: rgba(255, 178, 36, 0.14);
+  --aex-bad: #ff6b5f;
+  --aex-bad-ink: #ff8a7a;
+  --aex-bad-bg: #ff35232b;
+  --aex-ok: #7dcf9f;
+  --aex-ok-bg: color-mix(in srgb, #5fc88a 14%, var(--as-card));
+  --aex-mark: rgba(77, 141, 255, 0.85);
+}
+.ui-aex { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; container: ui-aex / inline-size; }
+:is(.ui-aex, .ui-aex-panel) :focus-visible { outline: 2px solid var(--ui-aex-focus); outline-offset: 2px; }
+.ui-aex ul, .ui-aex-panel ol { margin: 0; padding: 0; list-style: none; }
+.ui-aex-num { font-variant-numeric: tabular-nums; }
+.ui-aex-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-aex [data-skel] { pointer-events: none; }
+.ui-aex__scroll { flex: 1; min-height: 0; overflow: auto; }
+.ui-aex__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 8px 20px 40px; }
+
+/* Head */
+/* The head sits in the bar's row, level with the work area's tabs; the runs scroll and fade out under it */
+.ui-aex-head {
+  position: relative; z-index: 3; display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px;
+  min-width: 0; height: var(--as-head-h, 48px); padding: 0 12px 0 20px;
+}
+.ui-aex-head::after { content: ""; position: absolute; top: 100%; right: 0; left: 0; height: 20px; background: linear-gradient(var(--aex-bg), transparent); pointer-events: none; }
+.ui-aex-head__titles { display: grid; min-width: 0; }
+.ui-aex-head__title { margin: 0; overflow: hidden; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.ui-aex-head__acts { display: flex; flex: none; align-items: center; gap: 8px; }
+.ui-aex-live { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 9px; border-radius: calc(var(--aui-radius, 7px) + 1px); font-size: 12.5px; color: var(--as-muted); transition: background-color 140ms ease, color 140ms ease; }
+.ui-aex-live:hover:not(:disabled) { background: var(--chip); color: var(--ink); }
+.ui-aex-live:disabled { opacity: 0.4; }
+.ui-aex-live__dot { position: relative; width: 6px; height: 6px; border-radius: 50%; background: #12a150; }
+.ui-aex-live__dot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: inherit; opacity: 0; animation: ui-aex-ping 1.8s ease-out infinite; }
+.ui-aex-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 10px; border-radius: calc(var(--aui-radius, 7px) + 1px); background: var(--as-card); box-shadow: var(--card-shadow); font-size: 12.5px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: box-shadow 140ms ease, opacity 140ms ease; }
+.ui-aex-btn:hover:not(:disabled) { box-shadow: var(--card-shadow-hover); }
+.ui-aex-btn:disabled { opacity: 0.4; }
+.ui-aex-btn > svg { color: var(--as-muted); }
+.ui-aex-btn--dark { background: var(--strong); box-shadow: none; color: var(--as-card); }
+.ui-aex-btn--dark:hover:not(:disabled) { box-shadow: none; opacity: 0.88; }
+.ui-aex-btn--dark > svg { color: inherit; }
+
+/* Status and span – only the picked option filled */
+
+/* ---------- The time axis ---------- */
+.ui-aex-grid { --aex-label: 250px; position: relative; display: grid; min-width: 0; }
+.ui-aex-axis, .ui-aex-row__main, .ui-aex-lines { display: grid; grid-template-columns: var(--aex-label) minmax(0, 1fr); column-gap: 12px; }
+.ui-aex-axis { height: 24px; padding: 0 10px; }
+.ui-aex-axis__track { position: relative; }
+.ui-aex-axis__tick { position: absolute; top: 4px; font-size: 11px; color: var(--faint, var(--as-muted)); transform: translateX(-50%); white-space: nowrap; }
+.ui-aex-rows { position: relative; }
+.ui-aex-lines { position: absolute; inset: 0; padding: 0 10px; pointer-events: none; }
+.ui-aex-lines__track { position: relative; }
+.ui-aex-lines__track > i { position: absolute; top: -4px; bottom: 0; width: 0; border-left: 1px dashed color-mix(in srgb, var(--ink) 7%, transparent); }
+.ui-aex-now { position: absolute; top: -2px; bottom: 0; width: 1.5px; margin-left: -0.75px; border-radius: 1px; background: var(--aex-blue); }
+.ui-aex-now::before { content: ""; position: absolute; top: -3px; left: -2.25px; width: 6px; height: 6px; border-radius: 50%; background: var(--aex-blue); }
+
+/* Rows */
+.ui-aex-row { position: absolute; right: 0; left: 0; height: 32px; border-radius: 8px; transition: background-color 120ms ease; animation: ui-aex-in 220ms var(--aex-ease) backwards; }
+.ui-aex-row:hover, .ui-aex-row[data-open] { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.ui-aex-row__main { width: 100%; height: 32px; padding: 0 10px; border-radius: inherit; text-align: left; }
+.ui-aex-row__main:focus-visible { outline-offset: -2px; }
+.ui-aex-row__label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-aex-row__name { min-width: 0; overflow: hidden; font-size: 13px; line-height: 20px; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.ui-aex-row__track { position: relative; min-width: 0; height: 100%; }
+.ui-aex-tile { display: grid; flex: none; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: var(--as-card); box-shadow: 0 0 0 0.5px var(--aex-edge), 0 1px 1.5px rgba(0, 0, 0, 0.06); }
+.ui-aex-tile .ui-aex-mark { transform: scale(0.82); }
+.ui-aex-tile--lg { width: 22px; height: 22px; border-radius: 6px; }
+.ui-aex-tile--lg .ui-aex-mark { transform: none; }
+.ui-aex-none { padding: 24px 0; }
+.ui-aex-skelbar { position: absolute; top: calc(50% - 7px); height: 14px; border-radius: 4px; background: var(--chip); }
+
+/* A run's bar – a light tint of its agent's color with a hairline edge, as in Run Detail */
+.ui-aex-gbar {
+  --k: var(--a);
+  position: absolute; top: calc(50% - 7px); height: 14px; overflow: hidden; border-radius: 4px;
+  background: color-mix(in srgb, var(--k) 10%, var(--as-card)); box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--k) 34%, transparent);
+  transition: box-shadow 160ms ease; animation: ui-aex-grow 360ms var(--aex-ease) backwards;
+}
+.ui-aex-gbar > i { position: absolute; top: 0; bottom: 0; left: 0; background: color-mix(in srgb, var(--k) 16%, transparent); }
+.ui-aex-gbar[data-state="failed"] { --k: var(--aex-bad); }
+.ui-aex-gbar[data-state="waiting"] { --k: var(--aex-warn); }
+.ui-aex-gbar[data-state="canceled"] { --k: var(--as-muted); }
+.ui-aex-gbar:is([data-state="queued"], [data-state="blocked"]) { background: var(--as-card); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ui-aex-gbar[data-state="blocked"] { background: repeating-linear-gradient(-45deg, transparent 0 4px, var(--chip) 4px 6px), var(--as-card); }
+.ui-aex-row:is(:hover, [data-open]) .ui-aex-gbar:not([data-state="queued"]):not([data-state="blocked"]) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 70%, transparent); }
+/* Running: a sheen sweeps along it, its leading edge glows */
+.ui-aex-gbar[data-state="running"]::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--as-card), transparent) -60px 0 / 60px 100% no-repeat; opacity: 0.7; animation: ui-aex-sweep 1500ms linear infinite; }
+.ui-aex-gbar[data-state="running"]::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: min(28px, 100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--k) 34%, transparent)); animation: ui-aex-glow 1100ms ease-in-out infinite alternate; }
+.ui-aex-gbar[data-state="waiting"]::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 2px; background: var(--k); animation: ui-aex-glow 900ms ease-in-out infinite alternate; }
+/* How long it took or how far it is – on the card's color, so the tick lines pass behind it */
+.ui-aex-tag { position: absolute; top: calc(50% - 9px); height: 18px; padding: 0 4px; border-radius: 4px; background: var(--as-card); font-size: 12px; line-height: 18px; color: var(--as-muted); white-space: nowrap; pointer-events: none; }
+.ui-aex-tag[data-state="failed"] { color: var(--aex-bad-ink); }
+.ui-aex-tag[data-state="waiting"] { color: var(--aex-warn-ink); }
+.ui-aex-tag[data-state="running"] { color: var(--aex-blue-ink); }
+.ui-aex-row:is(:hover, [data-open]) .ui-aex-tag { background: none; }
+
+/* Status: a small glyph, color only for running, failed and waiting */
+.ui-aex-st { display: inline-grid; flex: none; place-items: center; width: 14px; height: 14px; color: var(--as-muted); }
+.ui-aex-st[data-state="running"] { color: var(--aex-blue); }
+.ui-aex-st[data-state="failed"] { color: var(--aex-bad-ink); }
+.ui-aex-st[data-state="waiting"] { color: var(--aex-warn-ink); }
+.ui-aex-st[data-state="done"] { color: var(--faint, var(--as-muted)); }
+.ui-aex-progress { width: 11px; height: 11px; }
+.ui-aex-status { display: inline-flex; flex: none; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--chip); font-size: 11.5px; font-weight: 500; color: var(--as-muted); white-space: nowrap; }
+.ui-aex-status[data-state="running"] { background: color-mix(in srgb, var(--aex-blue) 12%, var(--as-card)); color: var(--aex-blue-ink); }
+.ui-aex-status[data-state="failed"] { background: var(--aex-bad-bg); color: var(--aex-bad-ink); }
+.ui-aex-status[data-state="waiting"] { background: var(--aex-warn-bg); color: var(--aex-warn-ink); }
+.ui-aex-status[data-state="done"] { background: var(--aex-ok-bg); color: var(--aex-ok); }
+
+/* The agent's pixel mark */
+.ui-aex-mark { --m: var(--aex-mark); display: grid; flex: none; grid-template-columns: repeat(3, 3px); grid-auto-rows: 3px; gap: 1.5px; place-content: center; width: 16px; height: 16px; }
+.ui-aex-mark i { border-radius: 0.75px; background: var(--m); opacity: 0; }
+.ui-aex-mark i[data-on] { opacity: 1; }
+.ui-aex-mark[data-busy] i { animation: ui-aex-pixel 1.2s ease-in-out infinite both; }
+.ui-aex-mark[data-busy] i:not([data-on]) { opacity: 0.16; }
+
+/* ---------- Panel ---------- */
+.ui-aex-panel { display: flex; flex-direction: column; gap: 24px; padding: 8px 8px 28px; }
+.ui-aex-panel--empty { display: grid; min-height: 240px; place-items: center; }
+.ui-aex-panel__head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ui-aex-panel__titles { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.ui-aex-panel__name { margin: 0; overflow: hidden; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.ui-aex-panel__sub { overflow: hidden; font-size: 12px; line-height: 16px; color: var(--as-muted); white-space: nowrap; text-overflow: ellipsis; }
+.ui-aex-props { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; row-gap: 4px; margin: 0; font-size: 13px; }
+.ui-aex-props dt { color: var(--as-muted); }
+.ui-aex-props dd { display: flex; align-items: center; gap: 6px; min-height: 24px; margin: 0; color: var(--ink); }
+.ui-aex-props small { font-size: 12px; color: var(--as-muted); }
+.ui-aex-panel__section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ui-aex-panel__label { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--as-muted); }
+.ui-aex-panel__label > span { font-weight: 400; }
+/* What needs you, or what went wrong – the text and its buttons on one tinted card */
+.ui-aex-call {
+  --t: var(--aex-warn); --t-ink: var(--aex-warn-ink); --t-bg: var(--aex-warn-bg);
+  display: grid; gap: 10px; padding: 10px 10px 10px 12px; border-radius: 10px;
+  background: var(--t-bg); box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--t) 28%, transparent);
+}
+.ui-aex-call[data-tone="bad"] { --t: var(--aex-bad); --t-ink: var(--aex-bad-ink); --t-bg: var(--aex-bad-bg); }
+.ui-aex-call > p { margin: 0; font-size: 13px; line-height: 19px; color: var(--t-ink); overflow-wrap: anywhere; }
+.ui-aex-call .ui-aex-btn { height: 26px; padding: 0 10px; border-radius: calc(var(--aui-radius, 7px) - 1px); }
+.ui-aex-call .ui-aex-btn:has(> svg) { padding-left: 8px; }
+.ui-aex-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 3.5%, var(--as-card)); font-size: 13px; line-height: 20px; color: var(--as-muted); overflow-wrap: anywhere; }
+.ui-aex-acts { display: flex; justify-content: flex-end; gap: 6px; }
+.ui-aex-steps { display: grid; }
+.ui-aex-steps li { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 3px 0; font-size: 13px; line-height: 20px; color: var(--ink); }
+.ui-aex-steps li > i { flex: none; width: 8px; height: 8px; margin: 6px 4px 0; border-radius: 50%; box-shadow: inset 0 0 0 1.25px var(--line-strong); }
+/* The line to the next step – it runs on however many lines a step's name takes */
+.ui-aex-steps li:not(:last-child)::before { content: ""; position: absolute; top: 17px; bottom: -9px; left: 7.25px; width: 1.5px; background: var(--line); }
+.ui-aex-steps li[data-state="done"] > i { background: var(--as-muted); box-shadow: none; }
+.ui-aex-steps li[data-state="running"] > i { box-shadow: inset 0 0 0 1.5px var(--aex-blue); animation: ui-aex-glow 900ms ease-in-out infinite alternate; }
+.ui-aex-steps li[data-state="failed"] > i { background: var(--aex-bad); box-shadow: none; }
+.ui-aex-steps li[data-state="waiting"] > i { background: var(--aex-warn); box-shadow: none; }
+.ui-aex-steps li:is([data-state="queued"], [data-state="skipped"]) > span { color: var(--as-muted); }
+.ui-aex-steps li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ui-aex-steps li > small { font-size: 12px; color: var(--as-muted); }
+.ui-aex-steps li[data-state="failed"] > small { color: var(--aex-bad-ink); }
+.ui-aex-steps li[data-state="waiting"] > small { color: var(--aex-warn-ink); }
+.ui-aex-steps li[data-state="running"] > small { color: var(--aex-blue-ink); }
+.ui-aex-hands { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 -6px; }
+.ui-aex-hand { display: flex; min-width: 0; align-items: center; gap: 8px; height: 30px; padding: 0 6px; border-radius: 6px; font-size: 13px; text-align: left; color: var(--ink); }
+.ui-aex-hand:hover { background: var(--chip); }
+.ui-aex-hand > svg { flex: none; color: var(--as-muted); }
+.ui-aex-hand > span[dir] { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Paused: the sheens, glows and marks hold still with the clock */
+.ui-aex[data-paused] .ui-aex-gbar::before,
+.ui-aex[data-paused] .ui-aex-gbar::after,
+.ui-aex[data-paused] .ui-aex-mark i,
+.ui-as-app:has(.ui-aex[data-paused]) .ui-aex-panel .ui-aex-mark i,
+.ui-as-app:has(.ui-aex[data-paused]) .ui-aex-steps li > i { animation-play-state: paused; }
+
+.ui-aex-rows[data-many] .ui-aex-row, .ui-aex-rows[data-many] .ui-aex-gbar { animation: none; }
+.ui-aex-row[data-skel] { position: relative; }
+.ui-aex-tag[data-edge] { color: var(--faint, var(--as-muted)); }
+
+@keyframes ui-aex-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes ui-aex-grow { from { clip-path: inset(0 100% 0 0 round 4px); } to { clip-path: inset(0 0 0 0 round 4px); } }
+@keyframes ui-aex-sweep { to { background-position: calc(100% + 60px) 0; } }
+@keyframes ui-aex-glow { from { opacity: 0.45; } to { opacity: 1; } }
+@keyframes ui-aex-pixel { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+@keyframes ui-aex-ping { 0% { opacity: 0.5; transform: scale(0.6); } 80%, 100% { opacity: 0; transform: scale(1.6); } }
+
+/* With the work area folded away its icon sits at the bar's right end, on its centerline – the tools make room */
+.ui-as-app:has(.ui-aex) > .ui-as-panel-open { right: calc(var(--frame-gap) + 12px); }
+.ui-as-app[data-panel="closed"] .ui-aex-head__acts { margin-right: 34px; transition: margin-right 420ms var(--aex-ease); }
+/* Room for the sidebar icon on narrow screens, where the sidebar is a drawer */
+@container ui-as (max-width: 900px) {
+  .ui-aex-head { padding-left: 52px; }
+}
+@container ui-aex (max-width: 640px) {
+  .ui-aex-grid { --aex-label: 150px; }
+}
+@container ui-aex (max-width: 480px) {
+  .ui-aex__in { padding: 8px 12px 32px; }
+  .ui-aex-head { padding-right: 8px; }
+  .ui-aex-grid { --aex-label: 120px; }
+  .ui-aex-axis, .ui-aex-row__main, .ui-aex-lines { column-gap: 8px; padding: 0 6px; }
+  /* Phones: only what needs you or went wrong keeps its word beside the bar */
+  .ui-aex-tag:not([data-state="waiting"]):not([data-state="failed"]) { display: none; }
+}
+@media (pointer: coarse) {
+  .ui-aex-btn, .ui-aex-live { min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ui-aex, .ui-aex-panel) *, :is(.ui-aex, .ui-aex-panel) *::before, :is(.ui-aex, .ui-aex-panel) *::after { animation: none !important; transition: none !important; }
+}
+}

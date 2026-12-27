@@ -1,0 +1,244 @@
+/* affectUI screens/agent-tasks.tsx @32459ff · 由 scripts/sync-affectui-screens.mjs 生成 */
+@layer components {
+/* Tasks: a list grouped by project; the open task sits in the shell's work area on the right */
+/* The Task panel lives outside .ui-at – it shares the tints; the artifacts' viewers are the App Shell's */
+.ui-at, .ui-at-task {
+  --ui-at-focus: var(--aui-focus, rgba(0, 96, 226, 0.7));
+  --at-wait-bg: #ff9c0029;
+  --at-wait-fg: var(--aui-warning, #b25e00);
+  --at-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --at-row-h: 40px;
+  /* Accents – clear, soft, only ever small fills: squares, rings, glyphs, marks; text stays gray and black */
+  --at-c-purple: var(--aui-purple, #a651f0);
+  --at-c-green: var(--aui-green, #5fc88a);
+  --at-c-orange: var(--aui-orange, #f28a2e);
+  --at-c-blue: var(--aui-blue, #0190fe);
+  --at-c-amber: var(--aui-amber, #e8b000);
+  --at-c-cyan: var(--aui-cyan, #14b3f0);
+  --at-c-teal: var(--aui-teal, #13b3a0);
+  --at-c-pink: var(--aui-pink, #ee3e9e);
+}
+:where(.dark, [data-theme="dark"]) :is(.ui-at, .ui-at-task) {
+  --ui-at-focus: var(--aui-focus, rgba(77, 141, 255, 0.8));
+  --at-wait-bg: #fb6a0025;
+  --at-wait-fg: var(--aui-warning, #ffb35c);
+  /* A touch lighter and calmer on the dark panel */
+  --at-c-purple: var(--aui-purple, #b98af0);
+  --at-c-green: var(--aui-green, #7dcf9f);
+  --at-c-orange: var(--aui-orange, #f2a15c);
+  --at-c-blue: var(--aui-blue, #4fb0fe);
+  --at-c-amber: var(--aui-amber, #e6c24d);
+  --at-c-cyan: var(--aui-cyan, #5cc6ee);
+  --at-c-teal: var(--aui-teal, #4fc3b4);
+  --at-c-pink: var(--aui-pink, #f06db5);
+}
+.ui-at {
+  position: relative;
+  container: ui-at / inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--panel);
+}
+.ui-at-num { font-variant-numeric: tabular-nums; }
+.ui-at-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* Focus: one ring – 2px accent, following the element's corners – for the keyboard only */
+:is(.ui-at, .ui-at-task) :focus-visible { outline: 2px solid var(--ui-at-focus); outline-offset: 2px; }
+/* A text field shows its caret, never a ring */
+:is(.ui-at, .ui-at-task) :is(input, textarea):focus-visible { outline: none; }
+/* A focus moved for you – after a click, or back to where it came from – paints none; the next key brings it back */
+:is(.ui-at, .ui-at-task) [data-quiet]:focus-visible { outline: none; }
+/* Places the focus waits while their controls change – not controls themselves */
+.ui-at-task:focus { outline: none; }
+
+/* ---------- Head: the title and its count, Active / Done, New task ---------- */
+.ui-at-head { display: flex; flex: none; align-items: center; gap: 12px; height: var(--as-head-h, 48px); padding: 0 12px 0 20px; box-shadow: inset 0 -0.5px 0 var(--line); }
+.ui-at-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ink); }
+.ui-at-title__count { font-size: 13px; font-weight: 400; color: var(--faint); }
+.ui-at-seg { display: flex; flex: none; gap: 2px; }
+.ui-at-seg button { height: 28px; padding: 0 8px; border-radius: calc(var(--aui-radius, 7px) - 1px); font-size: 13px; color: var(--as-muted); transition: background-color 140ms ease, color 140ms ease; }
+.ui-at-seg button:hover { color: var(--ink); }
+.ui-at-seg button[aria-selected="true"] { background: var(--chip); color: var(--ink); }
+.ui-at-head__new { position: relative; margin-left: auto; }
+
+.ui-at-btn { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: calc(var(--aui-radius, 7px) - 1px); background: var(--as-card); box-shadow: var(--card-shadow); font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: box-shadow 140ms ease, background-color 140ms ease, filter 140ms ease, opacity 140ms ease; }
+.ui-at-btn:hover { box-shadow: var(--card-shadow-hover); }
+.ui-at-btn > svg { flex: none; color: var(--as-muted); }
+.ui-at-btn:has(> svg:first-child) { padding-left: 8px; }
+.ui-at-btn--quiet { background: none; box-shadow: none; color: var(--text); }
+.ui-at-btn--quiet:hover { background: var(--chip); box-shadow: none; color: var(--ink); }
+.ui-at-btn--dark { background: var(--aui-primary, var(--ink)); box-shadow: none; color: var(--aui-on-primary, var(--as-card)); }
+.ui-at-btn--dark:hover { box-shadow: none; filter: brightness(1.15); }
+.ui-at-btn--dark[aria-disabled] { opacity: 0.4; cursor: default; filter: none; }
+.ui-at-btn:active:not([aria-disabled]) { transform: scale(0.97); }
+
+/* ---------- New task: one line under the head ---------- */
+.ui-at-new { display: flex; flex: none; align-items: flex-start; gap: 8px; min-height: 48px; margin: 8px 8px 0; padding: 8px 6px 8px 12px; border-radius: calc(var(--aui-radius, 7px) + 1px); background: var(--as-card); box-shadow: var(--card-shadow); animation: ui-at-drop 240ms var(--at-out) both; }
+.ui-at-new > .ui-at-mark { margin: 9px 4px 0 0; }
+/* The project and Create stay with the first line while the brief grows below */
+.ui-at-new > :is(.ui-at-btn, .ui-at-new__project, .ui-as-anchor) { flex: none; margin-top: 2px; }
+.ui-at-new__input { flex: 1; min-width: 0; min-height: 32px; max-height: 168px; padding: 6px 0; overflow-y: auto; border: 0; background: none; font: inherit; font-size: 13px; line-height: 20px; color: var(--ink); outline: none; resize: none; field-sizing: content; overscroll-behavior: contain; transition: height 160ms var(--at-out); }
+.ui-at-new__input::placeholder { color: var(--placeholder); }
+/* Typing in it: the line's own edge firms up a little – the caret says the rest */
+.ui-at-new { transition: box-shadow 140ms ease; }
+.ui-at-new:has(.ui-at-new__input:focus) { box-shadow: var(--card-shadow-hover); }
+.ui-at-new__project { flex: none; min-width: 0; }
+.ui-at-new__project .ui-at-btn { max-width: 160px; }
+.ui-at-new__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- List ---------- */
+.ui-at-scroll { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; }
+.ui-at-tree { padding: 8px 8px 24px; outline: none; }
+.ui-at-center { display: grid; flex: 1; place-items: center; padding: 40px 24px 80px; }
+.ui-at-group + .ui-at-group { margin-top: 12px; }
+
+.ui-at-ghead { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 8px; border-radius: calc(var(--aui-radius-sm, 5px) + 3px); cursor: pointer; user-select: none; transition: background-color 140ms ease; }
+.ui-at-ghead:hover { background: var(--hover); }
+/* Rows and heads: the ring only while you move through the list with the keyboard (data-kb), inset so the scroller never cuts it */
+.ui-at :is(.ui-at-ghead, .ui-at-row):focus-visible { outline: none; }
+.ui-at[data-kb] :is(.ui-at-ghead, .ui-at-row):focus-visible { outline: 2px solid var(--ui-at-focus); outline-offset: -2px; }
+.ui-at-ghead__chev { display: grid; flex: none; place-items: center; width: 16px; color: var(--faint); transition: transform 200ms var(--at-out); }
+.ui-at-ghead[aria-expanded="false"] .ui-at-ghead__chev { transform: rotate(-90deg); }
+/* A project is just its name with a folder, in the text's own gray – the color lives in the progress rings */
+.ui-at-ghead__icon { display: grid; flex: none; place-items: center; color: var(--text); }
+.ui-at-ghead__name { min-width: 0; overflow: hidden; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.ui-at-ghead__count { flex: none; font-size: 12px; color: var(--faint); }
+.ui-at-group__empty { display: flex; align-items: center; height: var(--at-row-h); margin: 0; padding: 0 12px 0 38px; font-size: 13px; color: var(--faint); }
+
+.ui-at-row { display: flex; align-items: center; gap: 12px; height: var(--at-row-h); padding: 0 12px; border-radius: calc(var(--aui-radius-sm, 5px) + 3px); cursor: pointer; font-size: 13px; line-height: 20px; transition: background-color 140ms ease; }
+.ui-at-row:hover { background: var(--hover); }
+.ui-at-row[aria-selected="true"] { background: var(--chip); }
+/* The ring takes the color of how far the task is (set inline); a done task is filled all the way in blue */
+.ui-at-mark { flex: none; color: var(--as-muted); }
+.ui-at-mark[data-done] { color: var(--at-c-green); }
+.ui-at-row > .ui-at-mark { margin: 0 1px; }
+.ui-at-row__main { display: flex; flex: 1; align-items: baseline; gap: 10px; min-width: 0; }
+.ui-at-row__title { flex: 0 1 auto; min-width: 0; overflow: hidden; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.ui-at-row__status { flex: 0 100 auto; min-width: 0; overflow: hidden; color: var(--as-muted); white-space: nowrap; text-overflow: ellipsis; }
+.ui-at-row[data-done] .ui-at-row__title { color: var(--text); }
+/* Steps, artifacts and time in fixed columns, so they line up from row to row */
+.ui-at-row__steps { flex: none; width: 28px; font-size: 12px; color: var(--faint); text-align: right; }
+.ui-at-row__files { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 4px; width: 34px; font-size: 12px; color: var(--faint); }
+.ui-at-row__time { flex: none; width: 28px; font-size: 12px; color: var(--as-muted); text-align: right; }
+/* A new task glides in at the top of its project */
+.ui-at-row[data-fresh] { overflow: hidden; animation: ui-at-glide 420ms var(--at-out) both; }
+
+/* The only color: Needs you */
+.ui-at-badge { flex: none; padding: 0 6px; border-radius: calc(var(--aui-radius-sm, 5px) - 1px); background: var(--at-wait-bg); font-size: 11px; font-weight: 500; line-height: 18px; color: var(--at-wait-fg); white-space: nowrap; }
+/* In a row it's the way into the card */
+.ui-at-row__needs { position: relative; cursor: pointer; transition: filter 140ms ease; }
+.ui-at-row__needs:hover { filter: saturate(1.4) brightness(0.96); }
+.ui-at-row__needs::after { content: ""; position: absolute; inset: -6px -4px; }
+
+/* Loading: the same groups and 40px rows, gray bars in place of the text */
+.ui-at [data-skel] { pointer-events: none; }
+.ui-at-skel-main { align-items: center; }
+.ui-at-skel-main > :last-child { opacity: 0.6; }
+.ui-at-skel-task { gap: 8px; padding-top: 7px; }
+.ui-at-skel-props { display: grid; gap: 2px; margin-top: 18px; }
+.ui-at-skel-props > span { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; height: 28px; }
+
+/* ---------- Task panel – in the shell's work area on the right ---------- */
+.ui-at-task { display: flex; flex-direction: column; gap: 20px; padding: 2px 4px 16px; }
+.ui-at-task--empty { display: grid; min-height: 240px; place-items: center; }
+.ui-at-task__goal { white-space: pre-line; margin: 0; font-size: 13px; line-height: 20px; color: var(--text); }
+.ui-at-task__faint { color: var(--faint); }
+.ui-at-task__props { display: grid; gap: 2px; margin: 0; }
+.ui-at-task__props > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; min-height: 28px; }
+.ui-at-task__props dt { font-size: 12px; color: var(--as-muted); }
+.ui-at-task__props dd { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; font-size: 13px; color: var(--ink); }
+.ui-at-task__props dd > span:not(.ui-at-task__faint) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-at-task__section { display: flex; flex-direction: column; gap: 8px; }
+.ui-at-task__label { display: flex; gap: 6px; margin: 0; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--as-muted); }
+/* Steps: ticked circles, the next one an empty ring – the one waiting for you says so */
+/* The plan on its own light gray tray that reaches out past the column – the steps stay in line with the rest */
+.ui-at-steps { --at-tray: color-mix(in srgb, var(--ink) 2%, var(--panel)); display: grid; margin: 0 -10px; padding: 6px 10px; list-style: none; border-radius: var(--aui-radius-lg, 10px); background: var(--at-tray); }
+.ui-at-steps .ui-at-step__mark { background-color: var(--at-tray); }
+.ui-at-step { position: relative; display: flex; align-items: center; gap: 10px; min-height: 28px; font-size: 13px; color: var(--ink); }
+.ui-at-step:not(:last-child)::after { content: ""; position: absolute; top: 20px; bottom: -6px; left: 7px; width: 1px; background: var(--line); }
+.ui-at-step__mark { position: relative; z-index: 1; display: grid; flex: none; place-items: center; width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 0 0 1.2px var(--line-strong, rgba(0, 0, 0, 0.16)); background: var(--panel); color: var(--panel); }
+/* Done steps filled blue; the one it is on keeps its ring and gets a light, opaque fill of the same color – orange when it waits on you, blue while it runs */
+.ui-at-step[data-state="done"] .ui-at-step__mark { background: var(--at-c-blue); box-shadow: none; }
+.ui-at-step[data-state="done"] .ui-at-step__label, .ui-at-step[data-state="later"] .ui-at-step__label { color: var(--as-muted); }
+.ui-at-step[data-state="you"] .ui-at-step__mark { background: color-mix(in srgb, var(--at-c-orange) 18%, var(--at-tray, var(--panel))); box-shadow: inset 0 0 0 1.5px var(--at-c-orange); }
+.ui-at-step[data-state="now"] .ui-at-step__mark { background: color-mix(in srgb, var(--at-c-blue) 18%, var(--at-tray, var(--panel))); box-shadow: inset 0 0 0 1.5px var(--at-c-blue); }
+.ui-at-step__label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-at-step__note { display: grid; place-items: center; width: 18px; height: 18px; margin-left: auto; padding: 0; }
+/* What happened so far: plain lines, newest first */
+.ui-at-history { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ui-at-history li { position: relative; padding-left: 16px; font-size: 13px; line-height: 20px; color: var(--text); }
+.ui-at-history li::before { content: ""; position: absolute; top: 8px; left: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--faint); }
+.ui-at-history li:first-child { color: var(--ink); }
+/* Decided: what you answered before, for this task */
+/* Decided on a white card with the hairline stroke, reaching out like the steps and the Decide card */
+.ui-at-decided { display: grid; gap: 0; margin: 0 -10px; padding: 2px 10px; list-style: none; border-radius: var(--aui-radius-lg, 10px); background: var(--as-card); box-shadow: var(--card-shadow); }
+.ui-at-decided li { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.ui-at-decided li + li { box-shadow: inset 0 0.5px 0 var(--line); }
+.ui-at-decided li > svg { flex: none; color: var(--at-c-green); }
+.ui-at-decided__text { display: grid; min-width: 0; }
+.ui-at-decided__q { overflow: hidden; font-size: 13px; line-height: 20px; white-space: nowrap; text-overflow: ellipsis; color: var(--ink); }
+.ui-at-decided__a { overflow: hidden; font-size: 12px; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; color: var(--as-muted); }
+/* The way on: the Inbox when it needs you, the agents behind it */
+.ui-at-task__links { display: flex; align-items: center; gap: 8px; min-height: 28px; margin: 0 -4px 0 -8px; }
+.ui-at-task__links .ui-at-btn--quiet { padding: 0 8px; }
+.ui-at-link { display: inline-flex; align-items: center; gap: 4px; height: 28px; margin-left: auto; padding: 0 8px; border-radius: calc(var(--aui-radius-sm, 5px) + 1px); font-size: 12px; color: var(--faint); transition: color 140ms ease, background-color 140ms ease; }
+.ui-at-link:hover { background: var(--chip); color: var(--text); }
+.ui-at-link > svg { flex: none; }
+/* In the panel every ring sits inset – its body scrolls and would cut one outside */
+.ui-at-task :focus-visible { outline-offset: -2px; }
+
+/* Needs you: one quiet row – what waits, and the way to the Inbox */
+/* Like the steps: the card reaches out past the column, its text stays in line with the rest */
+.ui-at-needs { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 0 -10px; padding: 8px 8px 8px 10px; border-radius: var(--aui-radius-lg, 10px); background: var(--as-card); box-shadow: var(--card-shadow); }
+.ui-at-needs__text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.ui-at-needs__head { display: flex; align-items: center; gap: 8px; min-width: 0; margin-bottom: 2px; }
+.ui-at-needs__count { font-size: 12px; line-height: 16px; color: var(--as-muted); }
+.ui-at-needs__q { display: -webkit-box; overflow: hidden; font-size: 13px; line-height: 20px; color: var(--ink); overflow-wrap: anywhere; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* The shell's buttons wait in the corners – the sidebar's on the left below 900px, the folded work area's on the right: the head steps aside */
+.ui-as-app[data-panel="closed"] .ui-at-head { padding-right: 52px; }
+/* The head is the shell's head row (--as-head-h), so it shares the icons' centerline at every width */
+@container ui-as (max-width: 900px) {
+  .ui-at-head { padding-left: 46px; padding-right: 52px; }
+}
+
+/* Phones: each row on two lines – the title, and where it is under it; the counts make room */
+@container ui-at (max-width: 560px) {
+  /* On the list, not on .ui-at: a container's own query only reaches what's inside it */
+  .ui-at-tree { --at-row-h: 52px; }
+  .ui-at-head { gap: 8px; }
+  .ui-at-row { gap: 10px; padding: 0 10px; }
+  .ui-at-row > .ui-at-mark { align-self: flex-start; margin-top: 10px; }
+  .ui-at-row__main { flex-direction: column; align-items: stretch; gap: 0; }
+  .ui-at-row__status { font-size: 12px; line-height: 16px; }
+  .ui-at-row__steps, .ui-at-row__files { display: none; }
+  .ui-at-group__empty { padding-left: 34px; }
+}
+@container ui-at (max-width: 400px) {
+  .ui-at-head__new > span { display: none; }
+  /* Only the +: a square with the icon in its middle – no padding left over from the label (it outranks .ui-at-btn:has(> svg)) */
+  .ui-at-head .ui-at-btn.ui-at-head__new { position: relative; display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; gap: 0; }
+  .ui-at-head .ui-at-head__new > svg { display: block; }
+}
+
+@keyframes ui-at-glide {
+  from { height: 0; opacity: 0; transform: translateY(-6px); }
+  60% { opacity: 1; }
+  to { height: var(--at-row-h); transform: none; }
+}
+@keyframes ui-at-drop { from { opacity: 0; transform: translateY(-4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-at-row[data-fresh], .ui-at-new { animation: none; }
+  .ui-at-ghead__chev { transition: none; }
+}
+
+/* Touch: every control at least 36px, no shortcut hints */
+@media (pointer: coarse) {
+  .ui-at-btn, .ui-at-seg button, .ui-at-link { min-height: 36px; }
+  /* The + keeps its square and takes the tap with an invisible ring, like the shell's icon buttons */
+  .ui-at-head .ui-at-head__new::after { content: ""; position: absolute; inset: -4px; }
+}
+}

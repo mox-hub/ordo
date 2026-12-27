@@ -56,6 +56,22 @@ export function resolveDisposition(
   return 'attachment';
 }
 
+/** HTTP 头保持 ASCII，完整文件名放在 RFC 5987 的 filename* 内。 */
+export function artifactDisposition(mime: string | null, name: string) {
+  const ascii = name.replace(/[^\x20-\x7e]|["\\]/g, '_');
+  const encoded = encodeURIComponent(Buffer.from(name).toString()).replace(
+    /['()*]/g,
+    (ch) => '%' + ch.charCodeAt(0).toString(16).toUpperCase(),
+  );
+  return (
+    resolveDisposition(mime) +
+    '; filename="' +
+    ascii +
+    "\"; filename*=UTF-8''" +
+    encoded
+  );
+}
+
 @ApiTags('Artifacts')
 @ApiBearerAuth('JWT-auth')
 @Controller('artifacts')
@@ -152,12 +168,13 @@ export class ArtifactController {
       target.storagePath as string,
     );
 
-    const disposition = resolveDisposition(artifact.mimeType);
-    const fileName = artifact.name.replace(/["\\\r\n]/g, '_');
     res?.set({
       'Content-Type': artifact.mimeType || 'application/octet-stream',
       'Content-Length': String(buffer.length),
-      'Content-Disposition': `${disposition}; filename="${fileName}"; filename*=UTF-8''${encodeURIComponent(artifact.name)}`,
+      'Content-Disposition': artifactDisposition(
+        artifact.mimeType,
+        artifact.name,
+      ),
       'Cache-Control': 'private, max-age=300',
     });
     return new StreamableFile(buffer);

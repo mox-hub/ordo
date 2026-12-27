@@ -32,6 +32,7 @@ beforeAll(() => {
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
+    i18n: { language: 'zh-CN' },
     t: (key: string, opts?: Record<string, string>) => {
       const translations: Record<string, string> = {
         'release.title': '发版交付',
@@ -178,7 +179,7 @@ describe('ReleaseListPage', () => {
     renderWithRouter(<ReleaseListPage />, '/?project=p-1');
     const versions = screen.getAllByText('v1.0.0');
     expect(versions.length).toBeGreaterThan(0);
-    expect(screen.getByTitle('已发布')).toBeTruthy();
+    expect(screen.getAllByTitle('已发布').some(node=>node.closest('.ui-arl-row'))).toBeTruthy();
   });
 
   it('无 ?project 时仍渲染全部项目发版列表（不再要求先选项目）', () => {
@@ -232,14 +233,20 @@ describe('ReleaseListPage', () => {
     ];
     const first = renderWithRouter(<ReleaseListPage />, '/');
     // 同一计划日期同时出现在「即将发版」区与列表行，两处都应标红
-    for (const el of screen.getAllByText('Jan 1')) {
+    const displayDate = new Date('2026-01-01T00:00:00Z').toLocaleDateString('zh-CN', {
+      month: 'short',
+      day: 'numeric',
+    });
+    const plannedLabels = screen.getAllByText(displayDate);
+    expect(plannedLabels).toHaveLength(2);
+    for (const el of plannedLabels) {
       expect((el.closest('span') as HTMLElement).className).toContain('text-accent-red');
     }
     // 已发布不追诉：即将发版区不再收录（只剩列表行一处），且不标红
     first.unmount();
     listState.releases = [baseRelease({ plannedAt: '2026-01-01T00:00:00Z' })];
     renderWithRouter(<ReleaseListPage />, '/');
-    const releasedPlanned = screen.getByText('Jan 1').closest('span') as HTMLElement;
+    const releasedPlanned = screen.getByText(displayDate).closest('span') as HTMLElement;
     expect(releasedPlanned.className).not.toContain('text-accent-red');
   });
 

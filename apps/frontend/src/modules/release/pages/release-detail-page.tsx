@@ -26,13 +26,19 @@ import {
   Rocket,
   XCircle,
 } from "lucide-react";
+import {decisionApi} from '@/modules/decision/api/decision-api';
 import { PromptEditor } from "@/shared/components/prompt-editor";
 import { MarkdownView } from "@/shared/components/markdown-view";
 import { Button } from '@/components/aui/button';
 import { Badge } from '@/components/aui/badge';
 import { Skeleton } from '@/components/aui/skeleton';
 import { Dialog } from '@/components/aui/dialog';
-import { OSubPageToolbar } from '@/components/aui/o-subpage-toolbar';
+import { IconButton } from '@/components/aui/icon-button';
+import { ReleaseHeading } from '@/shared/layout/affectui/releases';
+import { ArrowLeft,PanelRight } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { EmptyState } from '@/shared/components/empty-state';
+import './release.css';
 import { Alert, AlertDescription, AlertTitle } from "@/components/aui/o-alert";
 import { Spinner } from '@/components/aui/spinner';
 import { toast } from "@/components/aui/toaster";
@@ -71,7 +77,7 @@ const STATUS_FLOW: ReleaseStatus[] = [
 ];
 
 /** clean 卡壳（批 8 口径：0.5px 发丝描边由 border 承载 + 柔和抬升 shadow-xs） */
-const QUIET_CARD = "rounded-xl border border-border bg-card shadow-xs";
+const QUIET_CARD = "release-paper";
 
 /**
  * 「范围为空跳过」检查项的 detail 文案（服务端固定输出，快照只读）。
@@ -88,7 +94,11 @@ const GATE_OTHER_SKIP_CHECK_DETAILS = new Set([
   "项目无工作区，发布时将诚实跳过导出",
 ]);
 
-export function ReleaseDetailPage() {
+export function ReleaseDetailPage(){
+  const {id}=useParams<{id:string}>();
+  return <ReleaseReader key={id}/>;
+}
+function ReleaseReader() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -97,6 +107,19 @@ export function ReleaseDetailPage() {
   // 生成/编辑/确认都在对话框内，页面 notes 只在确认写回后经 query 失效刷新
   // CHANGELOG 再生文本预览（批四）：只读不写文件，任意状态可看
   const [changelogOpen, setChangelogOpen] = useState(false);
+  const route=useLocation();
+  const goBack=()=>navigate(typeof route.state?.returnTo==='string'&&route.state.returnTo.startsWith('/app/releases?')?route.state.returnTo:'/app/releases');
+  const [intent,setIntent]=useState<'reject'|'publish'|null>(null);
+  const [reason,setReason]=useState('');
+  const [proposal,setProposal]=useState('');
+  const pending=useQuery({
+    queryKey:['decisions','release-approval',release?.projectId],
+    queryFn:()=>decisionApi.listPending({projectId:release?.projectId,kind:'release'}),
+    enabled:release?.status==='gated' && !!release.projectId,
+    retry:false,
+  });
+  const proposalKey=pending.data?.items?.find(item=>item.payload?.releaseId===release?.id)?.sourceId || proposal;
+
   const [asideHidden, setAsideHidden] = useState(false);
 
   const gate = useGateRelease(release?.id ?? "");
@@ -105,62 +128,43 @@ export function ReleaseDetailPage() {
   const reject = useRejectRelease(release?.id ?? "");
   const reopen = useReopenRelease(release?.id ?? "");
 
+  const busy=gate.isPending||approval.isPending||publish.isPending||reject.isPending||reopen.isPending;
+  const confirmAction=async()=>{
+    if(!release||busy||!intent) return;
+    try{
+      if(intent==='publish'){
+        if(release.status!=='approved') return;
+        const result=await publish.mutateAsync();
+        if(result.status==='released')toast.success(t('release.detail.publishDone'));
+        else if(result.status==='failed')toast.error(result.failureReason||t('flat.publishFailed'));
+        else toast.info(t('release.action.publishingHint'));
+      }else{
+        if(!reason.trim())return;
+        await reject.mutateAsync(reason.trim());setReason('');setProposal('');toast.success(t('release.detail.rejected'));
+      }
+      setIntent(null);
+    }catch(e){toast.error(e instanceof Error ? e.message : t('flat.accFailed'));void releaseQuery.refetch();}
+  };
+
   // 右栏操作台：执行日志无内容时不注册该节（卡片一一对应）
   const hasExecutionLog = !!release?.executionLog?.length;
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="release-reader"
       data-ai-page="releases.detail"
       data-ai-component="releases.detail.shell"
       data-ai-role="page"
     >
-      <OSubPageToolbar
-        aiId="releases.detail"
-        backLabel={t("common.back", "返回")}
-        onBack={() =>
-          navigate(
-            release
-              ? `/app/releases?project=${release.projectId}`
-              : "/app/releases",
-          )
-        }
-        breadcrumbs={[
-          { label: t("nav.releases", "发版交付"), to: "/app/releases" },
-          {
-            label: release
-              ? `v${release.version}`
-              : t("release.detail.loading"),
-          },
-        ]}
-        titleIcon={<Rocket className="size-4 text-accent-green" />}
-        actions={
-          release ? (
-            <Badge
-              tone="neutral"
-              className={cn(
-                "shrink-0 text-3xs",
-                RELEASE_STATUS_TONE[release.status],
-              )}
-            >
-              {t(statusLabelKey(release.status))}
-            </Badge>
-          ) : null
-        }
-        sidebar={{ open: !asideHidden, onToggle: () => setAsideHidden((v) => !v) }}
-      />
-
-      {/* 双栏：主区自滚动 + 居中宽档；右栏 360px 发丝边框（screens 详情母版，批 9 同款） */}
-      <div
-        className={cn(
-          'min-h-0 flex-1 overflow-hidden',
-          asideHidden ? 'flex' : 'grid grid-cols-[1fr_360px]',
-        )}
-      >
-        {/* 主区：状态链 + 基础信息 + 发版说明 + 交付成果 + 前因后果 */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-6 py-4">
-            {releaseQuery.isLoading || !release ? (
+      <header className="release-toolbar" data-ai-component="releases.detail.sub-page-toolbar">
+        <Button variant="ghost" size="sm" data-ai-component="releases.detail.back-button" icon={<ArrowLeft size={15}/>} onClick={goBack}>{t('nav.releases')}</Button>
+        <IconButton label={t(asideHidden?'shell.showSidebar':'shell.hideSidebar')} data-ai-component="releases.detail.sidebar-toggle" pressed={!asideHidden} icon={<PanelRight size={16}/>} onClick={()=>setAsideHidden(!asideHidden)}/>
+      </header>
+      <div className="release-work" data-full={asideHidden||undefined}>
+        <div className="release-copy">
+          <div className="release-body">
+            {releaseQuery.isError || (!releaseQuery.isLoading&&!release) ? <EmptyState title={t('common.loadFailed')} action={<Button size="sm" variant="secondary" onClick={()=>releaseQuery.refetch()}>{t('common.retry')}</Button>}/> :
+             releaseQuery.isLoading || !release ? (
               <div className={cn(QUIET_CARD, "space-y-3 p-4")}>
                 <div className="flex items-center gap-3">
                   <div className="flex-1 space-y-2">
@@ -176,7 +180,13 @@ export function ReleaseDetailPage() {
             ) : (
               <>
                 {/* 状态机进度链（自绘步链，agent-releases rollout 意象；failed 不在链上另挂徽章） */}
+                <ReleaseHeading title={'v'+release.version+' · '+(release.name||t('flat.releaseDetail'))}>
+                  <Badge tone="neutral" className={RELEASE_STATUS_TONE[release.status]}>{t(statusLabelKey(release.status))}</Badge>
+                  {release.gateResult?.ranAt && <span>{t("release.gate.ranAt")} {new Date(release.gateResult.ranAt).toLocaleDateString()}</span>}
+                </ReleaseHeading>
                 <StatusChain release={release} />
+                {release.status==='approved' && <p className="release-hint">{t('flat.awaitPublish')}</p>}
+                {release.deployedAt && <div className="release-hint">{t('flat.releaseResult')} · {new Date(release.deployedAt).toLocaleString()} {release.deployNote}</div>}
 
                 {release.failureReason ? (
                   <Alert variant="destructive">
@@ -206,9 +216,9 @@ export function ReleaseDetailPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => setChangelogOpen(true)}
+                        icon={<FileText size={14}/>} onClick={() => setChangelogOpen(true)}
                       >
-                        <FileText className="mr-1 size-3 text-content-text-muted" />
+
                         {t("release.detail.changelogPreview")}
                       </Button>
                     </div>
@@ -238,8 +248,8 @@ export function ReleaseDetailPage() {
 
         {/* 右栏 360px 操作台：门禁 / 审批与发布 / 发布执行日志 */}
         {!asideHidden && (
-          <aside className="shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
-            <div className="flex flex-col gap-3 px-3 py-3">
+          <aside className="ui-arl-panel release-actions">
+            <div className="release-body">
               {release ? (
                 <>
                   <GateCard
@@ -254,9 +264,10 @@ export function ReleaseDetailPage() {
                           | null
                       )?.aiReadiness ?? null
                     }
-                    gatePending={gate.isPending}
+                    gatePending={busy}
                     onGate={() =>
                       gate.mutate(undefined, {
+                        onSuccess:result=>{if(!result.passed)toast.error(t("flat.releaseCheckFailed"))},
                         onError: (err) => toast.error((err as Error).message),
                       })
                     }
@@ -264,31 +275,13 @@ export function ReleaseDetailPage() {
                   <ActionCard
                     releaseId={release.id}
                     status={release.status}
-                    approvalPending={approval.isPending}
-                    publishPending={publish.isPending}
-                    rejectPending={reject.isPending}
-                    reopenPending={reopen.isPending}
-                    onApproval={() =>
-                      approval.mutate(undefined, {
-                        onSuccess: () =>
-                          toast.success(t("release.detail.approvalSent")),
-                        onError: (err) => toast.error((err as Error).message),
-                      })
-                    }
-                    onPublish={() =>
-                      publish.mutate(undefined, {
-                        onSuccess: () =>
-                          toast.success(t("release.detail.publishDone")),
-                        onError: (err) => toast.error((err as Error).message),
-                      })
-                    }
-                    onReject={() =>
-                      reject.mutate(undefined, {
-                        onSuccess: () =>
-                          toast.success(t("release.detail.rejected")),
-                        onError: (err) => toast.error((err as Error).message),
-                      })
-                    }
+                    approvalPending={busy||!!proposalKey}
+                    publishPending={busy}
+                    rejectPending={busy||!!proposalKey}
+                    reopenPending={busy}
+                    onApproval={()=>approval.mutate(undefined,{onSuccess:p=>{setProposal(p.id);toast.success(t('release.detail.approvalSent'));},onError:e=>toast.error(e.message)})}
+                    onPublish={()=>setIntent('publish')}
+                    onReject={()=>setIntent('reject')}
                     onReopen={() =>
                       reopen.mutate(undefined, {
                         onSuccess: () =>
@@ -297,6 +290,10 @@ export function ReleaseDetailPage() {
                       })
                     }
                   />
+                  {release.status==='gated'&& <div className="release-review">
+                    <p>{t('flat.releaseReview')}</p>
+                    {proposalKey&&<Button size="sm" variant="secondary" onClick={()=>navigate('/app/notifications?decision=release:'+proposalKey)}>{t('flat.releasePending')}</Button>}
+                  </div>}
                   {hasExecutionLog ? (
                     <ExecutionLogCard
                       steps={release.executionLog ?? []}
@@ -309,6 +306,12 @@ export function ReleaseDetailPage() {
           </aside>
         )}
       </div>
+      {release && intent && <Dialog open closeLabel={t('common.close')} onOpenChange={open=>{if(!open&&!busy)setIntent(null)}} title={intent==='publish'?t('flat.publishConfirm',{version:release.version}):t('release.action.reject')}
+        description={intent==='publish'?t('flat.publishRisk'):release.name || 'v'+release.version}
+        footer={<><Button variant="ghost" disabled={busy} onClick={()=>setIntent(null)}>{t('common.cancel')}</Button>
+        <Button variant={intent==='publish'?'primary':'destructive'} data-ai-action={'release.confirm.'+intent} loading={busy} disabled={busy || (intent==='reject'&&!reason.trim()) || (intent==='publish'&&release.status!=='approved')} onClick={confirmAction}>{t(intent==='publish'?'flat.publishExplicit':'release.action.reject')}</Button></>}>
+        {intent==='reject'&&<Textarea label={t('flat.releaseReject')} disabled={busy} value={reason} onChange={e=>setReason(e.target.value)}/>}
+      </Dialog>}
     </div>
   );
 }
@@ -461,9 +464,9 @@ function GateCard({
             variant="secondary"
             size="sm"
             disabled={gatePending}
-            onClick={onGate}
+            icon={<Check size={14}/>} onClick={onGate}
           >
-            <Check className="mr-1 size-3" />
+
             {t("release.gate.submit")}
           </Button>
         ) : null}
@@ -838,15 +841,11 @@ function MarkDeployedRow({ releaseId }: { releaseId: string }) {
   return (
     <>
       <div className="flex justify-end">
-        <button
-          type="button"
-          className="flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-content-text-muted transition-colors hover:bg-muted/50 hover:text-foreground"
-          onClick={() => setOpen(true)}
+        <Button size="sm" variant="secondary" icon={<Rocket size={14}/>} onClick={()=>setOpen(true)}
           data-testid="release-mark-deployed"
         >
-          <Rocket className="size-3.5 text-accent-green" />
           {t("release.detail.markDeployed")}
-        </button>
+        </Button>
       </div>
       <Dialog
         open={open}

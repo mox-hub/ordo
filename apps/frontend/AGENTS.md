@@ -200,6 +200,14 @@ apps/frontend/
 
 ### 6.2 页面结构约定（骨架与装配）
 
+> 2026-12-27 第四批。项目、产物和仓库复用 analytics、files、folder、settings-general、settings-members 及 ProjectCard、Dropzone 片段。原屏提取仍由 sync-affectui-screens.mjs 校验。仓库元数据只读，见 ADR-025、GAP-T-80 和 ORD-140。
+
+> 2026-12-27 第三批。收件箱与验收队列接入 inbox，快速审阅通过 DecisionReader 共享审批约束。执行台账和 RunTrace 复用 agent-executions、agent-run-detail。保留日志与产物入口。屏幕源码的受控提取统一由 scripts/sync-affectui-screens.mjs 管理，参见 ADR-025 和 GAP-T-79。
+
+> 2026-12-27 第三至六批沿用 ADR-025。项目、交付、设置、成员和认证使用本地 affectUI 快照中的受控区域。涉及 CommandMenu 请保留 components/aui/README.md 的适配记录。复核命令用 node scripts/sync-affectui-screens.mjs D:/workspace/affectui --check，交互回归见 e2e/frequent-actions.spec.ts 与 e2e/release-workspace.spec.ts。保留流程与权限，禁止引入上游演示数据。
+
+> 2026-12-27 更新。ADR-025 与设计宪法的 A 平铺增补取代下方旧骨架对共享导航及全局工单的要求。使用 shared/layout/app-shell、modules/issue/components/agent-tasks-header 和 issue-work-area。第二批看板、缺陷与详情使用 IssueBoard、KanbanToolbar 和 IssueDetailScreen。同步脚本写入 shared/layout/affectui，勿手改生成物。
+
 ```tsx
 import { PageHeader } from '@/components/ui/page-header'
 import { HeaderActionButton } from '@/components/ui/header-action-button'

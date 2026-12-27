@@ -42,26 +42,19 @@ export interface ContractBindingsPanelProps {
  * 契约绑定面板：标准契约文件的绑定状态 / 种生 / 对齐检查 / 三态切换。
  * 由项目 init 页与设置页「契约文件」页签共用。
  */
-export function ContractBindingsPanel({
-  projectId,
-  hintWorkspace = true,
-}: ContractBindingsPanelProps) {
+export function ContractBindingsPanel({ projectId, hintWorkspace = true }: ContractBindingsPanelProps) {
   const { t } = useTranslation();
   const { data, isLoading } = useContractBindings(projectId);
   const seedFiles = useSeedContractFiles(projectId);
   const checkAlignment = useCheckContractAlignment(projectId);
   const setSyncMode = useSetContractSyncMode(projectId);
   const [lastSeed, setLastSeed] = useState<SeedContractResult | null>(null);
-  const [lastReports, setLastReports] = useState<ContractAlignmentReport[] | null>(
-    null,
-  );
+  const [lastReports, setLastReports] = useState<ContractAlignmentReport[] | null>(null);
 
   const bindings: ContractBinding[] = data?.bindings ?? [];
   const hasWorkspace = data?.workspaceRoot != null;
 
-  const handleSeed = async (
-    input?: { fileTypes?: ContractFileTypeOption[]; formatOnly?: boolean },
-  ) => {
+  const handleSeed = async (input?: { fileTypes?: ContractFileTypeOption[]; formatOnly?: boolean }) => {
     const result = await seedFiles.mutateAsync(input);
     setLastSeed(result);
   };
@@ -82,11 +75,7 @@ export function ContractBindingsPanel({
   }
 
   return (
-    <div
-      className="space-y-4"
-      data-ai-component="contract.bindings-panel"
-      data-ai-role="content"
-    >
+    <div className="space-y-4" data-ai-component="contract.bindings-panel" data-ai-role="content">
       {!hasWorkspace && hintWorkspace && (
         <Alert>
           <AlertTitle>{t('contract.noWorkspace.title')}</AlertTitle>
@@ -97,23 +86,23 @@ export function ContractBindingsPanel({
       {hasWorkspace && (
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <FolderOpen className="h-3.5 w-3.5" />
-          <span className="font-mono">{data?.workspaceRoot}</span>
+          <span className="min-w-0 break-all font-mono">{data?.workspaceRoot}</span>
         </div>
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-medium">{t('contract.list.title')}</h3>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
             variant="secondary"
             onClick={() => handleCheck()}
             disabled={checkAlignment.isPending || bindings.length === 0}
+            icon={<GitCompareArrows size={14} />}
             data-ai-component="contract.bindings-panel.check-all"
             data-ai-action="contract.bindings-panel.check-all.click"
             data-ai-role="action"
           >
-            <GitCompareArrows className="h-3.5 w-3.5" />
             {t('contract.action.checkAll')}
           </Button>
           <Button
@@ -122,43 +111,38 @@ export function ContractBindingsPanel({
             onClick={() => handleSeed({ formatOnly: true })}
             disabled={seedFiles.isPending || !hasWorkspace}
             title={t('contract.action.adoptAllTitle')}
+            icon={<FileSearch size={14} />}
             data-ai-component="contract.bindings-panel.adopt"
             data-ai-action="contract.bindings-panel.adopt.click"
             data-ai-role="action"
           >
-            <FileSearch className="h-3.5 w-3.5" />
             {t('contract.action.adoptAll')}
           </Button>
           <Button
             size="sm"
             onClick={() => handleSeed()}
             disabled={seedFiles.isPending || !hasWorkspace}
+            icon={<Sparkles size={14} />}
             data-ai-component="contract.bindings-panel.seed-all"
             data-ai-action="contract.bindings-panel.seed-all.click"
             data-ai-role="action"
           >
-            <Sparkles className="h-3.5 w-3.5" />
             {t('contract.action.seedAll')}
           </Button>
         </div>
       </div>
 
       {bindings.length === 0 ? (
-        <EmptyState
-          title={t('contract.empty.title')}
-          description={t('contract.empty.desc')}
-        />
+        <EmptyState title={t('contract.empty.title')} description={t('contract.empty.desc')} />
       ) : (
         <div className="space-y-1.5">
           {bindings.map((binding) => {
             const conflicted = binding.conflictState === 'conflicted';
-            const seedable = (SEEDABLE_FILE_TYPES as readonly string[]).includes(
-              binding.fileType,
-            );
+            const seedable = (SEEDABLE_FILE_TYPES as readonly string[]).includes(binding.fileType);
             return (
               <div
                 key={binding.id}
-                className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-3 py-2"
                 data-ai-component="contract.bindings-panel.row"
                 data-ai-role="item"
                 data-ai-entity={`contract-binding:${binding.id}`}
@@ -166,10 +150,7 @@ export function ContractBindingsPanel({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <span>{t(`contract.fileType.${binding.fileType}`)}</span>
-                    <Badge
-                      tone="neutral"
-                      className={cn('text-3xs', syncModeTone[binding.syncMode])}
-                    >
+                    <Badge tone="neutral" className={cn('text-3xs', syncModeTone[binding.syncMode])}>
                       {t(`contract.syncMode.${binding.syncMode}`)}
                     </Badge>
                     {conflicted && (
@@ -178,43 +159,40 @@ export function ContractBindingsPanel({
                       </Badge>
                     )}
                   </div>
-                  <div className="mt-0.5 truncate text-xs text-muted-foreground">
-                    {binding.filePath}
-                  </div>
+                  <div className="mt-0.5 truncate text-xs text-muted-foreground">{binding.filePath}</div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {conflicted &&
                     (binding.syncMode === 'synced' ? (
-                      <span className="text-xs text-accent-yellow">
-                        {t('contract.state.fileChanged')}
-                      </span>
+                      <span className="text-xs text-accent-yellow">{t('contract.state.fileChanged')}</span>
                     ) : (
                       /* aui Button 无 render prop：导航钮改真 <Link> 挂 aui 按钮类（批 1 真链接钮形态） */
-                      <Link to="/app/notifications" className="ui-buttonc" data-variant="ghost" data-size="sm">
+                      <Link
+                        to="/app/notifications"
+                        className="ui-buttonc"
+                        data-variant="ghost"
+                        data-size="sm"
+                      >
                         {t('contract.action.viewProposal')}
                       </Link>
                     ))}
-                  {!conflicted &&
-                    binding.syncMode !== 'detached' &&
-                    seedable && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleCheck(binding.fileType)}
-                        disabled={checkAlignment.isPending}
-                        data-ai-action={`contract.bindings-panel.check.${binding.fileType}.click`}
-                        data-ai-role="action"
-                      >
-                        {t('contract.action.check')}
-                      </Button>
-                    )}
+                  {!conflicted && binding.syncMode !== 'detached' && seedable && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => handleCheck(binding.fileType)}
+                      disabled={checkAlignment.isPending}
+                      data-ai-action={`contract.bindings-panel.check.${binding.fileType}.click`}
+                      data-ai-role="action"
+                    >
+                      {t('contract.action.check')}
+                    </Button>
+                  )}
                   {seedable && (
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() =>
-                        handleSeed({ fileTypes: [binding.fileType] })
-                      }
+                      onClick={() => handleSeed({ fileTypes: [binding.fileType] })}
                       disabled={seedFiles.isPending || !hasWorkspace}
                       data-ai-action={`contract.bindings-panel.seed.${binding.fileType}.click`}
                       data-ai-role="action"
@@ -270,18 +248,12 @@ export function ContractBindingsPanel({
           {lastReports.map((report) => (
             <div key={report.fileType} className="flex items-center gap-2 text-xs">
               <span>{t(`contract.fileType.${report.fileType}`)}</span>
-              <Badge
-                tone={report.state === 'conflicted' ? 'danger' : 'neutral'}
-                className="text-3xs"
-              >
+              <Badge tone={report.state === 'conflicted' ? 'danger' : 'neutral'} className="text-3xs">
                 {t(`contract.checkState.${report.state}`)}
               </Badge>
               {/* aligned_with_drift/AI 影响预筛已退役（2026-12）：检出漂移一律建决策卡 */}
               {report.state === 'conflicted' && (
-                <Link
-                  to="/app/notifications"
-                  className="text-xs text-accent-blue hover:underline"
-                >
+                <Link to="/app/notifications" className="text-xs text-accent-blue hover:underline">
                   {t('contract.action.viewProposal')}
                 </Link>
               )}

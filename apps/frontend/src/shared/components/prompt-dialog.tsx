@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Dialog } from '@/components/aui/dialog'
 import { TextField as Input } from '@/components/aui/text-field'
@@ -27,6 +27,7 @@ type PendingPrompt = {
 
 export function PromptProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
+  const formId = useId()
   const queueRef = useRef<PendingPrompt[]>([])
   const [pending, setPending] = useState<PendingPrompt | null>(null)
   const [value, setValue] = useState("")
@@ -94,11 +95,11 @@ export function PromptProvider({ children }: { children: ReactNode }) {
             <Button type="button" variant="secondary" onClick={dismiss}>
               {pending?.options.cancelText ?? t("common.cancel")}
             </Button>
-            <Button type="submit">{pending?.options.confirmText ?? t("common.confirm")}</Button>
+            <Button type="submit" form={formId}>{pending?.options.confirmText ?? t("common.confirm")}</Button>
           </>
         }
       >
-        <form
+        <form id={formId}
           onSubmit={(e) => {
             e.preventDefault()
             submit()

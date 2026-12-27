@@ -1,5 +1,7 @@
 // Buffer polyfill 必须最先执行（浏览器端 Node 全局兜底，详见 ./polyfills）
 import "./polyfills"
+// 先声明 Tailwind 层顺序，防止 base 的重置规则覆盖异步载入的 Screen。
+import "./index.css"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
@@ -13,7 +15,6 @@ import { renderStartupFailure } from "./app/startup-failure"
 import { restoreDesktopSession } from "@/shared/lib/desktop-session"
 import { MockBadge } from "@/shared/components/mock-badge"
 import { isMockModeEnabled } from "@/mocks"
-import "./index.css"
 import "./i18n" // i18n initialization
 
 const queryClient = new QueryClient({

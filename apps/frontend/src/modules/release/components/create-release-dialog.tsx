@@ -161,6 +161,7 @@ export function CreateReleaseDialog({
                   {...form.register('version')}
                 />
                 <Button
+                  icon={<Sparkles className={cn('size-3 text-accent-purple', recommend.isPending && 'animate-pulse')} />}
                   variant="secondary"
                   size="sm"
                   disabled={!watchPid || recommend.isPending}
@@ -177,7 +178,6 @@ export function CreateReleaseDialog({
                     });
                   }}
                 >
-                  <Sparkles className={cn('mr-1 size-3 text-accent-purple', recommend.isPending && 'animate-pulse')} />
                   {t('release.create.recommend')}
                 </Button>
               </div>

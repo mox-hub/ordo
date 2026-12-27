@@ -1,0 +1,189 @@
+/* 公共详情使用 KanbanScreen 的正文与属性网格。只为 Ordo 的表单、证据与折叠内容提供插槽。 */
+@layer components {
+  .ordo-detail {
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .ordo-detail .ui-kbn__bar {
+    border-bottom: 1px solid var(--line);
+  }
+  .ordo-crumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .ordo-crumb:last-of-type {
+    flex: none;
+  }
+  .ordo-detail .ui-kbn__tools button,
+  .ordo-attributes-toggle {
+    cursor: pointer;
+  }
+  .ordo-detail .ui-kbn-issue__main > :is(.ordo-detail-related, .ordo-detail-sub) {
+    margin-inline: -16px;
+  }
+  .ordo-detail-sub {
+    margin-top: 16px;
+  }
+  .ordo-detail .ui-kbn-issue[data-wide] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ordo-detail .ui-kbn-issue[data-wide] .ui-kbn-issue__main {
+    width: 100%;
+    margin-inline: auto;
+  }
+  .ordo-detail .ui-kbn-issue__main {
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .ordo-detail .ui-kbn-issue__title {
+    field-sizing: content;
+    min-height: 32px;
+  }
+  .ordo-detail .ui-kbn-issue__title:focus-visible {
+    outline: none;
+    box-shadow: 0 1px 0 var(--line-strong);
+  }
+  .ordo-detail-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+    color: var(--faint);
+    font-size: 12px;
+  }
+  .ordo-detail-description {
+    padding-top: 16px;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .ordo-issue-side {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    gap: 14px;
+    top: 0;
+    min-width: 0;
+  }
+  .ordo-issue-side .ui-kbn-props {
+    position: static;
+  }
+  .ordo-attributes-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ordo-attributes-toggle[aria-expanded='false'] > svg {
+    transform: rotate(-90deg);
+  }
+  .ordo-issue-side .ui-kbn-props dt {
+    padding-right: 4px;
+  }
+  .ordo-issue-side .ui-kbn-props dd {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .ordo-issue-side .ui-kbn-props__value {
+    cursor: pointer;
+  }
+  .ordo-issue-side .ui-kbn-props__value > span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+  }
+  .ordo-detail .ui-kbn-issue__head {
+    gap: 8px;
+  }
+  .ordo-detail .ui-kbn-issue__head .ui-kbn-col__count {
+    font-size: 12px;
+  }
+  .ordo-detail .ordo-task-step {
+    cursor: default;
+    height: auto;
+    min-height: 32px;
+  }
+  .ordo-detail .ordo-task-step > .ui-kbn-sub__ring {
+    flex: none;
+  }
+  .ordo-detail .ordo-task-step[data-done] > .ui-kbn-sub__ring {
+    background: var(--aui-info);
+    color: var(--panel);
+    box-shadow: none;
+  }
+  .ordo-detail .ordo-task-step[data-done] {
+    color: var(--as-muted);
+  }
+  .ordo-detail-feed {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .ordo-detail-related {
+    margin-top: 20px;
+  }
+  .ordo-detail-related > :first-child {
+    border-top: 1px solid var(--line);
+  }
+  .ordo-repro {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+  }
+  .ordo-repro dt {
+    color: var(--as-muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .ordo-repro dd {
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .ordo-repro > div:first-child {
+    grid-column: 1/-1;
+  }
+  @container ui-as-main (max-width:850px) {
+    .ordo-detail .ui-kbn-issue {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 18px;
+      gap: 18px;
+    }
+    .ordo-issue-side {
+      position: static;
+      order: -1;
+    }
+    .ordo-detail .ui-kbn-issue__main {
+      max-width: none;
+    }
+    .ordo-issue-side .ui-kbn-props__value > span {
+      max-width: 155px;
+    }
+  }
+  @container ui-as-main (max-width:540px) {
+    .ordo-detail .ui-kbn__path {
+      width: 100%;
+    }
+    .ordo-detail .ui-kbn__bar {
+      padding-bottom: 8px;
+    }
+    .ordo-detail .ui-kbn__tools {
+      justify-content: flex-end;
+    }
+    .ordo-detail .ui-kbn-issue__title {
+      font-size: 20px;
+      line-height: 28px;
+    }
+    .ordo-repro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ordo-detail-meta {
+      flex-wrap: wrap;
+    }
+  }
+}

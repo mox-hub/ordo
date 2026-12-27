@@ -1,3 +1,5 @@
+import { Badge } from '@/components/aui/badge';
+import { FileClock } from 'lucide-react';
 import { GitCommitHorizontal } from 'lucide-react';
 import { DownloadIcon, EyeIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -16,14 +18,53 @@ import { ArtifactSourceBadge } from '@/shared/components/artifact-source-badge';
  */
 export interface ArtifactVersionListProps {
   artifact: Artifact;
+  activeVersion?: number;
+  compact?: boolean;
   /** 点击「预览此版」回调（upload 产物，宿主决定如何呈现） */
   onPreviewVersion?: (version: number) => void;
 }
 
-export function ArtifactVersionList({ artifact, onPreviewVersion }: ArtifactVersionListProps) {
+export function ArtifactVersionList({
+  artifact,
+  onPreviewVersion,
+  activeVersion,
+  compact,
+}: ArtifactVersionListProps) {
   const { t } = useTranslation();
-  const { data: versions, isLoading } = useArtifactVersions(artifact.id);
+  const { data: versions, isLoading, isError: versionError } = useArtifactVersions(artifact.id);
 
+  if (compact && onPreviewVersion) {
+    const history = [...(versions ?? [])].sort((a, b) => b.version - a.version);
+    const loadingVersions = isLoading;
+    return (
+      <>
+        <div className="p4-panel-head">
+          <h2>{t('flat.p4Versions')}</h2>
+          <span>{history.length}</span>
+        </div>
+        <div className="p4-versions">
+          {history.map((v, i) => (
+            <button
+              key={v.id}
+              className="p4-version"
+              type="button"
+              aria-pressed={activeVersion === v.version}
+              aria-label={t('flat.p4OpenVersion', { n: v.version })}
+              onClick={() => onPreviewVersion(v.version)}
+            >
+              <FileClock size={16} />
+              <span>
+                v{v.version} {i === 0 && <Badge tone="info">{t('flat.p4Latest')}</Badge>}
+                <small>{formatDateTime(v.createdAt)}</small>
+              </span>
+              <small>{v.sizeBytes != null ? formatBytes(v.sizeBytes) : '—'}</small>
+            </button>
+          ))}
+          {!history.length && !loadingVersions && !versionError && <p>{t('artifact.versions.empty')}</p>}
+        </div>
+      </>
+    );
+  }
   const handleDownload = async (version: number) => {
     const blob = await artifactApi.fetchBlob(artifact.id, version);
     const url = URL.createObjectURL(blob);
@@ -41,9 +82,7 @@ export function ArtifactVersionList({ artifact, onPreviewVersion }: ArtifactVers
       count={versions?.length}
     >
       {isLoading && (
-        <p className="px-6 py-3 text-sm text-muted-foreground">
-          {t('common.loading', '加载中…')}
-        </p>
+        <p className="px-6 py-3 text-sm text-muted-foreground">{t('common.loading', '加载中…')}</p>
       )}
       {!isLoading && (versions?.length ?? 0) === 0 && (
         <p className="px-6 py-3 text-sm text-muted-foreground">
@@ -56,23 +95,16 @@ export function ArtifactVersionList({ artifact, onPreviewVersion }: ArtifactVers
             key={v.id}
             className="flex items-center gap-3 border-b border-border px-6 py-2.5 last:border-b-0"
           >
-            <span className="font-mono text-xs tabular-nums text-muted-foreground">
-              v{v.version}
-            </span>
+            <span className="font-mono text-xs tabular-nums text-muted-foreground">v{v.version}</span>
             <ArtifactSourceBadge kind={v.origin as Artifact['kind']} />
-            <span className="text-xs text-muted-foreground">
-              {formatDateTime(v.createdAt)}
-            </span>
+            <span className="text-xs text-muted-foreground">{formatDateTime(v.createdAt)}</span>
             {v.sizeBytes != null && (
               <span className="font-mono text-xs tabular-nums text-muted-foreground">
                 {formatBytes(v.sizeBytes)}
               </span>
             )}
             {v.commitSha && (
-              <span
-                className="font-mono text-xs tabular-nums text-muted-foreground"
-                title={v.commitSha}
-              >
+              <span className="font-mono text-xs tabular-nums text-muted-foreground" title={v.commitSha}>
                 {v.commitSha.slice(0, 7)}
               </span>
             )}

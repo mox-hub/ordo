@@ -39,7 +39,6 @@ import {
   type DockItemId,
 } from '@/infrastructure/store/app-store';
 import { BottomDock } from '@/shared/components/bottom-dock';
-import { GlobalCreateDialog } from '@/shared/components/global-create-dialog';
 
 const DOCK_ITEM_ICONS: Record<DockItemId, LucideIcon> = {
   create: Plus,
@@ -60,18 +59,18 @@ export function DockSettingsSection() {
   const { t } = useTranslation();
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <LayoutList className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.dock')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('settings.dockDesc')}</p>
+            <p className="ui-as-page-sub">{t('settings.dockDesc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -81,8 +80,6 @@ export function DockSettingsSection() {
       <DockPreviewCard />
       <DockDisplayCard />
       <DockActionsCard />
-      {/* 设置页不在 ShellLayout 内，预览里的「新建」需要一个就近的宿主 */}
-      <GlobalCreateDialog />
     </div>
   );
 }
@@ -100,7 +97,7 @@ function CardHead({
   description?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+    <div className="ui-sg-head settings-card-header">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <Icon className={cn('size-4 shrink-0', iconClass)} />
@@ -121,7 +118,7 @@ function DockDisplayCard() {
   const setDockAlwaysVisible = useAppStore((s) => s.setDockAlwaysVisible);
 
   return (
-    <section id="dock-display" aria-label={t('settings.dockDisplayTitle')} className="rounded-xl border border-border bg-card">
+    <section id="dock-display" aria-label={t('settings.dockDisplayTitle')} className="ui-sg-card">
       <CardHead
         icon={PanelBottom}
         iconClass="text-accent-green"
@@ -150,7 +147,7 @@ function DockPreviewCard() {
   const { t } = useTranslation();
 
   return (
-    <section id="dock-preview" aria-label={t('settings.dockPreviewTitle')} className="rounded-xl border border-border bg-card">
+    <section id="dock-preview" aria-label={t('settings.dockPreviewTitle')} className="ui-sg-card">
       <CardHead
         icon={Eye}
         iconClass="text-accent-purple"
@@ -159,12 +156,7 @@ function DockPreviewCard() {
       />
       <div className="px-5 py-4">
         <p className="mb-3 text-xs text-content-text-muted">{t('settings.dockPreviewAlwaysOn')}</p>
-        {/*
-          内嵌真实 Dock（preview 态仅换定位）：上方留出 pt-14 容纳悬浮指标徽章
-          （它以 absolute bottom-full 锚定在 Dock 容器顶部之外）。
-          不设 overflow-hidden——Dock 胶囊带投影（宪法 §3.6 唯一档 shadow-xs），裁切会削掉磨砂投影。
-        */}
-        <div className="rounded-xl border border-dashed border-border bg-muted/30 px-4 pb-6 pt-14">
+        <div className="rounded-xl border border-dashed border-border bg-muted/30 py-6">
           <BottomDock preview />
         </div>
       </div>
@@ -181,7 +173,7 @@ function DockActionsCard() {
   const resetDockSettings = useAppStore((s) => s.resetDockSettings);
 
   return (
-    <section id="dock-actions" aria-label={t('settings.dockActionsTitle')} className="rounded-xl border border-border bg-card">
+    <section id="dock-actions" aria-label={t('settings.dockActionsTitle')} className="ui-sg-card">
       <CardHead
         icon={LayoutList}
         iconClass="text-accent-blue"
@@ -249,13 +241,13 @@ function DockActionsCard() {
 
         <div className="mt-4 flex justify-end">
           <Button
+            icon={<RotateCcw className="size-3.5" />}
             variant="secondary"
             size="sm"
             className="gap-1.5"
             onClick={resetDockSettings}
             data-testid="dock-reset"
           >
-            <RotateCcw className="size-3.5" />
             {t('settings.dockReset')}
           </Button>
         </div>

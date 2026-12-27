@@ -52,18 +52,18 @@ export function ChecklistsSettingsSection() {
   const { t } = useTranslation();
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <ClipboardCheck className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.checklists')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('settings.checklistsDesc')}</p>
+            <p className="ui-as-page-sub">{t('settings.checklistsDesc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -258,14 +258,13 @@ function ChecklistsCard() {
     );
 
   return (
-    <section aria-label={t('settings.checklistsTitle')} className="rounded-xl border border-border bg-card">
-      <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+    <section aria-label={t('settings.checklistsTitle')} className="ui-sg-card">
+      <div className="ui-sg-head settings-card-header">
         <div className="flex min-w-0 items-center gap-2">
           <ClipboardCheck className="size-4 shrink-0 text-accent-blue" />
           <h2 className="text-sm font-medium text-foreground">{t('settings.checklistsTitle')}</h2>
         </div>
-        <Button size="sm" onClick={openCreate}>
-          <Plus className="mr-1 size-3.5" />
+        <Button icon={<Plus className="size-3.5" />} size="sm" onClick={openCreate}>
           {t('settings.checklistsCreate')}
         </Button>
       </div>
@@ -345,13 +344,13 @@ function ChecklistsCard() {
               <div className="flex items-center justify-between">
                 <label className="text-xs font-medium">{t('settings.checklistItems')}</label>
                 <Button
+                  icon={<Plus className="size-3" />}
                   variant="ghost"
                   size="sm"
                   onClick={() =>
                     setDraft((p) => ({ ...p, checklist: [...p.checklist, { ...EMPTY_ITEM }] }))
                   }
                 >
-                  <Plus className="mr-1 size-3" />
                   {t('settings.checklistsAddItem')}
                 </Button>
               </div>

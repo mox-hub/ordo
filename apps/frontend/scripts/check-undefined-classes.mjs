@@ -166,6 +166,9 @@ for (const file of srcFiles) {
   const text = readFileSync(file, "utf8");
   for (const literal of text.matchAll(STRING_LITERAL)) {
     const content = literal[1] ?? literal[2] ?? literal[3] ?? "";
+    // 模块路径（例如 @/components/aui/text-field）不是样式。
+    // 只排除完整路径，不豁免业务代码中同名的 className。
+    if (/^@\/components\/aui\/[\w-]+$/.test(content)) continue;
     for (const match of content.matchAll(CANDIDATE)) {
       let token = match[0];
       let end = match.index + token.length;

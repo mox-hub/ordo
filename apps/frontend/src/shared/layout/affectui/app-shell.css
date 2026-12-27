@@ -1,0 +1,642 @@
+/* affectUI screens/app-shell.tsx @32459ff · 由 scripts/sync-affectui-screens.mjs 生成 */
+@layer components {
+/* Design tokens – same values as the affectUI library components */
+.ui-as {
+  --tray: #f4f4f4;
+  --as-card: var(--aui-surface, #ffffff);
+  /* Like the affectUI library: gray page, the main area is a rounded panel on it */
+  --page: var(--aui-subtle, #f8f8f8);
+  /* The double sidebar's chats: between the page and the panel */
+  --side-tint: var(--aui-subtle, #fcfcfc);
+  --panel: var(--aui-surface, #ffffff);
+  --radius-panel: calc(var(--aui-radius-lg, 10px) + 2px);
+  --frame-gap: 8px;
+  /*
+   * One head row for the whole shell: every screen's top bar, the work area's tabs and the header across the app are
+   * this tall, and the corner icons (sidebar, work area) sit on its centerline. The heads start under the main panel's
+   * top border (--as-head-edge, 0 in the flat layout), so the line is frame gap + edge + half the head from the top.
+   */
+  --as-head-h: 48px;
+  --as-head-edge: 1px;
+  /* Clean: hairlines drawn with shadows, text in stepped opacities of black, Inter in 400 and 500 */
+  --line: var(--aui-border, rgba(0, 0, 0, 0.06));
+  --line-soft: var(--aui-border, rgba(0, 0, 0, 0.04));
+  --strong: var(--aui-ink, #000000);
+  --ink: var(--aui-ink, rgba(0, 0, 0, 0.88));
+  --text: var(--aui-muted, rgba(0, 0, 0, 0.61));
+  --as-muted: var(--aui-muted, rgba(0, 0, 0, 0.45));
+  --faint: var(--aui-placeholder, rgba(0, 0, 0, 0.27));
+  --placeholder: var(--aui-placeholder, rgba(0, 0, 0, 0.27));
+  --chip: var(--aui-subtle, rgba(0, 0, 0, 0.04));
+  --chip-hover: rgba(0, 0, 0, 0.06);
+  --hover: rgba(0, 0, 0, 0.03);
+  --as-accent: var(--aui-info, #0070d6);
+  --ui-as-focus: var(--aui-focus, rgba(0, 96, 226, 0.7));
+  --button: var(--aui-primary, rgba(0, 0, 0, 0.88));
+  --button-hover: rgba(0, 0, 0, 0.78);
+  --accent-soft: rgba(0, 96, 226, 0.08);
+  --shadow: 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  /* A card: a 0.5px hairline and a soft drop; the frame around previews is a faint gray with the same hairline */
+  --card-shadow: var(--aui-shadow-card, 0 0 0 0.5px var(--aui-border, rgba(0, 0, 0, 0.06)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+  --card-shadow-hover: 0 0 0 0.5px var(--aui-border-strong, rgba(0, 0, 0, 0.1)), 0 2px 6px -1px rgba(0, 0, 0, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --frame: rgba(0, 0, 0, 0.02);
+  --line-strong: var(--aui-border-strong, rgba(0, 0, 0, 0.1));
+  /* An edge you can drag, while the pointer is on it */
+  --edge-active: var(--aui-border-strong, rgba(0, 0, 0, 0.14));
+  --subtle: var(--aui-subtle, #fafafa);
+  --disabled: #dcdcdc;
+  --on-ink: #ffffff;
+  --ink-hover: #3a3a3a;
+  --select: rgba(0, 0, 0, 0.055);
+  --toggle-off: #e2e2e2;
+  --switch-on: #171717;
+  --logo-bg: #ffffff;
+  --ease: var(--aui-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  --font: var(--aui-font, "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+
+/* Library components inside a screen are their clean versions – same scale and hairlines as the shell; approval
+   actions stay at their natural width, at the end of the row */
+.ui-as .ui-apc__foot .ui-apc__actions { flex: 0 0 auto; margin-left: auto; }
+
+/* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html>.
+   Every screen draws from these tokens, and the library parts inside switch on their own. */
+:where(.dark, [data-theme="dark"]) .ui-as {
+  --tray: #1d1d20;
+  --as-card: var(--aui-surface, #1b1b1e);
+  --page: var(--aui-subtle, #0e0e10);
+  --side-tint: var(--aui-subtle, #111113);
+  --panel: var(--aui-surface, #141416);
+  --line: var(--aui-border, rgba(255, 255, 255, 0.08));
+  --line-soft: var(--aui-border, rgba(255, 255, 255, 0.05));
+  --strong: var(--aui-ink, #ffffff);
+  --ink: var(--aui-ink, rgba(255, 255, 255, 0.9));
+  --text: var(--aui-muted, rgba(255, 255, 255, 0.62));
+  --as-muted: var(--aui-muted, rgba(255, 255, 255, 0.45));
+  --faint: var(--aui-placeholder, rgba(255, 255, 255, 0.28));
+  --placeholder: var(--aui-placeholder, rgba(255, 255, 255, 0.28));
+  --chip: var(--aui-subtle, rgba(255, 255, 255, 0.06));
+  --chip-hover: rgba(255, 255, 255, 0.09);
+  --hover: rgba(255, 255, 255, 0.05);
+  --as-accent: var(--aui-info, #4fb0fe);
+  --ui-as-focus: var(--aui-focus, rgba(77, 141, 255, 0.8));
+  --button: var(--aui-primary, #f4f4f5);
+  --button-hover: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--aui-blue, #4fb0fe) 16%, transparent);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --card-shadow: var(--aui-shadow-card, 0 0 0 0.5px var(--aui-border, rgba(255, 255, 255, 0.1)), 0 1px 2px rgba(0, 0, 0, 0.4));
+  --card-shadow-hover: 0 0 0 0.5px var(--aui-border-strong, rgba(255, 255, 255, 0.16)), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --frame: rgba(255, 255, 255, 0.03);
+  --line-strong: var(--aui-border-strong, rgba(255, 255, 255, 0.14));
+  --edge-active: var(--aui-border-strong, rgba(255, 255, 255, 0.18));
+  --subtle: var(--aui-subtle, #18181b);
+  --disabled: #3a3a3f;
+  --on-ink: #111113;
+  --ink-hover: #d4d4d8;
+  --select: rgba(255, 255, 255, 0.08);
+  --toggle-off: #3a3a3f;
+  --switch-on: var(--aui-blue, #4fb0fe);
+  --logo-bg: #2a2a2e;
+  color-scheme: dark;
+}
+
+.ui-as, .ui-as *, .ui-as *::before, .ui-as *::after { box-sizing: border-box; }
+.ui-as {
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The shell's ring at the lowest weight that still beats a host page's bare :focus-visible – any screen rule
+   (.ui-x:focus-visible) wins by design, not by the order of the style tags */
+.ui-as :where(:focus-visible) { outline: 2px solid var(--ui-as-focus); outline-offset: 2px; }
+
+/* App frame shared by all screens: sidebar on the gray page, main area as a rounded white panel */
+
+.ui-as-app {
+  /* The layout answers to the app's own width (container queries), not the window – see the end of this file */
+  container: ui-as / inline-size;
+  position: relative;
+  display: grid;
+  /* Sidebar · main area · work area on the right (0 when there is none or it's closed); widths come from the drag handles */
+  --side-col: var(--side-w, 272px);
+  --panel-col: 0px;
+  grid-template-columns: var(--side-col) minmax(0, 1fr) var(--panel-col);
+  height: 100%;
+  min-height: 560px;
+  background: var(--page);
+  transition: grid-template-columns 420ms var(--ease);
+}
+.ui-as-app[data-panel="open"] { --panel-col: var(--panel-w, 360px); }
+/* Dragging an edge: the columns follow the pointer at once */
+.ui-as-app[data-resizing] { transition: none; cursor: col-resize; user-select: none; }
+.ui-as-app[data-resizing] :is(.ui-as-main, .ui-as-side, .ui-as-panel) { transition: none; }
+
+/* ---------- Sidebar ---------- */
+
+.ui-as-side {
+  display: flex;
+  flex-direction: column;
+  width: var(--side-w, 272px);
+  min-height: 0;
+  padding: 10px 8px 8px 10px;
+  transition: opacity 260ms ease, translate 420ms var(--ease), visibility 0s;
+}
+/* The rail: the sidebar keeps its layout and is only cut to the icons – every row stays where it was,
+   at its height, with its own fill. Words go; each row names itself on hover */
+.ui-as-app[data-collapsed] { --side-col: 48px; }
+.ui-as-app[data-collapsed] > .ui-as-side { width: 100%; overflow: hidden; }
+.ui-as-app[data-collapsed] > .ui-as-side > * { flex-shrink: 0; width: calc(var(--side-w, 272px) - 20px); }
+.ui-as-app[data-collapsed] :is(.ui-as-side__name, .ui-as-side__workspace > svg, .ui-as-side__text, .ui-as-side__count, .ui-as-user__name, .ui-as-user > svg, .ui-as-side__search > span, .ui-as-side__search > kbd) { display: none; }
+.ui-as-app[data-collapsed] :is(.ui-as-side__item, .ui-as-side__search, .ui-as-side__workspace, .ui-as-user-menu > .ui-as-user) { flex: none; width: fit-content; }
+.ui-as-app[data-collapsed] .ui-as-side__search { padding-right: 8px; }
+/* Group titles keep their room; a short hairline stands in for the words */
+.ui-as-app[data-collapsed] .ui-as-side__label { color: transparent; white-space: nowrap; overflow: hidden; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 50% / 28px 0.5px no-repeat; }
+.ui-as-app[data-collapsed] .ui-as-side__empty { visibility: hidden; }
+.ui-as-app[data-collapsed] .ui-as-side__foot > :not(.ui-as-user-menu) { display: none; }
+/* The toggle lies over the workspace logo and takes its place while the pointer is on the sidebar; a settings sidebar drops its way back and shows the toggle */
+.ui-as-app[data-collapsed] :is(.ui-as-side__head, .ui-as-bar--side) { position: relative; }
+.ui-as-app[data-collapsed] .ui-as-side__tools,
+.ui-as-app[data-collapsed] > .ui-as-bar--side > .ui-as-icon-btn { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity 140ms ease; }
+.ui-as-app[data-collapsed] > .ui-as-bar--side > .ui-as-icon-btn { top: 10px; left: 10px; margin: 0; }
+.ui-as-app[data-collapsed] :is(.ui-as-side__tools, .ui-as-bar--side) .ui-as-icon-btn { width: 30px; }
+/* Hover and keyboard focus are read on the sidebar, its head and the bar themselves – never by a :has() on the app,
+   which Chrome re-checks on every change anywhere in it and then restyles the whole app (every keystroke in a chat).
+   Pointing at the sidebar under a header bar sets data-hot on that bar (see the aside's pointer handlers) */
+.ui-as-app[data-collapsed] > .ui-as-side:hover .ui-as-side__tools,
+.ui-as-app[data-collapsed] .ui-as-side__head:has(:focus-visible) .ui-as-side__tools,
+.ui-as-app[data-collapsed] > .ui-as-bar--side:is(:hover, [data-hot], :has(:focus-visible)) > .ui-as-icon-btn,
+.ui-as-app[data-collapsed] :is(.ui-as-side__head, .ui-as-bar--side):has(> .ui-as-side__back) :is(.ui-as-side__tools, .ui-as-icon-btn) { opacity: 1; }
+.ui-as-app[data-collapsed] > .ui-as-side:hover .ui-as-side__logo,
+.ui-as-app[data-collapsed] .ui-as-side__head:has(:focus-visible) .ui-as-side__logo,
+.ui-as-app[data-collapsed] > .ui-as-bar--side:is(:hover, [data-hot], :has(:focus-visible)) .ui-as-side__logo { opacity: 0; }
+.ui-as-app[data-collapsed] .ui-as-side__logo { transition: opacity 140ms ease; }
+.ui-as-app[data-collapsed] .ui-as-side__back { visibility: hidden; }
+
+/* The icon to bring the sidebar back, in the top left corner of the main area */
+.ui-as-side-open {
+  position: fixed;
+  z-index: 20;
+  /* On the head row's centerline – the button is 28px tall */
+  top: calc(var(--frame-gap) + var(--as-head-edge) + (var(--as-head-h) - 28px) / 2);
+  left: calc(var(--frame-gap) + 9px);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 200ms ease, visibility 0s 200ms;
+}
+
+
+.ui-as-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+}
+/* The workspace's name takes what the tools leave and shortens with … – the full name on hover */
+.ui-as-side__head { gap: 4px; }
+.ui-as-side__head > .ui-as-anchor { display: flex; min-width: 0; }
+.ui-as-side__workspace {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: calc(var(--aui-radius-sm, 5px) + 3px);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.ui-as-side__workspace svg { color: var(--faint); }
+.ui-as-side__name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-as-side__tools { flex: none; }
+.ui-as-side__workspace:hover { background: var(--hover); }
+/* Settings sidebar: "‹ Settings" in place of the workspace */
+.ui-as-side__back { display: flex; align-items: center; gap: 6px; min-width: 0; height: 30px; padding: 0 8px 0 4px; border-radius: calc(var(--aui-radius-sm, 5px) + 3px); font-size: 14px; font-weight: 500; color: var(--strong); }
+.ui-as-side__back svg { color: var(--as-muted); transition: translate 200ms var(--ease); }
+.ui-as-side__back:hover { background: var(--hover); }
+.ui-as-side__back:hover svg { translate: -2px 0; }
+.ui-as-user-menu { display: flex; }
+.ui-as-user-menu > .ui-as-user { flex: 1; min-width: 0; }
+
+/* Workspace logo on a white tile with a small, tight shadow below */
+.ui-as-side__logo {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 1px;
+  border-radius: 5px;
+  background: var(--logo-bg);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.12);
+}
+.ui-as-side__logo svg { width: 11px; height: auto; }
+.ui-as-side__tools { display: flex; gap: 2px; }
+
+.ui-as-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: calc(var(--aui-radius-sm, 5px) + 3px);
+  color: var(--as-muted);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.ui-as-icon-btn:hover { background: var(--hover); color: var(--ink); }
+
+.ui-as-side__nav {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 12px;
+  /* A long list scrolls under the head, the cards at the bottom stay */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.ui-as-side__nav::-webkit-scrollbar { display: none; }
+/* Rows keep their height – the list scrolls instead of squeezing them */
+.ui-as-side__nav > *, .ui-as-side__nav .ui-as-side__group > * { flex-shrink: 0; }
+.ui-as-side__foot { flex: none; }
+
+/* The search field under the workspace */
+.ui-as-side__search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  margin-top: 12px;
+  padding: 0 6px 0 8px;
+  border-radius: calc(var(--aui-radius, 7px) + 1px);
+  background: var(--as-card);
+  box-shadow: var(--card-shadow);
+  font-size: 13px;
+  color: var(--as-muted);
+  text-align: left;
+  transition: box-shadow 140ms ease, color 140ms ease;
+}
+.ui-as-side__search svg { color: var(--faint); }
+.ui-as-side__search:hover { box-shadow: var(--card-shadow-hover); color: var(--text); }
+.ui-as-side__search kbd { margin-left: auto; padding: 0 5px; border-radius: calc(var(--aui-radius-sm, 5px) - 1px); box-shadow: inset 0 0 0 0.5px var(--line-strong); font: inherit; font-size: 11px; line-height: 18px; color: var(--faint); }
+.ui-as-side__group { display: flex; flex-direction: column; }
+.ui-as-side__group + .ui-as-side__group { margin-top: 10px; }
+.ui-as-side__group + .ui-as-side__group > .ui-as-side__label:first-child { margin-top: 6px; }
+.ui-as-side__count { flex: none; margin-left: auto; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.ui-as-side__empty { padding: 4px 6px; font-size: 13px; color: var(--faint); }
+.ui-as-side__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: calc(var(--aui-radius-sm, 5px) + 3px);
+  font-size: 13px;
+  color: var(--text);
+  text-align: left;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.ui-as-side__item svg { flex: none; color: var(--as-muted); }
+/* One line per row – long names shorten with …, the full name on hover */
+.ui-as-side__text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-as-side__item:hover { background: var(--hover); color: var(--ink); }
+.ui-as-side__item[aria-current="page"] { background: var(--select); color: var(--ink); font-weight: 500; }
+.ui-as-side__item[aria-current="page"] svg { color: var(--ink); }
+a.ui-as-side__item { text-decoration: none; cursor: pointer; }
+.ui-as-side__label {
+  margin: 16px 0 4px;
+  padding: 0 6px;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: var(--faint);
+}
+
+.ui-as-side__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.ui-as-user {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: calc(var(--aui-radius-sm, 5px) + 3px);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.ui-as-user__name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-as-user > :is(img, .ui-as-user__initials) { flex: none; }
+.ui-as-user img { width: 21px; height: 21px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06); }
+.ui-as-user svg { margin-left: auto; color: var(--faint); }
+.ui-as-user:hover { background: var(--hover); }
+
+/* ---------- Main ---------- */
+
+/* Main area as a rounded panel, like the affectUI library */
+.ui-as-main {
+  /* Screens reflow their content by the width of this panel */
+  container: ui-as-main / inline-size;
+  position: relative;
+  min-width: 0;
+  margin: var(--frame-gap) var(--frame-gap) var(--frame-gap) 0;
+  overflow-y: auto;
+  /* No rubber-band bounce at the ends – sticky headers stay put */
+  overscroll-behavior: none;
+  transition: margin-left 420ms var(--ease);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* One 1ms run – a looping pulse (a live dot, a listening mic) doesn't turn into a flicker */
+  .ui-as *, .ui-as *::before, .ui-as *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+/* Rows in scrolling lists and menus: the focus ring sits inside the row, so the list's edge doesn't cut it off */
+.ui-as :is(.ui-as-side__nav, .ui-as-menu, .ui-as-panel__body) :is(button, [href], [tabindex]):focus-visible { outline-offset: -2px; }
+
+@media (pointer: coarse) {
+  /* Rows grow to a finger's height; small icon buttons keep their look and get an invisible ring that takes the tap */
+  .ui-as-side__item, .ui-as-side__search, .ui-as-side__workspace, .ui-as-side__back, .ui-as-chat-row__rename { height: 36px; }
+  .ui-as-chat-row__tools { top: 6px; }
+  .ui-as-user { height: 40px; }
+  .ui-as-menu__item { min-height: 40px; }
+  :is(.ui-as-chat-row__tool, .ui-as-news__close, .ui-as-tool, .ui-asw__more, .ui-as-bar__pick) { position: relative; }
+  .ui-as-icon-btn:not(.ui-as-side-open, .ui-as-panel-open) { position: relative; }
+  :is(.ui-as-icon-btn, .ui-as-chat-row__tool, .ui-as-tool, .ui-as-view__btn, .ui-as-tabs__tab, .ui-asw__more)::after { content: ""; position: absolute; inset: -4px; }
+  .ui-as-news__close::after { content: ""; position: absolute; inset: -7px; }
+}
+
+/* Workspace initial and user initials */
+.ui-as-side__logo { font-size: 10.5px; font-weight: 500; color: var(--ink); }
+.ui-as-user__initials {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--as-accent);
+}
+
+/* Scrim behind the drawer – only used on narrow screens */
+.ui-as-scrim { display: none; }
+
+/* ---------- Resizing ---------- */
+
+/* A 12px strip centred on the main area's edge; on hover a darker line runs along the page's edge, fading to nothing
+   at both ends – so it meets the rounded corners of the inset panel softly */
+.ui-as-resizer {
+  position: absolute;
+  z-index: 15;
+  top: calc(var(--bar-h, 0px) + var(--frame-gap));
+  bottom: var(--frame-gap);
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.ui-as-resizer[data-edge="left"] { left: calc(var(--side-w, 272px) - 6px); }
+/* Centred on the work area's left edge – inset it sits half a gap off the page, flat it touches it */
+.ui-as-resizer[data-edge="right"] { right: calc(var(--panel-w, 360px) - var(--frame-gap) / 2 - 6px); }
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-resizer[data-edge="right"] { right: calc(var(--panel-w, 360px) - 6px); }
+.ui-as-resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--edge-active) 22%, var(--edge-active) 78%, transparent);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+/* Exactly on a border: the page's left edge on the left, the work area's left edge on the right */
+.ui-as-resizer[data-edge="left"]::after { left: 6px; }
+.ui-as-resizer[data-edge="right"]::after { left: 6px; }
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-resizer[data-edge="right"]::after { left: 5px; }
+.ui-as-resizer:hover::after { opacity: 1; transition-delay: 100ms; }
+.ui-as-resizer:focus-visible::after, .ui-as-resizer[data-dragging]::after { opacity: 1; transition-delay: 0ms; }
+
+/* ---------- Work area on the right ---------- */
+
+/* Sits on the gray page like the sidebar, mirrored; the main area gives up its right gap to it */
+.ui-as-app[data-panel] > .ui-as-main { grid-column: 2; }
+.ui-as-app[data-panel="open"] > .ui-as-main { margin-right: 0; }
+/* Inset: the work area is a rounded white panel of its own, like the main area */
+.ui-as-panel {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  /* Half the gap towards the main area, the full one to the window's edges */
+  width: calc(var(--panel-w, 360px) - 1.5 * var(--frame-gap));
+  min-height: 0;
+  margin: var(--frame-gap) var(--frame-gap) var(--frame-gap) calc(var(--frame-gap) / 2);
+  padding: 10px 10px 10px 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  transition: opacity 260ms ease, translate 420ms var(--ease), visibility 0s;
+}
+.ui-as-app[data-panel="closed"] > .ui-as-panel {
+  visibility: hidden;
+  opacity: 0;
+  translate: 16px 0;
+  transition: opacity 200ms ease, translate 420ms var(--ease), visibility 0s 420ms;
+}
+.ui-as-panel__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  padding-left: 6px;
+}
+.ui-as-panel__title { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+/* A plain text heading needs a block box for its … */
+.ui-as-panel__title:not(:has(> *)) { display: block; }
+.ui-as-panel__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -2px; padding: 12px 2px 4px; }
+
+/* Its icon waits in the top right corner of the main area while it's closed */
+.ui-as-panel-open {
+  position: fixed;
+  z-index: 20;
+  top: calc(var(--frame-gap) + var(--as-head-edge) + (var(--as-head-h) - 28px) / 2);
+  right: calc(var(--frame-gap) + 9px);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 200ms ease, visibility 0s 200ms;
+}
+.ui-as-app[data-panel="closed"] > .ui-as-panel-open {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 260ms ease 160ms, visibility 0s;
+}
+
+/* ---------- Narrow: tablet and phone ---------- */
+/* Container queries on the app itself, so a scaled 1440 px preview keeps the desktop layout */
+
+@container ui-as (max-width: 900px) {
+  /* The main panel takes the whole width; the sidebar slides in over it as a drawer */
+  .ui-as-app > .ui-as-main { grid-row: 1; grid-column: 1 / -1; margin-left: var(--frame-gap); }
+  .ui-as-app > .ui-as-side {
+    position: absolute;
+    z-index: 50;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(264px, calc(100% - 56px));
+    padding: 10px 10px 10px 12px;
+    border-radius: 0 calc(var(--aui-radius-lg, 10px) + 8px) calc(var(--aui-radius-lg, 10px) + 8px) 0;
+    background: var(--page);
+    box-shadow: 0 0 0 0.5px var(--line-strong), 0 24px 48px -12px rgba(0, 0, 0, 0.28);
+  }
+  .ui-as-app:not([data-drawer]) > .ui-as-side {
+    visibility: hidden;
+    translate: calc(-100% - 24px) 0;
+    transition: translate 380ms var(--ease), visibility 0s 380ms;
+  }
+  .ui-as-app[data-drawer] > .ui-as-side {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition: translate 420ms var(--ease), visibility 0s;
+  }
+  /* The work area on the right becomes a drawer too, sliding in from the right */
+  .ui-as-app[data-panel] { --panel-col: 0px; }
+  .ui-as-app[data-panel] > .ui-as-main { grid-column: 1 / -1; margin-right: var(--frame-gap); }
+  .ui-as-app > .ui-as-panel {
+    /* Out of the grid: absolutely placed against the whole app, not the zero-width column it sits in on wide screens */
+    grid-area: auto;
+    position: absolute;
+    z-index: 50;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(360px, calc(100% - 56px));
+    margin: 0;
+    padding: 10px 12px 10px 12px;
+    border: 0;
+    border-radius: calc(var(--aui-radius-lg, 10px) + 8px) 0 0 calc(var(--aui-radius-lg, 10px) + 8px);
+    background: var(--panel);
+    box-shadow: 0 0 0 0.5px var(--line-strong), 0 24px 48px -12px rgba(0, 0, 0, 0.28);
+  }
+  .ui-as-app[data-panel="closed"] > .ui-as-panel {
+    translate: calc(100% + 24px) 0;
+    transition: translate 380ms var(--ease), visibility 0s 380ms;
+  }
+  .ui-as-app[data-panel="open"] > .ui-as-panel { visibility: visible; opacity: 1; translate: 0 0; transition: translate 420ms var(--ease), visibility 0s; }
+  .ui-as-app[data-panel="open"] > .ui-as-scrim { visibility: visible; opacity: 1; transition: opacity 300ms ease, visibility 0s; }
+  .ui-as-app > .ui-as-panel-open { right: calc(var(--frame-gap) + 9px); background: var(--panel); }
+  .ui-as-app > .ui-as-panel-open:hover { background: var(--chip); }
+  /* With the header: the page's part spans the bar; the sidebar's and work area's parts go into their drawers */
+  .ui-as-app[data-header] > .ui-as-main { grid-area: 2 / 1 / 3 / -1; }
+  .ui-as-app[data-header] > .ui-as-bar--main { grid-area: 1 / 1 / 2 / -1; padding-left: 50px; }
+  .ui-as-app[data-header][data-panel] > .ui-as-bar--main { padding-right: 50px; }
+  .ui-as-app[data-header] > :is(.ui-as-bar--side, .ui-as-bar--panel) { display: none; }
+  /* The drawers cover the full height, over the bar too – not just their grid row */
+  .ui-as-app[data-header] > :is(.ui-as-side, .ui-as-panel) { grid-area: auto; }
+  .ui-as-app[data-header] > .ui-as-side > .ui-as-side__head { display: flex; }
+  .ui-as-app[data-header] > .ui-as-side > .ui-as-side__search { margin-top: 12px; }
+  .ui-as-app[data-header] > .ui-as-panel > .ui-as-panel__head { display: flex; }
+  .ui-as-app[data-header] > .ui-as-panel > .ui-as-panel__body { padding-top: 12px; }
+  .ui-as-app > .ui-as-scrim {
+    display: block;
+    position: absolute;
+    z-index: 45;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.28);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 300ms ease, visibility 0s 300ms;
+  }
+  .ui-as-app[data-drawer] > .ui-as-scrim { visibility: visible; opacity: 1; transition: opacity 300ms ease, visibility 0s; }
+  :where(.dark, [data-theme="dark"]) .ui-as-app > .ui-as-scrim { background: rgba(0, 0, 0, 0.55); }
+  /* The icon to open it always waits in the top left corner of the panel */
+  .ui-as-app:not([data-drawer]) > .ui-as-side-open {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 260ms ease 160ms, visibility 0s;
+  }
+  /* It stays put while the panel scrolls, so it gets the panel's color behind it */
+  .ui-as-app > .ui-as-side-open { left: calc(var(--frame-gap) + 9px); background: var(--panel); }
+  .ui-as-app > .ui-as-side-open:hover { background: var(--chip); }
+}
+/* ----- Flat: no panel – the page runs edge to edge next to the sidebar, split by a hairline ----- */
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) { --frame-gap: 0px; --as-head-edge: 0px; }
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > * { --frame-gap: 0px; --as-head-edge: 0px; }
+
+/* Main area: no panel – it fills the rest of the app, a hairline on its left is the only edge */
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-main {
+  margin: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--panel);
+}
+/* Sidebar collapsed: nothing is left to divide */
+
+
+/* Work area on the right: flat too – a hairline on the main area's right is its edge */
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"]))[data-panel="open"] > .ui-as-main { border-right: 1px solid var(--line); }
+/* …and the same white as the main area – no frame of its own */
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-panel { width: var(--panel-w, 360px); margin: 0; padding: 10px 10px 10px 10px; border: 0; border-radius: 0; background: var(--panel); }
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-panel-open { right: 12px; }
+
+/* The sidebar's rows line up with a page's 46px title on top */
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-side { padding: 10px 10px 10px 10px; }
+
+/* The icon that brings the sidebar back sits where the collapse icon was */
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-side-open { left: 12px; }
+
+@container ui-as (max-width: 900px) {
+  /* Narrow: the main area is the whole app; the drawer slides in flat with a hairline edge */
+  .ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-main { margin: 0; border-left: 0; }
+  .ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-side {
+    border-radius: 0;
+    box-shadow: 1px 0 0 var(--line), 0 24px 48px -12px rgba(0, 0, 0, 0.22);
+  }
+  .ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-side-open { left: 12px; }
+  .ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"]))[data-panel] > .ui-as-main { margin: 0; border-right: 0; }
+  .ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-panel {
+    border-radius: 0;
+    box-shadow: -1px 0 0 var(--line), 0 24px 48px -12px rgba(0, 0, 0, 0.22);
+  }
+  .ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-panel-open { right: 12px; }
+  .ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"]))[data-header] > .ui-as-bar--main { border-left: 0; border-right: 0; }
+}
+@container ui-as (max-width: 600px) {
+  .ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-main { border-radius: 0; }
+}
+
+/* ----- Work area with tabs, like Codex: a white work area extended upward in light gray – the tabs sit on the gray,
+   the active one a white pill, and the white sheet below runs to the panel's edges with only its top corners rounded ----- */
+.ui-as-app > .ui-as-panel[data-ws] {
+  --asw-tray: linear-gradient(rgba(0, 0, 0, 0.012), rgba(0, 0, 0, 0.012)), var(--panel);
+  padding: 0;
+  background: var(--asw-tray);
+}
+:where(.dark, [data-theme="dark"]) .ui-as-app > .ui-as-panel[data-ws] { --asw-tray: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)), var(--panel); }
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-panel[data-ws] { padding: 0; background: var(--asw-tray); }
+.ui-as-app > .ui-as-panel[data-ws] > .ui-as-panel__head { display: flex; height: var(--as-head-h); padding: 0 6px 0 4px; }
+/* The white sheet runs to the panel's edges – only its top corners round off under the tabs; it scrolls up and down
+   only – wide content like a sheet scrolls sideways inside itself */
+.ui-as-app > .ui-as-panel[data-ws] > .ui-as-panel__body { overflow-x: hidden; overscroll-behavior: none; margin: 0; padding: 16px 14px 14px; border-radius: var(--aui-radius-lg, 10px) var(--aui-radius-lg, 10px) 0 0; background: var(--as-card); box-shadow: 0 -0.5px 0 var(--line), 0 -1px 2px rgba(0, 0, 0, 0.03); }
+/* Flat: the sheet is square – a straight hairline under the tabs, no rounded corners */
+.ui-as-app:is([data-layout="flat"], [data-shell="flat"] :not([data-layout="inset"])) > .ui-as-panel[data-ws] > .ui-as-panel__body { border-radius: 0; box-shadow: 0 -1px 0 var(--line); }
+}

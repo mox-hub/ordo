@@ -61,7 +61,7 @@ modules/git/
 
 | 领域 | 端点 |
 |------|------|
-| Repository | GET/POST/PATCH/DELETE `/_api/git/repos` |
+| Repository | GET/POST `/_api/git/repos`、GET `/_api/git/repos/:repoId`。修改与解除绑定待 ORD-140 |
 | Repository Status | GET `/_api/git/repos/:repoId/status` |
 | Branch | GET/POST/DELETE `/_api/git/repos/:repoId/branches` |
 | Branch Checkout | POST `/_api/git/repos/:repoId/branches/:name/checkout` |
@@ -89,8 +89,7 @@ modules/git/
 | 查询 | `use{Entity}(id, params?)` | `useRepository()`, `useCommits()` |
 | 列表查询 | `use{Entity}s(filters?)` | `useRepositories()` |
 | 创建 Mutation | `useCreate{Entity}()` | `useCreateBranch()` |
-| 更新 Mutation | `useUpdate{Entity}()` | `useUpdateRepository()` |
-| 删除 Mutation | `useDelete{Entity}()` | `useDeleteRepository()` |
+| 删除 Mutation | `useDelete{Entity}()` | `useDeleteBranch()` |
 | 操作 Mutation | `use{Verb}{Entity}()` | `useCheckoutBranch()`, `useExecuteCommand()` |
 
 ### 规范
@@ -130,7 +129,7 @@ modules/git/
 |------|------|------|
 | `/app/repositories` | `RepositoryListPage` | 仓库列表 + 筛选 |
 | `/app/repositories/:repoId` | `RepositoryDetailPage` | 仓库详情（分支/提交/diff/命令/PR） |
-| `/app/repositories/:repoId/settings` | `RepositorySettingsPage` | 仓库设置（名称/路径/Provider） |
+| `/app/repositories/:repoId/settings` | `RepositorySettingsPage` | 仓库设置（只读。名称、路径、角色与托管平台） |
 
 ---
 

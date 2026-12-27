@@ -1,47 +1,17 @@
-import { AuthVisual } from './auth-visual';
-import { cn } from '@/lib/utils';
+import {cn} from '@/lib/utils';
+import '@/shared/layout/affectui/entry.css';
+import './entry.css';
 
 interface AuthShellProps {
-  /** 顶部品牌区（左上 logo 槽） */
-  header?: React.ReactNode;
-  /** 左栏主体：标题、副文案、表单 */
-  children: React.ReactNode;
-  /** 左栏贴底操作区：辅助链接 + 语言切换等 */
-  footer?: React.ReactNode;
-  /** 右栏视觉面板内容，缺省渲染默认 AuthVisual 拼贴 */
-  visual?: React.ReactNode;
-  className?: string;
-  /** 页面标识（宪法 §12.1）：本壳的根节点即调用页的最外层容器，故由调用页传入 */
-  aiPage?: string;
+  header?: React.ReactNode; children:React.ReactNode; footer?:React.ReactNode; visual?:React.ReactNode; className?:string; aiPage?:string;
 }
-
-/**
- * 认证面分栏壳（欢迎页在用）：左文右图全宽分栏（2026-10-22 恢复全大窗后
- * 在主窗 1440 宽下自然铺开），左栏纵向三段（品牌区 → 主体 my-auto 居中 →
- * 操作区贴底），右栏满高圆角视觉面板；窄屏（<920px 容器宽）隐藏右栏、
- * 表单全宽居中。极简区定位（宪法 §1.2）：留白、少 chrome、层级分明。
- */
-export function AuthShell({ header, children, footer, visual, className, aiPage }: AuthShellProps) {
-  return (
-    // 分栏显隐用容器查询而非视口断点（lg）：中等宽度窗口下保持左文右图双栏
-    // （右栏身份工牌是欢迎页主体），视口 lg=1024 会把它打成单列；断点值 = 左栏
-    // 416+80 边距 + 右栏工牌 336+80 边距
-    <div className="@container flex min-h-screen bg-background" data-ai-page={aiPage}>
-      <div
-        className={cn(
-          'flex w-full flex-col px-6 py-6 @min-[920px]:w-104 @min-[920px]:shrink-0 @min-[920px]:px-10',
-          className,
-        )}
-      >
-        <div className="flex min-h-10 items-center">{header}</div>
-        <div className="my-auto flex flex-col py-10">{children}</div>
-        <div className="flex items-center justify-between gap-4">{footer}</div>
-      </div>
-      <div className="hidden flex-1 p-4 pl-0 @min-[920px]:block">
-        <div className="bg-secondary relative h-full overflow-hidden rounded-xl">
-          {visual ?? <AuthVisual />}
-        </div>
-      </div>
-    </div>
-  );
+export function AuthShell({header,children,footer,visual,className,aiPage}:AuthShellProps){
+ return <div data-ai-page={aiPage} data-ai-role="page" className={cn("ui-obw entry-screen",className)}>
+   <header className="ui-obw-top">{header}</header>
+   <main className="ui-obw-main"><section className="ui-obw-step">
+     {children}
+     {visual&&<div className="entry-visual">{visual}</div>}
+   </section></main>
+   <footer className="ui-obw-foot">{footer}</footer>
+ </div>
 }

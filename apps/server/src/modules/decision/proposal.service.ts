@@ -245,6 +245,8 @@ export class ProposalService {
         );
       }
       await this.applyResolution(proposal, 'cancelled');
+    } else if (dto.action === 'reject' && proposal.kind === 'release') {
+      await this.applyRelease(proposal, dto, userId);
     } else if (dto.action === 'reject' && proposal.kind === 'integration') {
       // G5-b：integration 的 reject 是物理动作（清理 worktree+分支）而非仅留痕，
       // 与 accept 同走 applier 通道；清理失败不阻断驳回留痕（reconcile 兜底）
@@ -659,8 +661,8 @@ export class ProposalService {
 
   /**
    * release：发布审批决策卡（CAP-K-03 驱动型发版）。
-   * accept = 人确认授权发布 → gated → approved，广播 release.approved
-   * 由 ReleasePublishService 异步执行（tag/GitHub Release/CHANGELOG）。
+   * accept = 人确认审批 → gated → approved，广播 release.approved
+   * 等待独立的手动发布请求。
    * reject = 打回 draft。经 prisma 直写（防模块环，对齐 workflow_def 先例），
    * 状态转换校验复用 release-status 纯函数（无 DI 依赖）。
    */
@@ -696,7 +698,7 @@ export class ProposalService {
       });
       return;
     }
-    // accept：gated → approved，事件驱动自动发布
+    // accept：gated → approved，广播状态，禁止自动发布
     if (release.status !== 'gated') {
       throw new BadRequestException(
         `发版状态为 ${release.status}，仅 gated 可批准发布（门禁先过，打回后需重新 submitGate）`,

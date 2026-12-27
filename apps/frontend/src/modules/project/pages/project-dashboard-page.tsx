@@ -1,23 +1,13 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  AlertTriangleIcon,
-  CheckSquare,
-  ChevronRight,
-  Clock,
-  Copy,
-  Plus,
-  Settings,
-  Users,
-  Zap,
-} from 'lucide-react';
+import { AlertTriangleIcon, Copy, Plus, Settings, Users } from 'lucide-react';
 import { Button } from '@/components/aui/button';
 import { Alert, AlertDescription } from '@/components/aui/o-alert';
 import { Skeleton } from '@/components/aui/skeleton';
 import { Badge } from '@/components/aui/badge';
 import { TextField } from '@/components/aui/text-field';
 import { ODetailSection } from '@/components/aui/o-detail-section';
-import { StatsCard } from '@/shared/components/stats-card';
+
 import { Progress } from '@/components/aui/o-progress';
 import { useCreateTask } from '@/modules/issue/hooks/use-project-tasks';
 import { useProjectDashboardSummary } from '../hooks/use-project-dashboard-summary';
@@ -43,7 +33,7 @@ export function ProjectDashboardPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
-  const { data: summary, isLoading, isError } = useProjectDashboardSummary(projectId);
+  const { data: summary, isLoading, isError, refetch, error } = useProjectDashboardSummary(projectId);
   const createTask = useCreateTask();
   const [showCreateInline, setShowCreateInline] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -58,7 +48,14 @@ export function ProjectDashboardPage() {
 
   const handleCreateTask = async (title: string) => {
     if (!projectId || !title.trim()) return;
-    await createTask.mutateAsync({ projectId, title: title.trim(), status: 'todo' });
+    if (createTask.isPending) return;
+    try {
+      await createTask.mutateAsync({ projectId, title: title.trim(), status: 'todo' });
+    } catch (e) {
+      toast({ title: t('flat.accFailed'), description: e instanceof Error ? e.message : undefined });
+      return;
+    }
+    void refetch?.();
     setShowCreateInline(false);
     setNewTaskTitle('');
     toast({ title: 'Task created', description: '新任务已创建并加入看板。' });
@@ -66,7 +63,12 @@ export function ProjectDashboardPage() {
 
   const handleCopyLink = async () => {
     if (!projectId) return;
-    await navigator.clipboard.writeText(`${window.location.origin}/app/projects/${projectId}`);
+    try {
+      await navigator.clipboard.writeText(window.location.origin + '/app/projects/' + projectId);
+    } catch {
+      toast({ title: t('flat.accFailed') });
+      return;
+    }
     toast({ title: 'Link copied', description: '项目链接已复制到剪贴板。' });
   };
 
@@ -95,16 +97,12 @@ export function ProjectDashboardPage() {
       <div className="flex min-h-0 flex-1 items-center justify-center bg-background p-8">
         <Alert variant="destructive" className="max-w-md">
           <AlertTriangleIcon className="size-4" />
-          <AlertDescription>
-            加载项目概览失败，请稍后重试。
-          </AlertDescription>
-          <Button
-            size="sm"
-            variant="secondary"
-            className="mt-3"
-            onClick={() => window.location.reload()}
-          >
-            重新加载
+          <AlertDescription>{error?.message || t('common.loadFailed')}</AlertDescription>
+          <Button size="sm" variant="secondary" className="mt-3" onClick={() => refetch()}>
+            {t('common.retry')}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => navigate('/app/projects')}>
+            {t('project.title')}
           </Button>
         </Alert>
       </div>
@@ -121,11 +119,24 @@ export function ProjectDashboardPage() {
         description={project.description || t('project.detail.noDescription')}
         hideBreadcrumb
         topActions={null}
-        actions={(
+        actions={
           <>
             <Badge tone="neutral">{t(`project.type.${project.type}`, project.type)}</Badge>
+            {project.healthStatus && (
+              <Badge
+                tone={
+                  project.healthStatus === 'on_track'
+                    ? 'success'
+                    : project.healthStatus === 'off_track'
+                      ? 'danger'
+                      : 'warning'
+                }
+              >
+                {t('status.health.' + project.healthStatus)}
+              </Badge>
+            )}
             <Badge tone="neutral" className="capitalize">
-              {project.status}
+              {t('project.status.' + project.status)}
             </Badge>
             <Button
               variant="secondary"
@@ -154,7 +165,7 @@ export function ProjectDashboardPage() {
               {t('project.detail.addTask')}
             </Button>
           </>
-        )}
+        }
       >
         <p className="mb-4 text-xs text-muted-foreground">{dateRange}</p>
 
@@ -177,7 +188,7 @@ export function ProjectDashboardPage() {
                 placeholder={t('project.detail.taskTitle')}
                 autoFocus
                 size="lg"
-                className="min-w-65 flex-1"
+                className="min-w-0 flex-1"
                 data-ai-component="project.project-dashboard.inline-create.title-input"
                 data-ai-action="project.project-dashboard.inline-create.title-input.change"
               />
@@ -204,119 +215,77 @@ export function ProjectDashboardPage() {
           </section>
         ) : null}
 
-        {/* ── Stats Row (3 cards；健康快照卡已随定位重审下线) ────────── */}
-        <section className="mb-4" data-ai-component="stat-cards">
-          <StatsCard
-            layout="featured"
-            columns={3}
-            items={[
-              {
-                key: 'tasks-done',
-                label: t('project.detail.tasksCompleted'),
-                value: taskStats.done,
-                hint: `${taskStats.total} ${t('project.detail.tasksCount')}`,
-                icon: CheckSquare,
-                tone: 'green',
-              },
-              {
-                key: 'velocity',
-                label: t('project.detail.teamVelocity'),
-                value: taskStats.inProgress + taskStats.inReview,
-                hint: `${taskStats.inProgress} ${t('project.detail.active')} · ${taskStats.inReview} ${t('project.detail.inReview')}`,
-                icon: Zap,
-                tone: 'yellow',
-              },
-              {
-                key: 'overdue',
-                label: t('project.detail.overdueTasks'),
-                value: taskStats.overdue,
-                hint: taskStats.overdue > 0 ? t('project.detail.requiresAttention') : t('project.detail.allOnTrack'),
-                icon: Clock,
-                tone: 'red',
-                onClick: () => navigate(`/app/projects/${projectId}/issues`),
-              },
-            ]}
-          />
-        </section>
-
-        {/* ── Charts Row (Burndown + Task Distribution) ─────────────── */}
-        <div className="mb-4">
-          <ProjectOverviewCharts summary={summary} />
-        </div>
-
-        {/* ── Recent Activity（AI 洞察卡已随定位重审下线；ui/card → ODetailSection 安静分区）── */}
-        <DetailSectionCard
-          className="mb-4"
-          title={t('project.detail.recentActivity')}
-          action={
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-xs text-muted-foreground"
-              onClick={() => navigate(`/app/projects/${projectId}/issues`)}
-            >
-              {t('project.detail.viewAll')}
-            </Button>
-          }
-        >
-          {summary.activityFeed.length === 0 ? (
-            <p className="text-xs text-muted-foreground">{t('project.detail.noRecentActivity')}</p>
-          ) : (
-            summary.activityFeed.slice(0, 4).map((activity) => (
-              <div key={activity.id} className="min-w-0">
-                <p className="truncate text-xs text-foreground">{activity.summary}</p>
-                <p className="text-xs text-muted-foreground">
-                  {new Date(activity.timestamp).toLocaleDateString()} · {activity.source}
-                </p>
-              </div>
-            ))
-          )}
-        </DetailSectionCard>
-
-        {/* ── Team Workload (compact；ui/card → ODetailSection 安静分区) ── */}
-        <DetailSectionCard
-          className="mb-4"
-          title={t('project.detail.teamWorkload')}
-          icon={<Users className="size-4" />}
-          action={
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-xs text-muted-foreground"
-              onClick={() => navigate(`/app/projects/${projectId}/team`)}
-            >
-              {t('project.detail.viewTeam')} <ChevronRight className="ml-0.5 size-3" />
-            </Button>
-          }
-        >
-          {summary.teamWorkload.length === 0 ? (
-            <p className="text-xs text-muted-foreground">{t('project.detail.noTeamData')}</p>
-          ) : (
-            <div className="space-y-3">
-              {summary.teamWorkload.slice(0, 5).map((member) => (
-                <div key={member.memberId} className="flex items-center gap-3">
-                  <Avatar size={24} name={member.memberName} src={member.avatarUrl} />
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex items-center justify-between">
-                      <span className="text-xs font-medium text-foreground">{member.memberName}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {member.taskCount} {t('project.detail.tasksCount')} · {member.percentage}%
-                      </span>
-                    </div>
-                    <Progress
-                      value={member.percentage}
-                      className="h-1.5"
-                      style={workloadIndicatorStyle(member.percentage)}
-                    />
-                  </div>
+        <ProjectOverviewCharts summary={summary} />
+        <div className="p4-subpanels">
+          <DetailSectionCard
+            title={t('project.detail.recentActivity')}
+            action={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-xs text-muted-foreground"
+                onClick={() => navigate(`/app/projects/${projectId}/issues`)}
+              >
+                {t('project.detail.viewAll')}
+              </Button>
+            }
+          >
+            {summary.activityFeed.length === 0 ? (
+              <p className="text-xs text-muted-foreground">{t('project.detail.noRecentActivity')}</p>
+            ) : (
+              summary.activityFeed.slice(0, 4).map((activity) => (
+                <div key={activity.id} className="min-w-0">
+                  <p className="truncate text-xs text-foreground">{activity.summary}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(activity.timestamp).toLocaleDateString()} · {activity.source}
+                  </p>
                 </div>
-              ))}
-            </div>
-          )}
-        </DetailSectionCard>
+              ))
+            )}
+          </DetailSectionCard>
 
-        {/* ── Integration Status ─────────────────────────────────────── */}
-        <section className="mb-4">
+          {/* ── Team Workload (compact；ui/card → ODetailSection 安静分区) ── */}
+          <DetailSectionCard
+            title={t('project.detail.teamWorkload')}
+            icon={<Users className="size-4" />}
+            action={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-xs text-muted-foreground"
+                onClick={() => navigate(`/app/projects/${projectId}/team`)}
+              >
+                {t('project.detail.viewTeam')}
+              </Button>
+            }
+          >
+            {summary.teamWorkload.length === 0 ? (
+              <p className="text-xs text-muted-foreground">{t('project.detail.noTeamData')}</p>
+            ) : (
+              <div className="space-y-3">
+                {summary.teamWorkload.slice(0, 5).map((member) => (
+                  <div key={member.memberId} className="flex items-center gap-3">
+                    <Avatar size={24} name={member.memberName} src={member.avatarUrl} />
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1 flex items-center justify-between">
+                        <span className="text-xs font-medium text-foreground">{member.memberName}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {member.taskCount} {t('project.detail.tasksCount')} · {member.percentage}%
+                        </span>
+                      </div>
+                      <Progress
+                        value={member.percentage}
+                        className="h-1.5"
+                        style={workloadIndicatorStyle(member.percentage)}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </DetailSectionCard>
+        </div>
+        <section className="mt-4">
           <IntegrationStatusStrip
             repositoryCount={summary.integrations.repositories.length}
             externalLinksCount={summary.integrations.externalLinksCount}
@@ -350,7 +319,7 @@ function DetailSectionCard({
   children: ReactNode;
 }) {
   return (
-    <section className={cn('rounded-lg border border-border bg-card', className)}>
+    <section className={cn('ui-as-rev__card', className)}>
       <ODetailSection
         title={title}
         icon={icon}

@@ -1,13 +1,3 @@
-/**
- * 验收中心列表页（批 7 affectui screens 化重写）
- * 版式参考：D:/workspace/affectui/screens/files.tsx（中贴合：SectionHead 安静段头
- * + 卡网格 + 空态）；数据层 hooks/api 零改动复用。
- * 骨架清偿：PageShell / PageHeader / QuickCardsToggle / HeaderActionButton /
- * ToolbarRow / StatusPill / IconStack / ui/card 全部退役——头部为 screens 安静
- * 头部（实体图标 + 标题 + 计数 + 动作），工具行为 OIssueViews + SegmentedControl +
- * OFilterPopover（状态/风险勾选 + 内容搜索）；统计卡复用 shared 适配器
- * （批 5 已 aui 化），分布/风险卡以 hairline 卡片直绘。
- */
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -39,20 +29,21 @@ import {
   Table2,
   ChevronLeft,
   ChevronRight,
-  FolderKanban,
-  Target,
-  Sparkles,
   DollarSign,
   Eye,
-  ArrowUpRight,
   SearchX,
   SlidersHorizontal,
 } from 'lucide-react';
 import { EmptyState } from '@/shared/components/empty-state';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
+import { AcceptanceReader } from './acceptance-detail-page';
+import { InboxRow } from '@/shared/layout/affectui/inbox';
+import { useNarrowPane } from '@/shared/layout/use-narrow-pane';
+import '@/shared/layout/affectui/inbox.css';
+import './acceptance.css';
 import { useAcceptanceList } from '../hooks/use-acceptance';
 import { AcceptanceFormDialog } from '../components/acceptance-form-dialog';
-import { DataList, ListActionButton } from '@/shared/components/data-list';
+import { ListActionButton } from '@/shared/components/data-list';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { toast } from '@/components/aui/toaster';
 import {
@@ -128,14 +119,7 @@ const RISK_CONFIG: Record<AuditRisk, { labelKey: string; color: string; dot: str
   },
 };
 
-const STATUS_ORDER: AcceptanceStatus[] = [
-  'in_review',
-  'draft',
-  'pending',
-  'passed',
-  'failed',
-  'waived',
-];
+const STATUS_ORDER: AcceptanceStatus[] = ['in_review', 'draft', 'pending', 'passed', 'failed', 'waived'];
 
 // 状态徽章（StatusPill → aui Badge，语义 tone 映射保持）
 function StatusBadge({ status }: { status: AcceptanceStatus }) {
@@ -159,16 +143,42 @@ function KPIStats({ acceptances }: { acceptances: Acceptance[] }) {
   const failedOrWaivedCount = acceptances.filter(
     (a) => a.status === 'failed' || a.status === 'waived',
   ).length;
-  const totalCost = acceptances.reduce((sum, a) => sum + (a.totalCost ?? 0), 0);
+  const totalCost = acceptances.some((a) => a.totalCost == null)
+    ? null
+    : acceptances.reduce((sum, a) => sum + (a.totalCost ?? 0), 0);
 
   return (
     <StatsGrid>
-      <StatsTile label={t('acceptance.metrics.total')} value={acceptances.length} icon={<ShieldCheck className="size-3.5" />} />
-      <StatsTile label={t('acceptance.metrics.active')} value={activeCount} icon={<Clock className="size-3.5 text-accent-blue" />} />
-      <StatsTile label={t('acceptance.metrics.inReview')} value={inReviewCount} icon={<Eye className="size-3.5 text-accent-blue" />} />
-      <StatsTile label={t('acceptance.metrics.passed')} value={passedCount} icon={<CheckCircle2 className="size-3.5 text-accent-green" />} />
-      <StatsTile label={t('acceptance.metrics.failedOrWaived')} value={failedOrWaivedCount} icon={<ShieldAlert className="size-3.5 text-accent-red" />} />
-      <StatsTile label={t('acceptanceDetail.props.cost')} value={`$${totalCost.toFixed(1)}`} icon={<DollarSign className="size-3.5 text-accent-purple" />} />
+      <StatsTile
+        label={t('acceptance.metrics.total')}
+        value={acceptances.length}
+        icon={<ShieldCheck className="size-3.5" />}
+      />
+      <StatsTile
+        label={t('acceptance.metrics.active')}
+        value={activeCount}
+        icon={<Clock className="size-3.5 text-accent-blue" />}
+      />
+      <StatsTile
+        label={t('acceptance.metrics.inReview')}
+        value={inReviewCount}
+        icon={<Eye className="size-3.5 text-accent-blue" />}
+      />
+      <StatsTile
+        label={t('acceptance.metrics.passed')}
+        value={passedCount}
+        icon={<CheckCircle2 className="size-3.5 text-accent-green" />}
+      />
+      <StatsTile
+        label={t('acceptance.metrics.failedOrWaived')}
+        value={failedOrWaivedCount}
+        icon={<ShieldAlert className="size-3.5 text-accent-red" />}
+      />
+      <StatsTile
+        label={t('acceptanceDetail.props.cost')}
+        value={totalCost == null ? '—' : '$' + totalCost.toFixed(2)}
+        icon={<DollarSign className="size-3.5 text-accent-purple" />}
+      />
     </StatsGrid>
   );
 }
@@ -182,7 +192,15 @@ function StatsGrid({ children }: { children: React.ReactNode }) {
   );
 }
 
-function StatsTile({ label, value, icon }: { label: string; value: number | string; icon?: React.ReactNode }) {
+function StatsTile({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: number | string;
+  icon?: React.ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-1 bg-card px-3.5 py-3">
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -207,8 +225,7 @@ function StatusDistributionCard({ acceptances }: { acceptances: Acceptance[] }) 
           const count = acceptances.filter((a) => a.status === status).length;
           const cfg = STATUS_CONFIG[status];
           const Icon = cfg.icon;
-          const pct =
-            acceptances.length > 0 ? Math.round((count / acceptances.length) * 100) : 0;
+          const pct = acceptances.length > 0 ? Math.round((count / acceptances.length) * 100) : 0;
           return (
             <div key={status} className="flex items-center gap-3">
               <Icon className={cn('size-3.5 shrink-0', cfg.color)} />
@@ -252,14 +269,11 @@ function AuditRiskCard({
         {risks.map((risk) => {
           const count = acceptances.filter((a) => a.auditReport?.riskLevel === risk).length;
           const cfg = RISK_CONFIG[risk];
-          const pct =
-            acceptances.length > 0 ? Math.round((count / acceptances.length) * 100) : 0;
+          const pct = acceptances.length > 0 ? Math.round((count / acceptances.length) * 100) : 0;
           return (
             <div key={risk} className="flex items-center gap-3">
               <span className={cn('size-2 shrink-0 rounded-full', cfg.dot)} />
-              <span className={cn('w-20 shrink-0 text-xs font-medium', cfg.color)}>
-                {t(cfg.labelKey)}
-              </span>
+              <span className={cn('w-20 shrink-0 text-xs font-medium', cfg.color)}>{t(cfg.labelKey)}</span>
               <Progress value={pct} className="h-1.5 flex-1" />
               <span className="w-6 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
                 {count}
@@ -272,7 +286,6 @@ function AuditRiskCard({
             className="mt-2 flex items-center gap-1.5 text-xs text-accent-red transition-colors hover:opacity-80"
             onClick={onShowBlocking}
           >
-            <Eye className="size-3.5" />
             {t('acceptance.risk.red')} × {redCount}
           </button>
         )}
@@ -297,6 +310,9 @@ export function AcceptanceListPage() {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [focusId, setFocusId] = useState<string>();
+  const [bulk, setBulk] = useState(false);
+  const { ref, narrow } = useNarrowPane(900);
   const [filterOpen, setFilterOpen] = useState(false);
 
   const toolbar = useIssueViews({
@@ -330,7 +346,13 @@ export function AcceptanceListPage() {
   }, [updateActiveSnapshot, search, statusFilter, riskFilter, viewMode]);
 
   // 服务端筛选：status + projectId + 分页；risk/search 为当前页客户端过滤
-  const { data: pageData, isLoading } = useAcceptanceList({
+  const {
+    data: pageData,
+    isLoading,
+    isError,
+    refetch,
+    isPlaceholderData,
+  } = useAcceptanceList({
     status: statusFilter === 'all' ? undefined : statusFilter,
     page,
     pageSize: 20,
@@ -353,11 +375,8 @@ export function AcceptanceListPage() {
   });
 
   // 空态接管判定：搜索 / 状态 / 风险任一生效时，空态提供「清除筛选」入口
-  const hasActiveFilters =
-    search.trim() !== '' || statusFilter !== 'all' || riskFilter !== 'all';
-  const activeFilterCount = [statusFilter !== 'all', riskFilter !== 'all', !!search].filter(
-    Boolean,
-  ).length;
+  const hasActiveFilters = search.trim() !== '' || statusFilter !== 'all' || riskFilter !== 'all';
+  const activeFilterCount = [statusFilter !== 'all', riskFilter !== 'all', !!search].filter(Boolean).length;
 
   const handleStatusChange = (value: AcceptanceStatus | 'all') => {
     setStatusFilter(value);
@@ -365,10 +384,7 @@ export function AcceptanceListPage() {
   };
 
   // 批量删除（并行调用单删端点，完成后统一刷新）
-  const handleBulkDelete = async (
-    selected: Acceptance[],
-    clear: () => void,
-  ) => {
+  const handleBulkDelete = async (selected: Acceptance[], clear: () => void) => {
     const ok = await confirmAction({
       title: t('common.deleteConfirm'),
       variant: 'destructive',
@@ -376,9 +392,7 @@ export function AcceptanceListPage() {
     if (!ok) return;
     setBulkDeleting(true);
     try {
-      const results = await Promise.allSettled(
-        selected.map((a) => acceptanceApi.remove(a.id)),
-      );
+      const results = await Promise.allSettled(selected.map((a) => acceptanceApi.remove(a.id)));
       const failed = results.filter((r) => r.status === 'rejected').length;
       if (failed > 0) {
         toast.info(`${selected.length - failed} 已删除 · ${failed} 失败`);
@@ -444,8 +458,7 @@ export function AcceptanceListPage() {
       {
         id: 'criteria',
         header: t('acceptanceDetail.tabs.criteria'),
-        accessorFn: (a) =>
-          a.criteria?.filter((c) => c.status === 'passed').length ?? 0,
+        accessorFn: (a) => a.criteria?.filter((c) => c.status === 'passed').length ?? 0,
         cell: ({ row }) => {
           const criteria = row.original.criteria ?? [];
           const passed = criteria.filter((c) => c.status === 'passed').length;
@@ -485,9 +498,7 @@ export function AcceptanceListPage() {
         size: 90,
         cell: ({ row }) => (
           <span className="tabular-nums text-xs text-muted-foreground">
-            {(row.original.totalCost ?? 0) > 0
-              ? `$${row.original.totalCost!.toFixed(1)}`
-              : '—'}
+            {row.original.totalCost != null ? `$${row.original.totalCost.toFixed(2)}` : '—'}
           </span>
         ),
       },
@@ -497,9 +508,7 @@ export function AcceptanceListPage() {
         size: 110,
         cell: ({ row }) => (
           <span className="text-xs text-muted-foreground">
-            {row.original.createdAt
-              ? new Date(row.original.createdAt).toLocaleDateString()
-              : '—'}
+            {row.original.createdAt ? new Date(row.original.createdAt).toLocaleDateString() : '—'}
           </span>
         ),
       },
@@ -507,38 +516,47 @@ export function AcceptanceListPage() {
     [t],
   );
 
+  const focused =
+    filteredAcceptances.find((a) => a.id === focusId) ??
+    filteredAcceptances.find((a) => a.status === 'in_review') ??
+    filteredAcceptances[0];
+  const checked = filteredAcceptances.filter((a) => selectedIds.includes(a.id));
+  const choose = (a: Acceptance) => {
+    if (bulkDeleting) return;
+    if (bulk)
+      setSelectedIds((prev) => (prev.includes(a.id) ? prev.filter((id) => id !== a.id) : [...prev, a.id]));
+    else if (narrow) navigate('/app/acceptance/' + a.id);
+    else setFocusId(a.id);
+  };
   const ACCEPTANCE_ENTITY = getEntityIcon('acceptance');
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      ref={ref}
+      className="ordo-acceptance-list"
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
     >
-      {/* Header（screens 安静头部） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-md text-accent-green">
-          <ACCEPTANCE_ENTITY.icon className="size-4" />
-        </span>
-        <h1 className="flex items-baseline gap-2 truncate text-sm font-medium leading-normal text-foreground">
+      <header className="ordo-acc-header">
+        <h1 className="ui-ib-list__title">
           <span>{t('acceptance.title')}</span>
           <span className="text-xs font-normal tabular-nums text-muted-foreground/70">
             {meta?.total ?? 0}
           </span>
         </h1>
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <FavoriteToggle label={t('acceptance.title').toString().trim()} aiId={`${AI_PAGE}.stats-toggle`} />
+          <FavoriteToggle label={t('acceptance.title').toString().trim()} aiId={`${AI_PAGE}.favorite`} />
           <Button
             variant="ghost"
             size="sm"
+            icon={<Eye size={14} />}
             aria-pressed={cardsVisible?.visible}
             onClick={cardsVisible?.toggle}
             className="text-muted-foreground"
             data-ai-component={`${AI_PAGE}.stats-toggle`}
           >
-            <Eye className="size-3.5" />
-            {cardsVisible?.visible ? t('task.hideStats', 'Hide stats') : t('task.showStats', 'Stats')}
+            {cardsVisible?.visible ? t('flat.accHideStats') : t('flat.accStats')}
           </Button>
           <Button
             size="sm"
@@ -560,11 +578,7 @@ export function AcceptanceListPage() {
       />
 
       {/* Toolbar（screens 安静工具行） */}
-      <header
-        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
-        data-ai-component={`${AI_PAGE}.context-bar`}
-        data-ai-role="filter"
-      >
+      <header className="ordo-acc-tools" data-ai-component={`${AI_PAGE}.context-bar`} data-ai-role="filter">
         <OIssueViews
           aiId={AI_PAGE}
           views={toolbar.views}
@@ -581,7 +595,11 @@ export function AcceptanceListPage() {
             size="sm"
             variant="buttons"
             value={viewMode}
-            onChange={(v) => setViewMode(v as ViewMode)}
+            onChange={(v) => {
+              setViewMode(v as ViewMode);
+              setBulk(false);
+              setSelectedIds([]);
+            }}
             options={[
               { value: 'list', label: t('acceptance.view.list'), icon: <Rows3 className="size-3.5" /> },
               { value: 'table', label: t('acceptance.view.table'), icon: <Table2 className="size-3.5" /> },
@@ -615,7 +633,14 @@ export function AcceptanceListPage() {
                 </span>
               ) : null}
             </button>
-            <Popover open={filterOpen} onClose={() => setFilterOpen(false)} title={t('common.filters', 'Filter')} width={264} side="bottom" align="end">
+            <Popover
+              open={filterOpen}
+              onClose={() => setFilterOpen(false)}
+              title={t('common.filters', 'Filter')}
+              width={264}
+              side="bottom"
+              align="end"
+            >
               <div className="flex flex-col gap-2">
                 <TextField
                   value={search}
@@ -624,26 +649,44 @@ export function AcceptanceListPage() {
                   size="sm"
                   aria-label={t('acceptance.searchPlaceholder')}
                 />
-                <div className="text-3xs font-medium text-muted-foreground/70">{t('acceptance.filter.status')}</div>
+                <div className="text-3xs font-medium text-muted-foreground/70">
+                  {t('acceptance.filter.status')}
+                </div>
                 {(['all', ...STATUS_ORDER] as const).map((value) => (
-                  <label key={`status-${value}`} className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-xs text-foreground transition-colors hover:bg-muted/50">
+                  <label
+                    key={`status-${value}`}
+                    className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-xs text-foreground transition-colors hover:bg-muted/50"
+                  >
                     <Checkbox
                       checked={statusFilter === value}
                       onChange={() => handleStatusChange(value)}
-                      aria-label={value === 'all' ? t('common.all') : t(STATUS_CONFIG[value as AcceptanceStatus].labelKey)}
+                      aria-label={
+                        value === 'all'
+                          ? t('common.all')
+                          : t(STATUS_CONFIG[value as AcceptanceStatus].labelKey)
+                      }
                     />
                     <span className="min-w-0 flex-1 truncate">
-                      {value === 'all' ? t('common.all') : t(STATUS_CONFIG[value as AcceptanceStatus].labelKey)}
+                      {value === 'all'
+                        ? t('common.all')
+                        : t(STATUS_CONFIG[value as AcceptanceStatus].labelKey)}
                     </span>
                   </label>
                 ))}
-                <div className="border-t border-border/60 pt-2 text-3xs font-medium text-muted-foreground/70">{t('acceptance.filter.risk')}</div>
+                <div className="border-t border-border/60 pt-2 text-3xs font-medium text-muted-foreground/70">
+                  {t('acceptance.filter.risk')}
+                </div>
                 {(['all', 'red', 'yellow', 'green'] as const).map((value) => (
-                  <label key={`risk-${value}`} className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-xs text-foreground transition-colors hover:bg-muted/50">
+                  <label
+                    key={`risk-${value}`}
+                    className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-xs text-foreground transition-colors hover:bg-muted/50"
+                  >
                     <Checkbox
                       checked={riskFilter === value}
                       onChange={() => setRiskFilter(value)}
-                      aria-label={value === 'all' ? t('common.all') : t(RISK_CONFIG[value as AuditRisk].labelKey)}
+                      aria-label={
+                        value === 'all' ? t('common.all') : t(RISK_CONFIG[value as AuditRisk].labelKey)
+                      }
                     />
                     <span className="min-w-0 flex-1 truncate">
                       {value === 'all' ? t('common.all') : t(RISK_CONFIG[value as AuditRisk].labelKey)}
@@ -658,7 +701,14 @@ export function AcceptanceListPage() {
 
       {/* 主体：空态由页面统一接管（页面层级标准）——契约池为空走 A 类整页空态，
           筛选后为空走 C 类紧凑空态；双视图不再各自维护空态形态。 */}
-      {!isLoading && acceptances.length === 0 ? (
+      {isError ? (
+        <p role="alert" className="p-5">
+          {t('flat.accError')}{' '}
+          <Button variant="secondary" size="sm" onClick={() => refetch()}>
+            {t('common.retry')}
+          </Button>
+        </p>
+      ) : !isLoading && acceptances.length === 0 && page === 1 ? (
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           {hasActiveFilters ? (
             <EmptyState
@@ -687,8 +737,7 @@ export function AcceptanceListPage() {
               title={t('acceptance.empty')}
               description={t('acceptance.emptyHint')}
               action={
-                <Button size="sm" onClick={() => setShowCreateDialog(true)}>
-                  <Plus className="size-4" />
+                <Button size="sm" icon={<Plus size={16} />} onClick={() => setShowCreateDialog(true)}>
                   {t('acceptance.new')}
                 </Button>
               }
@@ -696,208 +745,214 @@ export function AcceptanceListPage() {
           )}
         </div>
       ) : (
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        {/* KPI + 概览卡（页头切换） */}
-        {cardsVisible?.visible ? (
-          isLoading ? (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
-              {[...Array(6)].map((_, i) => (
-                <Skeleton key={i} className="h-24" />
-              ))}
+        <>
+          {/* KPI + 概览卡（页头切换） */}
+          {cardsVisible?.visible ? (
+            isLoading ? (
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+                {[...Array(6)].map((_, i) => (
+                  <Skeleton key={i} className="h-24" />
+                ))}
+              </div>
+            ) : (
+              <>
+                <div className="ordo-acc-overview">
+                  <KPIStats acceptances={acceptances} />
+                  <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <StatusDistributionCard acceptances={acceptances} />
+                    <AuditRiskCard acceptances={acceptances} onShowBlocking={() => setRiskFilter('red')} />
+                  </div>
+                </div>
+              </>
+            )
+          ) : null}
+
+          {viewMode === 'table' ? (
+            <div className="min-h-0 flex-1 overflow-auto p-4">
+              {isLoading || isPlaceholderData ? (
+                <Skeleton className="h-64" />
+              ) : (
+                <DataTable<Acceptance>
+                  columns={columns}
+                  data={filteredAcceptances}
+                  getRowId={(a) => a.id}
+                  onRowClick={(a) => navigate(`/app/acceptance/${a.id}`)}
+                  enableSelection
+                  selectedIds={selectedIds}
+                  onSelectedIdsChange={setSelectedIds}
+                  selectionActions={(selected, clear) => (
+                    <ListActionButton
+                      onClick={() => handleBulkDelete(selected, clear)}
+                      disabled={bulkDeleting}
+                      className="text-destructive hover:text-destructive"
+                    >
+                      {t('common.delete')}
+                    </ListActionButton>
+                  )}
+                  manualPagination={
+                    meta
+                      ? {
+                          page,
+                          pageSize: meta.pageSize,
+                          total: meta.total,
+                          onPageChange: setPage,
+                        }
+                      : undefined
+                  }
+                  emptyContent={
+                    <EmptyState
+                      icon={SearchX}
+                      title={t('acceptance.emptyFiltered', '未找到匹配的验收契约')}
+                      description={t('acceptance.emptyFilteredHint', '换个关键词，或清除筛选条件再试')}
+                      className="min-h-40"
+                    />
+                  }
+                />
+              )}
             </div>
           ) : (
-            <>
-              <KPIStats acceptances={acceptances} />
-              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-                <StatusDistributionCard acceptances={acceptances} />
-                <AuditRiskCard
-                  acceptances={acceptances}
-                  onShowBlocking={() => setRiskFilter('red')}
-                />
-              </div>
-            </>
-          )
-        ) : null}
-
-        {/* 结果计数 + 分页（table 视图 footer 自带，仅卡片视图显示） */}
-        {viewMode === 'list' && (
-          <div className="mb-3 mt-1 flex items-center justify-between text-xs text-muted-foreground">
-            <span>{t('acceptance.results', { count: filteredAcceptances.length })}</span>
-            {meta && meta.totalPages > 1 && (
-              <span className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="size-7 p-0"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  <ChevronLeft className="size-4" />
-                </Button>
-                {t('acceptance.pagination.page', {
-                  page: meta.page,
-                  totalPages: meta.totalPages,
-                  total: meta.total,
-                })}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="size-7 p-0"
-                  disabled={page >= meta.totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  <ChevronRight className="size-4" />
-                </Button>
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* 列表：卡片 / 表格双视图 */}
-        {viewMode === 'table' ? (
-          isLoading ? (
-            <Skeleton className="h-64" />
-          ) : (
-            <DataTable<Acceptance>
-              columns={columns}
-              data={filteredAcceptances}
-              getRowId={(a) => a.id}
-              onRowClick={(a) => navigate(`/app/acceptance/${a.id}`)}
-              enableSelection
-              selectedIds={selectedIds}
-              onSelectedIdsChange={setSelectedIds}
-              selectionActions={(selected, clear) => (
-                <ListActionButton
-                  onClick={() => handleBulkDelete(selected, clear)}
-                  disabled={bulkDeleting}
-                  className="text-destructive hover:text-destructive"
-                >
-                  {t('common.delete')}
-                </ListActionButton>
-              )}
-              manualPagination={
-                meta
-                  ? {
-                      page,
-                      pageSize: meta.pageSize,
-                      total: meta.total,
-                      onPageChange: setPage,
-                    }
-                  : undefined
-              }
-              emptyContent={
-                <EmptyState
-                  icon={SearchX}
-                  title={t('acceptance.emptyFiltered', '未找到匹配的验收契约')}
-                  description={t('acceptance.emptyFilteredHint', '换个关键词，或清除筛选条件再试')}
-                  className="min-h-40"
-                />
-              }
-            />
-          )
-        ) : (
-          <DataList<Acceptance>
-            items={filteredAcceptances}
-            loading={isLoading}
-            selectable
-            onItemClick={(ac) => navigate(`/app/acceptance/${ac.id}`)}
-            emptyMessage={t('acceptance.emptyFiltered', '未找到匹配的验收契约')}
-            emptyDescription={t('acceptance.emptyFilteredHint', '换个关键词，或清除筛选条件再试')}
-            emptyIcon={SearchX}
-            selectionActions={(selected, clear) => (
-              <ListActionButton
-                onClick={() => handleBulkDelete(selected, clear)}
-                disabled={bulkDeleting}
-                className="text-destructive hover:text-destructive"
-              >
-                {t('common.delete')}
-              </ListActionButton>
-            )}
-            renderLeading={(acceptance) => {
-              const cfg = STATUS_CONFIG[acceptance.status] ?? STATUS_CONFIG.pending;
-              const StatusIcon = cfg.icon;
-              return (
-                <>
-                  <StatusIcon className={cn('size-4 shrink-0', cfg.color)} />
-                  <span className="truncate text-sm font-medium text-foreground">
-                    {acceptance.title || t('acceptance.title')}
-                  </span>
-                  <StatusBadge status={acceptance.status} />
-                  {isActiveAcceptance(acceptance) && (
-                    <Badge tone="neutral" className="shrink-0 text-3xs">
-                      {t('acceptance.activeBadge')}
-                    </Badge>
-                  )}
-                  {acceptance.issue?.project?.name && (
-                    <span className="hidden items-center gap-1 text-xs text-muted-foreground md:inline-flex">
-                      <FolderKanban className="size-3 shrink-0" />
-                      <span className="max-w-32 truncate">{acceptance.issue.project.name}</span>
-                    </span>
-                  )}
-                  {acceptance.issue?.title && (
-                    <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:inline-flex">
-                      <Target className="size-3 shrink-0" />
-                      <span className="max-w-40 truncate">{acceptance.issue.title}</span>
-                    </span>
-                  )}
-                  {(acceptance.executions?.length ?? 0) > 0 && (
-                    <span className="hidden items-center gap-1 text-xs text-muted-foreground lg:inline-flex">
-                      <Sparkles className="size-3 shrink-0" />
-                      {acceptance.executions!.length}
-                    </span>
-                  )}
-                </>
-              );
-            }}
-            renderTrailing={(acceptance) => {
-              const criteria = acceptance.criteria ?? [];
-              const passedCriteria = criteria.filter((c) => c.status === 'passed').length;
-              const totalCriteria = criteria.length;
-              const progressPct =
-                totalCriteria > 0 ? Math.round((passedCriteria / totalCriteria) * 100) : 0;
-              const riskLevel = acceptance.auditReport?.riskLevel as AuditRisk | undefined;
-              const risk = riskLevel ? RISK_CONFIG[riskLevel] : null;
-
-              return (
-                <div className="flex items-center gap-4">
-                  {/* 验收标准进度 */}
-                  <div className="hidden w-28 shrink-0 flex-col items-end gap-1 sm:flex">
-                    <div className="flex w-full items-center gap-1.5">
-                      <Progress value={progressPct} className="h-1.5 flex-1" />
-                      <span className="w-10 text-right text-2xs tabular-nums text-muted-foreground">
-                        {passedCriteria}/{totalCriteria}
-                      </span>
-                    </div>
+            <div className="ui-ib ordo-acc-inbox" data-narrow={narrow || undefined}>
+              <aside className="ui-ib-list">
+                <div className="ui-ib-list__head">
+                  <h2 className="ui-ib-list__title">
+                    {t('flat.accQueue')}{' '}
+                    <span className="ui-ib-list__count">{filteredAcceptances.length}</span>
+                  </h2>
+                  <div className="flex items-center gap-1">
+                    {bulk && checked.length > 0 && (
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        disabled={bulkDeleting || isPlaceholderData}
+                        onClick={() =>
+                          handleBulkDelete(checked, () => {
+                            setSelectedIds([]);
+                            setBulk(false);
+                          })
+                        }
+                      >
+                        {t('flat.accBulk', { n: checked.length })}
+                      </Button>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-pressed={bulk}
+                      disabled={bulkDeleting}
+                      onClick={() => {
+                        setBulk(!bulk);
+                        setSelectedIds([]);
+                      }}
+                    >
+                      {t(bulk ? 'flat.accExit' : 'flat.accSelect')}
+                    </Button>
                   </div>
-
-                  {/* 审计风险 */}
-                  {risk && riskLevel && (
-                    <div className="hidden w-16 shrink-0 items-center gap-1.5 md:flex">
-                      <span className={cn('size-2 rounded-full', risk.dot)} />
-                      <span className={cn('text-xs font-medium', risk.color)}>
-                        {t(risk.labelKey)}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* 成本 */}
-                  <div className="hidden w-14 shrink-0 text-right tabular-nums lg:block">
-                    {(acceptance.totalCost ?? 0) > 0 ? (
-                      <span className="text-xs text-muted-foreground">
-                        ${acceptance.totalCost!.toFixed(1)}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-muted-foreground/40">—</span>
+                </div>
+                {isLoading || isPlaceholderData ? (
+                  <div className="space-y-3 p-4">
+                    {[1, 2, 3].map((k) => (
+                      <Skeleton key={k} height={44} />
+                    ))}
+                  </div>
+                ) : (
+                  <div
+                    className="ui-ib-rows"
+                    role="listbox"
+                    aria-label={t('flat.accQueue')}
+                    aria-multiselectable={bulk}
+                    onKeyDown={(e) => {
+                      const options = [...e.currentTarget.querySelectorAll<HTMLElement>('[role=option]')];
+                      const at = options.indexOf(e.target as HTMLElement);
+                      const step = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: options.length - 1 }[
+                        e.key
+                      ];
+                      if (step == null || !options.length) return;
+                      e.preventDefault();
+                      const index = (step + options.length) % options.length;
+                      options[index]?.focus();
+                      if (!bulk) setFocusId(filteredAcceptances[index].id);
+                    }}
+                  >
+                    {filteredAcceptances.map((a) => {
+                      const status = STATUS_CONFIG[a.status] || STATUS_CONFIG.pending;
+                      const selected = bulk ? selectedIds.includes(a.id) : !narrow && a.id === focused?.id;
+                      const Icon = bulk ? (selected ? CheckCircle2 : Circle) : status.icon;
+                      const criteria = a.criteria ?? [];
+                      const progress =
+                        criteria.filter((c) => c.status === 'passed').length + '/' + criteria.length;
+                      return (
+                        <InboxRow
+                          key={a.id}
+                          selected={selected}
+                          tabStop={focused?.id === a.id}
+                          onPick={() => choose(a)}
+                          item={{
+                            id: a.id,
+                            question: a.title || a.issue?.title || t('acceptance.title'),
+                            task: [
+                              t(status.labelKey),
+                              a.issue?.project?.name,
+                              a.auditReport?.riskLevel && t(RISK_CONFIG[a.auditReport.riskLevel].labelKey),
+                              a.title && a.issue?.title,
+                            ]
+                              .filter(Boolean)
+                              .join(' · '),
+                            kind: a.status === 'in_review' ? 'pick' : 'done',
+                            unread: bulk ? selected : a.status === 'in_review',
+                          }}
+                          time={progress}
+                          icon={<Icon size={15} className={bulk ? '' : status.color} />}
+                        />
+                      );
+                    })}
+                    {!filteredAcceptances.length && (
+                      <p className="ui-ib-rows__empty">{t('acceptance.emptyFiltered')}</p>
                     )}
                   </div>
-
-                  <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground/40 transition-colors group-hover:text-foreground" />
+                )}
+                <div className="ordo-acc-pages">
+                  {meta && meta.totalPages > 1 && (
+                    <span className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 p-0"
+                        aria-label={t('flat.accPrev')}
+                        disabled={page <= 1 || isPlaceholderData}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      >
+                        <ChevronLeft className="size-4" />
+                      </Button>
+                      {t('acceptance.pagination.page', {
+                        page: meta.page,
+                        totalPages: meta.totalPages,
+                        total: meta.total,
+                      })}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="size-7 p-0"
+                        aria-label={t('flat.accNext')}
+                        disabled={page >= meta.totalPages || isPlaceholderData}
+                        onClick={() => setPage((p) => p + 1)}
+                      >
+                        <ChevronRight className="size-4" />
+                      </Button>
+                    </span>
+                  )}
                 </div>
-              );
-            }}
-          />
-        )}
-      </div>
+              </aside>
+              {!narrow &&
+                (focused && !isPlaceholderData ? (
+                  <AcceptanceReader key={focused.id} id={focused.id} embedded />
+                ) : (
+                  <div className="ui-ib-center">
+                    {!isLoading && !isPlaceholderData && t('acceptance.emptyFiltered')}
+                  </div>
+                ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

@@ -1,0 +1,11 @@
+.ordo-reader { overflow-wrap: anywhere; color: var(--ink); }
+.ordo-reader .ui-ib-meta, .ordo-reader .ui-ib-foot { flex-wrap: wrap; }
+.ordo-reader .ui-ib-context { display: block; overflow: visible; white-space: pre-wrap; }
+.ordo-reader .ui-ib-answer { display: grid; gap: 16px; }
+.ordo-reader .ui-ib-opt__sum, .ordo-reader .ui-ib-opt__title, .ordo-reader .ui-ib-fact dd { white-space: normal; overflow-wrap: anywhere; }
+.ordo-reader .ui-ib-opt__head { height: auto; flex-wrap: wrap; }
+.ordo-evidence { margin-top: 18px; font-size: 12px; color: var(--as-muted); }
+.ordo-evidence-body { margin: 14px 0; padding-left: 14px; border-left: 2px solid var(--line); color: var(--text); line-height: 1.8; }
+.ordo-reader-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ordo-quick.ui-ib { display: block; height: auto; overflow: visible; }
+.ordo-quick .ui-ib-col { padding: 16px 4px 24px; }

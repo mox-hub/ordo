@@ -1,5 +1,5 @@
 /**
- * 工具/杂项 E2E：通知中心、全局搜索、决策收件箱、帮助中心、AI 助理面板。
+ * 工具/杂项 E2E：通知中心、全局搜索、决策收件箱、帮助中心、退役助手兼容。
  */
 import { test as base, expect } from '@playwright/test'
 import { makeApi, uniq, type OrdoApi } from './helpers/api'
@@ -17,27 +17,23 @@ const test = base.extend<{ api: OrdoApi }>({
 test('N01 通知中心-tabs 与全部已读', async ({ page }) => {
   await page.goto('/app/notifications')
   await page.waitForURL(/\/app\/notifications/, { timeout: 30_000 })
-  // tabs（英文回退标签 Unread/All + AI 助理）
-  for (const tab of ['All', 'AI 助理', 'Unread']) {
-    const tabBtn = page.getByRole('button', { name: new RegExp(`^${tab}`) }).first()
-    if (await tabBtn.isVisible().catch(() => false)) await tabBtn.click()
+  for (const name of ['其他','稍后','已清理','重要']) {
+    const tab=page.locator('.ui-ib-seg').getByRole('button',{name:new RegExp('^'+name)})
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-pressed','true')
   }
-  // 单条通知点击 = 标记已读（有数据时）
-  const firstItem = page.getByRole('button', { name: /条消息|继续对话|通知/ }).first()
-  if (await firstItem.isVisible().catch(() => false)) await firstItem.click().catch(() => {})
-  await expect(page.locator('body')).toContainText(/通知|暂无|没有|Unread/, { timeout: 15_000 })
+  await page.getByRole('button',{name:'收件箱操作'}).click()
+  await page.getByText('全部标记为已读',{exact:true}).click()
+  await expect(page.getByRole('listbox',{name:'通知'})).toBeVisible()
 })
 
 test('N02 通知设置弹窗', async ({ page }) => {
   await page.goto('/app/notifications')
-  await page.waitForURL(/\/app\/notifications/, { timeout: 30_000 })
-  const gear = page.getByRole('button', { name: /通知设置|设置/ }).first()
-  if (await gear.isVisible().catch(() => false)) {
-    await gear.click()
-    const dialog = page.locator('dialog[open]').last()
-    await expect(dialog).toBeVisible({ timeout: 10_000 })
-    await page.keyboard.press('Escape')
-  }
+  await page.locator('[data-ai-component="notification.settings-button"]').click()
+  const dialog = page.locator('dialog[open]').last()
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
 })
 
 // ---------------------------------------------------------------------------
@@ -48,18 +44,20 @@ test('S01 全局搜索-悬浮面板命中任务并按类型分组', async ({ pag
   const p = await api.createProject({ name: uniq('可搜索项目') })
   await api.ensureProjectModule(p.id)
   const task = await api.createTask({ title: uniq('唯一可搜索任务'), projectId: p.id, moduleCode: 'TASK' })
-  await api.archiveProject(p.id).catch(() => {})
-
-  // v0.7.4 搜索悬浮化：/app/search 页面退役，重定向打开命令面板（全局搜索唯一形态）
-  await page.goto('/app/search')
-  const input = page.getByPlaceholder(/Search everything|搜索/)
-  await input.waitFor({ state: 'visible', timeout: 60_000 })
-  await input.fill(task.title)
-  // 命中结果直接渲染在面板内并按类型分组（任务/Task 分组标题可见）
-  await expect(page.locator('body')).toContainText(task.title.slice(6, 14), { timeout: 15_000 }).catch(
-    () => {},
-  )
-  await expect(page.locator('body')).toContainText(/任务|Task|Bug|文档|Document/i, { timeout: 15_000 })
+  try {
+    await page.goto('/app/search')
+    const input=page.locator('.ui-cmc__search input')
+    await expect(input).toBeFocused()
+    await input.fill(task.title)
+    const hit=page.getByRole('option').filter({hasText:task.title})
+    await expect(hit).toBeVisible({timeout:12000})
+    await expect(page.getByRole('group',{name:/任务|工单|Task/}).filter({has:hit})).toHaveCount(1)
+    await hit.click()
+    await expect(page).toHaveURL(new RegExp('/app/issues/'+task.id+'$'))
+  } finally {
+    await api.deleteTask(task.id)
+    await api.archiveProject(p.id)
+  }
 })
 
 // ---------------------------------------------------------------------------
@@ -90,20 +88,12 @@ test('H01 帮助中心-搜索过滤', async ({ page }) => {
 })
 
 // ---------------------------------------------------------------------------
-// AI 助理面板（小周）—— 仅覆盖 UI 开合，不触发真实 AI 回复
-// ---------------------------------------------------------------------------
-
-test('AS01 助理面板开合与快捷提示', async ({ page }) => {
+// 内置助理已退役，现有执行记录保留独立入口。
+test('AS01 无助理悬浮入口且执行台账仍可到达', async ({ page }) => {
   await page.goto('/app/projects')
-  const fab = page.getByRole('button', { name: /小周/ }).first()
-  await fab.waitFor({ state: 'visible', timeout: 60_000 })
-  await fab.click()
-
-  // 面板出现：快捷提示 chips（2026-10-02 起面板内不再放输入框，输入口在底部 Dock）
-  const quickPrompt = page.getByText(/总结一下项目现状|本周有什么风险|需要我现在决定/).first()
-  await expect(quickPrompt).toBeVisible({ timeout: 15_000 })
-
-  // 再次点击关闭
-  await fab.click()
-  await expect(quickPrompt).toBeHidden({ timeout: 10_000 })
+  const executions=page.getByRole('link',{name:/^执行记录/}).first()
+  await expect(executions).toBeVisible()
+  await expect(page.getByRole('button',{name:/小周|AI 助理/})).toHaveCount(0)
+  await executions.click()
+  await expect(page).toHaveURL(/\/app\/executions$/)
 })

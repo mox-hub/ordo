@@ -1,0 +1,239 @@
+/* Ordo 的路由、拖拽宿主与原屏之间的尺寸约定。 */
+@layer components {
+  .ordo-board[data-dock-space] { padding-bottom: 64px; }
+  .ordo-board {
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+  }
+  .ordo-board .ui-kbn__board {
+    padding-top: 12px;
+  }
+  .ordo-board .ui-kbn-col__head {
+    flex: none;
+    color: var(--as-muted);
+  }
+  @container ui-as-main (min-width:1040px) and (max-width:1144px) {
+    .ordo-board .ui-kbn-col {
+      flex-basis: 246px;
+    }
+  }
+  .ordo-board .ui-kbn-col__label {
+    font-size: 12px;
+  }
+  .ordo-board .ui-kbn-col__cards > div {
+    flex: none;
+  }
+  .ordo-board .ui-kbn-col__cards > div:focus-visible {
+    outline-offset: -2px;
+    border-radius: var(--aui-radius-lg);
+  }
+  .ordo-board .ui-kbn-card__state {
+    max-width: 100%;
+  }
+  .ordo-board-meta {
+    font-size: 11px;
+    color: var(--faint);
+    flex: none;
+  }
+  .ordo-drag-card {
+    transform: rotate(1deg);
+  }
+  .ui-kbn__seg button,
+  .ui-kbn__tools button,
+  .ui-kbn__scopes button,
+  .ui-kbn__new {
+    cursor: pointer;
+  }
+  .ordo-view-tools {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 8px 14px;
+  }
+  .ordo-view-tools > :first-child {
+    max-width: 100%;
+  }
+  .ordo-issue-actions > .ui-kbn__seg {
+    margin: 0 6px 0 0;
+  }
+  .ordo-issue-actions > .ui-kbn__seg button {
+    padding: 0 9px;
+  }
+  @container ui-at (max-width: 820px) {
+    .ordo-issue-actions > .ui-kbn__seg {
+      display: none;
+    }
+  }
+  @container ui-at (min-width: 821px) {
+    .ordo-issue-tools > .ui-kbn__seg {
+      display: none;
+    }
+  }
+}
+@layer components {
+  .ordo-kanban-screen .ui-kbn__tools button {
+    white-space: nowrap;
+  }
+  .ordo-kanban-screen .ui-kbn__new {
+    white-space: nowrap;
+  }
+  .ordo-kanban-screen .ordo-board .ui-kbn__board {
+    padding-top: 0;
+  }
+  .ordo-kanban-screen .ui-at-scroll {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+  }
+  @container ui-as-main (max-width: 780px) {
+    .ordo-kanban-screen .ui-kbn__bar {
+      flex-wrap: wrap;
+      height: auto;
+      padding-block: 10px;
+      gap: 8px;
+    }
+    .ordo-kanban-screen .ui-kbn__tools {
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .ordo-kanban-screen .ui-kbn__seg {
+      margin-left: auto;
+    }
+    .ordo-kanban-screen .ui-kbn__seg button {
+      padding-inline: 8px;
+    }
+    .ordo-kanban-screen .ui-kbn__scopes button {
+      padding-inline: 7px;
+    }
+    .ordo-kanban-screen .ui-kbn__new {
+      padding-inline: 8px;
+    }
+  }
+  @container ui-as-main (max-width: 540px) {
+    .ordo-kanban-screen .ui-kbn__bar {
+      padding-inline: 10px;
+    }
+    .ordo-kanban-screen .ui-kbn__tools {
+      justify-content: space-between;
+    }
+    .ordo-kanban-screen .ui-kbn__seg {
+      width: 100%;
+    }
+    .ordo-kanban-screen .ui-kbn__seg button {
+      flex: 1;
+    }
+    .ordo-kanban-screen .ui-kbn__path {
+      margin-left: 40px;
+    }
+  }
+}
+@layer components {
+  .ordo-bug-group,
+  .ordo-bug-field,
+  .ordo-bug-open {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+    text-align: start;
+  }
+  .ordo-bug-group,
+  .ordo-bug-open {
+    flex: 1;
+    height: 100%;
+    cursor: pointer;
+  }
+  .ordo-bug-group[aria-expanded='false'] > svg:first-child {
+    transform: rotate(-90deg);
+  }
+  .ordo-bug-open .ui-kbn-row__id {
+    width: 72px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ordo-bug-open .ui-kbn-row__end {
+    width: 150px;
+    color: var(--as-muted);
+  }
+  .ordo-bug-open .ui-kbn-row__end .ui-kbn-card__foot {
+    min-width: 0;
+  }
+  .ordo-bug-attrs {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 90px 72px 24px;
+    gap: 8px;
+    color: var(--text);
+  }
+  .ordo-bug-field {
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .ordo-bug-field > span {
+    max-width: 64px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ordo-bug-check {
+    display: flex;
+    align-items: center;
+    flex: none;
+    opacity: 0;
+  }
+  .ui-kbn-row:is(:hover, :focus-within, [data-checked]) .ordo-bug-check {
+    opacity: 1;
+  }
+  .ui-kbn-row[data-checked] {
+    background: var(--chip);
+  }
+  .ui-kbn__list .ui-kbn-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 42px;
+  }
+  .ui-kbn__list :focus-visible .ui-kbn-row[data-cursor] {
+    outline: 2px solid var(--ui-kbn-focus);
+    outline-offset: -2px;
+  }
+  @container ui-as-main (max-width: 925px) {
+    .ordo-bug-open .ui-kbn-row__end {
+      display: none;
+    }
+    .ordo-bug-open .ui-kbn-row__title {
+      max-width: 60%;
+    }
+  }
+  @container ui-as-main (max-width: 720px) {
+    .ordo-bug-open .ui-kbn-row__id,
+    .ordo-bug-open .ui-kbn-row__text {
+      display: none;
+    }
+    .ordo-bug-open .ui-kbn-row__title {
+      max-width: 100%;
+    }
+    .ordo-bug-attrs {
+      grid-template-columns: 20px 50px 24px;
+      gap: 6px;
+    }
+    .ordo-bug-field > span {
+      display: none;
+    }
+    .ordo-bug-check {
+      opacity: 1;
+    }
+    .ui-kbn__list .ui-kbn-row {
+      padding-inline: 4px;
+      gap: 6px;
+    }
+  }
+  @media (hover: none) {
+    .ordo-bug-check {
+      opacity: 1;
+    }
+  }
+}

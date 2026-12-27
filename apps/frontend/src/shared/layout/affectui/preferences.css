@@ -1,0 +1,61 @@
+/* affectUI screens/settings-general.tsx @32459ff · 由 scripts/sync-affectui-screens.mjs 生成 */
+@layer components {
+/* Settings / General – rows in cards like Settings / Profile, the company context as a field of its own */
+.ui-sg { max-width: 760px; margin: 0 auto; }
+
+.ui-sg-head { margin-top: 36px; }
+.ui-sg-head h2 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--strong); }
+.ui-sg-head p { max-width: 620px; margin: 2px 0 0; font-size: 13px; line-height: 20px; color: var(--as-muted); }
+
+.ui-sg-card { position: relative; margin-top: 12px; border-radius: calc(var(--aui-radius-lg, 10px) + 2px); background: var(--as-card); box-shadow: var(--card-shadow); }
+.ui-as-page-sub + .ui-sg-card { margin-top: 24px; }
+
+.ui-sg-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 60px; padding: 10px 12px 10px 16px; }
+.ui-sg-row + .ui-sg-row { box-shadow: inset 0 0.5px 0 var(--line); }
+.ui-sg-label { display: grid; min-width: 0; }
+.ui-sg-label b { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--strong); }
+.ui-sg-label small { font-size: 12px; line-height: 16px; color: var(--as-muted); }
+/* Long names, addresses and links wrap instead of pushing the control out */
+.ui-sg-label b, .ui-sg-label small { overflow-wrap: anywhere; }
+/* Buttons never squeeze into an ellipsis next to a long label */
+.ui-sg-row > :is(button, .ui-buttonc, .ui-as-anchor), .ui-sg-control > :is(button, .ui-buttonc) { flex: none; }
+.ui-sg-control { display: flex; flex: none; align-items: center; gap: 8px; min-width: 0; }
+
+/* Fields: the library's Text Field at a fixed width – 32px, a hairline that only firms up on focus (no ring) */
+.ui-sg-field { flex: none; width: 260px; }
+
+
+/* Narrow: each control goes under its label, full width */
+@container ui-as-main (max-width: 600px) {
+  .ui-sg-row, .ui-sg-confirm { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
+  .ui-sg-field { width: 100%; }
+  .ui-sg-danger { justify-content: center; }
+  .ui-sg-confirm .ui-sg-control > * { flex: 1; justify-content: center; }
+}
+.ui-smb-table { margin-top: 12px; border-radius: calc(var(--aui-radius-lg, 10px) + 2px); background: var(--as-card); box-shadow: var(--card-shadow); }
+.ui-smb-tr { display: grid; grid-template-columns: 36px minmax(0, 1fr) 120px 110px 120px 36px; align-items: center; gap: 8px; min-height: 56px; padding: 0 10px 0 14px; transition: background-color 140ms ease; }
+.ui-smb-tr + .ui-smb-tr { box-shadow: inset 0 0.5px 0 var(--line); }
+.ui-smb-tr:not(.ui-smb-tr--head):hover, .ui-smb-tr[data-picked] { background: var(--hover); }
+.ui-smb-tr--head { min-height: 40px; font-size: 12px; color: var(--as-muted); }
+.ui-smb-tr > span { display: flex; align-items: center; min-width: 0; }
+/* Checkboxes: the library's Checkbox */
+
+.ui-smb-person { gap: 10px; }
+.ui-smb-person__text { display: grid; flex: 1; min-width: 0; }
+.ui-smb-person__text b { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--strong); white-space: nowrap; }
+.ui-smb-person__text b > span { overflow: hidden; text-overflow: ellipsis; }
+.ui-smb-person__text b > :is(i, em) { flex: none; }
+.ui-smb-team .ui-smb-person__text b { display: block; overflow: hidden; text-overflow: ellipsis; }
+.ui-smb-person__text b i { font-style: normal; font-weight: 400; color: var(--as-muted); }
+.ui-smb-person__text b em { margin-left: 4px; padding: 1px 6px; border-radius: calc(var(--aui-radius-sm, 5px) - 1px); background: var(--chip); font-size: 11px; font-style: normal; font-weight: 500; color: var(--as-muted); }
+.ui-smb-person__text small { overflow: hidden; font-size: 12px; line-height: 16px; color: var(--as-muted); white-space: nowrap; text-overflow: ellipsis; }
+
+.ui-smb-team { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 10px 0 14px; }
+.ui-smb-team + .ui-smb-team { box-shadow: inset 0 0.5px 0 var(--line); }
+.ui-smb-team:hover { background: var(--hover); }
+.ui-smb-team__mark { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--chip); font-size: 12px; font-weight: 500; color: var(--text); }
+.ui-smb-faces { display: flex; align-items: center; }
+.ui-smb-faces .ui-smb-avatar { width: 26px; height: 26px; box-shadow: 0 0 0 2px var(--as-card); }
+.ui-smb-faces .ui-smb-avatar + .ui-smb-avatar { margin-left: -6px; }
+.ui-smb-faces__more { margin-left: 6px; font-size: 12px; color: var(--as-muted); }
+}

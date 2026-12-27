@@ -10,10 +10,8 @@ import { isProposalKind, type Decision } from '@/shared/decision-card/types';
 
 export const decisionKeys = {
   all: ['decisions'] as const,
-  pending: (params: DecisionListParams) =>
-    [...decisionKeys.all, 'pending', params] as const,
-  summary: (projectId?: string) =>
-    [...decisionKeys.all, 'summary', projectId ?? null] as const,
+  pending: (params: DecisionListParams) => [...decisionKeys.all, 'pending', params] as const,
+  summary: (projectId?: string) => [...decisionKeys.all, 'summary', projectId ?? null] as const,
 };
 
 export function usePendingDecisions(params: DecisionListParams = {}) {
@@ -71,31 +69,43 @@ export function useResolveDecision() {
       reason?: string;
       answer?: string;
     }) => {
-      if (decision.kind === 'contract_conflict') {
-        if (action === 'waive' || action === 'cancel') {
-          throw new Error('waive/cancel is not applicable to contract conflicts');
-        }
-        if (action === 'reject' && !reason?.trim()) {
-          throw new Error('reject reason is required');
-        }
-        const isConflictAction = (CONFLICT_ACTIONS as readonly string[]).includes(action);
-        return api.post(
-          `/decisions/proposals/${decision.sourceId}/resolve`,
-          {
-            // 三个裁决键都走 accept（服务端执行 resolveConflict applier），
-            // 具体方向由 conflictAction 承载；reject 仅留痕不裁决
-            action: isConflictAction ? 'accept' : action,
-            ...(isConflictAction ? { conflictAction: action } : {}),
-            reason: reason?.trim() || undefined,
-            // CAP-C-04：回传决议者所见内容的指纹，服务端校验「所见即所批」——
-            // 决议期间内容被实质变更时服务端 409，禁止沿用旧印象的决议。
-            expectedFingerprint: decision.contentFingerprint,
-          },
-        );
+      const { kind } = decision;
+      if (!['accept', 'reject', 'cancel', 'waive', ...CONFLICT_ACTIONS].includes(action)) {
+        throw new Error('Unsupported decision action');
       }
-      if (isProposalKind(decision.kind)) {
+      if (decision.approvalStale || (decision.expiresAt && Date.parse(decision.expiresAt) <= Date.now())) {
+        throw new Error('Decision expired');
+      }
+      if ((action === 'reject' || action === 'waive') && !reason?.trim()) {
+        throw new Error(action + ' reason is required');
+      }
+      if (isProposalKind(kind) && !decision.contentFingerprint)
+        throw new Error('Missing proposal fingerprint');
+      const isConflictAction = (CONFLICT_ACTIONS as readonly string[]).includes(action);
+      if (kind === 'contract_conflict') {
+        if (!isConflictAction && action !== 'reject') throw new Error('Conflict direction required');
         return api.post(`/decisions/proposals/${decision.sourceId}/resolve`, {
-          action: action === 'waive' ? 'reject' : action,
+          // 三个裁决键都走 accept（服务端执行 resolveConflict applier），
+          // 具体方向由 conflictAction 承载；reject 仅留痕不裁决
+          action: isConflictAction ? 'accept' : action,
+          ...(isConflictAction ? { conflictAction: action } : {}),
+          reason: reason?.trim() || undefined,
+          // CAP-C-04：回传决议者所见内容的指纹，服务端校验「所见即所批」——
+          // 决议期间内容被实质变更时服务端 409，禁止沿用旧印象的决议。
+          expectedFingerprint: decision.contentFingerprint,
+        });
+      }
+      if (
+        isConflictAction ||
+        (action === 'cancel' && kind !== 'resolution') ||
+        (action === 'waive' && kind !== 'acceptance')
+      )
+        throw new Error('Unsupported decision action');
+      if (kind === 'clarify' && (action !== 'accept' || !answer?.trim()))
+        throw new Error('Clarification answer required');
+      if (isProposalKind(kind)) {
+        return api.post(`/decisions/proposals/${decision.sourceId}/resolve`, {
+          action,
           reason,
           answer,
           // CAP-C-04：回传决议者所见内容的指纹，服务端校验「所见即所批」——
@@ -104,28 +114,30 @@ export function useResolveDecision() {
         });
       }
       if (decision.kind === 'approval') {
-        if (action === 'waive') {
-          throw new Error('waive is not applicable to approval decisions');
-        }
         const resolution = action === 'accept' ? 'approved' : 'rejected';
         return api.post(`/execution/approvals/${decision.sourceId}/resolve`, {
           resolution,
           resolutionNote: reason,
         });
       }
+      if (kind !== 'acceptance') throw new Error('Unknown decision kind');
       const userId = currentUser?.id;
       if (action === 'accept') {
-        return acceptanceApi.acceptCompletion(decision.sourceId, undefined, userId);
+        if (decision.status !== 'in_review') throw new Error('Acceptance is not in review');
+        const accepted = await acceptanceApi.acceptCompletion(decision.sourceId, undefined, userId);
+        if (accepted.status !== 'passed') throw new Error('Acceptance did not pass');
+        return accepted;
       }
-      if (action === 'waive') {
-        if (!reason?.trim()) throw new Error('waive reason is required');
-        return acceptanceApi.waiveCompletion(decision.sourceId, reason.trim(), userId);
-      }
-      if (!reason?.trim()) throw new Error('reject reason is required');
-      return acceptanceApi.rejectCompletion(decision.sourceId, reason.trim(), userId);
+      if (!reason?.trim()) throw new Error('Reason is required');
+      return action === 'waive'
+        ? acceptanceApi.waiveCompletion(decision.sourceId, reason.trim(), userId)
+        : acceptanceApi.rejectCompletion(decision.sourceId, reason.trim(), userId);
     },
     onSuccess: (_data, vars) => {
       qc.invalidateQueries({ queryKey: decisionKeys.all });
+      qc.invalidateQueries({ queryKey: ['executions'] });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
+      if (vars.decision.kind === 'release') qc.invalidateQueries({queryKey:['releases']});
       if (vars.decision.kind === 'acceptance') {
         qc.invalidateQueries({ queryKey: ['acceptance'] });
       }

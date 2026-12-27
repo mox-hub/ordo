@@ -1,64 +1,40 @@
-/**
- * TaskDetailPage - 任务详情页（统一改版；批 7 affectui screens 化重写）
- *
- * - Header: OSubPageToolbar（面包屑 + prev/next 导航 + 收藏 + 侧栏开关；screens 安静语言）
- * - Main: 底框状态图标 + 标题(热编辑) + 元信息 + 描述(markdown 查看/热编辑)
- *         + 自定义字段(正文分区，fieldSchema 驱动) + 执行项/子任务/动态(均可收缩)
- *         + Activity 动态(评论/表情)
- * - Right (360px): 操作条(删除) + Properties + 外部集成(GitHub)/验收契约
- * 骨架清偿：DetailPageFrame / SubPageToolbar / DetailSection / SidebarButton* /
- * SidebarPanel / PageShell 全部退役——双栏框架以 screens 版式 flex 内联重建
- * （主区自滚动 + max-w-4xl 居中 + 右栏 360px 发丝边框，滚动行为零回退），
- * 分区换 o-detail-section（hairline + 安静小节标题，收展机制沿用 grid-rows）。
- * 动态与评论走 modules/activity（markdown + 表情回应），操作记录由服务端自动落库。
- */
+/** 详情页复用本地 affectUI KanbanIssue 与 KanbanProperties。原有查询及写入契约不变。 */
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/components/aui/toaster';
 import { useConfirm } from '@/shared/confirm/confirm-provider';
-import {
-  AlignLeft,
-  Blocks,
-  CalendarIcon,
-  CheckCircle2,
-  Diamond as DiamondIcon,
-  Flag,
-  ListChecks,
-  ListTree,
-  Plus,
-  SlidersHorizontal,
-  Sparkles,
-  Tag,
-  Trash2,
-  User as UserIcon,
-} from 'lucide-react';
+import { Blocks, CheckCircle2, Flag, ListChecks, ListTree, Plus, Sparkles } from 'lucide-react';
 import { Tick02Icon, Cancel01Icon, PencilEdit02Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Spinner } from '@/components/aui/spinner';
 import { ODetailSection } from '@/components/aui/o-detail-section';
-import { OSubPageToolbar } from '@/components/aui/o-subpage-toolbar';
+import {
+  IssueDetailBar,
+  IssueDetailScreen,
+  IssueField,
+  IssueChecklist,
+} from '../components/issue-detail-screen';
 import { Button } from '@/components/aui/button';
+import { Dialog } from '@/components/aui/dialog';
 import {
-  Dialog,
-} from '@/components/aui/dialog';
-import {
-  CapsuleSelect, DateCapsuleField, AutoSizeTextarea,
-  PropertyRow, PropsCard, MemberAvatar,
+  CapsuleSelect,
+  DateCapsuleField,
+  AutoSizeTextarea,
+  MemberAvatar,
 } from '@/shared/components/property-panel';
-import { EntityIcon } from '@/shared/entity-icons/entity-icons';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
 import { SubscribeButton } from '@/shared/subscription/subscribe-button';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
 import { MarkdownLiveEditor } from '@/shared/components/markdown-live-editor';
+import { TONE_TEXT_CLASS, PRIORITY_VISUALS, TASK_STATUS_VISUALS } from '@/shared/status/status-visuals';
 import {
-  TONE_TEXT_CLASS,
-  PRIORITY_VISUALS,
-  TASK_STATUS_VISUALS,
-} from '@/shared/status/status-visuals';
-import {
-  useTaskDetail, useUpdateTask, useDeleteTask,
-  useProjectMilestones, useSubTasks, useCreateSubTask,
+  useTaskDetail,
+  useUpdateTask,
+  useDeleteTask,
+  useProjectMilestones,
+  useSubTasks,
+  useCreateSubTask,
 } from '../hooks/use-project-tasks';
 import { useIssueTypes } from '../hooks/use-issue-types';
 import { CustomFieldsSection, formatCustomFieldValue } from '../components/custom-field-input';
@@ -120,7 +96,7 @@ function useTaskStatusOptions() {
             icon={visual.icon}
             tone={visual.tone}
             size="sm"
-            spin={visual.icon === (TASK_STATUS_VISUALS.in_progress.icon)}
+            spin={visual.icon === TASK_STATUS_VISUALS.in_progress.icon}
           />
         ),
       })),
@@ -173,7 +149,7 @@ function AsidePanel({
 function DetailGuard({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="ui-kbn ordo-detail"
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
@@ -191,11 +167,12 @@ export function TaskDetailPage() {
   const { updateTabByPath } = useTabs();
   const { t } = useTranslation();
 
-  const [propsCollapsed, setPropsCollapsed] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
   // 右栏隐藏态受控（Frame 双模）：验收契约「编辑」入口需要命令口展开右栏
-  const [asideHidden, setAsideHidden] = useState(false);
+  const [asideHidden, setAsideHidden] = useState(
+    () => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 900px)').matches,
+  );
   // 4d 关单软强制：置终态被未完成执行项拦截时，记录待强制关闭的目标状态
   const [forceCloseStatus, setForceCloseStatus] = useState<string | null>(null);
   const confirmDialog = useConfirm();
@@ -209,7 +186,9 @@ export function TaskDetailPage() {
   // 父任务（子任务详情页标题下方展示来源行，复用 query 缓存）
   const { data: parentTask } = useTaskDetail(task?.parentIssueId ?? undefined);
   const { data: integrations } = useIntegrations({ provider: 'github' });
-  const githubIntegration = (integrations?.data ?? []).find((i: { provider: string }) => i.provider === 'github');
+  const githubIntegration = (integrations?.data ?? []).find(
+    (i: { provider: string }) => i.provider === 'github',
+  );
   const { data: projectListResp } = useProjectList();
   const projectList = useMemo(() => projectListResp?.items ?? [], [projectListResp]);
   const { data: milestones = [] } = useProjectMilestones(task?.projectId);
@@ -248,33 +227,41 @@ export function TaskDetailPage() {
     queryClient.invalidateQueries({ queryKey: ['activities', issueId] });
   };
 
-  const persistTitle = useDebouncedCallback(async (value: string) => {
-    if (!issueId) return;
-    const trimmed = value.trim();
-    if (!trimmed || trimmed === task?.title) return;
-    setMutationError(null);
-    try {
-      await updateTask.mutateAsync({ issueId, data: { title: trimmed } });
-      invalidateActivities();
-    } catch {
-      setMutationError(t('taskDetail.titleSaveFailed'));
-    }
-  }, 1500);
+  const persistTitle = useDebouncedCallback(
+    async (value: string) => {
+      if (!issueId) return;
+      const trimmed = value.trim();
+      if (!trimmed || trimmed === task?.title) return;
+      setMutationError(null);
+      try {
+        await updateTask.mutateAsync({ issueId, data: { title: trimmed } });
+        invalidateActivities();
+      } catch {
+        setMutationError(t('taskDetail.titleSaveFailed'));
+      }
+    },
+    1500,
+    { flushOnUnmount: true },
+  );
 
   // AI 改写描述期间抑制防抖保存，避免旧草稿竞态回写覆盖改写内容（用户再次输入即解除）
   const descSuppressRef = useRef(false);
-  const persistDescription = useDebouncedCallback(async (value: string) => {
-    if (!issueId) return;
-    if (descSuppressRef.current) return;
-    if ((value || '') === (task?.description || '')) return;
-    setMutationError(null);
-    try {
-      await updateTask.mutateAsync({ issueId, data: { description: value } });
-      invalidateActivities();
-    } catch {
-      setMutationError(t('taskDetail.descSaveFailed'));
-    }
-  }, 1500);
+  const persistDescription = useDebouncedCallback(
+    async (value: string) => {
+      if (!issueId) return;
+      if (descSuppressRef.current) return;
+      if ((value || '') === (task?.description || '')) return;
+      setMutationError(null);
+      try {
+        await updateTask.mutateAsync({ issueId, data: { description: value } });
+        invalidateActivities();
+      } catch {
+        setMutationError(t('taskDetail.descSaveFailed'));
+      }
+    },
+    1500,
+    { flushOnUnmount: true },
+  );
 
   // ── 描述的本地受控草稿（块级所见即所得：输入与渲染同屏，无查看/编辑态切换）
   const [descriptionDraft, setDescriptionDraft] = useState<string | null>(null);
@@ -287,11 +274,7 @@ export function TaskDetailPage() {
 
   // ── Loading / not-found guards
   if (!issueId) {
-    return (
-      <DetailGuard>
-        {t('taskDetail.notExists')}
-      </DetailGuard>
-    );
+    return <DetailGuard>{t('taskDetail.notExists')}</DetailGuard>;
   }
   if (taskLoading) {
     return (
@@ -302,16 +285,8 @@ export function TaskDetailPage() {
     );
   }
   if (!task) {
-    return (
-      <DetailGuard>
-        {t('taskDetail.notFound')}
-      </DetailGuard>
-    );
+    return <DetailGuard>{t('taskDetail.notFound')}</DetailGuard>;
   }
-
-  // ── Status / priority visuals for current task
-  const statusVisual = TASK_STATUS_VISUALS[task.status] ?? TASK_STATUS_VISUALS.todo;
-  const priorityVisual = PRIORITY_VISUALS[task.priority] ?? PRIORITY_VISUALS.medium;
 
   // ── 4d 关单联动信号（仅工单非终态时提示，不自动改状态）
   const taskIsTerminal = TASK_TERMINAL_STATUSES.includes(task.status);
@@ -324,7 +299,11 @@ export function TaskDetailPage() {
     !taskIsTerminal && (activeExecutionCount > 0 || allExecutionsCompleted || !!forceCloseStatus);
 
   const shortId = task.shortId || task.id.slice(0, 8);
-  const currentAssigneeId = assigneeSync.primary?.memberId ?? task.assignee?.id ?? '';
+  const currentAssigneeId =
+    assigneeSync.primary?.memberId ??
+    (task.assignee?.id ? members.find((m) => m.userId === task.assignee?.id)?.id : undefined) ??
+    task.assignee?.id ??
+    '';
   const currentProjectId = task.projectId ?? '';
   const currentMilestoneId = task.milestoneId ?? '';
   const currentLabelIds = (task.issueTags ?? []).map((t) => t.tag.id);
@@ -381,24 +360,26 @@ export function TaskDetailPage() {
   return (
     <>
       <div
-        className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+        className="ui-kbn ordo-detail"
         data-ai-page={AI_PAGE}
         data-ai-component={`${AI_PAGE}.shell`}
         data-ai-role="page"
       >
-        <OSubPageToolbar
+        <IssueDetailBar
+          onDelete={() => setShowDeleteDialog(true)}
           aiId={AI_PAGE}
           backLabel={t('common.back')}
           breadcrumbs={[
-            { label: t('nav.tasks'), to: '/app/issues' },
+            { label: t('flat.issues'), to: '/app/issues' },
             ...(project ? [{ label: project.name, to: `/app/projects/${task.projectId}` }] : []),
             { label: shortId },
           ]}
-          titleIcon={<EntityIcon entity="issue" />}
-          actions={<>
-            <FavoriteToggle label={task?.title ?? ''} />
-            <SubscribeButton />
-          </>}
+          actions={
+            <>
+              <FavoriteToggle label={task?.title ?? ''} />
+              <SubscribeButton />
+            </>
+          }
           pager={
             task.projectId
               ? {
@@ -413,306 +394,278 @@ export function TaskDetailPage() {
           sidebar={{ open: !asideHidden, onToggle: () => setAsideHidden((v) => !v) }}
         />
 
-        {/* 双栏：主区自滚动 + 居中宽档；右栏 360px 发丝边框（screens 详情母版） */}
-        <div className="flex min-h-0 flex-1 overflow-hidden">
-          <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-            <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
-              {mutationError && (
-                <div className="mx-6 mt-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  {mutationError}
-                </div>
-              )}
-
-              {/* Title：类型切换 + 状态框 + 热编辑标题 + 来源行 + 元信息行（Heading 件收编） */}
-              <IssueDetailHeading
-                title={task.title}
-                titleKey={`title-${task.id}`}
-                placeholder={t('taskDetail.unnamedTitle')}
-                onTitleChange={persistTitle}
-                statusVisual={statusVisual}
-                left={<IssueTypeSwitcher task={task} onChanged={invalidateActivities} />}
-                parentIssue={
-                  task.parentIssueId
-                    ? { id: task.parentIssueId, title: parentTask?.title }
-                    : undefined
-                }
-                meta={
-                  <>
-                    <span className="font-mono">{shortId}</span>
-                    <span className="opacity-50">•</span>
-                    <span>{t('common.createdAt')} {formatDate(task.createdAt)}</span>
-                  </>
-                }
-              />
-
-              {/* Description: 块级所见即所得（点哪编哪、输入与渲染同屏）；
-                  右上 hover 显形「拆分」按钮 = AI 静默子任务拆分（编辑按钮已由就地编辑取代） */}
-              <ODetailSection
-                icon={<AlignLeft className="size-3.5 text-muted-foreground" />}
-                title={t('taskDetail.description')}
-                collapsible={false}
-                className="group/desc"
-                headerClassName="px-6 pt-4 pb-2"
-                contentClassName="px-6 pb-4"
-              >
-                <MarkdownLiveEditor
-                  value={descriptionDraft ?? task.description ?? ''}
-                  onChange={(v) => {
-                    descSuppressRef.current = false;
-                    setDescriptionDraft(v);
-                    persistDescription(v);
-                  }}
-                  placeholder={t('taskDetail.addDescription')}
-                  className="w-full"
-                  maxHeight={320}
+        <IssueDetailScreen
+          shortId={shortId}
+          hidden={asideHidden}
+          label={t('taskDetail.propertiesLabel')}
+          updated={formatDate(task.updatedAt)}
+          fields={
+            <>
+              <IssueField label={t('common.status')}>
+                <CapsuleSelect
+                  kanban
+                  value={task.status}
+                  active
+                  placeholder={t('flat.state_' + task.status, task.status)}
+                  options={statusOptions}
+                  onChange={(v) => updateField({ status: v || 'todo' })}
                 />
-              </ODetailSection>
+                {showExecutionSignal && (
+                  <div className="mt-1 flex flex-col items-end gap-1">
+                    {activeExecutionCount > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-accent-orange/10 px-2 py-0.5 text-3xs text-accent-orange">
+                        <ListChecks className="size-3 shrink-0" />
+                        {t('taskDetail.execItemsActive', { count: activeExecutionCount })}
+                      </span>
+                    )}
+                    {activeExecutionCount === 0 && allExecutionsCompleted && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-accent-green/10 px-2 py-0.5 text-3xs text-accent-green">
+                        <CheckCircle2 className="size-3 shrink-0" />
+                        {t('taskDetail.execItemsReadyToClose')}
+                      </span>
+                    )}
+                    {forceCloseStatus && (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-3xs text-destructive">
+                        <span className="max-w-40 truncate">{t('taskDetail.execItemsForceCloseHint')}</span>
+                        <button
+                          type="button"
+                          onClick={() => void handleForceClose()}
+                          className="shrink-0 font-semibold underline underline-offset-2 transition-opacity hover:opacity-80"
+                        >
+                          {t('taskDetail.execItemsForceClose')}
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                )}
+              </IssueField>
 
-              {/* 自定义字段（IssueType fieldSchema 驱动，key 挂任务 id 避免切换任务残留草稿；
-                  正文区描述下方，与执行项/子任务同层级） */}
-              <CustomFieldsPanel
-                key={task.id}
-                issueId={task.id}
-                typeId={task.typeId}
-                customFields={task.customFields}
-              />
+              <IssueField label={t('taskDetail.priorityLabel')}>
+                <CapsuleSelect
+                  kanban
+                  value={task.priority}
+                  active
+                  placeholder={t('common.none')}
+                  options={priorityOptions}
+                  onChange={(v) => updateField({ priority: (v || 'medium') as TaskPriority })}
+                />
+              </IssueField>
 
-              {/* 验收契约只读回显（P1-9）：标准条目提升到正文区，编辑仍走右栏
-                  「验收契约」卡——「编辑」轻链接仅展开右栏；数据复用既有 acceptance 查询 */}
-              <AcceptanceCriteriaPreview
-                acceptances={acceptances}
-                onOpenEditor={() => setAsideHidden(false)}
-              />
+              <IssueField label={t('taskDetail.assigneeLabel')}>
+                <CapsuleSelect
+                  kanban
+                  value={currentAssigneeId}
+                  active={!!currentAssigneeId}
+                  placeholder={t('taskDetail.unassigned')}
+                  contentClassName="w-60"
+                  options={members.map((m) => ({
+                    value: m.id,
+                    label:
+                      m.type === 'ai_agent'
+                        ? `${m.displayName || m.handle} (AI)`
+                        : m.displayName || m.handle,
+                    icon: <MemberAvatar name={m.displayName || m.handle} avatarUrl={m.avatarUrl} />,
+                  }))}
+                  onChange={(v) => void assigneeSync.assignTo(v || undefined)}
+                />
+              </IssueField>
 
-              {/* 依赖关系（P1-17）：blocked by / blocks 双向只读列表，条目跳转对应工单；
-                  数据由 useTaskDetail 响应直传（dependencies/blockedBy），双向皆空不渲染 */}
-              <IssueDependenciesSection
-                dependencies={task.dependencies}
-                blockedBy={task.blockedBy}
-              />
+              <IssueField label={t('taskDetail.projectLabel')}>
+                <CapsuleSelect
+                  kanban
+                  value={currentProjectId}
+                  active={!!currentProjectId}
+                  placeholder={t('taskDetail.inbox')}
+                  options={projectList.map((p) => ({
+                    value: p.id,
+                    label: p.name,
+                    icon: <Flag className="size-3.5 text-accent-blue" />,
+                  }))}
+                  onChange={(v) => updateField({ projectId: v || null })}
+                />
+              </IssueField>
 
-              {/* Execution items（4d：统一执行单位，主栏与子任务同级，置于其上方） */}
-              <ExecutionItemsPanel issueId={task.id} projectId={task.projectId} />
+              <IssueField label={t('taskDetail.milestoneLabel')}>
+                <CapsuleSelect
+                  kanban
+                  value={currentMilestoneId}
+                  active={!!currentMilestoneId}
+                  placeholder={t('common.none')}
+                  options={milestones.map((m) => ({
+                    value: m.id,
+                    label: m.name,
+                  }))}
+                  onChange={(v) => updateField({ milestoneId: v || null })}
+                />
+              </IssueField>
 
-              {/* 产物区块（CAP-A-32）：上传附件 + AI 执行产出自动纳管，标准嵌入件 */}
-              {task.projectId && (
-                <ArtifactSection projectId={task.projectId} issueId={task.id} />
-              )}
+              <IssueField label={t('taskDetail.labelsLabel')}>
+                <CapsuleSelect
+                  kanban
+                  value={currentTagId}
+                  active={currentLabelIds.length > 0}
+                  placeholder={
+                    currentLabelIds.length > 0
+                      ? `${currentTag?.name}${currentLabelIds.length > 1 ? ` +${currentLabelIds.length - 1}` : ''}`
+                      : t('common.none')
+                  }
+                  options={tags.map((tg) => ({
+                    value: tg.id,
+                    label: tg.name,
+                    icon: tg.color ? (
+                      <span
+                        className="inline-block size-2.5 rounded-full"
+                        style={{ backgroundColor: tg.color }}
+                      />
+                    ) : undefined,
+                  }))}
+                  onChange={(v) => updateField({ tags: v ? [v] : [] })}
+                />
+              </IssueField>
 
-              {/* Sub-task section（metadata 供「AI 拆分待确认建议」块消费） */}
-              <SubTaskSection
-                parentIssueId={task.id}
-                projectId={task.projectId}
-                defaultStatus={task.status}
-                defaultPriority={task.priority}
-                defaultAssigneeId={task.assignee?.id}
-                metadata={task.metadata}
-              />
+              <IssueField label={t('taskDetail.dueDateLabel')}>
+                <DateCapsuleField
+                  value={dueDate}
+                  placeholder={t('common.none')}
+                  clearLabel={t('taskDetail.clearDueDate')}
+                  onChange={(v) => updateField({ dueDate: v || null })}
+                />
+              </IssueField>
+            </>
+          }
+          secondary={
+            <>
+              {task.projectId && githubIntegration ? (
+                <AsidePanel title={t('taskDetail.externalSection')} icon={<Blocks className="size-3" />}>
+                  {/* GitHub PR 跟踪以嵌入子卡归入外部集成（配置存在时显示）；
+                        Linear 面板/冲突解决已随 Linear 集成退役（2026-12） */}
+                  {githubIntegration && (
+                    <GithubPanelEmbedded
+                      integrationId={githubIntegration.id}
+                      repoFullName={
+                        (project as unknown as { repositoryFullName?: string } | null)?.repositoryFullName
+                      }
+                    />
+                  )}
+                </AsidePanel>
+              ) : null}
 
-              {/* Linked documents 已移至右侧栏 */}
-              <div className="flex min-h-0 flex-1 flex-col px-6 py-4">
-                <ActivityFeed entityType={activityEntityType} entityId={issueId} />
-              </div>
+              {/* ─── 验收契约 ─── */}
+              <AsidePanel
+                title={t('taskDetail.acceptanceContract')}
+                icon={<CheckCircle2 className="size-3" />}
+                iconClassName="text-accent-purple"
+                action={
+                  acceptances.length > 0 ? (
+                    <span className="text-3xs text-muted-foreground">({acceptances.length})</span>
+                  ) : undefined
+                }
+              >
+                <CompletionReview issueId={task.id} acceptances={acceptances} />
+              </AsidePanel>
+            </>
+          }
+        >
+          {mutationError && (
+            <div
+              role="alert"
+              className="mb-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
+              {mutationError}
             </div>
+          )}
+
+          <IssueDetailHeading
+            title={task.title}
+            titleKey={`title-${task.id}`}
+            placeholder={t('taskDetail.unnamedTitle')}
+            onTitleChange={persistTitle}
+            left={<IssueTypeSwitcher task={task} onChanged={invalidateActivities} />}
+            parentIssue={
+              task.parentIssueId ? { id: task.parentIssueId, title: parentTask?.title } : undefined
+            }
+            meta={
+              <>
+                <span>
+                  {t('common.createdAt')} {formatDate(task.createdAt)}
+                </span>
+              </>
+            }
+          />
+
+          <section className="ordo-detail-description" aria-label={t('taskDetail.description')}>
+            <MarkdownLiveEditor
+              value={descriptionDraft ?? task.description ?? ''}
+              onChange={(v) => {
+                descSuppressRef.current = false;
+                setDescriptionDraft(v);
+                persistDescription(v);
+              }}
+              placeholder={t('taskDetail.addDescription')}
+              className="w-full"
+              maxHeight={320}
+            />
+          </section>
+          <IssueChecklist items={task.todoItems} />
+          <CustomFieldsPanel
+            key={task.id}
+            issueId={task.id}
+            typeId={task.typeId}
+            customFields={task.customFields}
+          />
+
+          {/* 验收契约只读回显（P1-9）：标准条目提升到正文区，编辑仍走右栏
+                  「验收契约」卡——「编辑」轻链接仅展开右栏；数据复用既有 acceptance 查询 */}
+          <AcceptanceCriteriaPreview acceptances={acceptances} onOpenEditor={() => setAsideHidden(false)} />
+
+          {/* 依赖关系（P1-17）：blocked by / blocks 双向只读列表，条目跳转对应工单；
+                  数据由 useTaskDetail 响应直传（dependencies/blockedBy），双向皆空不渲染 */}
+          <IssueDependenciesSection dependencies={task.dependencies} blockedBy={task.blockedBy} />
+
+          <div className="ordo-detail-sub">
+            <SubTaskSection
+              parentIssueId={task.id}
+              projectId={task.projectId}
+              defaultStatus={task.status}
+              defaultPriority={task.priority}
+              defaultAssigneeId={task.assignee?.id}
+              metadata={task.metadata}
+            />
           </div>
 
-          {!asideHidden && (
-            <aside className="w-90 shrink-0 overflow-y-auto border-l border-border/60 bg-background/50 backdrop-blur-md">
-              <div className="flex flex-col gap-3 px-3 py-3">
-                {/* Top action bar — 按钮固定一行、靠右对齐（ADR-023：问 AI / 指派 AI 入口已随内置 AI 族退役） */}
-                <div className="flex justify-end">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    data-ai-action="task.task-detail.delete.click"
-                    onClick={() => setShowDeleteDialog(true)}
-                    className="text-destructive hover:text-destructive"
-                  >
-                    <Trash2 className="size-3.5" />
-                    {t('common.delete')}
-                  </Button>
-                </div>
+          <div className="ordo-detail-related">
+            <ExecutionItemsPanel issueId={task.id} projectId={task.projectId} />
+            {task.projectId && <ArtifactSection projectId={task.projectId} issueId={task.id} />}
+          </div>
 
-                {/* Properties */}
-                <PropsCard
-                  title={t('taskDetail.propertiesLabel')}
-                  icon={<SlidersHorizontal className="size-3" />}
-                  collapsed={propsCollapsed}
-                  onToggleCollapse={() => setPropsCollapsed((v) => !v)}
-                >
-                  <PropertyRow
-                    icon={<StatusIconFrame icon={statusVisual.icon} tone={statusVisual.tone} size="xs" spin={statusVisual.icon === TASK_STATUS_VISUALS.in_progress.icon} />}
-                    label={t('common.status')}
-                  >
-                    <CapsuleSelect
-                      value={task.status}
-                      active
-                      placeholder={t('common.none')}
-                      options={statusOptions}
-                      onChange={(v) => updateField({ status: v || 'todo' })}
-                    />
-                    {showExecutionSignal && (
-                      <div className="mt-1 flex flex-col items-end gap-1">
-                        {activeExecutionCount > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-accent-orange/10 px-2 py-0.5 text-3xs text-accent-orange">
-                            <ListChecks className="size-3 shrink-0" />
-                            {t('taskDetail.execItemsActive', { count: activeExecutionCount })}
-                          </span>
-                        )}
-                        {activeExecutionCount === 0 && allExecutionsCompleted && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-accent-green/10 px-2 py-0.5 text-3xs text-accent-green">
-                            <CheckCircle2 className="size-3 shrink-0" />
-                            {t('taskDetail.execItemsReadyToClose')}
-                          </span>
-                        )}
-                        {forceCloseStatus && (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-3xs text-destructive">
-                            <span className="max-w-40 truncate">
-                              {t('taskDetail.execItemsForceCloseHint')}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => void handleForceClose()}
-                              className="shrink-0 font-semibold underline underline-offset-2 transition-opacity hover:opacity-80"
-                            >
-                              {t('taskDetail.execItemsForceClose')}
-                            </button>
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </PropertyRow>
-
-                  <PropertyRow
-                    icon={<priorityVisual.icon className={cn('size-3.5', TONE_TEXT_CLASS[priorityVisual.tone])} />}
-                    label={t('taskDetail.priorityLabel')}
-                  >
-                    <CapsuleSelect
-                      value={task.priority}
-                      active
-                      placeholder={t('common.none')}
-                      options={priorityOptions}
-                      onChange={(v) => updateField({ priority: (v || 'medium') as TaskPriority })}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow
-                    icon={<UserIcon className="size-3.5" />}
-                    label={t('taskDetail.assigneeLabel')}
-                  >
-                    <CapsuleSelect
-                      value={currentAssigneeId}
-                      active={!!assigneeSync.primary}
-                      placeholder={t('taskDetail.unassigned')}
-                      contentClassName="w-60"
-                      options={members.map((m) => ({
-                        value: m.id,
-                        label: m.type === 'ai_agent' ? `${m.displayName || m.handle} (AI)` : m.displayName || m.handle,
-                        icon: <MemberAvatar name={m.displayName || m.handle} avatarUrl={m.avatarUrl} />,
-                      }))}
-                      onChange={(v) => void assigneeSync.assignTo(v || undefined)}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow icon={<Flag className="size-3.5" />} label={t('taskDetail.projectLabel')}>
-                    <CapsuleSelect
-                      value={currentProjectId}
-                      active={!!currentProjectId}
-                      placeholder={t('taskDetail.inbox')}
-                      options={projectList.map((p) => ({
-                        value: p.id,
-                        label: p.name,
-                        icon: <Flag className="size-3.5 text-accent-blue" />,
-                      }))}
-                      onChange={(v) => updateField({ projectId: v || null })}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow icon={<DiamondIcon className="size-3.5 text-accent-yellow" />} label={t('taskDetail.milestoneLabel')}>
-                    <CapsuleSelect
-                      value={currentMilestoneId}
-                      active={!!currentMilestoneId}
-                      placeholder={t('common.none')}
-                      options={milestones.map((m) => ({
-                        value: m.id,
-                        label: m.name,
-                      }))}
-                      onChange={(v) => updateField({ milestoneId: v || null })}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow icon={<Tag className="size-3.5" />} label={t('taskDetail.labelsLabel')}>
-                    <CapsuleSelect
-                      value={currentTagId}
-                      active={currentLabelIds.length > 0}
-                      placeholder={currentLabelIds.length > 0 ? `${currentTag?.name}${currentLabelIds.length > 1 ? ` +${currentLabelIds.length - 1}` : ''}` : t('common.none')}
-                      options={tags.map((tg) => ({
-                        value: tg.id,
-                        label: tg.name,
-                        icon: tg.color ? <span className="inline-block size-2.5 rounded-full" style={{ backgroundColor: tg.color }} /> : undefined,
-                      }))}
-                      onChange={(v) => updateField({ tags: v ? [v] : [] })}
-                    />
-                  </PropertyRow>
-
-                  <PropertyRow icon={<CalendarIcon className="size-3.5" />} label={t('taskDetail.dueDateLabel')}>
-                    <DateCapsuleField
-                      value={dueDate}
-                      placeholder={t('common.none')}
-                      clearLabel={t('taskDetail.clearDueDate')}
-                      onChange={(v) => updateField({ dueDate: v || null })}
-                    />
-                  </PropertyRow>
-                </PropsCard>
-
-                {task.projectId ? (
-                  <AsidePanel
-                    title={t('taskDetail.externalSection')}
-                    icon={<Blocks className="size-3" />}
-                  >
-                    {/* GitHub PR 跟踪以嵌入子卡归入外部集成（配置存在时显示）；
-                        Linear 面板/冲突解决已随 Linear 集成退役（2026-12） */}
-                    {githubIntegration && (
-                      <GithubPanelEmbedded
-                        integrationId={githubIntegration.id}
-                        repoFullName={(project as unknown as { repositoryFullName?: string } | null)?.repositoryFullName}
-                      />
-                    )}
-                  </AsidePanel>
-                ) : null}
-
-                {/* ─── 验收契约 ─── */}
-                <AsidePanel
-                  title={t('taskDetail.acceptanceContract')}
-                  icon={<CheckCircle2 className="size-3" />}
-                  iconClassName="text-accent-purple"
-                  action={
-                    acceptances.length > 0 ? (
-                      <span className="text-3xs text-muted-foreground">({acceptances.length})</span>
-                    ) : undefined
-                  }
-                >
-                  <CompletionReview issueId={task.id} acceptances={acceptances} />
-                </AsidePanel>
-              </div>
-            </aside>
-          )}
-        </div>
+          <div className="ordo-detail-feed">
+            <ActivityFeed entityType={activityEntityType} entityId={issueId} />
+          </div>
+        </IssueDetailScreen>
       </div>
 
       {/* ─── Delete dialog ─── */}
-      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}
+      <Dialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
         title={t('taskDetail.deleteTitle')}
         description={t('taskDetail.deleteConfirm', { title: task.title })}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setShowDeleteDialog(false)}>{t('common.cancel')}</Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={deleteTask.isPending}>
+            <Button variant="secondary" onClick={() => setShowDeleteDialog(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              variant="destructive"
+              data-ai-action="task.task-detail.delete.confirm"
+              onClick={handleDelete}
+              disabled={deleteTask.isPending}
+            >
               {deleteTask.isPending ? <Spinner className="size-3 text-inherit" /> : t('common.delete')}
             </Button>
           </>
-        }>
-      </Dialog>
+        }
+      ></Dialog>
     </>
   );
 }
@@ -777,9 +730,7 @@ function SubTaskSection({
 
   // ── AI 拆分建议批：确认=走既有 createSubTask 落库后出批；忽略=直接出批；清空=撤批。
   //    批数据整体存父工单 metadata（不产生真实子任务行，不污染看板与进度统计）
-  const persistProposal = async (
-    next: IssueSplitProposal['subtasks'] | null,
-  ) => {
+  const persistProposal = async (next: IssueSplitProposal['subtasks'] | null) => {
     const nextMetadata = { ...(metadata ?? {}) };
     if (proposal && next && next.length > 0) {
       nextMetadata.splitProposal = { ...proposal, subtasks: next };
@@ -902,9 +853,7 @@ function SubTaskSection({
                 <div className="min-w-0 flex-1">
                   <div className="break-words text-sm leading-relaxed">{item.title}</div>
                   {item.description && (
-                    <div className="break-words text-xs text-muted-foreground">
-                      {item.description}
-                    </div>
+                    <div className="break-words text-xs text-muted-foreground">{item.description}</div>
                   )}
                 </div>
                 <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
@@ -974,7 +923,9 @@ function SubTaskSection({
                   </span>
                 )}
                 {priorityVisual && (
-                  <priorityVisual.icon className={cn('size-3.5 shrink-0', TONE_TEXT_CLASS[priorityVisual.tone])} />
+                  <priorityVisual.icon
+                    className={cn('size-3.5 shrink-0', TONE_TEXT_CLASS[priorityVisual.tone])}
+                  />
                 )}
                 {st.dueDate && (
                   <span className="text-3xs text-muted-foreground shrink-0">
@@ -1014,15 +965,25 @@ function SubTaskSection({
                 className="w-full text-xs font-normal placeholder:text-muted-foreground/50 focus-visible:ring-0"
               />
             </div>
-            {mutationError && (
-              <div className="mx-3 mb-2 text-xs text-destructive">{mutationError}</div>
-            )}
+            {mutationError && <div className="mx-3 mb-2 text-xs text-destructive">{mutationError}</div>}
             <div className="px-3 pb-3 flex justify-end gap-2">
-              <Button variant="ghost" size="sm" onClick={() => { setSubOpen(false); setSubTitle(''); setSubDesc(''); }}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSubOpen(false);
+                  setSubTitle('');
+                  setSubDesc('');
+                }}
+              >
                 {t('common.cancel')}
               </Button>
               <Button size="sm" onClick={handleSave} disabled={!subTitle.trim() || createSubTask.isPending}>
-                {createSubTask.isPending ? <Spinner className="size-3 text-inherit" /> : t('taskDetail.saveSubtask')}
+                {createSubTask.isPending ? (
+                  <Spinner className="size-3 text-inherit" />
+                ) : (
+                  t('taskDetail.saveSubtask')
+                )}
               </Button>
             </div>
           </div>
@@ -1063,9 +1024,7 @@ function CustomFieldsPanel({
 
   // 编辑草稿只含 schema 键：保存提交完整键集（服务端顶层键合并、null 删除语义）
   const startEdit = () => {
-    setDraft(
-      Object.fromEntries(schema.map((field) => [field.key, customFields?.[field.key] ?? null])),
-    );
+    setDraft(Object.fromEntries(schema.map((field) => [field.key, customFields?.[field.key] ?? null])));
     setEditing(true);
     setCollapsed(false);
   };
@@ -1103,20 +1062,19 @@ function CustomFieldsPanel({
       {schema.map((field) => {
         const text = formatCustomFieldValue(customFields?.[field.key]);
         return (
-          <div
-            key={field.key}
-            className="flex items-start justify-between gap-3 px-2 py-1.5 text-xs"
-          >
+          <div key={field.key} className="flex items-start justify-between gap-3 px-2 py-1.5 text-xs">
             <span className="shrink-0 text-muted-foreground">{field.label}</span>
-            <span className="min-w-0 flex-1 break-words text-right text-foreground">
-              {text || '-'}
-            </span>
+            <span className="min-w-0 flex-1 break-words text-right text-foreground">{text || '-'}</span>
           </div>
         );
       })}
 
       {/* 批量编辑弹窗（F3.6 表单容器铁律：多字段实体修改走模态 Dialog） */}
-      <Dialog open={editing} onOpenChange={(open) => { if (!open) setEditing(false); }}
+      <Dialog
+        open={editing}
+        onOpenChange={(open) => {
+          if (!open) setEditing(false);
+        }}
         width={512}
         title={t('taskDetail.customFields')}
         footer={
@@ -1130,11 +1088,11 @@ function CustomFieldsPanel({
           </>
         }
       >
-          <CustomFieldsSection
-            fields={schema}
-            values={draft}
-            onChange={(key, value) => setDraft((prev) => ({ ...prev, [key]: value }))}
-          />
+        <CustomFieldsSection
+          fields={schema}
+          values={draft}
+          onChange={(key, value) => setDraft((prev) => ({ ...prev, [key]: value }))}
+        />
       </Dialog>
     </ODetailSection>
   );

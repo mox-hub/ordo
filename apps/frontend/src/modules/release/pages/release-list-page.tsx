@@ -1,3 +1,7 @@
+import {ReleaseScreen, ReleaseRow} from '@/shared/layout/affectui/releases';
+import {StatCard} from '@/components/aui/stat-card';
+import {TextField} from '@/components/aui/text-field';
+import './release.css';
 /**
  * 发版列表页（CAP-K-03 驱动型发版，list-page 模板骨架；批三发版中心扩展；批 11 affectui screens 化重写）。
  *
@@ -29,7 +33,7 @@ import {
 } from '@/components/aui/o-issue-filter';
 import { SegmentedControl } from '@/components/aui/segmented-control';
 import { FavoriteToggle } from '@/shared/components/favorite-toggle';
-import { DataList, DataListSkeleton, ListChip, ListDate, ListText } from '@/shared/components/data-list';
+import { DataListSkeleton, ListChip, ListDate } from '@/shared/components/data-list';
 import { StatusIconFrame } from '@/shared/status/status-icon-frame';
 import { EmptyState } from '@/shared/components/empty-state';
 import { CreateReleaseDialog } from '../components/create-release-dialog';
@@ -49,8 +53,8 @@ import { ReleaseChannelChip, ReleasePlatformBadges } from '../components/release
 import { ReleaseUpcomingSection } from '../components/release-upcoming-section';
 import { ReleaseTableView } from '../components/release-table-view';
 import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
-import { TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
-import { cn } from '@/lib/utils';
+
+
 
 // 兼容既有消费方（详情页/测试从本页导入）：视觉元信息已抽至 release-status-meta
 export { RELEASE_STATUS_TONE, RELEASE_STATUS_VISUALS, RELEASE_STATUSES, statusLabelKey, isPlannedOverdue } from '../release-status-meta';
@@ -255,6 +259,7 @@ export function ReleaseListPage() {
   );
 
   // 批四：项目闸放开——无 ?project 直开对话框（对话框内自选项目），不再 toast 拦截
+  const openRelease=(id:string)=>navigate('/app/releases/'+id,{state:{returnTo:'/app/releases?'+searchParams.toString()}});
   const openCreate = () => {
     setCreateOpen(true);
   };
@@ -266,32 +271,12 @@ export function ReleaseListPage() {
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="release-index"
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
     >
-      {/* Header（screens 安静头部：实体图标 + 标题 + 总数 + 六态统计 + 动作） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[RELEASE_ENTITY.tone])}>
-          <RELEASE_ENTITY.icon className="size-4" />
-        </span>
-        <h1 className="flex items-baseline gap-2 truncate text-sm font-medium leading-normal text-foreground">
-          <span>{t('release.title')}</span>
-          <span className="text-xs font-normal tabular-nums text-muted-foreground/70">
-            {t('release.title')} <span className="tabular-nums">{filtered.length}</span>
-          </span>
-        </h1>
-        {/* 六态统计（GAP-T-62 批四功能保持）：安静计数行 */}
-        <div className="hidden min-w-0 items-center gap-3 overflow-hidden text-2xs text-muted-foreground lg:flex">
-          {RELEASE_STATUSES.map((s) => (
-            <span key={s} className="flex shrink-0 items-center gap-1">
-              <span>{t(statusLabelKey(s))}</span>
-              <span className="tabular-nums">{statusCounts[s]}</span>
-            </span>
-          ))}
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+      <ReleaseScreen title={t('release.title')} actions={<>
           <FavoriteToggle label={t('release.title').toString().trim()} aiId={AI_PAGE} />
           <Button
             size="sm"
@@ -303,12 +288,18 @@ export function ReleaseListPage() {
           >
             {t('release.create.open')}
           </Button>
+      </>}>
+       <div className="release-summary">
+          {RELEASE_STATUSES.map(status=>{
+            const Icon=RELEASE_STATUS_VISUALS[status].icon;
+            const selected=statusSets.include.length===1&&statusSets.include[0]===status;
+            return <StatCard key={status} label={t(statusLabelKey(status))} value={statusCounts[status]} loading={releasesQuery.isLoading}
+              icon={<Icon size={15}/>} selected={statusSets.include.length ? selected : undefined} onClick={()=>setConditions(prev=>[
+                ...prev.filter(c=>c.fieldId!=='status'),...(selected?[]:[{id:'release-status',fieldId:'status',operator:'is' as const,values:[status]}])
+              ])} />;
+          })}
         </div>
-      </header>
-
-      {/* Toolbar（screens 安静工具行：视图 pills | 视图样式 | 筛选/搜索） */}
-      <header
-        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
+        <header className="p4-bar"
         data-ai-component="releases.list.context-bar"
         data-ai-role="filter"
       >
@@ -334,7 +325,7 @@ export function ReleaseListPage() {
           ]}
           aria-label={t('viewDisplay.display', 'Display')}
         />
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="p4-filters"><TextField className="p4-search" size="sm" value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('release.filter.searchPlaceholder')} />
           <OFilterCascadeButton
             aiId={AI_PAGE}
             fields={filterFields}
@@ -347,7 +338,7 @@ export function ReleaseListPage() {
               (channelSets.include.length > 0 || channelSets.exclude.length > 0 ? 1 : 0) +
               (search.trim() ? 1 : 0)
             }
-            search={{ value: search, onChange: setSearch, placeholder: t('release.filter.searchPlaceholder') }}
+
             label={t('common.filters', 'Filter')}
           />
         </div>
@@ -368,8 +359,8 @@ export function ReleaseListPage() {
 
       {/* 内容区：即将发版告示条 + 状态分支（加载骨架 / 空发版（带创建动作）/ 筛选无结果 / 列表基座 DataList）。
           CAP-A-15：无 ?project 时仍发起请求（后端返回全部项目），不再渲染“先选项目”引导 */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        {releasesQuery.isLoading ? (
+      <div className="release-body">
+        {releasesQuery.isError ? <EmptyState title={t('common.loadFailed')} action={<Button variant="secondary" onClick={()=>releasesQuery.refetch()}>{t('common.retry')}</Button>}/> : releasesQuery.isLoading ? (
           <DataListSkeleton />
         ) : filtered.length === 0 ? (
           releases.length === 0 ? (
@@ -379,8 +370,7 @@ export function ReleaseListPage() {
               title={t('release.empty.none')}
               description={t('release.empty.noneDesc')}
               action={
-                <Button size="sm" onClick={openCreate}>
-                  <Sparkles className="mr-1 size-3 text-accent-purple" />
+                <Button icon={<Sparkles className="size-3 text-accent-purple" />} size="sm" onClick={openCreate}>
                   {t('release.empty.createAction')}
                 </Button>
               }
@@ -404,77 +394,42 @@ export function ReleaseListPage() {
           <>
             <ReleaseUpcomingSection
               releases={filtered}
-              onItemClick={(r) => navigate(`/app/releases/${r.id}`)}
+              onItemClick={(r) => openRelease(r.id)}
             />
             {viewMode === 'table' ? (
               <ReleaseTableView
                 releases={filtered}
-                onReleaseClick={(r) => navigate(`/app/releases/${r.id}`)}
+                onReleaseClick={(r) => openRelease(r.id)}
               />
             ) : (
-              <DataList
-                items={filtered}
-                onItemClick={(r) => navigate(`/app/releases/${r.id}`)}
-                renderLeading={(r) => {
+              <section className="ui-arl-list">
+                <h2 className="ui-arl-label">{t('flat.releaseHistory')} · {filtered.length}</h2>
+                <ul className="ui-arl-rows">
+                {filtered.map(r=>{
                   const visual = RELEASE_STATUS_VISUALS[r.status];
-                  return (
-                    <>
-                      <StatusIconFrame
-                        icon={visual.icon}
-                        tone={visual.tone}
-                        size="list"
-                        spin={r.status === 'publishing'}
-                        title={
-                          r.status === 'failed' && r.failureReason
-                            ? `${t(statusLabelKey(r.status))}：${r.failureReason}`
-                            : t(statusLabelKey(r.status))
-                        }
-                      />
-                      <span className="shrink-0 whitespace-nowrap font-mono text-sm font-medium text-muted-foreground/50">
-                        v{r.version}
-                      </span>
-                      <ReleaseChannelChip channel={deriveReleaseChannel(r.version)} />
-                      {/* 行级卡点（批四）：待审批蓝 / 门禁未过红——流水线操作台一眼见卡在哪 */}
-                      {r.hasPendingApproval ? (
-                        <ListChip className="shrink-0 bg-accent-blue-light text-accent-blue">
-                          {t('release.list.pendingApproval')}
-                        </ListChip>
-                      ) : null}
-                      {r.gateFailedChecks ? (
-                        <ListChip className="shrink-0 bg-accent-red-light text-accent-red">
-                          {t('release.list.gateFailed', { count: r.gateFailedChecks })}
-                        </ListChip>
-                      ) : null}
-                      <ListText className="min-w-0 flex-1 text-md font-medium">{r.name || '—'}</ListText>
-                    </>
-                  );
-                }}
-                renderTrailing={(r) => (
-                  <>
-                    {/* 尾列流式贴右（与任务列表同口径）：无值不渲染，头像位由状态日期兜底 */}
-                    {r.project?.name ? (
-                      <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">{r.project.name}</span>
-                    ) : null}
-                    {r.milestone?.name ? (
-                      <ListChip className="max-w-27.5 truncate border border-border bg-muted/40 text-muted-foreground">
-                        {r.milestone.name}
-                      </ListChip>
-                    ) : null}
-                    <ReleasePlatformBadges platforms={r.platforms} />
-                    {r.plannedAt ? (
-                      <ListDate value={r.plannedAt} overdue={isPlannedOverdue(r)} />
-                    ) : null}
-                    {r.gitTag ? (
-                      <span className="shrink-0 whitespace-nowrap font-mono text-xs text-muted-foreground/50">{r.gitTag}</span>
-                    ) : null}
-                    {r.releasedAt ? <ListDate value={r.releasedAt} /> : null}
-                  </>
-                )}
-              />
+                  return <ReleaseRow key={r.id} version={'v'+r.version} summary={r.name || '—'}
+                    onOpen={()=>openRelease(r.id)}
+                    mark={<StatusIconFrame icon={visual.icon} tone={visual.tone} size="list" spin={r.status==='publishing'} title={r.status==='failed'&&r.failureReason ? t(statusLabelKey(r.status))+' · '+r.failureReason : t(statusLabelKey(r.status))}/>}
+                    meta={<>
+                      {r.project?.name && <span>{r.project.name}</span>}
+                      {r.milestone?.name && <span>{r.milestone.name}</span>}
+                      {r.gitTag && <code>{r.gitTag}</code>}
+                    </>}
+                    status={<span className="release-tags">
+                      <ReleaseChannelChip channel={deriveReleaseChannel(r.version)}/>
+                      {r.hasPendingApproval && <ListChip>{t('release.list.pendingApproval')}</ListChip>}
+                      {!!r.gateFailedChecks && <ListChip className="text-accent-red">{t('release.list.gateFailed',{count:r.gateFailedChecks})}</ListChip>}
+                      <ReleasePlatformBadges platforms={r.platforms}/>
+                    </span>}
+                    date={<>{r.plannedAt && <ListDate value={r.plannedAt} overdue={isPlannedOverdue(r)} />}{r.releasedAt && r.releasedAt?.slice(0,10)!==r.plannedAt?.slice(0,10) && <ListDate value={r.releasedAt}/>}</>}
+                  />
+                })}
+                </ul>
+              </section>
             )}
           </>
         )}
-      </div>
+      </div></ReleaseScreen>
 
       <CreateReleaseDialog
         open={createOpen}

@@ -70,8 +70,8 @@ function GitToolStatusCard() {
   };
 
   return (
-    <section aria-label={t('settings.gitToolStatus')} className="rounded-xl border border-border bg-card">
-      <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+    <section aria-label={t('settings.gitToolStatus')} className="ui-sg-card">
+      <div className="ui-sg-head settings-card-header">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <GitBranch className="size-4 shrink-0 text-accent-blue" />
@@ -243,18 +243,18 @@ export function GitSettingsSection() {
   const checkboxLabelClassName = 'flex items-center gap-2 text-sm text-muted-foreground';
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <GitBranch className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('settings.git')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('settings.gitPageDesc')}</p>
+            <p className="ui-as-page-sub">{t('settings.gitPageDesc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -268,7 +268,7 @@ export function GitSettingsSection() {
       {/* Git 配置卡片（原生 label + register/watch 直绘，RHF 受控流零变化） */}
       <section
         aria-label={t('settings.gitTitle')}
-        className="rounded-xl border border-border bg-card"
+        className="ui-sg-card"
         data-ai-component="settings.global-settings.git-card"
       >
         <div className="border-b border-border/60 px-5 py-4">

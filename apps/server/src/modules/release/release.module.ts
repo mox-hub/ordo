@@ -11,7 +11,7 @@ import { ReleaseController } from './release.controller';
 /**
  * 发版域（契约与文档知识层 v2 纪要切片 1b + CAP-K-03 驱动型发版）：
  * Release 实体 = CHANGELOG 唯一真相 + 主线管道⑥交付执行器。
- * release.created → CHANGELOG.md 单向再生；release.approved → 自动发布执行。
+ * release.created → CHANGELOG.md 单向再生；release.approved 只通知，手动确认发布后执行。
  */
 @Module({
   imports: [ContractModule, GitHubModule],

@@ -14,9 +14,9 @@
 
 | 状态 | 数量 | 计入 LU 分母 | 是否需消费方 |
 |---|---|---|---|
-| ✅ canonical | 151 | ✅ 计入 | ✅ 必须 ≥1 |
+| ✅ canonical | 157 | ✅ 计入 | ✅ 必须 ≥1 |
 | 📦 standby | 2 | ❌ 不计 | ❌ 不要求 |
-| **合计** | **153** | | |
+| **合计** | **159** | | |
 
 > **展示豁免（H 类，2026-09-29 裁决；画廊已于 2026-12-22 随 ADR-023 退役）**：条目可登记 `galleryExempt`（一句话理由）豁免展示 demo。展示页退役后该槽位无门禁效力，仅作历史裁决痕迹保留在说明列；**展示豁免 ≠ 清退豁免**，五态裁决面不受影响。
 
@@ -30,7 +30,7 @@
 | Data Display | 3 |
 | Navigation | 1 |
 | Overlays | 1 |
-| App Components | 147 |
+| App Components | 153 |
 
 ## 待裁决清单
 
@@ -80,9 +80,9 @@
 |---|---|---|---|---|
 | sheet | `src/components/ui/sheet.tsx` | ✅ canonical | — | — |
 
-### App Components（147）
+### App Components（153）
 
-#### 跨模块业务组件 `src/shared/components/`（30）
+#### 跨模块业务组件 `src/shared/components/`（32）
 
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
@@ -115,9 +115,11 @@
 | markdown-live-editor | `src/shared/components/markdown-live-editor.tsx` | ✅ canonical | — | — |
 | markdown-view | `src/shared/components/markdown-view.tsx` | ✅ canonical | — | — |
 | prompt-editor | `src/shared/components/prompt-editor.tsx` | ✅ canonical | — | — |
+| decision-reader | `src/shared/decision-card/decision-reader.tsx` | ✅ canonical | — | — |
 | decision-review-modal | `src/shared/decision-card/decision-review-modal.tsx` | ✅ canonical | — | — |
+| app-shell | `src/shared/layout/app-shell.tsx` | ✅ canonical | — | — |
 
-#### 模块专用组件 `src/modules/*/components/`（117）
+#### 模块专用组件 `src/modules/*/components/`（121）
 
 | 组件 | 路径 | 状态 | 消费方 | 治理说明 |
 |---|---|---|---|---|
@@ -138,11 +140,8 @@
 | auth-guard | `src/modules/auth/components/auth-guard.tsx` | ✅ canonical | — | — |
 | auth-shell | `src/modules/auth/components/auth-shell.tsx` | ✅ canonical | — | — |
 | auth-visual-card | `src/modules/auth/components/auth-visual-card.tsx` | ✅ canonical | — | — |
-| auth-visual | `src/modules/auth/components/auth-visual.tsx` | ✅ canonical | — | — |
 | member-card | `src/modules/auth/components/member-card.tsx` | ✅ canonical | — | — |
 | server-config-dialog | `src/modules/auth/components/server-config-dialog.tsx` | ✅ canonical | — | — |
-| blueprint-canvas | `src/modules/auth/components/visuals/blueprint-canvas.tsx` | ✅ canonical | — | — |
-| prism-canvas | `src/modules/auth/components/visuals/prism-canvas.tsx` | ✅ canonical | — | — |
 | boot-checklist | `src/modules/boot/components/boot-checklist.tsx` | ✅ canonical | — | — |
 | boot-error-drawer | `src/modules/boot/components/boot-error-drawer.tsx` | ✅ canonical | — | — |
 | boot-progress-bar | `src/modules/boot/components/boot-progress-bar.tsx` | ✅ canonical | — | — |
@@ -162,6 +161,7 @@
 | run-info-panel | `src/modules/executions/components/run-info-panel.tsx` | ✅ canonical | — | — |
 | run-overview-card | `src/modules/executions/components/run-overview-card.tsx` | ✅ canonical | — | — |
 | run-status | `src/modules/executions/components/run-status.tsx` | ✅ canonical | — | — |
+| run-trace | `src/modules/executions/components/run-trace.tsx` | ✅ canonical | — | — |
 | run-timeline | `src/modules/executions/components/run-timeline.tsx` | ✅ canonical | — | — |
 | step-detail-panel | `src/modules/executions/components/step-detail-panel.tsx` | ✅ canonical | — | — |
 | bind-repository-dialog | `src/modules/git/components/bind-repository-dialog.tsx` | ✅ canonical | — | — |
@@ -192,6 +192,12 @@
 | iteration-form-dialog | `src/modules/issue/components/iteration-form-dialog.tsx` | ✅ canonical | — | — |
 | task-gantt | `src/modules/issue/components/task-gantt.tsx` | ✅ canonical | — | — |
 | task-import-export | `src/modules/issue/components/task-import-export.tsx` | ✅ canonical | — | — |
+| issue-board | `src/modules/issue/components/issue-board.tsx` | ✅ canonical | — | — |
+| kanban-toolbar | `src/modules/issue/components/kanban-toolbar.tsx` | ✅ canonical | — | — |
+| issue-detail-screen | `src/modules/issue/components/issue-detail-screen.tsx` | ✅ canonical | — | — |
+| agent-task-rows | `src/modules/issue/components/agent-task-rows.tsx` | ✅ canonical | — | — |
+| agent-tasks-header | `src/modules/issue/components/agent-tasks-header.tsx` | ✅ canonical | — | — |
+| issue-work-area | `src/modules/issue/components/issue-work-area.tsx` | ✅ canonical | — | — |
 | task-simple-list | `src/modules/issue/components/task-simple-list.tsx` | ✅ canonical | — | — |
 | task-table-view | `src/modules/issue/components/task-table-view.tsx` | ✅ canonical | — | — |
 | inbox-item-row | `src/modules/notification/components/inbox-item-row.tsx` | ✅ canonical | — | — |
@@ -245,10 +251,10 @@
 
 | 场景 | 用什么 |
 |------|--------|
-| 页面外壳 | `PageShell`（含 PageHeader）或手动 `PageHeader` |
+| 页面外壳 | `AppShell`（shared/layout，ADR-025）。工单首屏使用 `AgentTasksHeader` 与 `IssueWorkArea` |
 | 页头操作 | `HeaderActionButton`（唯一合法形态，圆形图标 hover 展开胶囊） |
 | 统计卡 | `StatsCard`（多项网格）+ `QuickCardsToggle`（页头显隐开关） |
-| 列表页工具栏 | `ToolbarRow` + `useToolbarViews`（视图快照持久化） |
+| 列表页工具栏 | `OIssueViews` + `useIssueViews`（视图快照持久化），全局工单从「视图与筛选」展开 |
 | 详情页工具栏 | `SubPageToolbar`（返回/面包屑/居中页签/翻页器/侧栏开关） |
 | 详情右栏 | `RightSidebar` + `SidebarButtonGroup` + `PropsCard`/`PropertyRow`/`CapsuleSelect` |
 | 列表内容 | `DataList`（多选/分组/右键菜单）或 `Table` 套件 + `DataTableShell` |

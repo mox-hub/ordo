@@ -1,0 +1,11 @@
+.ordo-inbox.ui-ib { --ib-list-w: clamp(336px, 29%, 410px); width: 100%; flex: 1; }
+.ordo-inbox .ui-ib-list__head, .ordo-inbox-tools { padding: 0 14px 0 18px; border-bottom: 1px solid var(--line); }
+.ordo-inbox .ui-ib-list__title { align-items: center; }
+.ordo-inbox-search { display: flex; align-items: center; gap: 6px; padding: 14px 12px 10px; }
+.ordo-inbox .ui-ib-seg { padding: 0 12px 8px; flex-wrap: wrap; }
+.ordo-inbox .ui-ib-seg button[aria-pressed=true] { background: var(--chip); color: var(--ink); }
+.ordo-inbox .ui-ib-seg .ui-ib-num { margin-left: 4px; color: var(--as-muted); font-size: 11px; }
+.ordo-inbox-tools { display: flex; justify-content: space-between; align-items: center; min-height: var(--as-head-h); color: var(--as-muted); }
+.ordo-inbox .ui-ib-row { cursor: pointer; }
+.ordo-inbox > .ui-ib-detail > .ui-ib-col { padding-top: clamp(32px, 8vh, 96px); }
+.ordo-inbox[data-narrow] > .ui-ib-detail > .ui-ib-col { padding-top: 28px; }

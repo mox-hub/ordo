@@ -2,7 +2,7 @@
  * 验收中心列表页测试：列表查询参数与绑定关系展示。
  * hooks 层 mock（useAcceptanceList spy），i18n 走键名直读。
  */
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -16,8 +16,7 @@ const stubs = vi.hoisted(() => ({
 vi.mock('react-i18next', () => ({
   // 第二参数可能是 fallback 字符串或插值对象（如 {count} 复数）：对象时回退 key
   useTranslation: () => ({
-    t: (key: string, opts?: string | Record<string, unknown>) =>
-      typeof opts === 'string' ? opts : key,
+    t: (key: string, opts?: string | Record<string, unknown>) => (typeof opts === 'string' ? opts : key),
     i18n: { language: 'zh-CN' },
   }),
   initReactI18next: { type: '3rdParty', init: () => {} },
@@ -25,6 +24,10 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('@/shared/confirm/use-confirm', () => ({
   useConfirm: () => async () => true,
+}));
+
+vi.mock('./acceptance-detail-page', () => ({
+  AcceptanceReader: ({ id }: { id: string }) => <section aria-label={'阅读 ' + id} />,
 }));
 
 const acceptanceListSpy = vi.fn();
@@ -95,18 +98,31 @@ describe('AcceptanceListPage 绑定关系展示', () => {
       },
     ];
     renderPage();
-    // 卡片视图：项目名与任务名均直出实际名称，而非关联 ID 或占位符
-    expect(screen.getByText('Ordo 主站')).toBeTruthy();
-    expect(screen.getByText('登录页改造')).toBeTruthy();
+    const row = screen.getByRole('option', { name: /验收契约一/ });
+    expect(row.textContent).toContain('Ordo 主站');
+    expect(row.textContent).toContain('登录页改造');
+    expect(row.getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('region', { name: '阅读 a1' })).toBeTruthy();
   });
 
   it('关联缺失时行内不出现项目名/任务名占位', () => {
-    stubs.listItems = [
-      { id: 'a2', status: 'draft', title: '无关联契约', issue: null },
-    ];
+    stubs.listItems = [{ id: 'a2', status: 'draft', title: '无关联契约', issue: null }];
     renderPage();
     expect(screen.getByText('无关联契约')).toBeTruthy();
-    expect(screen.queryByText('Ordo 主站')).toBeNull();
-    expect(screen.queryByText('登录页改造')).toBeNull();
+    expect(screen.getByRole('option').textContent).not.toMatch(/Ordo 主站|登录页改造|null|undefined/);
+  });
+
+  it('上下键在阅读区切换对应契约，多选不切换契约', () => {
+    stubs.listItems = [
+      { id: 'a1', status: 'in_review', title: '审核一' },
+      { id: 'a2', status: 'draft', title: '审核二' },
+    ];
+    renderPage();
+    fireEvent.keyDown(screen.getAllByRole('option')[0], { key: 'ArrowDown' });
+    expect(screen.getByRole('region', { name: '阅读 a2' })).toBeTruthy();
+    fireEvent.click(screen.getByText('flat.accSelect'));
+    fireEvent.click(screen.getAllByRole('option')[0]);
+    expect(screen.getByRole('region', { name: '阅读 a2' })).toBeTruthy();
+    expect(screen.getByRole('listbox').getAttribute('aria-multiselectable')).toBe('true');
   });
 });

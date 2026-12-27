@@ -1,0 +1,111 @@
+/* affectUI screens/../components/dropzone-clean.tsx @32459ff · 由 scripts/sync-affectui-screens.mjs 生成 */
+@layer components {
+/* Colors and motion as variables – override them on .ui-dzc */
+.ui-dzc {
+  --ui-dzc-card: #ffffff;
+  --ui-dzc-ink: rgba(0, 0, 0, 0.88);
+  --ui-dzc-strong: #000000;
+  --ui-dzc-text: rgba(0, 0, 0, 0.61);
+  --ui-dzc-muted: rgba(0, 0, 0, 0.45);
+  --ui-dzc-faint: rgba(0, 0, 0, 0.27);
+  --ui-dzc-icon: rgba(0, 0, 0, 0.447);
+  --ui-dzc-line: rgba(0, 0, 0, 0.06);
+  --ui-dzc-dash: rgba(0, 0, 0, 0.12);
+  --ui-dzc-dash-hover: rgba(0, 0, 0, 0.2);
+  --ui-dzc-sheet-line: rgba(0, 0, 0, 0.14);
+  --ui-dzc-track: rgba(0, 0, 0, 0.06);
+  --ui-dzc-wash: rgba(0, 0, 0, 0.03);
+  --ui-dzc-wash-big: rgba(0, 0, 0, 0.015);
+  --ui-dzc-flash: rgba(0, 0, 0, 0.06);
+  --ui-dzc-accent: rgba(0, 96, 226, 0.765);
+  --ui-dzc-accent-soft: rgba(0, 96, 226, 0.035);
+  --ui-dzc-ok: #1a9a52;
+  --ui-dzc-warn: #e8a20c;
+  --ui-dzc-danger: #e5484d;
+  --ui-dzc-shine: rgba(255, 255, 255, 0.82);
+  /* Strokes are shadows: a 0.5px hairline plus a soft lift */
+  --ui-dzc-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --ui-dzc-focus: rgba(0, 96, 226, 0.35);
+  --ui-dzc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  box-sizing: border-box;
+  container-type: inline-size;
+  display: grid;
+  width: 100%;
+  max-width: 520px;
+  font-family: "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--ui-dzc-ink);
+  -webkit-font-smoothing: antialiased;
+}
+.ui-dzc *, .ui-dzc *::before, .ui-dzc *::after { box-sizing: border-box; }
+:where(.ui-dzc) button { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+:where(.ui-dzc) svg { display: block; flex: none; }
+.ui-dzc button:focus-visible { outline: 2px solid var(--ui-dzc-focus); outline-offset: 1px; }
+/* 16px icons with thin ~1.1px lines, or solid shapes */
+.ui-dzc__glyph { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.ui-dzc__glyph[data-solid] { fill: currentColor; stroke: none; }
+
+/* One white card – the edge is a shadow, not a border */
+.ui-dzc__card { overflow: hidden; border-radius: 10px; background: var(--ui-dzc-card); box-shadow: var(--ui-dzc-shadow); }
+.ui-dzc__body { overflow: hidden; transition: height 360ms var(--ui-dzc-ease); }
+.ui-dzc__inner { display: flow-root; padding: 8px 8px 4px; }
+.ui-dzc__input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* The drop area: white with a dashed hairline; blue dashes and a faint blue wash while files are dragged over */
+.ui-dzc__area {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 24px 16px 20px;
+  border: 1px dashed var(--ui-dzc-dash);
+  border-radius: 10px;
+  background: var(--ui-dzc-card);
+  text-align: center;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.ui-dzc__area:hover { border-color: var(--ui-dzc-dash-hover); background-color: var(--ui-dzc-wash-big); }
+.ui-dzc__area[data-dragging] { border-color: var(--ui-dzc-accent); background-color: var(--ui-dzc-accent-soft); }
+.ui-dzc__area:focus-visible { outline-offset: 2px; }
+
+/* Three little documents that fan out while files are dragged over */
+.ui-dzc__stack { position: relative; width: 64px; height: 44px; margin-bottom: 12px; }
+.ui-dzc__sheet {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 30px;
+  height: 36px;
+  margin-left: -15px;
+  border-radius: 6px;
+  background: var(--ui-dzc-card);
+  box-shadow: var(--ui-dzc-shadow);
+  transition: transform 420ms var(--ui-dzc-ease);
+}
+/* The PDF and PNG behind */
+.ui-dzc__sheet-l, .ui-dzc__sheet-r { background: none; box-shadow: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.05)); }
+.ui-dzc__sheet .ui-dzc__badge { width: 100%; height: 100%; }
+.ui-dzc__sheet-l { transform: translate(-12px, 2px) rotate(-10deg); }
+.ui-dzc__sheet-r { transform: translate(12px, 2px) rotate(10deg); }
+.ui-dzc__sheet-m { display: grid; place-items: center; transform: translateY(-2px); }
+.ui-dzc__sheet-m .ui-dzc__glyph { color: var(--ui-dzc-icon); transition: color 160ms ease; }
+.ui-dzc__area:hover .ui-dzc__sheet-m { transform: translateY(-4px); }
+.ui-dzc__area:hover .ui-dzc__sheet-m .ui-dzc__glyph { color: var(--ui-dzc-ink); }
+.ui-dzc__area[data-dragging] .ui-dzc__sheet-l { transform: translate(-28px, 0) rotate(-16deg); }
+.ui-dzc__area[data-dragging] .ui-dzc__sheet-r { transform: translate(28px, 0) rotate(16deg); }
+.ui-dzc__area[data-dragging] .ui-dzc__sheet-m { transform: translateY(-8px) scale(1.05); }
+.ui-dzc__area[data-dragging] .ui-dzc__sheet-m .ui-dzc__glyph { color: var(--ui-dzc-accent); animation: ui-dzc-bob 900ms ease-in-out infinite; }
+
+.ui-dzc__badge-sheet { fill: var(--ui-dzc-card); stroke: var(--ui-dzc-sheet-line); stroke-width: 0.9; }
+.ui-dzc__badge-fold { fill: none; stroke: var(--ui-dzc-sheet-line); stroke-width: 0.9; stroke-linejoin: round; }
+.ui-dzc__badge-text { font-family: inherit; font-size: 6.5px; font-weight: 500; letter-spacing: 0.04em; }
+
+.ui-dzc__title { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ui-dzc-ink); animation: ui-dzc-in 260ms var(--ui-dzc-ease) both; }
+.ui-dzc__browse { color: var(--ui-dzc-accent); }
+.ui-dzc__hint { font-size: 12px; line-height: 16px; color: var(--ui-dzc-muted); overflow-wrap: anywhere; }
+}
+.ui-dzc { --asset-pdf:#e5484d; --asset-sheet:#1a9a52; --asset-doc:#0060e2; --asset-image:#5B5BD6; --asset-media:#e8a20c; --asset-slides:#e8590c; --asset-file:#8f8f8f; }

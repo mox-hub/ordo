@@ -117,7 +117,8 @@ describe('UnifiedCreateDialog 手动面板（CAP-A-18）', () => {
     fireEvent.change(screen.getByPlaceholderText('unifiedCreate.placeholder.task'), {
       target: { value: '未保存的标题' },
     });
-    fireEvent.keyDown(document, { key: 'Escape' });
+    // 浏览器在 Escape 时触发原生 dialog cancel，jsdom 不执行默认动作。
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', {cancelable:true}));
     expect(screen.getByText('unifiedCreate.discard.title')).toBeInTheDocument();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
     fireEvent.click(screen.getByText('unifiedCreate.discard.discard'));
@@ -126,7 +127,8 @@ describe('UnifiedCreateDialog 手动面板（CAP-A-18）', () => {
 
   it('Esc 无输入时直接关闭，不弹确认', () => {
     const { onOpenChange } = setup();
-    fireEvent.keyDown(document, { key: 'Escape' });
+    // 浏览器在 Escape 时触发原生 dialog cancel，jsdom 不执行默认动作。
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', {cancelable:true}));
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(screen.queryByText('unifiedCreate.discard.title')).not.toBeInTheDocument();
   });
@@ -150,7 +152,7 @@ describe('UnifiedCreateDialog 手动面板（CAP-A-18）', () => {
       target: { value: '带验收标准的工单' },
     });
     // 点击添加验收要点
-    fireEvent.click(screen.getByText('unifiedCreate.addCriterion'));
+    fireEvent.click(screen.getByText('flat.criteriaAdd'));
     const critInput = screen.getByPlaceholderText('unifiedCreate.criteriaPlaceholder');
     fireEvent.change(critInput, { target: { value: '核心功能通过验收并覆盖单测' } });
 

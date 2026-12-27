@@ -271,10 +271,10 @@ push();
 push("| 场景 | 用什么 |");
 push("|------|--------|");
 for (const [k, v] of [
-  ["页面外壳", "`PageShell`（含 PageHeader）或手动 `PageHeader`"],
+  ["页面外壳", "`AppShell`（shared/layout，ADR-025）。工单首屏使用 `AgentTasksHeader` 与 `IssueWorkArea`"],
   ["页头操作", "`HeaderActionButton`（唯一合法形态，圆形图标 hover 展开胶囊）"],
   ["统计卡", "`StatsCard`（多项网格）+ `QuickCardsToggle`（页头显隐开关）"],
-  ["列表页工具栏", "`ToolbarRow` + `useToolbarViews`（视图快照持久化）"],
+  ["列表页工具栏", "`OIssueViews` + `useIssueViews`（视图快照持久化），全局工单从「视图与筛选」展开"],
   ["详情页工具栏", "`SubPageToolbar`（返回/面包屑/居中页签/翻页器/侧栏开关）"],
   ["详情右栏", "`RightSidebar` + `SidebarButtonGroup` + `PropsCard`/`PropertyRow`/`CapsuleSelect`"],
   ["列表内容", "`DataList`（多选/分组/右键菜单）或 `Table` 套件 + `DataTableShell`"],

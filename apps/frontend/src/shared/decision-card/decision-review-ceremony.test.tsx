@@ -333,9 +333,10 @@ describe('DecisionReviewModal 收场仪式（播报与透传）', () => {
     const live = document.body.querySelectorAll('[data-decision-live-count]');
     expect(live.length).toBeGreaterThanOrEqual(1);
 
-    // 批阅两件
+    // 显式翻到下一项，避免键盘重复提交
     for (let i = 0; i < 2; i += 1) {
-      fireEvent.click(document.body.querySelector('[data-ai="deck-pass"]') as HTMLElement);
+      if (i > 0) fireEvent.click(screen.getByRole('button', { name: '下一项' }));
+      fireEvent.click(document.body.querySelector('[data-ai-action="decision.accept"]') as HTMLElement);
       await act(async () => {
         vi.advanceTimersByTime(CONFIRM_MS);
       });
@@ -349,7 +350,7 @@ describe('DecisionReviewModal 收场仪式（播报与透传）', () => {
     expect(document.body.textContent).toContain('本次批阅 2 项');
   });
 
-  it('onUndo / undoable / confirmDurationMs 透传卡片堆（凭证行出现 Undo 入口）', async () => {
+  it('调用方提供撤销时可撤回凭证（凭证行出现 Undo 入口）', async () => {
     const onAction = vi.fn();
     const onUndo = vi.fn();
     render(
@@ -362,7 +363,7 @@ describe('DecisionReviewModal 收场仪式（播报与透传）', () => {
       />,
     );
 
-    fireEvent.click(document.body.querySelector('[data-ai="deck-pass"]') as HTMLElement);
+    fireEvent.click(document.body.querySelector('[data-ai-action="decision.accept"]') as HTMLElement);
     await act(async () => {
       vi.advanceTimersByTime(CONFIRM_MS);
     });
@@ -376,5 +377,26 @@ describe('DecisionReviewModal 收场仪式（播报与透传）', () => {
     expect(onUndo).toHaveBeenCalledTimes(1);
     // Undo 后 d1 回到焦点（完成态退场）
     expect(screen.getByText(d1.title)).toBeTruthy();
+  });
+
+  it('高危必须先看证据并等待三秒，阻止快捷键与重复提交，失败不展示凭证', async () => {
+    const onAction = vi.fn().mockRejectedValueOnce(new Error('审批失败')).mockResolvedValue('已批准');
+    render(<DecisionReviewModal open onClose={vi.fn()} decisions={[{ ...d1, riskLevel: 'high_risk' }]} onAction={onAction} />);
+    const approve = document.body.querySelector<HTMLButtonElement>('[data-ai-action="decision.accept"]')!;
+    fireEvent.keyDown(window, { key:'1' });
+    fireEvent.click(approve);
+    expect(approve.disabled).toBe(true);
+    fireEvent.click(document.body.querySelector('[data-ai-action="decision.evidence"]')!);
+    await act(async () => { vi.advanceTimersByTime(2999); });
+    expect(approve.disabled).toBe(true);
+    expect(onAction).not.toHaveBeenCalled();
+    await act(async () => { vi.advanceTimersByTime(1); });
+    await act(async () => { fireEvent.click(approve); fireEvent.click(approve); });
+    expect(screen.getByRole('alert').textContent).toContain('审批失败');
+    expect(document.querySelector('[data-decision-receipt]')).toBeNull();
+    expect(onAction).toHaveBeenCalledTimes(1);
+    await act(async () => { fireEvent.click(approve); });
+    expect(document.querySelector('[data-decision-receipt]')).toBeTruthy();
+    expect(document.querySelector('[data-ai="decision-receipt-undo"]')).toBeNull();
   });
 });

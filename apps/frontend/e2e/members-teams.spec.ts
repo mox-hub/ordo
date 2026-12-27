@@ -34,13 +34,12 @@ test('M01 成员列表-搜索与类型筛选', async ({ page }) => {
   // 工具栏按钮 zh 文案（viewDisplay.display）
   await page.getByRole('button', { name: '筛选' }).first().waitFor({ state: 'visible', timeout: 60_000 })
 
-  // 搜索在 Filter 弹层内
-  await page.getByRole('button', { name: '筛选' }).first().click()
-  const search = page.getByRole('menu').getByPlaceholder(/搜索|Search/)
+  const search=page.getByRole('main').getByPlaceholder('搜索成员')
   await search.fill(E2E_USER.displayName)
   await expect(page.locator('body')).toContainText(E2E_USER.displayName, { timeout: 15_000 })
   await search.fill('')
 
+  await page.getByRole('button', { name: '筛选' }).first().click()
   // 类型筛选（人类/AI 选项在筛选菜单里）
   const humanOption = page.getByRole('menu').getByRole('button', { name: /人类|Human/ }).first()
   if (await humanOption.isVisible().catch(() => false)) {
@@ -105,16 +104,20 @@ test('TM02 团队模块-权限现状记录', async ({ page, api }) => {
 })
 
 test('TM03 团队详情-已有团队 tabs 渲染', async ({ page, api }) => {
-  // e2e-runner 无自建团队；若有可见团队则进入详情验证 tabs 结构
   const teams = await api.listTeams()
-  const team = teams[0]
-  test.skip(!team, '当前用户无可见团队')
+  const team = teams[0] ?? { id: 'readonly-team', name: '只读示例团队' }
+  if (!teams.length) {
+    await page.route('**/_api/teams/readonly-team*', route => route.fulfill({json:{success:true,status:200,data:{...team,slug:'example',status:'active',projects:[],members:[]}}}))
+    await page.route('**/_api/teams/readonly-team/*', route => route.fulfill({json:{success:true,status:200,data:[]}}))
+  }
   await page.goto(`/app/teams/${team.id}`)
   await page.waitForURL(new RegExp(`/app/teams/${team.id}`), { timeout: 30_000 })
-  for (const tab of ['成员', '项目', '统计', '邀请']) {
-    const tabBtn = page.getByRole('button', { name: new RegExp(`^${tab}`) }).first()
-    if (await tabBtn.isVisible().catch(() => false)) await tabBtn.click()
+  for(const tab of ['成员','项目','邀请']) {
+    const target = page.getByRole('tab',{name:new RegExp('^'+tab)})
+    await target.click()
+    await expect(target).toHaveAttribute('aria-selected','true')
   }
+  await expect(page.locator('main').getByRole('button',{name:/创建邀请|直接加入|归档团队/})).toHaveCount(0)
   await expect(page.locator('body')).toContainText(team.name, { timeout: 15_000 })
 })
 

@@ -361,18 +361,21 @@ test('T10 评论添加与删除', async ({ page, api }) => {
 })
 
 // ---------------------------------------------------------------------------
-// T11 详情页：指派 AI 对话框
-// ---------------------------------------------------------------------------
-test('T11 详情页指派AI对话框', async ({ page, api }) => {
-  const p = await newProject(api, 'AI指派项目')
-  const t = await newTask(api, uniq('AI指派任务'), p.id)
-  await gotoDetail(page, t.id)
-
-  await page.getByRole('button', { name: /指派 AI|Assign.*AI/ }).first().click()
-  const dialog = modalDialog(page)
-  await expect(dialog.first()).toBeVisible()
-  await page.getByRole('button', { name: /取消|Cancel/ }).first().click()
-  await expect(dialog.first()).toBeHidden()
+// T11 指派入口统一到负责人。取消选择不应派发任务。
+test('T11 详情页打开负责人候选并取消', async ({ page, api }) => {
+  const p = await newProject(api, '指派项目')
+  const t = await newTask(api, uniq('指派任务'), p.id)
+  const before = await api.getTask(t.id)
+  const [member] = await api.listProjectMembers(p.id)
+  await gotoDetail(page,t.id)
+  const field = capsuleByRowLabel(page.locator('aside').last(), /^负责人$/)
+  await field.click()
+  const option = page.getByRole('button',{name:member.displayName}).last()
+  await expect(option).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(option).toBeHidden()
+  await expect(page.getByRole('button',{name:/指派 AI/})).toHaveCount(0)
+  expect((await api.getTask(t.id)).assigneeId).toBe(before.assigneeId)
 })
 
 // ---------------------------------------------------------------------------
@@ -397,19 +400,25 @@ test('T13 行右键菜单-元数据直改', async ({ page, api }) => {
   const p = await newProject(api, '右键菜单项目')
   const t = await newTask(api, uniq('右键任务'), p.id)
   await gotoTasks(page)
+  // 写入后等清单回读结束再打开下一层菜单。更新会重排分组，菜单会随原行移动关闭。
+  const updateFromMenu = async (path:string[]) => {
+    await openRowContextMenu(page, t.title)
+    const refreshed = page.waitForResponse(response =>
+      new URL(response.url()).pathname.endsWith('/issues/all') && response.ok(),
+    )
+    await pickContextMenu(page,path)
+    await (await refreshed).finished()
+  }
 
-  await openRowContextMenu(page, t.title)
-  await pickContextMenu(page, ['状态', 'In Progress'])
+  await updateFromMenu(['状态', 'In Progress'])
   await expect.poll(async () => (await api.getTask(t.id)).status).toBe('in_progress')
 
-  await openRowContextMenu(page, t.title)
-  await pickContextMenu(page, ['优先级', 'High'])
+  await updateFromMenu(['优先级', 'High'])
   await expect.poll(async () => (await api.getTask(t.id)).priority).toBe('high')
 
   const members = await api.listProjectMembers(p.id)
   expect(members.length, '项目应有成员候选（缺陷 6 已修复）').toBeGreaterThan(0)
-  await openRowContextMenu(page, t.title)
-  await pickContextMenu(page, ['负责人', members[0].displayName])
+  await updateFromMenu(['负责人', members[0].displayName])
   // Task.assigneeId 外键是 User.id（服务端从 TaskAssignee 同步三字段），断言用 userId 口径
   await expect
     .poll(async () => (await api.getTask(t.id)).assigneeId, { timeout: 15_000 })
@@ -446,9 +455,10 @@ test('T15 行右键菜单-创建子任务与父任务', async ({ page, api }) =>
   await gotoTasks(page)
 
   const childTitle = uniq('菜单子任务')
-  page.once('dialog', (d) => d.accept(childTitle))
   await openRowContextMenu(page, t.title)
   await pickContextMenu(page, ['创建子任务'])
+  await modalDialog(page).getByRole('textbox').fill(childTitle)
+  await modalDialog(page).getByRole('button',{name:'确认'}).click()
   await expect
     .poll(async () => {
       const subs = await api.listSubtasks(t.id)
@@ -457,9 +467,10 @@ test('T15 行右键菜单-创建子任务与父任务', async ({ page, api }) =>
     .toBeTruthy()
 
   const parentTitle = uniq('菜单父任务')
-  page.once('dialog', (d) => d.accept(parentTitle))
   await openRowContextMenu(page, t.title)
   await pickContextMenu(page, ['创建父任务'])
+  await modalDialog(page).getByRole('textbox').fill(parentTitle)
+  await modalDialog(page).getByRole('button',{name:'确认'}).click()
   await expect
     .poll(async () => {
       const all = await api.listAllTasks()
@@ -501,7 +512,7 @@ test('T16 行右键菜单-删除任务', async ({ page, api }) => {
 // ---------------------------------------------------------------------------
 // T17 批量：指派 AI 对话框 + 批量删除
 // ---------------------------------------------------------------------------
-test('T17 批量指派AI与批量删除', async ({ page, api }) => {
+test('T17 批量修改取消与批量删除', async ({ page, api }) => {
   const p = await newProject(api, '批量项目')
   const a = await newTask(api, uniq('批量甲'), p.id)
   const c = await newTask(api, uniq('批量乙'), p.id)
@@ -512,11 +523,16 @@ test('T17 批量指派AI与批量删除', async ({ page, api }) => {
   // 多选悬浮胶囊文案 = dataTable.selected（zh-CN「已选 2 项」）
   await expect(page.getByText(/已选 2/)).toBeVisible()
 
-  // 指派 AI 对话框可打开并取消
-  await page.getByRole('button', { name: /指派 AI/ }).click()
+  await expect(page.getByRole('button',{name:/指派 AI/})).toHaveCount(0)
+  await page.getByRole('button',{name:'批量修改'}).click()
   const dialog = modalDialog(page)
-  await expect(dialog.first()).toBeVisible()
-  await page.getByRole('button', { name: /取消|Cancel/ }).first().click()
+  await expect(dialog).toContainText('负责人')
+  await dialog.getByRole('button',{name:'取消'}).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText(/已选 2/)).toBeHidden()
+  await selectRowByTitle(page, a.title)
+  await selectRowByTitle(page, c.title)
+  await expect(page.getByText(/已选 2/)).toBeVisible()
 
   // 批量删除
   await page.getByRole('button', { name: /^删除$/ }).first().click()
@@ -538,6 +554,7 @@ test('T18 看板拖拽改状态与分组', async ({ page, api }) => {
   // 目标列放一张已在「进行中」的任务卡：dnd-kit 拖到卡片上落点最稳
   const anchor = await newTask(api, uniq('锚点任务'), p.id, { status: 'in_progress' })
   await gotoTasks(page)
+  await page.getByRole('button', { name: '视图与筛选' }).click()
   await switchViewStyle(page, '看板')
 
   const card = page.getByText(t.title, { exact: true }).first()
@@ -574,22 +591,24 @@ test('T18 看板拖拽改状态与分组', async ({ page, api }) => {
 // ---------------------------------------------------------------------------
 test('T19 筛选与统计开关', async ({ page, api }) => {
   const p = await newProject(api, '筛选统计项目')
-  const t = await newTask(api, uniq('筛选任务'), p.id, { type: 'bug', severity: 'high' })
+  const t = await newTask(api, uniq('筛选任务'), p.id, { type: 'bug', severity: 'high', status: 'todo' })
   await gotoTasks(page)
 
   await page.locator('[data-ai-component="task.tasks-list.filter-menu"]').click()
-  const statusField = page.getByRole('menuitem', { name: /^Status/ }).first()
-  await statusField.hover()
-  await page.getByRole('menuitemcheckbox', { name: /待处理/ }).last().click()
+  const picker = page.locator('.ui-popc')
+  await picker.getByRole('button', { name: '状态', exact: true }).click()
+  await picker.getByRole('checkbox', { name: '包含 待处理' }).click()
   await expect(page.locator('body')).toContainText('待处理')
-  // 再次点击触发器收起弹层（Escape 不会移除 Base UI 的 inert 遮罩）
+  // 收起筛选后检查实际列表
   await page.locator('[data-ai-component="task.tasks-list.filter-menu"]').click()
   await expect(rowByTitle(page, t.title)).toBeVisible() // 新建任务为 todo，命中筛选
 
   // 统计开关
-  await page.getByRole('button', { name: /^Stats$/ }).first().click()
+  await page.getByRole('button', { name: '更多操作' }).click()
+  await page.getByRole('menuitem', { name: '统计概览' }).click()
   await expect(page.locator('body')).toContainText(/待处理|总任务数/)
-  await page.getByRole('button', { name: /Hide stats|隐藏/ }).first().click()
+  await page.getByRole('button', { name: '更多操作' }).click()
+  await page.getByRole('menuitem', { name: '隐藏统计' }).click()
 })
 
 // ---------------------------------------------------------------------------
@@ -602,7 +621,7 @@ test('T20 搜索任务', async ({ page, api }) => {
   await gotoTasks(page)
 
   await page.locator('[data-ai-component="task.tasks-list.filter-menu"]').click()
-  const search = page.getByRole('menu').getByPlaceholder(/搜索任务|Search tasks/)
+  const search = page.locator('.ui-popc').getByPlaceholder(/搜索任务|Search tasks/)
   await search.fill(a.title)
   await expect(page.getByText(a.title, { exact: true })).toBeVisible()
   await expect(page.getByText(b.title, { exact: true })).toBeHidden()
@@ -651,25 +670,15 @@ test('T22 项目任务页-创建与改状态', async ({ page, api }) => {
   expect(task, '项目页任务应落库').toBeTruthy()
   if (task) cleanupTasks.push(task.id)
 
-  // 切列表 → 右键改状态（二级菜单英文标签；一次未生效则重试一轮）
-  await page.getByRole('radio', { name: '列表', exact: true }).or(page.getByRole('button', { name: '列表', exact: true })).first().click()
-  await openRowContextMenu(page, title)
-  await pickContextMenu(page, ['状态', 'In Review'])
-  await expect
-    .poll(
-      async () =>
-        api
-          .getTask(task!.id)
-          .then((r) => String(r.status))
-          .catch(() => 'unknown'),
-      { timeout: 12_000 },
-    )
-    .toBe('in_review')
-    .catch(async () => {
-      await openRowContextMenu(page, title)
-      await pickContextMenu(page, ['状态', 'In Review'])
-      await expect.poll(async () => String((await api.getTask(task!.id)).status), { timeout: 12_000 }).toBe('in_review')
-    })
+  // 默认工作流要求待办先进入进行中。逐次回读，禁止跳过流转校验。
+  await switchViewStyle(page, '列表')
+  for (const [action, status] of [['In Progress', 'in_progress'], ['In Review', 'in_review']]) {
+    await openRowContextMenu(page, title)
+    await pickContextMenu(page, ['状态', action])
+    await expect(page.getByRole('menu')).toHaveCount(0)
+    await expect.poll(async () => (await api.getTask(task!.id)).status).toBe(status)
+    await expect(rowByTitle(page,title).getByTitle(action,{exact:true})).toBeVisible()
+  }
 })
 
 // ---------------------------------------------------------------------------
@@ -704,9 +713,9 @@ test('T25 详情页Previous与Next翻页', async ({ page, api }) => {
   // 列表默认 createdAt desc（新在前）：second 在头部、first 在末位
   await gotoDetail(page, second.id)
 
-  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: '下一条', exact: true }).click()
   await page.waitForURL(new RegExp(first.id), { timeout: 15_000 })
-  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled()
-  await page.getByRole('button', { name: 'Previous', exact: true }).click()
+  await expect(page.getByRole('button', { name: '下一条', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: '上一条', exact: true }).click()
   await page.waitForURL(new RegExp(second.id), { timeout: 15_000 })
 })

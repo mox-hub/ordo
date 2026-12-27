@@ -2,17 +2,16 @@
  * AcceptanceCriteriaField - 统一创建面板 · 验收标准与完备性清单
  *
  * 紧扣 Ordo 核心定位：「AI 同事是手段，工程治理是目的」（CAP-B-01/B-02）。
- * 在工单创建期即可定义可验证的验收条件，支持手写与 AI 智能生成，
+ * 在工单创建期即可定义可验证的验收条件，支持手写与本地验收模板，
  * 提交时存入 Issue 的 todoItems 数组，实现创建到验收的闭环。
  */
 import * as React from 'react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   CheckSquare,
   Plus,
   Trash2,
-  Sparkles,
+  ClipboardList,
   Lightbulb,
 } from 'lucide-react';
 import { Button } from '@/components/aui/button';
@@ -47,7 +46,7 @@ export function AcceptanceCriteriaField({
   maximized = false,
 }: AcceptanceCriteriaFieldProps) {
   const { t } = useTranslation();
-  const [isGenerating, setIsGenerating] = useState(false);
+
 
   const handleAdd = () => {
     const newItem: CriterionItem = {
@@ -71,6 +70,7 @@ export function AcceptanceCriteriaField({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey) return;
     if (e.key === 'Enter') {
       e.preventDefault();
       handleAdd();
@@ -80,49 +80,24 @@ export function AcceptanceCriteriaField({
     }
   };
 
-  /** AI 智能生成验收要点（基于当前标题与描述） */
-  const handleAiGenerate = () => {
+  // 三条内置草稿在本地生成，不向外部服务发送标题和描述。
+  const applyTemplate = () => {
     const title = titleValue.trim();
-    if (!title) {
-      toast.error(t('unifiedCreate.error.taskTitle'));
-      return;
-    }
-
-    setIsGenerating(true);
-    // 智能推导 2~3 条可验证的验收标准雏形
-    setTimeout(() => {
-      const generated: CriterionItem[] = [
-        {
-          id: createCriterionId(),
-          text: `【功能验收】${title}正常操作流验证通过，界面交互反馈符合预期`,
-          completed: false,
-        },
-        {
-          id: createCriterionId(),
-          text: '【边界与容错】异常输入/网络波动时具备友好错误提示与重试机制',
-          completed: false,
-        },
-        {
-          id: createCriterionId(),
-          text: '【质量门禁】核心链路覆盖单元测试，无新增 Lint 警告',
-          completed: false,
-        },
-      ];
-
-      // 合并去重
-      const existingTexts = new Set(criteria.map((c) => c.text.trim()));
-      const newItems = generated.filter((g) => !existingTexts.has(g.text));
-
-      onChange([...criteria.filter((c) => c.text.trim().length > 0), ...newItems]);
-      setIsGenerating(false);
-      toast.success(t('unifiedCreate.aiGenerateCriteria') + ' · 成功');
-    }, 400);
+    if (!title) return;
+    const existing = new Set(criteria.map(c => c.text.trim()));
+    const additions = [
+      t('flat.criteriaFlow', {title}),
+      t('flat.criteriaRecovery'),
+      t('flat.criteriaTests'),
+    ].filter(text => !existing.has(text)).map(text => ({id:createCriterionId(), text, completed:false}));
+    if (additions.length) onChange([...criteria.filter(c => c.text.trim()), ...additions]);
+    toast.success(t('flat.criteriaApplied', {count: additions.length}));
   };
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-muted/15 p-3 transition-all">
       {/* 头部导航与动作 */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-1">
         <div className="flex items-center gap-2">
           <CheckSquare className="size-4 text-primary" />
           <span className="text-xs font-semibold text-foreground">
@@ -135,27 +110,13 @@ export function AcceptanceCriteriaField({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleAiGenerate}
-            disabled={isGenerating}
-            className="h-6 gap-1 px-2 text-2xs text-accent-purple hover:bg-accent-purple/10 hover:text-accent-purple"
-          >
-            <Sparkles className="size-3" />
-            <span>{t('unifiedCreate.aiGenerateCriteria')}</span>
+        <div className="flex items-center gap-1">
+          <Button type="button" variant="ghost" size="sm" onClick={applyTemplate}
+            icon={<ClipboardList size={13}/>} disabled={!titleValue.trim()}>
+            {t('flat.criteriaTemplate')}
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleAdd}
-            className="h-6 gap-1 px-2 text-2xs text-muted-foreground hover:text-foreground"
-          >
-            <Plus className="size-3" />
-            <span>{t('unifiedCreate.addCriterion')}</span>
+          <Button type="button" variant="ghost" size="sm" onClick={handleAdd} icon={<Plus size={13}/>}>
+            {t('flat.criteriaAdd')}
           </Button>
         </div>
       </div>

@@ -130,7 +130,7 @@ export function ExecutionTableView({
       },
       {
         id: 'tokens',
-        accessorFn: (run) => run.totalTokens ?? 0,
+        accessorFn: (run) => run.totalTokens ?? undefined,
         header: t('execution.columns.tokens'),
         size: 100,
         cell: ({ row }) => {
@@ -144,7 +144,7 @@ export function ExecutionTableView({
       },
       {
         id: 'cost',
-        accessorFn: (run) => run.totalCost ?? 0,
+        accessorFn: (run) => run.totalCost ?? undefined,
         header: t('execution.columns.cost'),
         size: 90,
         cell: ({ row }) => {

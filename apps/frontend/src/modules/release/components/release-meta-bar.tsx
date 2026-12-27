@@ -211,13 +211,13 @@ export function ReleaseMetaBar({ release }: { release: ReleaseRecord }) {
             {release.status === "draft" ? (
               <div className="flex justify-end">
                 <Button
+                  icon={<Pencil className="size-3" />}
                   variant="ghost"
                   size="sm"
                   className="h-6 gap-1 px-2 text-2xs text-content-text-muted"
                   onClick={() => setEditing(true)}
                   data-testid="release-meta-edit"
                 >
-                  <Pencil className="size-3" />
                   {t("release.meta.edit")}
                 </Button>
               </div>

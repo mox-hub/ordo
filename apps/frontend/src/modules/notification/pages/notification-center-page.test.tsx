@@ -27,7 +27,20 @@ vi.mock('@/modules/decision/hooks/use-decision-actions', () => ({
 }));
 
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string) =>
+      (
+        ({
+          'flat.inTabs.important': '重要',
+          'flat.inTabs.other': '其他',
+          'flat.inTabs.snoozed': '稍后',
+          'flat.inTabs.cleared': '已清理',
+          'flat.inQuick': '快速审阅',
+          'flat.inClear': '清理归档',
+          'flat.inTypes.approval': '审批',
+        }) as Record<string, string>
+      )[key] ?? key,
+  }),
 }));
 
 vi.mock('@/infrastructure/store/app-store', () => ({
@@ -109,11 +122,11 @@ describe('NotificationCenterPage', () => {
     expect(screen.getByText('已清理')).toBeTruthy();
 
     // 渲染了待办决策和通知项（列表铺满全宽，详情不再常驻右栏，仅列表单渲染）
-    expect(screen.getByText('等待批准敏感指令执行')).toBeTruthy();
+    expect(screen.getByRole('option', { name: /等待批准敏感指令执行/ })).toBeTruthy();
     expect(screen.getByText('Task assigned to you')).toBeTruthy();
 
     // 渲染了关键行动标签
-    expect(screen.getByText('等待拍板')).toBeTruthy();
+    expect(screen.getByRole('option', { name: /审批/ })).toBeTruthy();
     expect(screen.getByText('指派给你')).toBeTruthy();
 
     // 渲染了快速审阅按钮
@@ -123,7 +136,7 @@ describe('NotificationCenterPage', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('opens decision sheet when clicking a decision row and closes it', async () => {
+  it('opens the decision next to the list and lets the user switch without approving', async () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
@@ -133,21 +146,15 @@ describe('NotificationCenterPage', () => {
     );
 
     // 点击决策行 → Sheet 打开，出现就地拍板决策卡
-    fireEvent.click(await screen.findByText('等待批准敏感指令执行'));
-    const dialog = await screen.findByRole('dialog', { name: '等待批准敏感指令执行' });
-    expect(dialog).toBeTruthy();
-    expect(screen.getByText('决策中心 · 就地拍板')).toBeTruthy();
-
-    // 点击关闭按钮 → Sheet 收起
-    // @mox-hub/ui 0.1.0-alpha.4 起关闭按钮走包内 zh-CN 默认文案（「关闭」），
-    // 英文名 /close/ 不再命中；两种口径都接受。
-    fireEvent.click(screen.getByRole('button', { name: /close|关闭/i }));
-    await vi.waitFor(() => {
-      expect(screen.queryByRole('dialog')).toBeNull();
-    });
+    fireEvent.click(await screen.findByRole('option', { name: /等待批准/ }));
+    expect(screen.getByRole('region', { name: '等待批准敏感指令执行' })).toBeTruthy();
+    expect(screen.getByText('运行 rm -rf 临时目录')).toBeTruthy();
+    fireEvent.click(screen.getByRole('option', { name: /Task assigned/ }));
+    expect(screen.queryByRole('region', { name: '等待批准敏感指令执行' })).toBeNull();
+    expect(handleActionMock).not.toHaveBeenCalled();
   });
 
-  it('opens notification detail sheet with archive action when clicking a notification row', async () => {
+  it('opens notification detail pane with archive action when clicking a notification row', async () => {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
@@ -157,7 +164,7 @@ describe('NotificationCenterPage', () => {
     );
 
     fireEvent.click(await screen.findByText('Task assigned to you'));
-    const dialog = await screen.findByRole('dialog', { name: 'Task assigned to you' });
+    const dialog = await screen.findByRole('region', { name: 'Task assigned to you' });
     expect(dialog).toBeTruthy();
     // 通知详情正文与清理归档动作保留（功能不变，仅容器改 Sheet）
     expect(screen.getByText('You have a new task to do')).toBeTruthy();

@@ -99,6 +99,7 @@ export function useAcceptCompletion() {
     }) => acceptanceApi.acceptCompletion(vars.id, vars.evidence, currentUser?.id),
     onSuccess: (_updated, { issueId }) => {
       qc.invalidateQueries({ queryKey: acceptanceKeys.all });
+      qc.invalidateQueries({ queryKey: ['decisions'] });
       if (issueId) qc.invalidateQueries({ queryKey: ['task', issueId] });
     },
   });
@@ -113,6 +114,7 @@ export function useRejectCompletion() {
       acceptanceApi.rejectCompletion(vars.id, vars.reason, currentUser?.id),
     onSuccess: (_updated, { issueId }) => {
       qc.invalidateQueries({ queryKey: acceptanceKeys.all });
+      qc.invalidateQueries({ queryKey: ['decisions'] });
       if (issueId) qc.invalidateQueries({ queryKey: ['task', issueId] });
     },
   });
@@ -127,6 +129,7 @@ export function useWaiveCompletion() {
       acceptanceApi.waiveCompletion(vars.id, vars.reason, currentUser?.id),
     onSuccess: (_updated, { issueId }) => {
       qc.invalidateQueries({ queryKey: acceptanceKeys.all });
+      qc.invalidateQueries({ queryKey: ['decisions'] });
       if (issueId) qc.invalidateQueries({ queryKey: ['task', issueId] });
     },
   });
@@ -144,6 +147,7 @@ export function useUpdateCriterion() {
     }) => acceptanceApi.updateCriterion(vars.criteriaId, vars.data, currentUser?.id),
     onSuccess: (_updated, { acceptanceId }) => {
       qc.invalidateQueries({ queryKey: acceptanceKeys.detail(acceptanceId) });
+      qc.invalidateQueries({ queryKey: [...acceptanceKeys.all, 'list'] });
     },
   });
 }
@@ -161,6 +165,7 @@ export function useAddCriterion() {
     }) => acceptanceApi.addCriterion(acceptanceId, dto),
     onSuccess: (_created, { acceptanceId }) => {
       qc.invalidateQueries({ queryKey: acceptanceKeys.detail(acceptanceId) });
+      qc.invalidateQueries({ queryKey: [...acceptanceKeys.all, 'list'] });
     },
   });
 }
@@ -173,6 +178,7 @@ export function useDeleteCriterion() {
       acceptanceApi.deleteCriterion(vars.criteriaId),
     onSuccess: (_res, { acceptanceId }) => {
       qc.invalidateQueries({ queryKey: acceptanceKeys.detail(acceptanceId) });
+      qc.invalidateQueries({ queryKey: [...acceptanceKeys.all, 'list'] });
     },
   });
 }
@@ -193,6 +199,7 @@ export function useAudit(id: string) {
       }>(`/acceptance/${id}/audit`, { checklistId }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: acceptanceKeys.detail(id) });
+      qc.invalidateQueries({ queryKey: [...acceptanceKeys.all, 'list'] });
     },
   });
 }
@@ -205,6 +212,7 @@ export function useApplySuggestions(id: string) {
       api.post(`/acceptance/${id}/apply-suggestions`, { itemIds }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: acceptanceKeys.detail(id) });
+      qc.invalidateQueries({ queryKey: [...acceptanceKeys.all, 'list'] });
     },
   });
 }

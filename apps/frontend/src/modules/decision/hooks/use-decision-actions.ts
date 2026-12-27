@@ -66,7 +66,7 @@ export function useDecisionActions() {
     // 微调/替代方案：重提案写路径待 AI 编排接入，先显式提示
     if (action === 'adjust' || action === 'alternative') {
       toast.info(t('decision.action.pendingSupport'));
-      return;
+      throw new Error(t('decision.action.pendingSupport'));
     }
     try {
       await resolve.mutateAsync({
@@ -77,10 +77,12 @@ export function useDecisionActions() {
       });
       const key = resolveToastKey(decision.kind, action);
       if (key) toast.success(t(key));
+      return key ? t(key) : undefined;
     } catch (err) {
       toast.error(t('decision.toast.error', {
         message: err instanceof Error ? err.message : String(err),
       }));
+      throw err;
     }
   };
 

@@ -34,7 +34,7 @@ export function collectUpcomingReleases(
 }
 
 function PlannedMeta({ release }: { release: ReleaseRecord }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const planned = release.plannedAt ? new Date(release.plannedAt) : null;
   if (!planned || isNaN(planned.getTime())) return null;
   const dayMs = 24 * 60 * 60 * 1000;
@@ -49,7 +49,7 @@ function PlannedMeta({ release }: { release: ReleaseRecord }) {
         overdue ? 'font-medium text-accent-red' : 'text-muted-foreground',
       )}
     >
-      {planned.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+      {planned.toLocaleDateString(i18n?.language, { month: 'short', day: 'numeric' })}
       <span className="ml-1.5 text-2xs">
         {overdue
           ? t('release.upcoming.overdue', { days: Math.abs(diffDays) })
@@ -75,13 +75,13 @@ export function ReleaseUpcomingSection({
   return (
     <section
       aria-label={t('release.upcoming.title')}
-      className="mb-3 rounded-md border border-border bg-muted/30 px-3 py-2"
+      className="release-upcoming"
     >
       <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-content-text">
         <CalendarClock className="size-3.5 text-accent-blue" />
         {t('release.upcoming.title')}
       </p>
-      <ul className="divide-y divide-border/60">
+      <ul className="release-upcoming-items">
         {upcoming.map((r) => {
           const visual = RELEASE_STATUS_VISUALS[r.status];
           return (

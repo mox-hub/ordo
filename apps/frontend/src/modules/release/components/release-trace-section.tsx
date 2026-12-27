@@ -144,11 +144,11 @@ export function ReleaseTraceSection({ release }: { release: ReleaseRecord }) {
         </div>
         {isDraft ? (
           <Button
+            icon={<Pencil className="size-3" />}
             variant="secondary"
             size="sm"
             onClick={() => setEditing((v) => !v)}
           >
-            <Pencil className="mr-1 size-3" />
             {editing ? t('release.trace.closeEditor') : t('release.trace.editScope')}
           </Button>
         ) : null}

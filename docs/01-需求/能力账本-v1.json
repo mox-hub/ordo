@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "source": "docs/01-需求/能力清单-v1.md",
-  "sourceSha256": "b9a49a92ebd33b2b63f2df6b740770307ef1dc6c64963c5a84510596d47ab45b",
+  "sourceSha256": "5e7a661d6444b62dd0726a98500e42f9c7d47bcdfc6d18d73ab202c835d87e43",
   "total": 71,
   "statusTotals": {
-    "done": 17,
-    "doing": 18,
-    "planned": 18,
+    "done": 5,
+    "doing": 31,
+    "planned": 17,
     "gap": 15,
     "structure": 3
   },
@@ -15,9 +15,9 @@
       "key": "A",
       "label": "A 底盘线",
       "total": 32,
-      "done": 12,
-      "doing": 10,
-      "planned": 5,
+      "done": 3,
+      "doing": 20,
+      "planned": 4,
       "gap": 5,
       "structure": 0
     },
@@ -25,8 +25,8 @@
       "key": "B",
       "label": "B 治理线",
       "total": 10,
-      "done": 4,
-      "doing": 4,
+      "done": 1,
+      "doing": 7,
       "planned": 0,
       "gap": 2,
       "structure": 0
@@ -98,14 +98,14 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "认证与访问",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-A-02",
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "用户 / 团队 / 成员",
-      "status": "planned"
+      "status": "doing"
     },
     {
       "id": "CAP-A-03",
@@ -140,28 +140,28 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "动态 / 通知 / 订阅 / 邮件",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-A-08",
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "Git 集成",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-A-09",
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "外部集成",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-A-10",
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "运维管理",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-A-11",
@@ -182,7 +182,7 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "控制面壳层：底部协同交互面（Dock）与外观自定义 †供血 C 线 AI 同事可达性（常驻入口让决策/验收入口随手可达）",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-A-14",
@@ -245,7 +245,7 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "认证面改版：左文右图分栏 + 注册欢迎身份工牌",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-A-23",
@@ -273,7 +273,7 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "登录前工作区选择 + 未认证工作区发现",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-A-27",
@@ -315,14 +315,14 @@
       "area": "A",
       "areaLabel": "A 底盘线",
       "title": "产物管理（统一产物层：上传文件/执行产物/文档，2026-10-27 新立）",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-B-01",
       "area": "B",
       "areaLabel": "B 治理线",
       "title": "验收契约",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-B-02",
@@ -336,7 +336,7 @@
       "area": "B",
       "areaLabel": "B 治理线",
       "title": "执行与审批",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-B-04",
@@ -378,7 +378,7 @@
       "area": "B",
       "areaLabel": "B 治理线",
       "title": "设计系统三层分层解耦（原语目录 + 语义组件层）",
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "CAP-B-10",

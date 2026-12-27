@@ -1,0 +1,30 @@
+/* Ordo 自有插槽。尺寸和断点来自 screens/app-shell 的 flat 分支。 */
+@layer components {
+  .ordo-workspace {
+    min-height: 0;
+    height: 100dvh;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: clip;
+    --aui-subtle: hsl(var(--muted) / 60%);
+    --aui-muted: hsl(var(--foreground) / 72%);
+    --aui-placeholder: hsl(var(--foreground) / 58%);
+    --aui-border: hsl(var(--foreground) / 10%);
+  }
+  .ordo-workspace > main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    color: hsl(var(--foreground));
+  }
+  .ordo-workspace :is(.ui-as-side__item, .ui-as-side__label, .ui-as-icon-btn, .ui-as-user, .ui-as-side__search, .ui-as-side__workspace) { cursor: pointer; }
+  .ordo-workspace .ui-as-side__foot { padding-top: 8px; gap: 4px; }
+  .ordo-workspace .ui-as-side__label { display: flex; gap: 4px; align-items: center; }
+  .ordo-workspace .ui-as-side__label svg { opacity: 0; }
+  .ordo-workspace .ui-as-side__label:is(:hover,:focus-visible,[aria-expanded="false"]) svg { opacity: 1; }
+  .ordo-workspace .ui-as-side__label[aria-expanded="false"] svg { transform: rotate(-90deg); }
+  .ordo-workspace .ui-as-side__item[aria-pressed="true"] { background: var(--hover); color: var(--ink); }
+  .ordo-workspace .ui-as-panel__title { margin-left: 12px; }
+  .dark .ordo-workspace .ui-as-side__workspace > [role="img"] { filter: invert(1); }
+  .ordo-mobile-head { padding-inline: 52px; line-height: var(--as-head-h); color: var(--ink); font-weight: 600; }
+}

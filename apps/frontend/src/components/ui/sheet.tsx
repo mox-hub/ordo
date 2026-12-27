@@ -38,9 +38,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   return (
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
-      // 遮罩色走 aui Dialog 同源 scrim（--ui-dlgc-scrim 定义在 aui/dialog 注入样式内；
-      // vendored 前的 bg-scrim-overlay 为包内 token，主仓无定义会静默不生成 CSS）
-      style={{ backgroundColor: "rgba(0, 0, 0, 0.16)" }}
+      style={{ backgroundColor: "var(--sheet-scrim)" }}
       className={cn(
         "fixed inset-0 z-modal transition-opacity duration-normal data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-sm",
         className

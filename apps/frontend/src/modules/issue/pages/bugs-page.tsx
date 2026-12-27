@@ -1,20 +1,22 @@
-/**
- * BugsPage - 全局 Bug 追踪页面（批 7 affectui screens 化重写）
- *
- * 版式参考：D:/workspace/affectui/screens/agent-tasks.tsx（中贴合，与 tasks-page
- * 同一族安静头部 + 工具行 + 列表区版式）；数据层 hooks/api 零改动复用。
- * 骨架清偿：PageShell / PageHeader / QuickCardsToggle / HeaderActionButton /
- * ToolbarRow / FilterChipsRow / FilterCascadeMenu / AsyncState 全部退役，
- * 布局 = screens 版式 flex/grid + aui 件（OIssueViews / OFilterCascadeButton /
- * OFilterChipsRow / OIssueDisplayPopover / aui Button / SegmentedControl）。
- */
+/** 缺陷工作区 · screens/kanban 的列表和看板，写入仍走 Ordo。 */
+import { conditionsToParams, paramsToConditions, CONDITION_PARAM_PREFIX } from '../hooks/issue-view-params';
 import { useEffect, useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Plus, CheckCircle2, Bug, AlertTriangle, List, Kanban, CalendarRange, TableProperties, Bot, Trash2, CircleDashed,
+  CheckCircle2,
+  Bug,
+  AlertTriangle,
+  List,
+  Kanban,
+  CalendarRange,
+  TableProperties,
+  Bot,
+  Trash2,
+  CircleDashed,
 } from 'lucide-react';
-import { SegmentedControl } from '@/components/aui/segmented-control';
-import { FavoriteToggle } from '@/shared/components/favorite-toggle';
+import { IssueBoard } from '../components/issue-board';
+import { KanbanToolbar } from '../components/kanban-toolbar';
+import { viewFrom, groupingFrom } from '../components/kanban-model';
 import { usePersistentToggle } from '@/shared/hooks/use-persistent-toggle';
 import { StatsCard } from '@/shared/components/stats-card';
 import { OIssueViews } from '@/components/aui/o-issue-views';
@@ -31,7 +33,6 @@ import {
 } from '@/components/aui/o-issue-filter';
 import { useIssueViews } from '../hooks/use-issue-views';
 import { TASK_STATUS_VISUALS, TONE_TEXT_CLASS } from '@/shared/status/status-visuals';
-import { getEntityIcon } from '@/shared/entity-icons/entity-icons';
 import { useAllBugs, useDeleteTask, useUpdateTask } from '../hooks/use-project-tasks';
 import { useProjectList } from '@/modules/project/hooks/use-project-list';
 import type { Task } from '../api/issue-api';
@@ -42,20 +43,10 @@ import { BugSimpleList } from '../components/bug-simple-list';
 import { TaskTableView } from '../components/task-table-view';
 import { TaskGantt } from '../components/task-gantt';
 import { useActiveExecutionsMap } from '@/modules/execution/hooks/use-active-executions-map';
-import { AiExecutionBadge, type IssueAiExecutionState } from '@/modules/issue/components/ai-execution-badge';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { useConfirm } from '@/shared/confirm/use-confirm';
-import { BoardView, type BoardColumnDef } from '@/shared/components/board-view/board-view';
-import { useIssueRowMenu } from '@/shared/context-menu/use-issue-row-menu';
-import {
-  bugCardModel,
-  bugCardRow3,
-  getProjectColumns,
-  getSeverityColumns,
-  getTaskStatusColumns,
-} from '../components/board-presets';
 import { EmptyState } from '@/shared/components/empty-state';
 import { Button } from '@/components/aui/button';
 
@@ -73,29 +64,40 @@ const SEVERITY_DOT: Record<Severity, string> = {
 /** severity 缺失时从 priority 推导（Bug 页统一口径） */
 const severityOf = (bug: Task): Severity =>
   bug.severity ||
-  (bug.priority === 'critical' ? 'critical' : bug.priority === 'high' ? 'high' : bug.priority === 'medium' ? 'medium' : 'low');
-
-/** 页头实体图标：统一从 entity-icons 注册表取（规范 v0） */
-const BUG_ENTITY = getEntityIcon('bug');
+  (bug.priority === 'critical'
+    ? 'critical'
+    : bug.priority === 'high'
+      ? 'high'
+      : bug.priority === 'medium'
+        ? 'medium'
+        : 'low');
 
 const AI_PAGE = 'bugs.bugs-list';
 
 export function BugsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [viewMode, setViewMode] = useState<ViewMode>('list');
-  const [groupBy, setGroupBy] = useState<GroupBy>('none');
-  const [search, setSearch] = useState('');
-  // 筛选条件条（Linear 形态）：字段 + 算子 + 值集，空数组 = 无筛选
-  const [conditions, setConditions] = useState<FilterCondition[]>([]);
+  const [params, setParams] = useSearchParams();
+  const [viewMode, setViewMode] = useState<ViewMode>(() => viewFrom(params.get('view')));
+  const [groupBy, setGroupBy] = useState<GroupBy>(() => groupingFrom(params.get('group'), 'severity'));
+  const [tools, setTools] = useState(false);
+  const [search, setSearch] = useState(() => params.get('q') ?? '');
+  const [conditions, setConditions] = useState<FilterCondition[]>(() => paramsToConditions(params));
+  const changeView = (next: ViewMode) => {
+    setViewMode(next);
+    if (next === 'board' && groupBy === 'none') setGroupBy('severity');
+  };
   const statsCards = usePersistentToggle('bugs-page.stats');
 
   // Linear 风格 Display 选项
   const [orderBy, setOrderBy] = useState<string>('priority');
   const [orderDirection, setOrderDirection] = useState<'asc' | 'desc'>('desc');
-  const [completedFilter, setCompletedFilter] = useState<'all' | 'active' | 'completed'>('all');
+  const [completedFilter, setCompletedFilter] = useState<'all' | 'active' | 'completed'>(() => {
+    const state = params.get('completed');
+    return state === 'active' || state === 'completed' ? state : 'all';
+  });
   const [showSubIssues, setShowSubIssues] = useState(true);
-  const [showEmptyGroups, setShowEmptyGroups] = useState(false);
+  const [showEmptyGroups, setShowEmptyGroups] = useState(true);
   const [displayProperties, setDisplayProperties] = useState<Record<string, boolean>>({
     id: true,
     status: true,
@@ -126,33 +128,47 @@ export function BugsPage() {
   // 已保存视图：快照记忆当前页全部筛选 + 显示样式 + 分组（useIssueViews = 旧 useToolbarViews 移植）
   const toolbar = useIssueViews({
     key: 'bugs-page',
-    defaults: [{
-      id: 'all',
-      name: t('common.all', '全部'),
-      icon: 'bug',
-      builtIn: true,
-      snapshot: { search: '', conditions: [], viewMode: 'list', groupBy: 'none' },
-    }],
+    defaults: [
+      {
+        id: 'all',
+        name: t('common.all', '全部'),
+        icon: 'bug',
+        builtIn: true,
+        snapshot: { search: '', conditions: [], viewMode: 'list', groupBy: 'severity' },
+      },
+    ],
     onApply: (snapshot) => {
       const snap = (snapshot ?? {}) as Partial<{
-        search: string; conditions: FilterCondition[];
-        status: string | string[]; severity: string | string[]; project: string | string[];
-        viewMode: ViewMode; groupBy: GroupBy;
+        search: string;
+        conditions: FilterCondition[];
+        status: string | string[];
+        severity: string | string[];
+        project: string | string[];
+        viewMode: ViewMode;
+        groupBy: GroupBy;
       }>;
       setSearch(snap.search ?? '');
       // 新快照直接恢复条件条；旧版快照（status/severity/project 数组）合成 is 条件兜底
-      setConditions(Array.isArray(snap.conditions)
-        ? snap.conditions
-        : ([
-            ['status', normalizeFilterSelection(snap.status)],
-            ['severity', normalizeFilterSelection(snap.severity)],
-            ['project', normalizeFilterSelection(snap.project)],
-          ] as const).flatMap(([fieldId, values]) =>
-            values.length > 0 ? [{ id: `legacy-${fieldId}`, fieldId, operator: 'is' as const, values }] : []),
+      setConditions(
+        Array.isArray(snap.conditions)
+          ? snap.conditions
+          : (
+              [
+                ['status', normalizeFilterSelection(snap.status)],
+                ['severity', normalizeFilterSelection(snap.severity)],
+                ['project', normalizeFilterSelection(snap.project)],
+              ] as const
+            ).flatMap(([fieldId, values]) =>
+              values.length > 0
+                ? [{ id: `legacy-${fieldId}`, fieldId, operator: 'is' as const, values }]
+                : [],
+            ),
       );
       const nextView = snap.viewMode ?? 'list';
       setViewMode(nextView);
-      setGroupBy(nextView === 'board' && (snap.groupBy ?? 'none') === 'none' ? 'status' : (snap.groupBy ?? 'none'));
+      setGroupBy(
+        nextView === 'board' && (snap.groupBy ?? 'none') === 'none' ? 'status' : (snap.groupBy ?? 'none'),
+      );
     },
   });
   const { updateActiveSnapshot } = toolbar;
@@ -161,9 +177,32 @@ export function BugsPage() {
     updateActiveSnapshot({ search, conditions, viewMode, groupBy });
   }, [updateActiveSnapshot, search, conditions, viewMode, groupBy]);
 
+  useEffect(() => {
+    const next = new URLSearchParams(params);
+    for (const key of Array.from(next.keys())) if (key.startsWith(CONDITION_PARAM_PREFIX)) next.delete(key);
+    for (const [key, value] of conditionsToParams(conditions)) next.set(key, value);
+    for (const [key, value] of [
+      ['view', viewMode === 'list' ? '' : viewMode],
+      ['group', groupBy === 'severity' ? '' : groupBy],
+      ['q', search.trim()],
+      ['completed', completedFilter === 'all' ? '' : completedFilter],
+    ]) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    next.sort();
+    if (next.toString() !== params.toString()) setParams(next, { replace: true, preventScrollReset: true });
+  }, [params, setParams, conditions, viewMode, groupBy, search, completedFilter]);
+
   // 使用真实 API 获取所有 Bug
-  const { data: bugsData, isLoading, isError, error, refetch } = useAllBugs({
-    pageSize: 100,
+  const {
+    data: bugsData,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useAllBugs({
+    pageSize: 1000,
   });
 
   // AI 执行活跃状态
@@ -187,7 +226,7 @@ export function BugsPage() {
     return [
       {
         id: 'status',
-        label: t('task.status.group', 'Status'),
+        label: t('flat.status'),
         icon: <CircleDashed className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: (['todo', 'in_progress', 'in_review', 'done', 'canceled'] as const).map((value) => {
@@ -216,7 +255,7 @@ export function BugsPage() {
       },
       {
         id: 'severity',
-        label: t('task.severity.group', 'Severity'),
+        label: t('bugDetail.severityLabel'),
         icon: <AlertTriangle className="size-3.5" />,
         operators: ['is', 'isNot'],
         options: (['critical', 'high', 'medium', 'low'] as const).map((value) => ({
@@ -249,15 +288,20 @@ export function BugsPage() {
   };
 
   // Filter bugs based on filters
-  const filteredBugs = useMemo(() => {
+  const matchedBugs = useMemo(() => {
     const statusSets = filterConditionSets(conditions, 'status');
     const severitySets = filterConditionSets(conditions, 'severity');
     const projectSets = filterConditionSets(conditions, 'project');
     const aiSets = filterConditionSets(conditions, 'aiExecution');
 
     const list = allBugs.filter((bug) => {
-      if (search && !bug.title.toLowerCase().includes(search.toLowerCase()) &&
-          !bug.id.toLowerCase().includes(search.toLowerCase())) {
+      if (!showSubIssues && bug.parentIssueId) return false;
+      if (
+        search &&
+        !bug.title.toLowerCase().includes(search.toLowerCase()) &&
+        !bug.id.toLowerCase().includes(search.toLowerCase()) &&
+        !bug.shortId?.toLowerCase().includes(search.toLowerCase())
+      ) {
         return false;
       }
       if (!matchesConditionSets(bug.status, statusSets)) {
@@ -265,13 +309,6 @@ export function BugsPage() {
       }
       // AI 执行状态筛选
       if (aiSets.include.includes('active') && !getIssueExecution(bug)?.isExecuting) {
-        return false;
-      }
-      // 完成项显示控制
-      if (completedFilter === 'active' && (bug.status === 'done' || bug.status === 'canceled')) {
-        return false;
-      }
-      if (completedFilter === 'completed' && bug.status !== 'done' && bug.status !== 'canceled') {
         return false;
       }
       // severity 缺失时从 priority 推导（severityOf 统一口径）
@@ -289,7 +326,7 @@ export function BugsPage() {
       let res = 0;
       if (orderBy === 'priority') {
         const sOrder: Record<string, number> = { critical: 4, high: 3, medium: 2, low: 1 };
-        res = (sOrder[a.severity ?? 'low'] ?? 0) - (sOrder[b.severity ?? 'low'] ?? 0);
+        res = (sOrder[severityOf(a)] ?? 0) - (sOrder[severityOf(b)] ?? 0);
       } else if (orderBy === 'dueDate') {
         const da = a.dueDate ? new Date(a.dueDate).getTime() : 0;
         const db = b.dueDate ? new Date(b.dueDate).getTime() : 0;
@@ -304,7 +341,16 @@ export function BugsPage() {
       return orderDirection === 'desc' ? -res : res;
     });
     return sorted;
-  }, [allBugs, search, conditions, getIssueExecution, completedFilter, orderBy, orderDirection]);
+  }, [allBugs, search, conditions, getIssueExecution, showSubIssues, orderBy, orderDirection]);
+
+  const filteredBugs = useMemo(
+    () =>
+      matchedBugs.filter((bug) => {
+        const done = bug.status === 'done' || bug.status === 'canceled';
+        return completedFilter === 'all' || (completedFilter === 'completed') === done;
+      }),
+    [matchedBugs, completedFilter],
+  );
 
   // Statistics
   const stats = useMemo(() => {
@@ -339,62 +385,102 @@ export function BugsPage() {
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-content-bg text-content-text"
+      className="ui-kbn ordo-kanban-screen"
       data-ai-page={AI_PAGE}
       data-ai-component={`${AI_PAGE}.shell`}
       data-ai-role="page"
     >
-      {/* Header（screens 安静头部：实体图标 + 标题 + 指标 + 动作） */}
-      <header className="flex h-12 shrink-0 items-center gap-3 px-5 [box-shadow:inset_0_-0.5px_0_var(--border)]">
-        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-md', TONE_TEXT_CLASS[BUG_ENTITY.tone])}>
-          <BUG_ENTITY.icon className="size-4" />
-        </span>
-        <h1 className="flex items-baseline gap-2 truncate text-sm font-medium leading-normal text-foreground">
-          <span>{t('task.bug.title') || 'All Bugs'}</span>
-          <span className="hidden items-baseline gap-2 text-xs font-normal tabular-nums text-muted-foreground md:flex">
-            <span className="tabular-nums">{filteredBugs.length}</span>
-            <span>{t('task.bug.title')}</span>
-            <span className="tabular-nums">{stats.open}</span>
-            <span>{t('task.bug.open') || 'open'}</span>
-            <span className="tabular-nums text-accent-red">{stats.critical}</span>
-            <span>{t('task.bug.critical') || 'critical'}</span>
-            <span className="tabular-nums text-accent-green">{stats.resolved}</span>
-            <span>{t('task.bug.resolved') || 'resolved'}</span>
-            {stats.aiExecuting > 0 ? (
-              <>
-                <span className="tabular-nums text-accent-purple">{stats.aiExecuting}</span>
-                <span>{t('viewDisplay.aiFilter.executing', 'AI 执行中')}</span>
-              </>
-            ) : null}
-          </span>
-        </h1>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <FavoriteToggle label={(t('task.bug.title') || 'All Bugs').toString().trim()} aiId={`${AI_PAGE}.stats-toggle`} />
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-pressed={statsCards.visible}
-            title={statsCards.visible ? t('task.hideStats', 'Hide stats') : t('task.showStats', 'Stats')}
-            onClick={statsCards.toggle}
-            className="text-muted-foreground"
-            data-ai-component={`${AI_PAGE}.stats-toggle`}
-          >
-            <Bug className="size-3.5" />
-            {statsCards.visible ? t('task.hideStats', 'Hide stats') : t('task.showStats', 'Stats')}
-          </Button>
-          <Button
-            size="sm"
-            icon={<Plus className="size-3.5" />}
-            onClick={() => openCreateDialog({ type: 'bug' })}
-            data-ai-component={`${AI_PAGE}.new-button`}
-            data-ai-action={`${AI_PAGE}.new-button.click`}
-            data-ai-role="submit"
-          >
-            {t('task.bug.report')}
-          </Button>
-        </div>
-      </header>
-
+      <KanbanToolbar
+        bugs
+        aiId={AI_PAGE}
+        view={viewMode}
+        tasks={matchedBugs}
+        change={changeView}
+        scope={completedFilter}
+        setScope={setCompletedFilter}
+        toolsOpen={tools}
+        toggleTools={() => setTools((v) => !v)}
+        statsVisible={statsCards.visible}
+        toggleStats={statsCards.toggle}
+        onCreate={() => openCreateDialog({ type: 'bug' })}
+      >
+        <OFilterCascadeButton
+          aiId="task.bugs-list"
+          fields={filterFields}
+          conditions={conditions}
+          onChange={setConditions}
+          badge={conditions.filter((c) => c.values.length > 0).length}
+          search={{
+            value: search,
+            onChange: setSearch,
+            placeholder: t('task.bug.filter.searchPlaceholder'),
+          }}
+          label={t('common.filters', 'Filter')}
+        />
+        <OIssueDisplayPopover
+          aiId="task.bugs-list"
+          title={t('viewDisplay.display', 'Display')}
+          label={t('viewDisplay.display', 'Display')}
+          viewMode={viewMode}
+          onViewModeChange={(v) => {
+            setViewMode(v as ViewMode);
+            if (v === 'board' && groupBy === 'none') setGroupBy('severity');
+          }}
+          viewOptions={[
+            {
+              value: 'list',
+              label: t('viewDisplay.views.list', 'List'),
+              icon: <List className="size-3.5" />,
+            },
+            {
+              value: 'board',
+              label: t('viewDisplay.views.board', 'Board'),
+              icon: <Kanban className="size-3.5" />,
+            },
+            {
+              value: 'gantt',
+              label: t('viewDisplay.views.gantt', 'Gantt'),
+              icon: <CalendarRange className="size-3.5" />,
+            },
+            {
+              value: 'table',
+              label: t('viewDisplay.views.table', 'Table'),
+              icon: <TableProperties className="size-3.5" />,
+            },
+          ]}
+          groupBy={groupBy}
+          onGroupByChange={(g) => setGroupBy(g as GroupBy)}
+          groupByOptions={[
+            ...(viewMode !== 'board'
+              ? [{ value: 'none', label: t('viewDisplay.groupOptions.none', 'No grouping') }]
+              : []),
+            { value: 'status', label: t('viewDisplay.groupOptions.status', 'Status') },
+            { value: 'severity', label: t('viewDisplay.groupOptions.severity', 'Severity') },
+            { value: 'project', label: t('viewDisplay.groupOptions.project', 'Project') },
+          ]}
+          orderBy={orderBy}
+          onOrderByChange={setOrderBy}
+          orderByOptions={[
+            { value: 'priority', label: t('viewDisplay.orderOptions.priority', 'Priority') },
+            { value: 'dueDate', label: t('viewDisplay.orderOptions.dueDate', 'Due date') },
+            { value: 'created', label: t('viewDisplay.orderOptions.created', 'Created') },
+            { value: 'title', label: t('viewDisplay.orderOptions.title', 'Title') },
+          ]}
+          orderDirection={orderDirection}
+          onOrderDirectionToggle={() => setOrderDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
+          completedFilter={completedFilter}
+          onCompletedFilterChange={setCompletedFilter}
+          showSubIssues={showSubIssues}
+          onShowSubIssuesChange={setShowSubIssues}
+          showEmptyGroups={showEmptyGroups}
+          onShowEmptyGroupsChange={setShowEmptyGroups}
+          displayProperties={displayProperties}
+          onToggleDisplayProperty={(key) =>
+            setDisplayProperties((prev) => ({ ...prev, [key]: !prev[key] }))
+          }
+          availableProperties={Object.keys(displayProperties).map((key) => ({ key, label: key }))}
+        />
+      </KanbanToolbar>
       {/* Stats Cards（默认隐藏，header 幽灵按钮切换） */}
       {statsCards.visible ? (
         <div className="shrink-0 border-b border-border/60 bg-background px-5 py-4">
@@ -427,45 +513,22 @@ export function BugsPage() {
         </div>
       ) : null}
 
-      {/* Toolbar（screens 安静工具行：视图 pills | 视图样式 | 筛选/显示） */}
-      <header
-        className="flex h-10 w-full shrink-0 items-center gap-3 border-b border-border/60 bg-background px-5"
-        data-ai-component={`${AI_PAGE}.context-bar`}
-        data-ai-role="filter"
-      >
-        <OIssueViews
-          aiId={AI_PAGE}
-          views={toolbar.views}
-          activeViewId={toolbar.activeViewId}
-          onSelectView={toolbar.selectView}
-          onCreateView={toolbar.createView}
-          onUpdateView={toolbar.updateView}
-          onDeleteView={toolbar.deleteView}
-          isDirty={toolbar.isDirty}
-          onSaveCurrentView={toolbar.saveCurrentToActive}
-        />
-        <div className="justify-self-center">
-          <SegmentedControl<string>
-            size="sm"
-            variant="buttons"
-            value={viewMode}
-            onChange={(v) => {
-              setViewMode(v as ViewMode);
-              // board 视图不支持 no grouping，切入时兜底为按状态分组
-              if (v === 'board' && groupBy === 'none') setGroupBy('status');
-            }}
-            options={[
-              { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: <List className="size-3.5" /> },
-              { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: <Kanban className="size-3.5" /> },
-              { value: 'gantt', label: t('viewDisplay.views.gantt', 'Gantt'), icon: <CalendarRange className="size-3.5" /> },
-              { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: <TableProperties className="size-3.5" /> },
-            ]}
-            aria-label={t('viewDisplay.display', 'Display')}
+      {tools && (
+        <div className="ordo-view-tools" data-ai-component={AI_PAGE + '.context-bar'} data-ai-role="filter">
+          <OIssueViews
+            aiId={AI_PAGE}
+            views={toolbar.views}
+            activeViewId={toolbar.activeViewId}
+            onSelectView={toolbar.selectView}
+            onCreateView={toolbar.createView}
+            onUpdateView={toolbar.updateView}
+            onDeleteView={toolbar.deleteView}
+            isDirty={toolbar.isDirty}
+            onSaveCurrentView={toolbar.saveCurrentToActive}
           />
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
           <button
             type="button"
+            data-ai-action="bugs.bugs-list.active-executions.toggle"
             onClick={toggleAiFilter}
             aria-pressed={isAiFiltering}
             className={cn(
@@ -490,62 +553,8 @@ export function BugsPage() {
               {isAiFiltering ? ` (${t('viewDisplay.aiFilter.filtered', '已筛选')})` : ''}
             </span>
           </button>
-          <OFilterCascadeButton
-            aiId="task.bugs-list"
-            fields={filterFields}
-            conditions={conditions}
-            onChange={setConditions}
-            badge={conditions.filter((c) => c.values.length > 0).length}
-            search={{ value: search, onChange: setSearch, placeholder: t('task.bug.filter.searchPlaceholder') }}
-            label={t('common.filters', 'Filter')}
-          />
-          <OIssueDisplayPopover
-            aiId="task.bugs-list"
-            title={t('viewDisplay.display', 'Display')}
-            label={t('viewDisplay.display', 'Display')}
-            viewMode={viewMode}
-            onViewModeChange={(v) => {
-              setViewMode(v as ViewMode);
-              if (v === 'board' && groupBy === 'none') setGroupBy('status');
-            }}
-            viewOptions={[
-              { value: 'list', label: t('viewDisplay.views.list', 'List'), icon: <List className="size-3.5" /> },
-              { value: 'board', label: t('viewDisplay.views.board', 'Board'), icon: <Kanban className="size-3.5" /> },
-              { value: 'gantt', label: t('viewDisplay.views.gantt', 'Gantt'), icon: <CalendarRange className="size-3.5" /> },
-              { value: 'table', label: t('viewDisplay.views.table', 'Table'), icon: <TableProperties className="size-3.5" /> },
-            ]}
-            groupBy={groupBy}
-            onGroupByChange={(g) => setGroupBy(g as GroupBy)}
-            groupByOptions={[
-              ...(viewMode !== 'board' ? [{ value: 'none', label: t('viewDisplay.groupOptions.none', 'No grouping') }] : []),
-              { value: 'status', label: t('viewDisplay.groupOptions.status', 'Status') },
-              { value: 'severity', label: t('viewDisplay.groupOptions.severity', 'Severity') },
-              { value: 'project', label: t('viewDisplay.groupOptions.project', 'Project') },
-            ]}
-            orderBy={orderBy}
-            onOrderByChange={setOrderBy}
-            orderByOptions={[
-              { value: 'priority', label: t('viewDisplay.orderOptions.priority', 'Priority') },
-              { value: 'dueDate', label: t('viewDisplay.orderOptions.dueDate', 'Due date') },
-              { value: 'created', label: t('viewDisplay.orderOptions.created', 'Created') },
-              { value: 'title', label: t('viewDisplay.orderOptions.title', 'Title') },
-            ]}
-            orderDirection={orderDirection}
-            onOrderDirectionToggle={() => setOrderDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
-            completedFilter={completedFilter}
-            onCompletedFilterChange={setCompletedFilter}
-            showSubIssues={showSubIssues}
-            onShowSubIssuesChange={setShowSubIssues}
-            showEmptyGroups={showEmptyGroups}
-            onShowEmptyGroupsChange={setShowEmptyGroups}
-            displayProperties={displayProperties}
-            onToggleDisplayProperty={(key) =>
-              setDisplayProperties((prev) => ({ ...prev, [key]: !prev[key] }))
-            }
-            availableProperties={Object.keys(displayProperties).map((key) => ({ key, label: key }))}
-          />
         </div>
-      </header>
+      )}
 
       {/* 筛选条件条（Linear 形态，单开一行；有条件才占行） */}
       {conditions.length > 0 ? (
@@ -561,8 +570,21 @@ export function BugsPage() {
       ) : null}
 
       {/* Content（错误态优先于一切空态：请求失败不得渲染「暂无 Bug」误导用户） */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        <div className="w-full">
+      {bugsData && bugsData.meta?.total > allBugs.length && (
+        <p role="status" className="px-4 text-xs">
+          {t('flat.partial', { loaded: allBugs.length, total: bugsData.meta.total })}
+        </p>
+      )}
+      <div
+        className={
+          viewMode === 'board'
+            ? 'min-h-0 flex-1'
+            : viewMode === 'list'
+              ? 'ui-kbn__list'
+              : 'min-h-0 flex-1 overflow-auto px-4'
+        }
+      >
+        <div className={viewMode === 'board' ? 'h-full w-full' : 'w-full'}>
           {isError ? (
             <EmptyState
               title={t('common.loadFailed', '加载失败')}
@@ -573,6 +595,25 @@ export function BugsPage() {
                 </Button>
               }
             />
+          ) : !isLoading && !filteredBugs.length ? (
+            <EmptyState
+              title={allBugs.length ? t('flat.noMatch') : t('flat.noBugs')}
+              description={allBugs.length ? undefined : t('flat.reportFirst')}
+              action={
+                allBugs.length ? (
+                  <Button
+                    onClick={() => {
+                      setSearch('');
+                      setConditions([]);
+                      setCompletedFilter('all');
+                      setShowSubIssues(true);
+                    }}
+                  >
+                    {t('common.clearFilters')}
+                  </Button>
+                ) : undefined
+              }
+            />
           ) : viewMode === 'list' ? (
             <BugSimpleList
               bugs={filteredBugs}
@@ -581,22 +622,33 @@ export function BugsPage() {
               groupBy={groupBy}
               getProjectName={getProjectName}
               getAiExecution={getIssueExecution}
-              onGroupCreate={() => openCreateDialog({ type: 'bug' })}
+              onGroupCreate={(key) =>
+                openCreateDialog({
+                  type: 'bug',
+                  projectId: groupBy === 'project' && key !== 'none' ? key : undefined,
+                })
+              }
               selectionActions={(selected, close) => (
-                <ListActionButton onClick={() => void deleteSelection(selected, close)} title={t('common.delete')} className="text-destructive">
+                <ListActionButton
+                  onClick={() => void deleteSelection(selected, close)}
+                  title={t('common.delete')}
+                  className="text-destructive"
+                >
                   <Trash2 className="size-4" /> {t('common.delete')}
                 </ListActionButton>
               )}
             />
           ) : viewMode === 'board' ? (
-            <BugBoardView
-              bugs={filteredBugs}
+            <IssueBoard
+              bugs
+              tasks={filteredBugs}
               loading={isLoading}
-              groupBy={groupBy === 'none' ? 'status' : groupBy}
               projects={projects}
-              onBugClick={handleBugClick}
+              groupBy={groupBy === 'none' ? 'severity' : groupBy}
+              onTaskClick={handleBugClick}
               getAiExecution={getIssueExecution}
-              onMoveBug={(bug, data) => updateTask.mutate({ issueId: bug.id, data })}
+              showEmpty={showEmptyGroups}
+              orderKey={orderBy + orderDirection}
             />
           ) : viewMode === 'gantt' ? (
             <TaskGantt
@@ -621,10 +673,15 @@ export function BugsPage() {
               loading={isLoading}
               onTaskClick={handleBugClick}
               contextMenuKind="bug"
+              displayProperties={displayProperties}
               getAiExecution={getIssueExecution}
               getProjectName={getProjectName}
               selectionActions={(selected, close) => (
-                <ListActionButton onClick={() => void deleteSelection(selected, close)} title={t('common.delete')} className="text-destructive">
+                <ListActionButton
+                  onClick={() => void deleteSelection(selected, close)}
+                  title={t('common.delete')}
+                  className="text-destructive"
+                >
                   <Trash2 className="size-4" /> {t('common.delete')}
                 </ListActionButton>
               )}
@@ -633,104 +690,5 @@ export function BugsPage() {
         </div>
       </div>
     </div>
-  );
-}
-
-// Bug Board View Component（基于通用 BoardView，severity 左边框经卡片槽位保留）
-function BugBoardView({
-  bugs,
-  groupBy,
-  projects,
-  onBugClick,
-  onMoveBug,
-  getAiExecution,
-  loading,
-}: {
-  bugs: Task[];
-  groupBy: GroupBy;
-  projects: { id: string; name: string }[];
-  loading?: boolean;
-  onBugClick: (bug: Task) => void;
-  getAiExecution?: (bug: Task) => IssueAiExecutionState | undefined;
-  onMoveBug?: (bug: Task, data: { status?: string; severity?: Task['severity'] }) => void;
-}) {
-  const { t } = useTranslation();
-  // list 与 kanban 共享右键菜单：与 BugSimpleList 同源构建（bug 域标签 + /app/bugs 链接）
-  const onItemContextMenu = useIssueRowMenu({ kind: 'bug', entityName: 'Bug' });
-
-  const getProjectName = (projectId: string | null | undefined) => {
-    if (!projectId) return undefined;
-    return projects.find((p) => p.id === projectId)?.name || projectId;
-  };
-
-  const columns = useMemo<BoardColumnDef[]>(() => {
-    switch (groupBy) {
-      case 'status':
-        return getTaskStatusColumns(t);
-      case 'severity':
-        return getSeverityColumns(t);
-      case 'project':
-        return getProjectColumns(
-          t,
-          projects,
-          bugs.map((bug) => bug.projectId || 'none'),
-        );
-      default:
-        return [{ id: 'all', title: t('task.filter.all', 'All'), icon: Bug, color: 'red' }];
-    }
-  }, [groupBy, projects, t, bugs]);
-
-  const groupByFn = (bug: Task): string => {
-    switch (groupBy) {
-      case 'status':
-        return bug.status || 'todo';
-      case 'severity':
-        return bug.severity || 'low';
-      case 'project':
-        return bug.projectId || 'none';
-      default:
-        return 'all';
-    }
-  };
-
-  // 拖拽落库：status/severity 分组更新对应字段；project 分组无对应更新接口，仅本地排序
-  const handleItemMove =
-    groupBy === 'status' || groupBy === 'severity'
-      ? (bug: Task, toColumnId: string) => {
-          if (groupBy === 'status') {
-            if (bug.status !== toColumnId) onMoveBug?.(bug, { status: toColumnId });
-          } else if (bug.severity !== toColumnId) {
-            onMoveBug?.(bug, { severity: toColumnId as Task['severity'] });
-          }
-        }
-      : undefined;
-
-  const card = {
-    ...bugCardModel,
-    isAiExecuting: (bug: Task) => !!getAiExecution?.(bug)?.isExecuting,
-    aiExecutionNode: (bug: Task) => {
-      const ai = getAiExecution?.(bug);
-      if (!ai) return null;
-      return <AiExecutionBadge execution={ai} size="xs" variant="line" />;
-    },
-    row3: (bug: Task) => (
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0 flex-1">{bugCardRow3(bug, getProjectName(bug.projectId), t)}</div>
-      </div>
-    ),
-  };
-
-  return (
-    <BoardView<Task>
-      className="h-full"
-      columns={columns}
-      items={bugs}
-      loading={loading}
-      groupBy={groupByFn}
-      card={card}
-      onItemMove={handleItemMove}
-      onItemClick={(bug) => onBugClick(bug)}
-      onItemContextMenu={onItemContextMenu}
-    />
   );
 }

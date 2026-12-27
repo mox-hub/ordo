@@ -55,18 +55,18 @@ export function BackupsSection() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-6 py-8">
+    <div className="ui-as-page ui-sg settings-sheet">
       {/* 页头（screens 安静形态） */}
-      <header className="flex items-start justify-between gap-4">
+      <header className="settings-sheet-title">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-md bg-accent-blue/10 text-accent-blue">
             <DatabaseBackup className="size-4" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-medium leading-normal text-foreground">
+            <h1 className="ui-as-page-title">
               {t('workspace.backups.title')}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('workspace.backups.desc')}</p>
+            <p className="ui-as-page-sub">{t('workspace.backups.desc')}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -80,7 +80,7 @@ export function BackupsSection() {
       />
 
       {/* 备份创建卡 */}
-      <section aria-label={t('workspace.backups.backupAllTitle')} className="rounded-xl border border-border bg-card">
+      <section aria-label={t('workspace.backups.backupAllTitle')} className="ui-sg-card">
         <div className="border-b border-border/60 px-5 py-4">
           <h2 className="text-sm font-medium text-foreground">{t('workspace.backups.backupAllTitle')}</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">{t('workspace.backups.desc')}</p>
@@ -147,8 +147,8 @@ export function BackupsSection() {
       </section>
 
       {/* 备份列表 */}
-      <section aria-label={t('workspace.backups.listTitle')} className="rounded-xl border border-border bg-card">
-        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-5 py-4">
+      <section aria-label={t('workspace.backups.listTitle')} className="ui-sg-card">
+        <div className="ui-sg-head settings-card-header">
           <div className="min-w-0">
             <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
               <HardDriveDownload className="size-4 shrink-0 text-muted-foreground" />

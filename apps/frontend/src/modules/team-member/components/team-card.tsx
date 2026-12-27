@@ -18,7 +18,7 @@ export interface TeamCardProps {
 }
 
 /** clean 卡壳（批 8 口径：0.5px 发丝描边由 border 承载 + 柔和抬升 shadow-xs） */
-const QUIET_CARD = 'rounded-xl border border-border bg-card shadow-xs';
+const QUIET_CARD = 'people-card';
 
 export function TeamCard({ team, onArchive }: TeamCardProps) {
   const { t } = useTranslation();
@@ -28,7 +28,7 @@ export function TeamCard({ team, onArchive }: TeamCardProps) {
   // clean 发丝卡默认 border-border，悬停把边色加深即可，无需新增阴影。
   return (
     <div className={cn(QUIET_CARD, 'p-4 transition-colors hover:border-border/80')} data-ai-entity={`team:${team.id}`}>
-      <div className="mb-3 flex items-start justify-between">
+      <div className="ui-smb-team">
         <div className="flex min-w-0 items-center gap-3">
           {team.avatarUrl ? (
             <img
@@ -38,14 +38,14 @@ export function TeamCard({ team, onArchive }: TeamCardProps) {
             />
           ) : (
             <div
-              className="flex size-10 shrink-0 items-center justify-center rounded-full font-semibold text-white"
+              className="ui-smb-team__mark text-white font-medium"
               style={{ backgroundColor: team.color || 'var(--color-brand-linear)' }}
             >
               {team.name.slice(0, 2).toUpperCase()}
             </div>
           )}
           <div className="min-w-0">
-            <p className="truncate text-base font-semibold text-foreground">{team.name}</p>
+            <Link className="block truncate text-sm font-medium hover:underline" to={'/app/teams/'+team.id}>{team.name}</Link>
             <p className="truncate text-xs text-muted-foreground">
               @{team.slug}
               {team.ownerName ? ` · ${t('teams.owner', '创始人')} ${team.ownerName}` : ''}

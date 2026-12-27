@@ -76,26 +76,19 @@ export function useActionableInbox() {
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      setNowMs(now);
+      setSnoozedMap(prev => {
+        const active = Object.entries(prev).filter(([, until]) => until > now);
+        if (active.length === Object.keys(prev).length) return prev;
+        const next = Object.fromEntries(active);
+        writeStoredMap(STORAGE_KEY_SNOOZED, next);
+        return next;
+      });
+    }, 60_000);
     return () => window.clearInterval(timer);
   }, []);
-
-  // 清理过期 snooze（自动唤醒）
-  useEffect(() => {
-    const now = Date.now();
-    let changed = false;
-    const nextMap = { ...snoozedMap };
-    for (const [id, until] of Object.entries(nextMap)) {
-      if (until <= now) {
-        delete nextMap[id];
-        changed = true;
-      }
-    }
-    if (changed) {
-      setSnoozedMap(nextMap);
-      writeStoredMap(STORAGE_KEY_SNOOZED, nextMap);
-    }
-  }, [snoozedMap]);
 
   // 4. 转换待决决策为 ActionableInboxItem
   const rawDecisions = useMemo(
@@ -122,7 +115,7 @@ export function useActionableInbox() {
         actionTone = 'warning';
       }
 
-      const proposerName = d.proposer?.name || (d.proposer?.type === 'ai_agent' ? 'AI 架构师' : '系统');
+      const proposerName = d.proposer?.name || (d.proposer?.type === 'ai_agent' ? 'AI' : d.proposer?.type === 'human' ? '成员' : '系统');
       const actionText = isAcceptance
         ? '提交了验收门禁申请，待人评审'
         : isBlocking
@@ -183,7 +176,7 @@ export function useActionableInbox() {
       }
 
       let actorName = '系统通知';
-      let isAgent = false;
+      const isAgent = false;
       let actionText = n.body || n.title;
 
       if (type === 'task.assigned') {
@@ -196,20 +189,17 @@ export function useActionableInbox() {
       } else if (type.startsWith('approval.')) {
         actionTag = { label: '等待审阅', tone: 'warning' };
         actionText = '发起了待确认操作审批';
-        isAgent = true;
-        actorName = 'AI 助手';
+        actorName = '系统通知';
       } else if (type.startsWith('acceptance.')) {
         actionTag = { label: '等待验收', tone: 'purple' };
         actionText = '提交了交付验收标准';
         issueType = 'acceptance';
-        isAgent = true;
-        actorName = 'AI 交付把关员';
+        actorName = '系统通知';
       } else if (type.startsWith('execution.')) {
         actionTag = { label: '等待回复', tone: 'danger' };
         actionText = '遇到卡点，标记为等待人工回复';
         issueStatus = 'blocked';
-        isAgent = true;
-        actorName = 'AI 开发者';
+        actorName = '系统通知';
       } else if (type === 'task.statusChanged') {
         actionText = n.body || '修改了任务状态';
         actorName = '团队成员';
@@ -320,6 +310,8 @@ export function useActionableInbox() {
 
     // 排序：未读优先，最新时间优先
     return list.sort((a, b) => {
+      const rank = (i: ActionableInboxItem) => i.rawDecision?.urgency === 'blocking' ? 0 : i.rawDecision ? 1 : 2;
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
       if (a.isUnread && !b.isUnread) return -1;
       if (!a.isUnread && b.isUnread) return 1;
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
@@ -412,6 +404,8 @@ export function useActionableInbox() {
     snoozeItem,
     clearAllCurrent,
     markAllRead,
+    markRead: (id: string) => markNotificationsRead.mutate([id]),
+    allItems,
     rawDecisions,
     handleDecisionAction,
     busyDecisionId,
