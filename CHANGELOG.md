@@ -19,7 +19,21 @@ tags: "changelog,release"
 
 格式约定：每条变更包含 模块 + linked_fr + test_evidence + doc_impact。
 
-## Unreleased
+## [Unreleased]
+
+## [0.8.0-beta.3] - 2026-12-27
+
+### v0.8.0-beta.3 发版总览 · 平铺工作区与交付确认
+
+本次测试版把工单、收件箱、执行、验收和发版接入同一套平铺导航。安装前请备份工作区。旧版内置助手、工作流与文档编辑入口已收起，既有链接按当前范围跳转。新规划中的 AI 项目经理仍在设计阶段。
+
+| 模块 | 变更 | linked_fr | test_evidence | doc_impact |
+| --- | --- | --- | --- | --- |
+| 前端 | affectUI 平铺工作区、看板与详情、项目及交付清单、设置和协作入口，统一 Dock、命令面板与快捷新建 | ORD-120，GAP-T-77 至 81 | 前端 Playwright 133 项，专项回归 31 项，宽窄屏实机核对 | 设计原则、前端模块、交付核对 |
+| 发布与决策 | 审批通过后停在已批准。核对版本并手动确认发布，部署结果另行登记 | CAP-K-03，ORD-141 | 发布管线、失败恢复、重复发布保护和部署登记 | ADR-025、后端模块 |
+| 桌面与仓库 | 修复 Windows 安装资源的默认库生成，整合分支和产品路线，保留契约测试的异步等待 | ORD-69、ORD-128、ORD-146 | 质量门禁、模板建库与桌面资源构建 | README、能力清单和路线图 |
+
+### 本版变更明细
 
 ### 2026-12-27 · 主线合流（ORD-69、ORD-128、ORD-146）
 
@@ -220,7 +234,7 @@ tags: "changelog,release"
 - 测试覆盖：22 件被删语义组件单测已随实现落 ordo-ui 同发版 tag（21/22 用例数持平或更多）；`page-header` 两例随内置 `favoriteId` 态移除，收藏态属主改由主仓 `FavoriteToggle` 承担并补 6 例（aria-pressed 翻转 / 页面隔离 / 路由回退 / data-ai）
 - i18n 收口：主仓根节点接 `@mox-hub/ui` 的 `I18nProvider`（`src/app/ui-i18n-provider.tsx`），UI 包内置文案随 i18next 语言切换（en 下 Dialog/Sheet 关闭按钮不再固定中文）
 
-## [Unreleased]
+### 早期合入条目
 
 | 模块 | 变更 | linked_fr | test_evidence | doc_impact |
 | --- | --- | --- | --- | --- |
