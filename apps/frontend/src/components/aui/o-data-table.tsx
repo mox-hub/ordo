@@ -4,8 +4,22 @@
 // v2 API = 原 ui/data-table 全消费面实测（批 4 收口穷举）：columns/data/getRowId/onRowClick/
 // onRowContextMenu/enableSelection/selectedIds/onSelectedIdsChange/selectionActions/sorting/
 // onSortingChange/manualPagination/pageSize/emptyContent/stickyHeader/maxHeight/className。
-// 未实现（全仓零消费）：labels 覆写、initialSorting。需要时在此扩展，勿引 aui 电子表格版。
-import { useMemo, useState, type ReactNode } from 'react';
+import {
+  useMemo,
+  useRef,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import { useTranslation } from 'react-i18next';
+import { Columns3, X } from 'lucide-react';
+import { DatabaseSort, moveDatabaseRow } from '@/shared/layout/affectui/database';
+import { IconButton } from './icon-button';
+import { Button } from './button';
+import { Pagination } from './pagination';
+import './o-data-table.css';
 import {
   flexRender,
   getCoreRowModel,
@@ -15,7 +29,6 @@ import {
   type ColumnDef,
   type OnChangeFn,
   type Row,
-  type RowSelectionState,
   type SortingState,
 } from '@tanstack/react-table';
 import { Checkbox } from '@/components/aui/checkbox';
@@ -42,19 +55,18 @@ export type DataTableLabels = {
   selectAll: string;
 };
 
-const ZH: DataTableLabels = {
-  empty: '暂无数据',
-  range: (from, to, total) => `${from}–${to} / 共 ${total} 条`,
-  prevPage: '上一页',
-  nextPage: '下一页',
-  selected: (count) => `已选 ${count} 项`,
-  clearSelection: '清除选择',
-  selectAll: '全选',
-};
-
 export type DataTableProps<T> = {
   columns: ColumnDef<T, unknown>[];
   data: T[];
+  /** 同一筛选范围内未分页的行，或服务端跨页显式选择的快照。 */
+  selectionSource?: T[];
+  selectionScope?: string;
+  getRowLabel?: (row: T) => string;
+  caption?: string;
+  /** 在窄容器默认显示的列。用户可随时恢复全部可见列。 */
+  compactColumns?: string[];
+  /** 数据集受后端条数上限约束时提示实际排序范围。 */
+  limitedSort?: boolean;
   getRowId?: (row: T, index: number) => string;
   /** 行点击（整行可点自动 cursor-pointer） */
   onRowClick?: (row: T) => void;
@@ -84,16 +96,20 @@ export type DataTableProps<T> = {
   className?: string;
 };
 
+/** 整行导航参考本地 affectUI accounts-database @32459ff。渲染和选择都以业务行 ID 为准。 */
 export function DataTable<T>({
   columns,
   data,
   getRowId,
   onRowClick,
   onRowContextMenu,
+  getRowLabel,
   enableSelection = false,
   selectedIds,
   onSelectedIdsChange,
   selectionActions,
+  selectionScope,
+  selectionSource,
   sorting: sortingProp,
   onSortingChange,
   manualPagination,
@@ -103,17 +119,36 @@ export function DataTable<T>({
   maxHeight,
   labels: labelsProp,
   className,
+  compactColumns,
+  limitedSort,
+  caption,
 }: DataTableProps<T>) {
-  const labels = { ...ZH, ...labelsProp };
+  const { t } = useTranslation();
+  const labels = {
+    empty: t('tablePilot.empty'),
+    range: (from: number, to: number, total: number) => t('tablePilot.range', { from, to, total }),
+    prevPage: t('tablePilot.prev'),
+    nextPage: t('tablePilot.next'),
+    selected: (count: number) => t('tablePilot.selected', { count }),
+    clearSelection: t('tablePilot.clear'),
+    selectAll: t('tablePilot.allPage'),
+    ...labelsProp,
+  };
   const [internalSorting, setInternalSorting] = useState<SortingState>([]);
   const [internalPage, setInternalPage] = useState({ pageIndex: 0, pageSize: pageSize || 20 });
-
+  const [cursor, setCursor] = useState<string>();
+  const [expanded, setExpanded] = useState(false);
+  const [notice, setNotice] = useState(false);
+  const scope = useRef(selectionScope);
+  const scroll = useRef<HTMLDivElement>(null);
   const table = useReactTable({
     columns,
     data,
-    getRowId: getRowId ? (row, i) => getRowId(row, i) : undefined,
+    getRowId,
     state: {
-      pagination: manualPagination ? { pageIndex: manualPagination.page - 1, pageSize: manualPagination.pageSize } : internalPage,
+      pagination: manualPagination
+        ? { pageIndex: manualPagination.page - 1, pageSize: manualPagination.pageSize }
+        : internalPage,
       sorting: sortingProp ?? internalSorting,
     },
     onSortingChange: onSortingChange ?? setInternalSorting,
@@ -123,90 +158,159 @@ export function DataTable<T>({
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: manualPagination || !pageSize ? undefined : getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    autoResetPageIndex: true,
+    autoResetPageIndex: false,
   });
-
   const rows = table.getRowModel().rows;
-  const rowsById = new Map(rows.map((r) => [r.id, r.original as T]));
-  const total = manualPagination ? manualPagination.total : data.length;
+  const rowsById = table.getCoreRowModel().rowsById;
+  const total = manualPagination?.total ?? data.length;
   const { pageIndex, pageSize: currentPageSize } = table.getState().pagination;
-  const from = manualPagination
-    ? manualPagination.total === 0
-      ? 0
-      : (manualPagination.page - 1) * manualPagination.pageSize + 1
-    : total === 0
-      ? 0
-      : pageIndex * currentPageSize + 1;
-  const to = Math.min(total, manualPagination ? manualPagination.page * manualPagination.pageSize : (pageIndex + 1) * currentPageSize);
-  const canPrev = manualPagination ? manualPagination.page > 1 : table.getCanPreviousPage();
-  const canNext = manualPagination
-    ? manualPagination.page < Math.ceil(manualPagination.total / manualPagination.pageSize)
-    : table.getCanNextPage();
-  const goPrev = () => (manualPagination ? manualPagination.onPageChange(manualPagination.page - 1) : table.previousPage());
-  const goNext = () => (manualPagination ? manualPagination.onPageChange(manualPagination.page + 1) : table.nextPage());
-
-  // ---- 选择（受控：selectedIds 真相源在消费方）----
-  const idOf = (row: Row<T>, i: number) => getRowId?.(row.original, i) ?? String(i);
-  const selectedSet = useMemo(() => new Set(selectedIds ?? []), [selectedIds]);
-  const selectedRows = useMemo(
-    () => rows.filter((r) => selectedSet.has(idOf(r, r.index))).map((r) => r.original as T),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- rows/selectedSet 变化即重算；idOf 为纯函数
-    [rows, selectedSet],
+  const pageCount = Math.max(1, Math.ceil(total / currentPageSize));
+  useEffect(() => {
+    if (!manualPagination && pageSize && pageIndex >= pageCount) table.setPageIndex(pageCount - 1);
+  }, [pageIndex, pageCount, manualPagination, pageSize, table]);
+  // 只记在当前浏览历史条目里。返回时按稳定 ID 重新定位，避免把页号套到另一种查询上。
+  const [resume, setResume] = useState(() =>
+    compactColumns ? window.history.state?.ordoTableReturn : undefined,
   );
-  const toggleRow = (row: Row<T>) => {
-    if (!onSelectedIdsChange) return;
-    const id = idOf(row, row.index);
-    const next = selectedSet.has(id) ? (selectedIds ?? []).filter((x) => x !== id) : [...(selectedIds ?? []), id];
-    onSelectedIdsChange(next);
-  };
-  const pageIds = rows.map((r) => idOf(r, r.index));
-  const allOnPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedSet.has(id));
-  const someOnPageSelected = pageIds.some((id) => selectedSet.has(id));
-  const toggleAllOnPage = () => {
-    if (!onSelectedIdsChange) return;
-    if (allOnPageSelected) {
-      onSelectedIdsChange((selectedIds ?? []).filter((id) => !pageIds.includes(id)));
-    } else {
-      onSelectedIdsChange([...new Set([...(selectedIds ?? []), ...pageIds])]);
+  useLayoutEffect(() => {
+    if (!resume || !data.length || !scroll.current || manualPagination) return;
+    const { ordoTableReturn: _consumed, ...rest } = window.history.state ?? {};
+    window.history.replaceState(rest, '');
+    if (resume.scope === selectionScope) {
+      const index = table.getPrePaginationRowModel().rows.findIndex((row) => row.id === resume.id);
+      if (index >= 0) {
+        const page = pageSize ? Math.floor(index / pageSize) : 0;
+        if (page !== pageIndex) {
+          table.setPageIndex(page);
+          return;
+        }
+        const el =
+          scroll.current.querySelectorAll<HTMLTableRowElement>('tbody tr')[
+            pageSize ? index % pageSize : index
+          ];
+        el?.focus();
+      }
     }
+    setResume(undefined);
+  }, [resume, data, manualPagination, table, selectionScope, pageIndex, pageSize]);
+  const openRow = (row: Row<T>) => {
+    if (compactColumns && onRowClick) {
+      window.history.replaceState(
+        { ...window.history.state, ordoTableReturn: { id: row.id, scope: selectionScope } },
+        '',
+      );
+    }
+    onRowClick?.(row.original);
   };
-  const clearSelection = () => onSelectedIdsChange?.([]);
-  const showCapsule = enableSelection && selectionActions && (selectedIds?.length ?? 0) > 0;
-
+  const cursorId = rows.some((row) => row.id === cursor) ? cursor : rows[0]?.id;
+  const allIds = [...new Set(selectedIds)];
+  const selectedSet = new Set(allIds);
+  const pageIds = rows.map((row) => row.id);
+  const countHere = pageIds.filter((id) => selectedSet.has(id)).length;
+  const allHere = countHere > 0 && countHere === pageIds.length;
+  // 优先用刷新后的业务数据，只有折叠子行或服务端已翻过的页才需回退到宿主提供的数据。
+  const fallback = useMemo(() => {
+    const byId = new Map<string, T>();
+    if (getRowId) selectionSource?.forEach((record, i) => byId.set(getRowId(record, i), record));
+    return byId;
+  }, [selectionSource, getRowId]);
+  const selected = allIds.flatMap((id) => {
+    const record = rowsById[id]?.original ?? fallback.get(id);
+    return record == null ? [] : [record];
+  });
+  const changed = scope.current !== selectionScope;
+  const unavailable = selected.length !== allIds.length;
+  const clear = () => onSelectedIdsChange?.([]);
+  useEffect(() => {
+    if (scope.current === selectionScope) return;
+    scope.current = selectionScope;
+    if (allIds.length) {
+      onSelectedIdsChange?.([]);
+      setNotice(true);
+    }
+    if (!manualPagination) table.setPageIndex(0);
+  }, [selectionScope, allIds.length, onSelectedIdsChange, table, manualPagination]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(false), 3500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+  useEffect(() => {
+    if (scroll.current && !scroll.current.contains(document.activeElement)) scroll.current.scrollTop = 0;
+  }, [pageIndex]);
+  const toggle = (ids: string[], remove: boolean) => {
+    setNotice(false);
+    const next = new Set(allIds);
+    for (const id of ids) {
+      if (remove) next.delete(id);
+      else next.add(id);
+    }
+    onSelectedIdsChange?.([...next]);
+  };
+  const onRowKey = (e: KeyboardEvent<HTMLTableRowElement>, row: Row<T>, index: number) => {
+    if (
+      e.target !== e.currentTarget ||
+      e.defaultPrevented ||
+      e.nativeEvent.isComposing ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey
+    )
+      return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (e.key === ' ' && enableSelection) toggle([row.id], selectedSet.has(row.id));
+      else openRow(row);
+      return;
+    }
+    moveDatabaseRow(e,index,rows,next=>setCursor(rows[next].id));
+  };
+  const rowLabel = (row: Row<T>) => {
+    if (getRowLabel) return getRowLabel(row.original);
+    const item = row.original as { title?: string; name?: string; displayName?: string };
+    return item.title || item.name || item.displayName || row.id;
+  };
+  const order = table.getState().sorting[0];
+  const sortedTitle = order && table.getAllLeafColumns().find((c) => c.id === order.id)?.columnDef.header;
+  const sortNotice = manualPagination
+    ? t('tablePilot.pageSort')
+    : limitedSort
+      ? t('tablePilot.loadedSort')
+      : '';
   const scrollArea = (
-    <div className="o-dtc__scroll" style={maxHeight != null ? { maxHeight } : undefined}>
-      <table role="table">
+    <div className="o-dtc__scroll" ref={scroll} style={maxHeight != null ? { maxHeight } : undefined}>
+      <table aria-label={caption}>
         <thead>
           {table.getHeaderGroups().map((hg) => (
             <tr key={hg.id}>
               {enableSelection && (
-                <th className="o-dtc__check">
+                <th scope="col" className="o-dtc__check">
                   <Checkbox
                     aria-label={labels.selectAll}
-                    checked={allOnPageSelected ? true : someOnPageSelected ? false : undefined}
-                    onChange={toggleAllOnPage}
+                    checked={allHere}
+                    indeterminate={countHere > 0 && !allHere}
+                    disabled={!rows.length}
+                    onChange={() => toggle(pageIds, allHere)}
                   />
                 </th>
               )}
               {hg.headers.map((h) => {
-                const canSort = h.column.getCanSort();
                 const dir = h.column.getIsSorted();
+                const content = flexRender(h.column.columnDef.header, h.getContext());
                 return (
-                  <th key={h.id} colSpan={h.colSpan}>
-                    {canSort ? (
-                      <button
-                        type="button"
-                        className="o-dtc__sortbtn"
-                        onClick={h.column.getToggleSortingHandler()}
-                        aria-label={`${String(h.column.columnDef.header ?? h.id)}${dir === 'asc' ? '，升序' : dir === 'desc' ? '，降序' : '，未排序'}`}
-                      >
-                        {flexRender(h.column.columnDef.header, h.getContext())}
-                        <span className="o-dtc__sortmark" data-dir={dir || undefined}>
-                          {dir === 'desc' ? '▼' : '▲'}
-                        </span>
-                      </button>
+                  <th
+                    key={h.id}
+                    scope="col"
+                    colSpan={h.colSpan}
+                    data-col={h.column.id}
+                    data-secondary={(compactColumns && !compactColumns.includes(h.column.id)) || undefined}
+                    aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
+                  >
+                    {h.column.getCanSort() ? (
+                      <DatabaseSort label={content} dir={dir} onHead={h.column.getToggleSortingHandler()} />
                     ) : (
-                      flexRender(h.column.columnDef.header, h.getContext())
+                      content
                     )}
                   </th>
                 );
@@ -215,197 +319,144 @@ export function DataTable<T>({
           ))}
         </thead>
         <tbody>
-          {rows.map((row: Row<T>) => {
-            const rid = idOf(row, row.index);
-            return (
-              <tr
-                key={row.id}
-                data-o-dtc-row={row.id}
-                data-clickable={onRowClick ? '' : undefined}
-                data-selected={selectedSet.has(rid) || undefined}
-                onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-              >
-                {enableSelection && (
-                  <td className="o-dtc__check" onClick={(e) => e.stopPropagation()}>
-                    <Checkbox
-                      aria-label={labels.selectAll}
-                      checked={selectedSet.has(rid)}
-                      onChange={() => toggleRow(row)}
-                    />
-                  </td>
-                )}
-                {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                ))}
-              </tr>
-            );
-          })}
+          {rows.map((row, i) => (
+            <tr
+              key={row.id}
+              className={onRowClick ? 'ui-adb-row' : undefined}
+              data-o-dtc-row={row.id}
+              data-clickable={onRowClick ? '' : undefined}
+              data-selected={selectedSet.has(row.id) || undefined}
+              tabIndex={onRowClick ? (row.id === cursorId ? 0 : -1) : undefined}
+              onFocus={() => setCursor(row.id)}
+              onKeyDown={onRowClick ? (event) => onRowKey(event, row, i) : undefined}
+              onClick={
+                onRowClick
+                  ? (e) => {
+                      if (
+                        e.defaultPrevented ||
+                        !e.currentTarget.contains(e.target as Node) ||
+                        (e.target as Element).closest(
+                          'a,button,input,select,textarea,label,[contenteditable],[role="button"],[role="menu"],[role^="menuitem"],[role="listbox"],[role="dialog"]',
+                        )
+                      )
+                        return;
+                      setCursor(row.id);
+                      openRow(row);
+                    }
+                  : undefined
+              }
+            >
+              {enableSelection && (
+                <td className="o-dtc__check" onClick={(e) => e.stopPropagation()}>
+                  <Checkbox
+                    aria-label={t('tablePilot.row', { name: rowLabel(row) })}
+                    checked={selectedSet.has(row.id)}
+                    onChange={() => toggle([row.id], selectedSet.has(row.id))}
+                  />
+                </td>
+              )}
+              {row.getVisibleCells().map((cell) => (
+                <td
+                  key={cell.id}
+                  data-col={cell.column.id}
+                  data-secondary={(compactColumns && !compactColumns.includes(cell.column.id)) || undefined}
+                >
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </td>
+              ))}
+            </tr>
+          ))}
         </tbody>
       </table>
-      {total === 0 && <div className="o-dtc__empty">{emptyContent ?? labels.empty}</div>}
+      {!rows.length && <div className="o-dtc__empty">{emptyContent ?? labels.empty}</div>}
     </div>
   );
-
   return (
-    <>
-      <style href="o-data-table" precedence="default">
-        {css}
-      </style>
-      <div className={`o-dtc ${className ?? ''}`} data-sticky={stickyHeader || undefined}>
-        {onRowContextMenu ? (
-          <ContextMenu
-            items={(target) => {
-              const tr = target.closest('[data-o-dtc-row]');
-              if (!tr) return undefined;
-              const row = rowsById.get((tr as HTMLElement).dataset.oDtcRow ?? '');
-              return row ? onRowContextMenu(row) : undefined;
-            }}
-            aria-label="行操作菜单"
-          >
-            {scrollArea}
-          </ContextMenu>
-        ) : (
-          scrollArea
-        )}
-        {pageSize || manualPagination ? (
+    <div
+      className={`o-dtc ${className ?? ''}`}
+      data-sticky={stickyHeader || undefined}
+      data-compact={compactColumns ? !expanded : undefined}
+    >
+      {onRowContextMenu ? (
+        <ContextMenu
+          items={(target) => {
+            const id = target.closest<HTMLElement>('[data-o-dtc-row]')?.dataset.oDtcRow;
+            return id && rowsById[id] ? onRowContextMenu(rowsById[id].original) : undefined;
+          }}
+          aria-label={t('tablePilot.context')}
+        >
+          {scrollArea}
+        </ContextMenu>
+      ) : (
+        scrollArea
+      )}
+      {enableSelection && !changed && allIds.length > 0 && selectionActions ? (
+        <div className="o-dtc__capsule" role="region" aria-label={t('tablePilot.batch')}>
+          <span className="o-dtc__capsulecount" role="status" aria-live="polite">
+            {labels.selected(allIds.length)}
+            {countHere !== allIds.length && <span>{t('tablePilot.here', { count: countHere })}</span>}
+          </span>
+          <div className="o-dtc__capsuleactions">
+            {unavailable ? (
+              <span role="alert">{t('tablePilot.missing')}</span>
+            ) : (
+              selectionActions(selected, clear)
+            )}
+          </div>
+          <IconButton icon={<X size={15} />} label={labels.clearSelection} onClick={clear} />
+        </div>
+      ) : (
+        notice && (
+          <div className="o-dtc__notice" role="status">
+            {t('tablePilot.reset')}
+          </div>
+        )
+      )}
+      {(pageSize || manualPagination) && total > 0 ? (
+        <>
+          {sortNotice && (
+            <div className="o-dtc__scope" role="status">
+              <span>{sortNotice}</span>
+              {typeof sortedTitle === 'string' && (
+                <span>
+                  {t('tablePilot.sortedBy', { name: sortedTitle })} ·{' '}
+                  {t(order.desc ? 'tablePilot.sortDesc' : 'tablePilot.sortAsc')}
+                </span>
+              )}
+            </div>
+          )}
           <div className="o-dtc__pager">
-            <span className="o-dtc__range">{labels.range(from, to, total)}</span>
-            <div className="o-dtc__pagerbtns">
-              <button
-                type="button"
-                className="o-dtc__pagebtn"
-                aria-label={labels.prevPage}
-                disabled={!canPrev}
-                onClick={goPrev}
-              >
-                {labels.prevPage}
-              </button>
-              <button
-                type="button"
-                className="o-dtc__pagebtn"
-                aria-label={labels.nextPage}
-                disabled={!canNext}
-                onClick={goNext}
-              >
-                {labels.nextPage}
-              </button>
-            </div>
+            <Pagination
+              total={total}
+              page={pageIndex + 1}
+              pageSize={currentPageSize}
+              labels={{
+                range: labels.range,
+                prev: labels.prevPage,
+                next: labels.nextPage,
+                page: (n) => t('tablePilot.page', { count: n }),
+              }}
+              aria-label={t('tablePilot.paging')}
+              onPageChange={(page) =>
+                manualPagination ? manualPagination.onPageChange(page) : table.setPageIndex(page - 1)
+              }
+            />
+            {compactColumns && (
+              <span className="o-dtc__expand">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Columns3 size={14} />}
+                  aria-pressed={expanded}
+                  onClick={() => setExpanded(!expanded)}
+                >
+                  {t(expanded ? 'tablePilot.fewer' : 'tablePilot.more')}
+                </Button>
+              </span>
+            )}
           </div>
-        ) : null}
-        {showCapsule && (
-          <div className="o-dtc__capsule" role="status" aria-live="polite">
-            <span className="o-dtc__capsulecount">{labels.selected(selectedIds?.length ?? 0)}</span>
-            <div className="o-dtc__capsuleactions">
-              {selectionActions?.(selectedRows, clearSelection)}
-            </div>
-            <button type="button" className="o-dtc__capsuleclear" aria-label={labels.clearSelection} onClick={clearSelection}>
-              ✕
-            </button>
-          </div>
-        )}
-      </div>
-    </>
+        </>
+      ) : null}
+    </div>
   );
 }
-
-// 行右键查表（ContextMenu items 闭包用 rowsById，组件内构建）
-
-const css = /* css */ `
-.o-dtc {
-  position: relative;
-  border-radius: var(--aui-radius-lg, 8px);
-  background: var(--aui-surface, #fff);
-  box-shadow:
-    0 0 0 0.5px var(--aui-border, rgba(0, 0, 0, 0.12)),
-    0 1px 2px rgba(0, 0, 0, 0.04);
-  overflow: hidden;
-}
-.o-dtc__scroll { overflow: auto; max-height: 100%; }
-.o-dtc table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--aui-ink, #17171c); }
-.o-dtc thead th {
-  position: sticky; top: 0; z-index: 1;
-  text-align: left;
-  padding: 8px 12px;
-  font-size: 12px; font-weight: 600;
-  color: var(--aui-muted, #6c6c75);
-  background: var(--aui-surface, #fff);
-  box-shadow: 0 0.5px 0 var(--aui-border, rgba(0, 0, 0, 0.12));
-  white-space: nowrap;
-}
-.o-dtc:not([data-sticky]) thead th { position: static; }
-.o-dtc__check { width: 36px; padding-right: 0 !important; text-align: center; }
-.o-dtc__sortbtn {
-  display: inline-flex; align-items: center; gap: 4px;
-  border: 0; background: transparent; padding: 0;
-  font: inherit; color: inherit; cursor: pointer;
-}
-.o-dtc__sortbtn:hover { color: var(--aui-ink, #17171c); }
-.o-dtc__sortmark { font-size: 9px; opacity: 0.5; }
-.o-dtc__sortmark[data-dir] { opacity: 1; color: var(--aui-primary, #17171c); }
-.o-dtc tbody td {
-  padding: 9px 12px;
-  vertical-align: middle;
-  box-shadow: inset 0 -0.5px 0 var(--aui-border, rgba(0, 0, 0, 0.08));
-}
-.o-dtc tbody tr { transition: background 120ms var(--aui-ease, cubic-bezier(0.2, 0, 0, 1)); }
-.o-dtc tbody tr[data-clickable] { cursor: pointer; }
-.o-dtc tbody tr:hover { background: color-mix(in srgb, var(--aui-ink, #000) 4%, transparent); }
-.o-dtc tbody tr[data-selected] { background: color-mix(in srgb, var(--aui-primary, #17171c) 6%, transparent); }
-@supports not (color-mix(in srgb, red 10%, transparent)) {
-  .o-dtc tbody tr:hover { background: var(--aui-subtle, rgba(0, 0, 0, 0.04)); }
-  .o-dtc tbody tr[data-selected] { background: var(--aui-subtle, rgba(0, 0, 0, 0.06)); }
-}
-.o-dtc__empty {
-  padding: 28px 16px;
-  text-align: center;
-  font-size: 12.5px;
-  color: var(--aui-muted, #6c6c75);
-}
-.o-dtc__pager {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 12px;
-  font-size: 12px;
-  color: var(--aui-muted, #6c6c75);
-  box-shadow: 0 -0.5px 0 var(--aui-border, rgba(0, 0, 0, 0.1));
-}
-.o-dtc__pagerbtns { display: flex; gap: 8px; }
-.o-dtc__pagebtn {
-  padding: 4px 10px;
-  border: 0; border-radius: var(--aui-radius-sm, 6px);
-  background: transparent;
-  color: var(--aui-ink, #17171c);
-  font-size: 12px; font-family: inherit;
-  cursor: pointer;
-  transition: background 120ms var(--aui-ease, cubic-bezier(0.2, 0, 0, 1));
-}
-.o-dtc__pagebtn:hover:not(:disabled) { background: var(--aui-subtle, rgba(0, 0, 0, 0.06)); }
-.o-dtc__pagebtn:disabled { opacity: 0.4; cursor: default; }
-.o-dtc__capsule {
-  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 12px;
-  padding: 8px 12px;
-  border-radius: var(--aui-radius-lg, 8px);
-  background: var(--aui-overlay, #fff);
-  box-shadow:
-    0 0 0 0.5px var(--aui-border-strong, rgba(0, 0, 0, 0.2)),
-    0 8px 24px rgba(0, 0, 0, 0.18);
-  font-size: 12.5px; color: var(--aui-ink, #17171c);
-}
-.o-dtc__capsulecount { font-weight: 600; white-space: nowrap; }
-.o-dtc__capsuleactions { display: flex; align-items: center; gap: 8px; }
-.o-dtc__capsuleclear {
-  border: 0; background: transparent; cursor: pointer;
-  color: var(--aui-muted, #6c6c75);
-  font-size: 12px; padding: 2px 4px; border-radius: var(--aui-radius-sm, 6px);
-}
-.o-dtc__capsuleclear:hover { color: var(--aui-danger, #d5455c); }
-
-:where(.dark, [data-theme='dark']) .o-dtc { background: var(--aui-surface, #1c1c22); color: var(--aui-ink, #f0f0f2); }
-:where(.dark, [data-theme='dark']) .o-dtc thead th { background: var(--aui-surface, #1c1c22); }
-:where(.dark, [data-theme='dark']) .o-dtc tbody td { box-shadow: inset 0 -0.5px 0 var(--aui-border, rgba(255, 255, 255, 0.1)); }
-:where(.dark, [data-theme='dark']) .o-dtc__capsule { background: var(--aui-overlay, #26262e); }
-
-@media (prefers-reduced-motion: reduce) {
-  .o-dtc tbody tr, .o-dtc__pagebtn { transition-duration: 1ms; }
-}
-`;

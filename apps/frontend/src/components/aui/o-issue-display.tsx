@@ -1,3 +1,5 @@
+import { Select } from './select';
+import { useTranslation } from 'react-i18next';
 /**
  * o-issue-display —— Linear 风格「显示」选项 Popover（aui 自建件，D3 登记制）。
  *
@@ -108,6 +110,7 @@ export function OIssueDisplayPopover({
   onToggleDisplayProperty,
   availableProperties,
 }: OIssueDisplayPopoverProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <div className="relative shrink-0">
@@ -159,18 +162,13 @@ export function OIssueDisplayPopover({
             <div className="py-2">
               <Row label="排序">
                 <div className="flex items-center gap-1.5">
-                  <select
+                  <Select
                     value={orderBy}
-                    onChange={(e) => onOrderByChange?.(e.target.value)}
-                    aria-label="排序字段"
-                    className="h-7 max-w-40 rounded-md border border-border bg-card px-1.5 text-xs text-foreground outline-none transition-colors hover:border-border"
-                  >
-                    {orderByOptions.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={value => onOrderByChange?.(value)}
+                    aria-label={t('tablePilot.orderField')}
+                    size="sm"
+                    options={orderByOptions}
+                  />
                   {onOrderDirectionToggle ? (
                     <button
                       type="button"

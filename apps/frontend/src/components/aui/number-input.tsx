@@ -302,6 +302,14 @@ export function NumberInput({
             commit();
             onBlur?.(e);
           }}
+          onKeyDownCapture={event => {
+            rest.onKeyDownCapture?.(event);
+            if (!event.defaultPrevented && event.key === "Escape" && draft !== null && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              event.stopPropagation();
+              setDraft(null);
+            }
+          }}
           onKeyDown={(e) => {
             onKeyDown?.(e);
             if (e.defaultPrevented || e.nativeEvent.isComposing) return;

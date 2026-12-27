@@ -1,3 +1,4 @@
+import { NumberInput } from '@/components/aui/number-input';
 /**
  * ExecutionItemsPanel - issue 统一执行项区块（4d）
  *
@@ -6,7 +7,7 @@
  * 失败/阻塞等次级流转收入 DropdownMenu。
  */
 import { useEffect, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Bot, ListChecks, MoreHorizontal, Plus, RotateCcw, ScrollText, UserRound } from 'lucide-react';
 import { Badge } from '@/components/aui/badge';
@@ -342,16 +343,14 @@ export function ExecutionItemsPanel({ issueId, projectId }: ExecutionItemsPanelP
                 label: m.displayName || m.handle,
               }))}
             />
-            <TextField
-              type="number"
-              min={0}
-              step={0.5}
-              value={estimateHours}
-              onChange={(e) => setEstimateHours(e.target.value)}
+            <NumberInput
+              min={0} step={0.5} size="sm"
+              value={estimateHours === '' ? null : Number(estimateHours)}
+              onValueChange={value=>setEstimateHours(value == null ? '' : String(value))}
+              aria-label={t('taskDetail.execItemsEstimate')}
               placeholder={t('taskDetail.execItemsEstimatePlaceholder')}
-              title={t('taskDetail.execItemsEstimate')}
-              size="sm"
-              className="w-16"
+              formatOptions={{maximumFractionDigits: 3}}
+              className="w-28"
             />
             <Button
               size="sm"

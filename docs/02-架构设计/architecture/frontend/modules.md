@@ -263,6 +263,19 @@ api/hooks 纯数据层（服务端 `mcp-server` 模块 8 工具的前端镜像�
 
 ## 七、组件放置规范（当前实况）
 
+### 表格与字段推广（F102 第 3–5 批）
+
+- 本地 32459ff 的 accounts-database 由同步脚本提取到 shared/layout/affectui/database.tsx 与 database.css。共用表头、方向键与行滚动边距。原有 agent-tasks、kanban、agent-executions、agent-releases、inbox 和 files 屏幕仍由宿主提供路由与数据。
+- TaskTableView 为缺陷增加独立严重度列，为项目工单接入 MilestoneCell。项目清单页在查询层持有成员和状态配置，ProjectTableView 的单元格引用稳定，异步数据返回时菜单不卸载。项目与验收用 usePagedTable 持有跨页勾选，查询范围不包含页码。项目归档前复查页外快照，验收跨页删除前复查所有选择。产物的页码、搜索和来源保存在 URL。
+- InlineNameCell 只管理名称草稿、提交锁、错误与焦点。发布草案通过 releaseApi.update 写 name，验收草稿通过 useUpdateAcceptance 写 title，上传产物通过 useUpdateArtifact 写 name。执行表复用 rowMenuItems，按毫秒数排序时长。未新增 API 或跨域状态。
+- DayField、TagField、NumberInput、ColorPicker 对接 React Hook Form 和各模块受控状态。日历日不从 UTC 字符串反推，发版计划时间仍提交 ISO 时间点。切换发布项目清除里程碑、计划日期与热修基线。成员标签提交数组，日费率展示元并提交整数分。仓库路径保留验证和目录动作，已绑定设置不开放写入。
+
+### 表格和工单表单（F102 前两批试点）
+
+- 共享表格 `components/aui/o-data-table.tsx` 保留 TanStack Table 和业务行 ID，复用本地 accounts-database 的表头及行导航模式。Checkbox 只切换当前页，Pagination 与 TanStack 之间转换页码。表格按选中 ID 去重，从分页前的记录或宿主快照解析操作对象，缺失记录阻止提交。验收表格保留跨页选择快照，跨页删除前通过 findOne 复核版本和状态。
+- 工单 `TaskTableView` 负责列、层级和选中范围。排序以顶层工单为基准，返回列表按行 ID 定位。批量修改用 Select 和单选 Combobox。状态、优先级走工单更新接口，负责人沿用 issue-assignees 关系接口，不能把成员 ID 写到用户外键。每批并发最多 5 条，部分失败保留待处理列表及已完成步骤。
+- 快捷创建用 Checkbox、TextField、IconButton 编辑验收要点，TagInput 受控写入既有标签字段。沿用四类表单、草稿确认和业务校验。新建成员两处 Select 通过 React Hook Form 绑定，未开放冻结功能或变更角色权限。组件同步注意事项见 `components/aui/README.md`。
+
 ### 发布、设置和共享操作（ADR-025 第四至六批）
 
 - release 对接 agent-releases，清单基于版本状态、目标日期与项目过滤。详情共享版本范围、门禁、审批、执行日志和部署记录。决策卡只更新审批，版本页需再确认发布，失败允许重开，发布成功后才能登记部署。

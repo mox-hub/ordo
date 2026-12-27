@@ -85,17 +85,18 @@ export function useAssigneeSync(issueId: string | undefined) {
  * memberId 传 null 表示清空。禁止把 Member.id 写进 PATCH /tasks 的 assigneeId
  * （该列外键是 User.id，误传会被服务端 400 拒绝）。
  */
+export async function assignPrimaryMember({ issueId, memberId }: { issueId: string; memberId: string | null }) {
+  const [old] = await listTaskAssignees(issueId);
+  if ((memberId ?? '') === (old?.memberId ?? '')) return;
+  if (memberId) await addTaskAssignee({ issueId, memberId });
+  if (old) await removeTaskAssignee(issueId, old.memberId, old.role ?? 'assignee');
+}
+
 export function useAssignPrimaryMember() {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   return useMutation({
-    mutationFn: async ({ issueId, memberId }: { issueId: string; memberId: string | null }) => {
-      const rows = await listTaskAssignees(issueId);
-      const old = rows[0] ?? null;
-      if ((memberId ?? '') === (old?.memberId ?? '')) return;
-      if (memberId) await addTaskAssignee({ issueId, memberId });
-      if (old) await removeTaskAssignee(issueId, old.memberId, old.role ?? 'assignee');
-    },
+    mutationFn: assignPrimaryMember,
     onSuccess: (_data, vars) => {
       // 主负责人三字段随 add/remove 变化，任务视图一并刷新
       void queryClient.invalidateQueries({ queryKey: ['task', vars.issueId] });

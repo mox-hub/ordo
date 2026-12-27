@@ -1,3 +1,4 @@
+import { ProjectEnumSelect, ProjectOwnerSelect, type ProjectCellUpdate } from './project-cell-editors';
 /**
  * ProjectTableView - 项目列表表格视图（CAP-A-29 视图形态完整性）
  *
@@ -5,11 +6,12 @@
  * 列显隐沿用页内 displayMenu 下发的可见列集合（app-store projectListVisibleColumns），
  * 行右键菜单与列表视图同源（buildProjectRowMenu），不新造写路径。
  */
-import { useMemo, useState } from 'react';
+import { createContext, useContext, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type ColumnDef } from '@tanstack/react-table';
+import { type ColumnDef, type CellContext } from '@tanstack/react-table';
 import { FolderKanban, Rocket, Sparkles, Target, Wrench } from 'lucide-react';
-import { DataTable } from '@/components/aui/o-data-table';
+import type { usePagedTable } from '@/shared/components/use-paged-table';
+import { DataTable, type DataTableManualPagination } from '@/components/aui/o-data-table';
 import { Badge } from '@/components/aui/badge';
 import { ListAvatar, ListDate } from '@/shared/components/data-list';
 import type { ContextMenuItem as MenuItem } from '@/components/aui/context-menu';
@@ -19,7 +21,10 @@ import {
   PROJECT_WORKFLOW_VISUALS,
   TONE_TEXT_CLASS,
 } from '@/shared/status/status-visuals';
-import { useStatusVisualMap, type StatusVisualEntry } from '@/modules/core-config/hooks/use-status-visual-map';
+import {
+  useStatusVisualMap,
+  type StatusVisualEntry,
+} from '@/modules/core-config/hooks/use-status-visual-map';
 import type { Project, ProjectPriority } from '../api/project-api';
 import { cn } from '@/lib/utils';
 
@@ -39,6 +44,10 @@ export type ProjectTableColumnKey =
 
 export interface ProjectTableViewProps {
   projects: Project[];
+  pagination?: DataTableManualPagination;
+  tableState?: ReturnType<typeof usePagedTable<Project>>;
+  onUpdate?: ProjectCellUpdate;
+  owners?: React.ComponentProps<typeof ProjectOwnerSelect>['owners'];
   loading?: boolean;
   onProjectClick?: (project: Project) => void;
   /** 行右键菜单（与列表视图同源；不传则无右键菜单） */
@@ -66,8 +75,126 @@ function isOverdue(project: Project): boolean {
   return new Date(project.targetDate) < new Date();
 }
 
+// 表头定义不能跟随异步成员与状态配置重建，否则点选过程中会卸载菜单。
+const ProjectCells = createContext<{
+  owners: ProjectTableViewProps['owners'];
+  onUpdate: ProjectTableViewProps['onUpdate'];
+  workflowVisualMap: ReturnType<typeof useStatusVisualMap>;
+} | null>(null);
+
+function WorkflowCell({ row }: CellContext<Project, unknown>) {
+  const { t } = useTranslation();
+  const { workflowVisualMap, onUpdate } = useContext(ProjectCells)!;
+  const project = row.original;
+  const workflowKey = project.workflowStatus || 'planned';
+  const workflowVisual: StatusVisualEntry = workflowVisualMap.get(workflowKey) ?? {
+    ...(PROJECT_WORKFLOW_VISUALS[workflowKey] ?? PROJECT_WORKFLOW_VISUALS.planned),
+  };
+  const WorkflowIcon = workflowVisual.icon;
+  return (
+    <ProjectEnumSelect
+      project={row.original}
+      field="workflowStatus"
+      onUpdate={onUpdate}
+      visuals={PROJECT_WORKFLOW_VISUALS}
+      order={['backlog', 'planned', 'in_progress', 'completed', 'canceled']}
+      title={t('project.menu.workflowStatus')}
+    >
+      <Badge
+        tone={workflowVisual.tone === 'default' ? 'neutral' : workflowVisual.tone}
+        icon={
+          <WorkflowIcon
+            strokeWidth={2.5}
+            className="size-3"
+            style={workflowVisual.color ? { color: workflowVisual.color } : undefined}
+          />
+        }
+      >
+        {t(workflowVisual.labelKey)}
+      </Badge>
+    </ProjectEnumSelect>
+  );
+}
+
+function HealthCell({ row }: CellContext<Project, unknown>) {
+  const { t } = useTranslation();
+  const { onUpdate } = useContext(ProjectCells)!;
+  const project = row.original;
+  const healthKey = project.healthStatus || 'at_risk';
+  const healthVisual = HEALTH_VISUALS[healthKey] ?? HEALTH_VISUALS.at_risk;
+  const HealthIcon = healthVisual.icon;
+  return (
+    <ProjectEnumSelect
+      project={row.original}
+      field="healthStatus"
+      onUpdate={onUpdate}
+      visuals={HEALTH_VISUALS}
+      order={['on_track', 'at_risk', 'off_track']}
+      title={t('project.menu.health')}
+    >
+      <span className="flex items-center gap-1.5">
+        <HealthIcon className={cn('size-4', TONE_TEXT_CLASS[healthVisual.tone])} />
+        <span className={cn('text-xs font-medium', TONE_TEXT_CLASS[healthVisual.tone])}>
+          {project.healthScore ?? '—'}
+        </span>
+      </span>
+    </ProjectEnumSelect>
+  );
+}
+
+function PriorityCell({ row }: CellContext<Project, unknown>) {
+  const { t } = useTranslation();
+  const { onUpdate } = useContext(ProjectCells)!;
+  const priority = (row.original.priority || 'medium') as ProjectPriority;
+  const priorityVisual = PRIORITY_VISUALS[priority] ?? PRIORITY_VISUALS.medium;
+  const PriorityIcon = priorityVisual.icon;
+  return (
+    <ProjectEnumSelect
+      project={row.original}
+      field="priority"
+      onUpdate={onUpdate}
+      visuals={PRIORITY_VISUALS}
+      order={['low', 'medium', 'high', 'urgent']}
+      title={t('project.menu.priority')}
+    >
+      <span
+        className={cn(
+          'inline-flex items-center gap-1 text-xs font-medium',
+          TONE_TEXT_CLASS[priorityVisual.tone],
+        )}
+      >
+        <PriorityIcon className="size-3.5" />
+        {t(priorityVisual.labelKey)}
+      </span>
+    </ProjectEnumSelect>
+  );
+}
+
+function OwnerCell({ row }: CellContext<Project, unknown>) {
+  const { t } = useTranslation();
+  const { owners, onUpdate } = useContext(ProjectCells)!;
+  const owner = row.original.owner ?? (row.original.members ?? []).find((m) => m.role === 'owner')?.user;
+  const name = owner?.displayName || owner?.username || '';
+  return (
+    <ProjectOwnerSelect project={row.original} owners={owners ?? []} onUpdate={onUpdate}>
+      {owner ? (
+        <span className="flex min-w-0 items-center gap-1.5">
+          <ListAvatar name={name} url={owner.avatarUrl} color="hsl(var(--primary))" />
+          <span className="truncate text-xs text-foreground">{name}</span>
+        </span>
+      ) : (
+        <span className="text-xs text-muted-foreground">{t('project.menu.unassigned')}</span>
+      )}
+    </ProjectOwnerSelect>
+  );
+}
+
 export function ProjectTableView({
   projects,
+  pagination,
+  tableState,
+  onUpdate,
+  owners,
   loading = false,
   onProjectClick,
   onRowContextMenu,
@@ -122,23 +249,7 @@ export function ProjectTableView({
           accessorFn: (project) => project.workflowStatus || 'planned',
           header: t('project.columns.status'),
           size: 110,
-          cell: ({ row }) => {
-            const project = row.original;
-            const workflowKey = project.workflowStatus || 'planned';
-            const workflowVisual: StatusVisualEntry = workflowVisualMap.get(workflowKey)
-              ?? { ...(PROJECT_WORKFLOW_VISUALS[workflowKey] ?? PROJECT_WORKFLOW_VISUALS.planned) };
-            const WorkflowIcon = workflowVisual.icon;
-            return (
-              <Badge tone={workflowVisual.tone === 'default' ? 'neutral' : workflowVisual.tone} className="gap-1">
-                <WorkflowIcon
-                  strokeWidth={2.5}
-                  className="size-3"
-                  style={workflowVisual.color ? { color: workflowVisual.color } : undefined}
-                />
-                {t(workflowVisual.labelKey)}
-              </Badge>
-            );
-          },
+          cell: WorkflowCell,
         },
       },
       {
@@ -148,20 +259,7 @@ export function ProjectTableView({
           accessorFn: (project) => project.healthScore ?? -1,
           header: t('project.columns.health'),
           size: 90,
-          cell: ({ row }) => {
-            const project = row.original;
-            const healthKey = project.healthStatus || 'at_risk';
-            const healthVisual = HEALTH_VISUALS[healthKey] ?? HEALTH_VISUALS.at_risk;
-            const HealthIcon = healthVisual.icon;
-            return (
-              <span className="flex items-center gap-1.5">
-                <HealthIcon className={cn('size-4', TONE_TEXT_CLASS[healthVisual.tone])} />
-                <span className={cn('text-xs font-medium', TONE_TEXT_CLASS[healthVisual.tone])}>
-                  {project.healthScore ?? '—'}
-                </span>
-              </span>
-            );
-          },
+          cell: HealthCell,
         },
       },
       {
@@ -171,41 +269,17 @@ export function ProjectTableView({
           accessorFn: (project) => priorityRank[project.priority || 'medium'] ?? 0,
           header: t('project.columns.priority'),
           size: 96,
-          cell: ({ row }) => {
-            const priority = (row.original.priority || 'medium') as ProjectPriority;
-            const priorityVisual = PRIORITY_VISUALS[priority] ?? PRIORITY_VISUALS.medium;
-            const PriorityIcon = priorityVisual.icon;
-            return (
-              <span className={cn('inline-flex items-center gap-1 text-xs font-medium', TONE_TEXT_CLASS[priorityVisual.tone])}>
-                <PriorityIcon className="size-3.5" />
-                {t(priorityVisual.labelKey)}
-              </span>
-            );
-          },
+          cell: PriorityCell,
         },
       },
       {
         key: 'owner',
         column: {
           id: 'owner',
-          accessorFn: (project) =>
-            project.owner?.displayName || project.owner?.username || '',
+          accessorFn: (project) => project.owner?.displayName || project.owner?.username || '',
           header: t('project.columns.owner'),
           size: 120,
-          cell: ({ row }) => {
-            const owner = row.original.owner
-              ?? (row.original.members ?? []).find((m) => m.role === 'owner')?.user;
-            if (!owner) {
-              return <span className="text-xs text-muted-foreground/50">—</span>;
-            }
-            const name = owner.displayName || owner.username || '';
-            return (
-              <span className="flex items-center gap-1.5">
-                <ListAvatar name={name} url={owner.avatarUrl} color="hsl(var(--primary))" />
-                <span className="truncate text-xs text-foreground">{name}</span>
-              </span>
-            );
-          },
+          cell: OwnerCell,
         },
       },
       {
@@ -296,8 +370,7 @@ export function ProjectTableView({
         key: 'updated',
         column: {
           id: 'updated',
-          accessorFn: (project) =>
-            new Date(project.lastActivityAt || project.updatedAt).getTime(),
+          accessorFn: (project) => new Date(project.lastActivityAt || project.updatedAt).getTime(),
           header: t('project.columns.updated'),
           size: 100,
           cell: ({ row }) => <ListDate value={row.original.lastActivityAt || row.original.updatedAt} />,
@@ -307,34 +380,36 @@ export function ProjectTableView({
     // 列显隐：按页内 displayMenu 下发的可见集合过滤（icon 列同规则可隐藏）
     if (!visibleColumns) return all.map((entry) => entry.column);
     return all
-      .filter((entry) => visibleColumns.includes(entry.key))
+      .filter((entry) => entry.key === 'name' || visibleColumns.includes(entry.key))
       .map((entry) => entry.column);
-  }, [t, workflowVisualMap, visibleColumns]);
+  }, [t, visibleColumns]);
 
   return (
-    <DataTable<Project>
-      columns={columns}
-      data={projects}
-      getRowId={(project) => project.id}
-      onRowClick={onProjectClick}
-      onRowContextMenu={onRowContextMenu}
-      enableSelection={!!selectionActions}
-      selectedIds={selectedIds}
-      onSelectedIdsChange={setSelectedIds}
-      selectionActions={
-        selectionActions
-          ? (selectedRows, clear) => selectionActions(selectedRows, clear)
-          : undefined
-      }
-      pageSize={50}
-      stickyHeader
-      maxHeight="calc(100vh - 260px)"
-      emptyContent={
-        <div className="p-8 text-center text-sm text-muted-foreground">
-          {loading ? t('common.loading') : t('project.messages.noProjects')}
-        </div>
-      }
-      className={className}
-    />
+    <ProjectCells.Provider value={{ owners, onUpdate, workflowVisualMap }}>
+      <DataTable<Project>
+        caption={t('tablePilot.projectTable')}
+        compactColumns={['name', 'status']}
+        manualPagination={pagination}
+        columns={columns}
+        data={projects}
+        getRowId={(project) => project.id}
+        onRowClick={onProjectClick}
+        onRowContextMenu={onRowContextMenu}
+        enableSelection={!!selectionActions}
+        {...(tableState ?? { selectedIds, onSelectedIdsChange: setSelectedIds })}
+        selectionActions={
+          selectionActions ? (selectedRows, clear) => selectionActions(selectedRows, clear) : undefined
+        }
+        pageSize={50}
+        stickyHeader
+        maxHeight="calc(100vh - 260px)"
+        emptyContent={
+          <div className="p-8 text-center text-sm text-muted-foreground">
+            {loading ? t('common.loading') : t('project.messages.noProjects')}
+          </div>
+        }
+        className={cn('work-grid project-grid', className)}
+      />
+    </ProjectCells.Provider>
   );
 }

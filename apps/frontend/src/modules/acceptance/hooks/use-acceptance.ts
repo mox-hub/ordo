@@ -82,6 +82,7 @@ export function useUpdateAcceptance() {
     }) => acceptanceApi.update(id, patch),
     onSuccess: (updated) => {
       qc.invalidateQueries({ queryKey: acceptanceKeys.detail(updated.id) });
+      qc.invalidateQueries({ queryKey: [...acceptanceKeys.all, 'list'] });
       qc.invalidateQueries({ queryKey: acceptanceKeys.byTask(updated.issueId) });
     },
   });

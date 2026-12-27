@@ -67,6 +67,7 @@ import { ImportModal } from '../components/task-import-export';
 import { useIterationNameMap } from '../hooks/use-iteration-name-map';
 import { TaskGantt } from '../components/task-gantt';
 import { useActiveExecutionsMap } from '@/modules/execution/hooks/use-active-executions-map';
+import { toast } from '@/components/aui/toaster';
 import { ListActionButton } from '@/shared/components/data-list';
 import { useConfirm } from '@/shared/confirm/use-confirm';
 import { cn } from '@/lib/utils';
@@ -317,6 +318,7 @@ export function TasksPage() {
     restore.current = undefined;
   }, [isLoading]);
   const deleteTask = useDeleteTask();
+  const [deleting, setDeleting] = useState(false);
   const updateTask = useUpdateTask();
   const confirmAction = useConfirm();
 
@@ -685,6 +687,7 @@ export function TasksPage() {
     (selected: Task[], close: () => void) => (
       <>
         <ListActionButton
+          disabled={deleting}
           onClick={() => {
             setBatchUpdateIssues(
               selected.map((task) => ({ id: task.id, title: task.title, shortId: task.shortId })),
@@ -697,6 +700,7 @@ export function TasksPage() {
           <SlidersHorizontal className="size-3.5" /> {t('task.batchUpdate.action', '批量修改')}
         </ListActionButton>
         <ListActionButton
+          disabled={deleting}
           onClick={async () => {
             const ok = await confirmAction({
               title: t('task.selection.confirmTitle', { count: selected.length }),
@@ -706,9 +710,21 @@ export function TasksPage() {
               variant: 'destructive',
             });
             if (!ok) return;
-            await Promise.allSettled(selected.map((task) => deleteTask.mutateAsync(task.id)));
-            close();
-            refetch();
+            setDeleting(true);
+            try {
+              const results = await Promise.allSettled(selected.map((task) => deleteTask.mutateAsync(task.id)));
+              const failed = selected.filter((_, i) => results[i].status === 'rejected');
+              if (failed.length) {
+                toast.error(t('tablePilot.deleteFailed', {
+                  count: failed.length,
+                  items: failed.map(task => task.shortId || task.title).join(', '),
+                }));
+              }
+              close();
+              void refetch();
+            } finally {
+              setDeleting(false);
+            }
           }}
           title={t('common.delete')}
           className="text-destructive"
@@ -717,7 +733,7 @@ export function TasksPage() {
         </ListActionButton>
       </>
     ),
-    [t, confirmAction, deleteTask, refetch],
+    [t, confirmAction, deleteTask, deleting, refetch],
   );
 
   const filterControl = (
@@ -837,7 +853,7 @@ export function TasksPage() {
         </AgentTasksHeader>
       )}
 
-      {/* Batch Update Dialog（P1-12：批量改状态/优先级/负责人，逐条 PATCH + 汇总 toast） */}
+      {/* Batch Update Dialog（P1-12：批量改状态/优先级/负责人，变更核对与逐项重试） */}
       {batchUpdateIssues && (
         <BatchUpdateIssuesDialog
           open
@@ -1097,6 +1113,7 @@ export function TasksPage() {
               />
             ) : (
               <TaskTableView
+                selectionScope={JSON.stringify([search, conditions, completedFilter, showSubIssues])}
                 tasks={filteredTasks}
                 loading={isLoading}
                 onTaskClick={handleTaskClick}

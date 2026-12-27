@@ -1,3 +1,5 @@
+import { InlineNameCell } from '@/shared/components/inline-name-cell';
+import { usePagedTable } from '@/shared/components/use-paged-table';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -41,7 +43,7 @@ import { InboxRow } from '@/shared/layout/affectui/inbox';
 import { useNarrowPane } from '@/shared/layout/use-narrow-pane';
 import '@/shared/layout/affectui/inbox.css';
 import './acceptance.css';
-import { useAcceptanceList } from '../hooks/use-acceptance';
+import { useAcceptanceList, useUpdateAcceptance } from '../hooks/use-acceptance';
 import { AcceptanceFormDialog } from '../components/acceptance-form-dialog';
 import { ListActionButton } from '@/shared/components/data-list';
 import { useConfirm } from '@/shared/confirm/use-confirm';
@@ -127,8 +129,7 @@ function StatusBadge({ status }: { status: AcceptanceStatus }) {
   const cfg = STATUS_CONFIG[status] ?? STATUS_CONFIG.pending;
   const Icon = cfg.icon;
   return (
-    <Badge tone={cfg.tone} className="gap-1">
-      <Icon className="size-3" />
+    <Badge tone={cfg.tone} icon={<Icon className="size-3"/>}>
       {t(cfg.labelKey)}
     </Badge>
   );
@@ -309,6 +310,8 @@ export function AcceptanceListPage() {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // 表格翻页会短暂卸载。只保存显式勾选的记录，当前页总用新数据。
+  const { mutateAsync: editAcceptance } = useUpdateAcceptance();
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [focusId, setFocusId] = useState<string>();
   const [bulk, setBulk] = useState(false);
@@ -374,6 +377,7 @@ export function AcceptanceListPage() {
     return true;
   });
 
+  const tableState=usePagedTable(filteredAcceptances,JSON.stringify([statusFilter, riskFilter, search, viewMode]));
   // 空态接管判定：搜索 / 状态 / 风险任一生效时，空态提供「清除筛选」入口
   const hasActiveFilters = search.trim() !== '' || statusFilter !== 'all' || riskFilter !== 'all';
   const activeFilterCount = [statusFilter !== 'all', riskFilter !== 'all', !!search].filter(Boolean).length;
@@ -386,12 +390,22 @@ export function AcceptanceListPage() {
   // 批量删除（并行调用单删端点，完成后统一刷新）
   const handleBulkDelete = async (selected: Acceptance[], clear: () => void) => {
     const ok = await confirmAction({
-      title: t('common.deleteConfirm'),
+      title: t('tablePilot.deleteConfirm', { count: selected.length }),
+      description: selected.map(a => a.title || a.issue?.title || a.id).join('、'),
       variant: 'destructive',
     });
     if (!ok) return;
     setBulkDeleting(true);
     try {
+      if (selected.some(a => !filteredAcceptances.some(row => row.id === a.id))) {
+        const fresh = await Promise.allSettled(selected.map(a => acceptanceApi.findOne(a.id)));
+        if (fresh.some((item, i) => item.status === 'rejected' ||
+            item.value.id !== selected[i].id || item.value.status !== selected[i].status ||
+            item.value.updatedAt !== selected[i].updatedAt)) {
+          toast.error(t('tablePilot.deleteBlocked'));
+          return;
+        }
+      }
       const results = await Promise.allSettled(selected.map((a) => acceptanceApi.remove(a.id)));
       const failed = results.filter((r) => r.status === 'rejected').length;
       if (failed > 0) {
@@ -418,42 +432,37 @@ export function AcceptanceListPage() {
       {
         accessorFn: (a) => a.title ?? '',
         id: 'title',
-        header: t('acceptance.form.name'),
-        cell: ({ row }) => (
-          <span className="flex max-w-60 items-center gap-1.5 truncate">
-            <span className="truncate">{row.original.title || t('acceptance.title')}</span>
-            {isActiveAcceptance(row.original) && (
-              <Badge tone="neutral" className="shrink-0 text-3xs">
-                {t('acceptance.activeBadge')}
-              </Badge>
-            )}
-          </span>
-        ),
+        header: t('tablePilot.acceptanceTitle'),
+        cell: ({row:{original:item}}) => {
+          const title = <span className="flex min-w-0 items-center gap-1.5 truncate">
+            <span className="truncate" title={item.title || undefined}>{item.title || t('acceptance.title')}</span>
+            {isActiveAcceptance(item) && <Badge tone="neutral" className="shrink-0 text-3xs">{t('acceptance.activeBadge')}</Badge>}
+          </span>;
+          return item.status==='draft' ? (
+            <InlineNameCell value={item.title ?? ''} label={t('tablePilot.acceptanceTitle')}
+              onSave={next => editAcceptance({id:item.id,patch:{title:next}})}>{title}</InlineNameCell>
+          ) : title;
+        },
       },
       {
         accessorFn: (a) => a.issue?.title ?? '',
         id: 'issue',
         header: t('acceptanceDetail.props.task'),
         cell: ({ row }) => (
-          <span className="flex max-w-44 flex-col truncate">
-            <span className="truncate">{row.original.issue?.title ?? '—'}</span>
-            {row.original.issue?.project?.name && (
-              <span className="truncate text-xs text-muted-foreground">
-                {row.original.issue.project.name}
-              </span>
-            )}
-          </span>
+          <span className="block truncate" title={row.original.issue?.title}>{row.original.issue?.title ?? '—'}</span>
         ),
+      },
+      {
+        id:'project',
+        header:t('tablePilot.project'),
+        accessorFn: a=>a.issue?.project?.name ?? '',
+        cell: ({row})=><span className="block truncate text-xs text-muted-foreground" title={row.original.issue?.project?.name}>{row.original.issue?.project?.name ?? '—'}</span>,
       },
       {
         accessorKey: 'completionType',
         header: t('acceptanceDetail.props.completionType'),
         size: 120,
-        cell: ({ row }) => (
-          <span className="text-xs text-muted-foreground">
-            {t(`acceptance.completionType.${row.original.completionType}`)}
-          </span>
-        ),
+        cell: ({row})=><span className="block truncate text-xs text-muted-foreground">{t('acceptance.completionType.'+row.original.completionType)}</span>,
       },
       {
         id: 'criteria',
@@ -513,7 +522,7 @@ export function AcceptanceListPage() {
         ),
       },
     ],
-    [t],
+    [t, editAcceptance],
   );
 
   const focused =
@@ -773,13 +782,16 @@ export function AcceptanceListPage() {
                 <Skeleton className="h-64" />
               ) : (
                 <DataTable<Acceptance>
+                  caption={t('tablePilot.acceptanceTable')}
+                  className="work-grid accept-grid"
+                  compactColumns={['title','status']}
+                  {...tableState}
                   columns={columns}
                   data={filteredAcceptances}
                   getRowId={(a) => a.id}
                   onRowClick={(a) => navigate(`/app/acceptance/${a.id}`)}
                   enableSelection
-                  selectedIds={selectedIds}
-                  onSelectedIdsChange={setSelectedIds}
+                  getRowLabel={a => a.title || a.issue?.title || a.id}
                   selectionActions={(selected, clear) => (
                     <ListActionButton
                       onClick={() => handleBulkDelete(selected, clear)}

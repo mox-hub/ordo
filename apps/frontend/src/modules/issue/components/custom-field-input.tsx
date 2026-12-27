@@ -1,8 +1,10 @@
+import { NumberInput } from '@/components/aui/number-input';
+import { DayField } from '@/shared/components/day-field';
 /**
  * CustomFieldInput / CustomFieldsSection - 自定义字段动态渲染器（IssueType fieldSchema 适配引擎二期）
  *
  * - 按字段 type 渲染对应控件：text→TextField、textarea→TextArea、select→Select、
- *   multiselect→Checkbox 组、number→Input[type=number]、date→Input[type=date]
+ *   multiselect→Checkbox 组、number→NumberInput、date→DayField
  * - label 必显示，required 加标记；值统一走 onChange(unknown)，空值以 null 表示
  * - 值格式化工具 formatCustomFieldValue 供只读展示复用
  */
@@ -97,25 +99,12 @@ function FieldControl({
       );
     }
     case 'number':
-      return (
-        <TextField
-          id={id}
-          type="number"
-          value={value == null ? '' : String(value)}
-          onChange={(e) =>
-            onChange(e.target.value === '' ? null : Number(e.target.value))
-          }
-        />
-      );
+      return <NumberInput id={id} aria-label={field.label} required={field.required}
+        value={value == null || value === '' || !Number.isFinite(Number(value)) ? null : Number(value)}
+        formatOptions={{maximumFractionDigits:15}} onValueChange={onChange}/>;
     case 'date':
-      return (
-        <TextField
-          id={id}
-          type="date"
-          value={value == null ? '' : String(value).split('T')[0]}
-          onChange={(e) => onChange(e.target.value === '' ? null : e.target.value)}
-        />
-      );
+      return <DayField id={id} label={field.label} required={field.required}
+        value={value == null ? '' : String(value)} onChange={next=>onChange(next || null)}/>;
     case 'text':
     default:
       return (

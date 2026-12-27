@@ -23,3 +23,4 @@
  .quick-footer { padding-bottom:max(12px, env(safe-area-inset-bottom)); flex-wrap:wrap; }
  .quick-path button { white-space:nowrap; }
 }
+.quick-create .criterion-line { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; }

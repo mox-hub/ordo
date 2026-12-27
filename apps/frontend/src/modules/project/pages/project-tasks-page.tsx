@@ -344,6 +344,8 @@ export function ProjectTasksPage() {
           />
         ) : viewMode === 'table' ? (
           <TaskTableView
+            projectView
+            selectionScope={JSON.stringify([projectId, search, conditions])}
             tasks={filteredTasks}
             loading={isLoading}
             onTaskClick={handleTaskClick}

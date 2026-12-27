@@ -1,0 +1,59 @@
+.issue-grid table { table-layout: fixed; min-width: 1230px; }
+.issue-grid th, .issue-grid td { white-space: nowrap; padding-inline: 7px; }
+.issue-grid [data-col="shortId"] { width: 112px; }
+.issue-grid [data-col="aiExecution"] { width: 120px; }
+.issue-grid [data-col="status"] { width: 80px; }
+.issue-grid [data-col="priority"] { width: 68px; }
+.issue-grid [data-col="assignee"] { width: 90px; }
+.issue-grid [data-col="project"] { width: 86px; }
+.issue-grid [data-col="labels"] { width: 78px; }
+.issue-grid [data-col="estimate"] { width: 61px; }
+.issue-grid [data-col="dueDate"], .issue-grid [data-col="created"], .issue-grid [data-col="updated"] { width: 72px; }
+.issue-grid td > span, .issue-grid td > div { max-width: 100%; }
+.issue-grid td > span.truncate { display: block; }
+.issue-grid td[data-col="shortId"] span:last-child,
+.issue-grid td[data-col="labels"] span { overflow: hidden; text-overflow: ellipsis; }
+.issue-grid td[data-col="status"] .ordo-cell-trigger > div,
+.issue-grid td[data-col="assignee"] .ordo-cell-trigger > div { min-width: 0; }
+.issue-grid td[data-col="estimate"] { font-variant-numeric: tabular-nums; }
+.issue-grid td[data-col="title"] [data-subtask-depth] > span:first-child:empty { display:none; }
+.issue-grid td[data-col="title"] [data-subtask-depth] > span:first-child:empty + span:empty {display:none;}
+@container ordo-table (min-width: 781px) and (max-width: 1259px) {
+  .issue-grid[data-compact="true"] table { min-width: 0; }
+  .issue-grid[data-compact="true"] [data-col="created"],
+  .issue-grid[data-compact="true"] [data-col="estimate"] { display:none; }
+}
+@container ordo-table (min-width: 781px) and (max-width: 1079px) {
+  .issue-grid[data-compact="true"] [data-col="updated"],
+  .issue-grid[data-compact="true"] [data-col="labels"],
+  .issue-grid[data-compact="true"] [data-col="aiExecution"] {display:none;}
+}
+@container ordo-table (max-width:1259px) {
+  .issue-grid[data-compact] .o-dtc__expand { display:inline-flex; }
+}
+@container ordo-table (max-width: 780px) {
+  .issue-grid[data-compact="true"] table { min-width: 0; }
+  .issue-grid[data-compact="true"] [data-col="shortId"] { width: 83px; }
+  .issue-grid[data-compact="true"] [data-col="status"] { width: 81px; }
+  .issue-grid[data-compact="true"] .o-dtc__check { width: 30px; }
+  .issue-grid[data-compact="true"] :is(th,td) { padding-inline: 5px; }
+  .issue-grid[data-compact="true"] td[data-col="shortId"] > div > :first-child { display: none; }
+  .issue-grid[data-compact="true"] td[data-col="title"] [data-subtask-depth] { gap: 4px; }
+
+}
+@container ordo-table (max-width: 420px) {
+  .issue-grid[data-compact="true"] td[data-col="title"] [data-subtask-depth] > span:last-child:not([title]) { display:none; }
+}
+
+.issue-grid [data-col="milestone"] {width:118px;}
+.issue-grid [data-col="severity"] {width:78px;}
+.bug-grid table {min-width:1310px;}
+@container ordo-table (min-width:1080px) and (max-width:1340px) {
+  .bug-grid[data-compact=true] [data-col="aiExecution"] {display:none;}
+  .bug-grid[data-compact] .o-dtc__expand {display:inline-flex;}
+  .bug-grid[data-compact=true] table {min-width:0;}
+}
+@container ordo-table (min-width:781px) and (max-width:980px) {
+  .bug-grid[data-compact=true] [data-col="project"],
+  .issue-grid[data-compact=true] [data-col="dueDate"] {display:none;}
+}

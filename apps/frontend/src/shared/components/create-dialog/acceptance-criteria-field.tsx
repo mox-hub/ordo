@@ -7,16 +7,12 @@
  */
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  CheckSquare,
-  Plus,
-  Trash2,
-  ClipboardList,
-  Lightbulb,
-} from 'lucide-react';
+import { CheckSquare, Plus, Trash2, ClipboardList, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/aui/button';
 import { toast } from '@/components/aui/toaster';
-import { cn } from '@/lib/utils';
+import { TextField } from '@/components/aui/text-field';
+import { Checkbox } from '@/components/aui/checkbox';
+import { IconButton } from '@/components/aui/icon-button';
 
 export interface CriterionItem {
   id: string;
@@ -47,7 +43,7 @@ export function AcceptanceCriteriaField({
 }: AcceptanceCriteriaFieldProps) {
   const { t } = useTranslation();
 
-
+  const inputs = React.useRef(new Map<string, HTMLInputElement>());
   const handleAdd = () => {
     const newItem: CriterionItem = {
       id: createCriterionId(),
@@ -66,7 +62,10 @@ export function AcceptanceCriteriaField({
   };
 
   const handleRemove = (id: string) => {
+    const index = criteria.findIndex((c) => c.id === id);
+    const neighbor = criteria[index - 1] ?? criteria[index + 1];
     onChange(criteria.filter((c) => c.id !== id));
+    if (neighbor) inputs.current.get(neighbor.id)?.focus();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
@@ -84,14 +83,16 @@ export function AcceptanceCriteriaField({
   const applyTemplate = () => {
     const title = titleValue.trim();
     if (!title) return;
-    const existing = new Set(criteria.map(c => c.text.trim()));
+    const existing = new Set(criteria.map((c) => c.text.trim()));
     const additions = [
-      t('flat.criteriaFlow', {title}),
+      t('flat.criteriaFlow', { title }),
       t('flat.criteriaRecovery'),
       t('flat.criteriaTests'),
-    ].filter(text => !existing.has(text)).map(text => ({id:createCriterionId(), text, completed:false}));
-    if (additions.length) onChange([...criteria.filter(c => c.text.trim()), ...additions]);
-    toast.success(t('flat.criteriaApplied', {count: additions.length}));
+    ]
+      .filter((text) => !existing.has(text))
+      .map((text) => ({ id: createCriterionId(), text, completed: false }));
+    if (additions.length) onChange([...criteria.filter((c) => c.text.trim()), ...additions]);
+    toast.success(t('flat.criteriaApplied', { count: additions.length }));
   };
 
   return (
@@ -111,11 +112,17 @@ export function AcceptanceCriteriaField({
         </div>
 
         <div className="flex items-center gap-1">
-          <Button type="button" variant="ghost" size="sm" onClick={applyTemplate}
-            icon={<ClipboardList size={13}/>} disabled={!titleValue.trim()}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={applyTemplate}
+            icon={<ClipboardList size={13} />}
+            disabled={!titleValue.trim()}
+          >
             {t('flat.criteriaTemplate')}
           </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={handleAdd} icon={<Plus size={13}/>}>
+          <Button type="button" variant="ghost" size="sm" onClick={handleAdd} icon={<Plus size={13} />}>
             {t('flat.criteriaAdd')}
           </Button>
         </div>
@@ -129,48 +136,37 @@ export function AcceptanceCriteriaField({
         </div>
       )}
 
-      {/* 清单列表 */}
       {criteria.length === 0 ? (
-        <div
-          onClick={handleAdd}
-          className="flex cursor-pointer items-center justify-between rounded-lg border border-dashed border-border/80 px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/30"
-        >
-          <span>{t('unifiedCreate.criteriaPlaceholder')}</span>
-          <Plus className="size-3.5 opacity-50" />
-        </div>
+        <Button variant="secondary" size="sm" onClick={handleAdd} icon={<Plus size={14} />}>
+          {t('tablePilot.newCriterion')}
+        </Button>
       ) : (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           {criteria.map((item, idx) => (
-            <div
-              key={item.id}
-              className="group flex items-center gap-2 rounded-md border border-border/40 bg-card/60 px-2.5 py-1.5 transition-colors focus-within:border-primary/50 focus-within:bg-card"
-            >
-              <input
-                type="checkbox"
+            <div key={item.id} className="criterion-line">
+              <Checkbox
                 checked={item.completed}
                 onChange={() => handleToggle(item.id)}
-                className="size-3.5 rounded-xs accent-primary cursor-pointer"
+                aria-label={t('tablePilot.check', { count: idx + 1 })}
               />
-              <input
-                type="text"
+              <TextField
+                ref={(node) => {
+                  if (node) inputs.current.set(item.id, node);
+                  else inputs.current.delete(item.id);
+                }}
                 value={item.text}
+                aria-label={t('tablePilot.criterion', { count: idx + 1 })}
                 onChange={(e) => handleUpdate(item.id, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(e, idx)}
                 placeholder={t('unifiedCreate.criteriaPlaceholder')}
                 autoFocus={idx === criteria.length - 1 && !item.text}
-                className={cn(
-                  'flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/40 outline-none',
-                  item.completed && 'line-through text-muted-foreground',
-                )}
+                inputClassName={item.completed ? 'line-through text-muted-foreground' : undefined}
               />
-              <button
-                type="button"
+              <IconButton
                 onClick={() => handleRemove(item.id)}
-                className="opacity-0 group-hover:opacity-100 size-5 inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-all"
-                title="删除要点"
-              >
-                <Trash2 className="size-3" />
-              </button>
+                icon={<Trash2 size={14} />}
+                label={t('tablePilot.deleteCriterion', { count: idx + 1 })}
+              />
             </div>
           ))}
         </div>

@@ -1,3 +1,7 @@
+import { ColorPicker } from '@/components/aui/color-picker';
+import { NumberInput } from '@/components/aui/number-input';
+import { DayField } from '@/shared/components/day-field';
+import { TagField } from '@/shared/components/tag-field';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -250,12 +254,8 @@ function BasicsTab({ type, isDefault }: { type: IssueTypeMeta; isDefault: boolea
       </div>
       <div className="space-y-1.5">
         <label className="text-xs text-content-text-secondary">{t('settings.issueTypeColor', '颜色')}</label>
-        <Input
-          type="color"
-          value={draft.color}
-          onChange={(e) => setDraft({ ...draft, color: e.target.value })}
-          className="h-9 w-20 cursor-pointer p-1"
-        />
+        <ColorPicker value={draft.color} label={t('settings.issueTypeColor', '颜色')} showValue
+          alpha={false} onValueChange={color=>setDraft(current=>({...current,color}))}/>
       </div>
       {/* 启用行（SettingsFieldRow 屏版式重绘：label 左 / control 右） */}
       <div className="flex items-center justify-between gap-6 border-t border-border/60 pt-3">
@@ -496,6 +496,11 @@ function FieldDialog({
       setError(t('settings.issueTypesFieldNeedOptions', 'select/multiselect 至少需要一个选项'));
       return;
     }
+    if ((draft.type === 'multiselect' || draft.type === 'select') && draft.defaultValue &&
+      draft.defaultValue.split(',').some(value=> !draft.options?.includes(value.trim()))) {
+      setError(t('tablePilot.invalidChoice'));
+      return;
+    }
     onSave(draft);
   };
 
@@ -521,8 +526,8 @@ function FieldDialog({
     >
       <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs text-content-text-secondary">{t('settings.issueTypeNameLabel', '名称')}</label>
-            <Input
+            <label htmlFor="field-name" className="text-xs text-content-text-secondary">{t('settings.issueTypeNameLabel', '名称')}</label>
+            <Input id="field-name"
               value={draft.label}
               onChange={(e) => setDraft({ ...draft, label: e.target.value })}
               placeholder={t('settings.fieldLabelPlaceholder', '例如 Severity、Story points')}
@@ -530,8 +535,8 @@ function FieldDialog({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs text-content-text-secondary">{t('settings.issueTypeKeyLabel', '键（小写 slug）')}</label>
-            <Input
+            <label htmlFor="field-key" className="text-xs text-content-text-secondary">{t('settings.issueTypeKeyLabel', '键（小写 slug）')}</label>
+            <Input id="field-key"
               value={draft.key}
               onChange={(e) => setDraft({ ...draft, key: e.target.value.toLowerCase() })}
               placeholder="severity"
@@ -541,10 +546,15 @@ function FieldDialog({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs text-content-text-secondary">{t('settings.fieldTypeLabel', '类型')}</label>
-            <Select
+            <label htmlFor="field-kind" className="text-xs text-content-text-secondary">{t('settings.fieldTypeLabel', '类型')}</label>
+            <Select id="field-kind"
               value={draft.type}
-              onChange={(v) => setDraft({ ...draft, type: v as FieldSchemaType })}
+              onChange={value=>{
+                if (value===draft.type) return;
+                setError('');
+                setDraft(current=>({...current,type:value as FieldSchemaType,defaultValue:undefined,
+                  options:['select','multiselect'].includes(value)?current.options:undefined}));
+              }}
               options={FIELD_TYPE_CHOICES.map((type) => ({
                 value: type,
                 label: t(`settings.issueTypesFieldTypes${type.charAt(0).toUpperCase()}${type.slice(1)}`),
@@ -553,23 +563,15 @@ function FieldDialog({
           </div>
           {(draft.type === 'select' || draft.type === 'multiselect') && (
             <div className="space-y-1.5">
-              <label className="text-xs text-content-text-secondary">{t('settings.issueTypesFieldOptions', '选项（逗号分隔）')}</label>
-              <Input
-                value={(draft.options ?? []).join(',')}
-                onChange={(e) =>
-                  setDraft({
-                    ...draft,
-                    options: e.target.value.split(',').map((s) => s.trim()).filter(Boolean),
-                  })
-                }
-                placeholder="low, medium, high"
-              />
+              <TagField label={t('tablePilot.fieldChoices')} value={draft.options ?? []}
+                onChange={options=>setDraft(current=>({...current,options}))}/>
             </div>
           )}
           <div className="space-y-1.5">
             <label className="text-xs text-content-text-secondary">{t('settings.fieldDefaultValue', '默认值（可选）')}</label>
             {draft.type === 'boolean' ? (
               <Select
+                aria-label={t('settings.fieldDefaultValue')}
                 value={draft.defaultValue ?? ''}
                 onChange={(v) => setDraft({ ...draft, defaultValue: v || undefined })}
                 options={[
@@ -580,6 +582,7 @@ function FieldDialog({
               />
             ) : draft.type === 'select' ? (
               <Select
+                aria-label={t('settings.fieldDefaultValue')}
                 value={draft.defaultValue ?? ''}
                 onChange={(v) => setDraft({ ...draft, defaultValue: v || undefined })}
                 options={[
@@ -588,21 +591,26 @@ function FieldDialog({
                 ]}
               />
             ) : draft.type === 'multiselect' ? (
-              <Input
-                value={draft.defaultValue ?? ''}
-                onChange={(e) => setDraft({ ...draft, defaultValue: e.target.value || undefined })}
-                placeholder={t('settings.fieldMultiDefaultPlaceholder', '多个默认值用逗号分隔')}
-              />
+              <TagField aria-label={t('settings.fieldDefaultValue')} value={draft.defaultValue?.split(',').map(v=>v.trim()).filter(Boolean) ?? []}
+                onChange={values=>setDraft(current=>({...current,defaultValue:values.join(',') || undefined}))}/>
+            ) : draft.type === 'date' ? (
+              <DayField label={t('settings.fieldDefaultValue')} value={draft.defaultValue}
+                onChange={value=>setDraft(current=>({...current,defaultValue:value || undefined}))}/>
+            ) : draft.type === 'number' ? (
+              <NumberInput aria-label={t('settings.fieldDefaultValue')} formatOptions={{maximumFractionDigits:15}}
+                value={draft.defaultValue ? Number(draft.defaultValue) : null}
+                onValueChange={value=>setDraft(current=>({...current,defaultValue:value==null?undefined:String(value)}))}/>
             ) : (
               <Input
+                aria-label={t('settings.fieldDefaultValue')}
                 value={draft.defaultValue ?? ''}
                 onChange={(e) => setDraft({ ...draft, defaultValue: e.target.value || undefined })}
               />
             )}
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs text-content-text-secondary">{t('settings.fieldDescLabel', '描述（可选）')}</label>
-            <Textarea
+            <label htmlFor="field-description" className="text-xs text-content-text-secondary">{t('settings.fieldDescLabel', '描述（可选）')}</label>
+            <Textarea id="field-description"
               value={draft.description ?? ''}
               onChange={(e) => setDraft({ ...draft, description: e.target.value || undefined })}
               placeholder={t('settings.fieldDescPlaceholder', '说明此字段的用途和使用场景。')}

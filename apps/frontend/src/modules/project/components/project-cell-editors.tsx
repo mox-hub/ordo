@@ -9,10 +9,7 @@
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { CellSelect, type CellSelectOption } from '@/shared/components/cell-select';
-import {
-  TONE_TEXT_CLASS,
-  type StatusVisual,
-} from '@/shared/status/status-visuals';
+import { TONE_TEXT_CLASS, type StatusVisual } from '@/shared/status/status-visuals';
 import { useUpdateProject } from '../hooks/use-project-mutations';
 import type { Project, UpdateProjectRequest } from '../api/project-api';
 
@@ -26,9 +23,24 @@ interface ProjectEnumCellProps {
   children: React.ReactNode;
 }
 
-export function ProjectEnumCell({ project, field, visuals, order, title, children }: ProjectEnumCellProps) {
-  const { t } = useTranslation();
+export type ProjectCellUpdate = (params: { projectId: string; data: UpdateProjectRequest }) => void;
+
+export function ProjectEnumCell(props: ProjectEnumCellProps) {
   const update = useUpdateProject();
+  return <ProjectEnumSelect {...props} onUpdate={update.mutate} />;
+}
+
+export function ProjectEnumSelect({
+  project,
+  field,
+  visuals,
+  order,
+  title,
+  children,
+  onUpdate,
+}: ProjectEnumCellProps & { onUpdate?: ProjectCellUpdate }) {
+  const { t } = useTranslation();
+  if (!onUpdate) return <>{children}</>;
   const current = project[field] as string | null | undefined;
   const options: CellSelectOption[] = order
     .filter((value) => visuals[value])
@@ -46,7 +58,7 @@ export function ProjectEnumCell({ project, field, visuals, order, title, childre
       title={title}
       value={current}
       onChange={(value) =>
-        update.mutate({ projectId: project.id, data: { [field]: value } as UpdateProjectRequest })
+        onUpdate({ projectId: project.id, data: { [field]: value } as UpdateProjectRequest })
       }
       options={options}
     >
@@ -58,13 +70,29 @@ export function ProjectEnumCell({ project, field, visuals, order, title, childre
 interface ProjectOwnerCellProps {
   project: Project;
   /** 候选成员（真实数据；AI 成员 userId 为空不入候选） */
-  owners: Array<{ id: string; userId?: string | null; displayName: string; handle?: string; avatarUrl?: string | null }>;
+  owners: Array<{
+    id: string;
+    userId?: string | null;
+    displayName: string;
+    handle?: string;
+    avatarUrl?: string | null;
+  }>;
   children: React.ReactNode;
 }
 
-export function ProjectOwnerCell({ project, owners, children }: ProjectOwnerCellProps) {
-  const { t } = useTranslation();
+export function ProjectOwnerCell(props: ProjectOwnerCellProps) {
   const update = useUpdateProject();
+  return <ProjectOwnerSelect {...props} onUpdate={update.mutate} />;
+}
+
+export function ProjectOwnerSelect({
+  project,
+  owners,
+  children,
+  onUpdate,
+}: ProjectOwnerCellProps & { onUpdate?: ProjectCellUpdate }) {
+  const { t } = useTranslation();
+  if (!onUpdate) return <>{children}</>;
   const candidates = owners.filter((m) => m.userId);
   const currentOwnerId = project.ownerId;
   const options: CellSelectOption[] = [
@@ -80,7 +108,7 @@ export function ProjectOwnerCell({ project, owners, children }: ProjectOwnerCell
       title={t('contextMenu.assignee', '负责人')}
       value={currentOwnerId ?? undefined}
       onChange={(value) =>
-        update.mutate({
+        onUpdate({
           projectId: project.id,
           data: { ownerId: value === '__none__' ? null : value },
         })

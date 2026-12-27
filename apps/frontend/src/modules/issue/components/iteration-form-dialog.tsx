@@ -1,12 +1,10 @@
+import { DayField } from '@/shared/components/day-field';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { CalendarRange } from 'lucide-react';
 import { TextField } from '@/components/aui/text-field';
 import { OFormDialog } from '@/components/aui/o-form-dialog';
-import {
-  useCreateIteration,
-  useUpdateIteration,
-} from '../hooks/use-project-tasks';
+import { useCreateIteration, useUpdateIteration } from '../hooks/use-project-tasks';
 import type { IterationRef } from '../api/issue-api';
 
 interface IterationFormDialogProps {
@@ -20,7 +18,7 @@ interface IterationFormDialogProps {
 
 const iterationSchema = z
   .object({
-    name: z.string().min(1, '迭代名称必填'),
+    name: z.string().trim().min(1, '迭代名称必填'),
     startDate: z.string().min(1, '开始日期必填'),
     endDate: z.string().min(1, '结束日期必填'),
   })
@@ -32,7 +30,7 @@ const iterationSchema = z
 
 type IterationFormValues = z.infer<typeof iterationSchema>;
 
-/** date-only 输入值：ISO 截断到 yyyy-MM-dd（Input type="date" 形态） */
+/** date-only 输入值：取服务端 YYYY-MM-DD 日历日，不进行 UTC 位移。 */
 function toInputDate(value?: string | null): string {
   return value ? value.slice(0, 10) : '';
 }
@@ -109,35 +107,36 @@ export function IterationFormDialog({
               {...form.register('name')}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="iteration-start" className="text-xs font-medium text-muted-foreground">
-                {t('project.milestonesPage.iterationStartDate', '开始日期')}
-              </label>
-              <TextField
-                id="iteration-start"
-                type="date"
-                size="lg"
-                error={form.formState.errors.startDate?.message}
-                {...form.register('startDate')}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="iteration-end" className="text-xs font-medium text-muted-foreground">
-                {t('project.milestonesPage.iterationEndDate', '结束日期')}
-              </label>
-              <TextField
-                id="iteration-end"
-                type="date"
-                size="lg"
-                error={form.formState.errors.endDate?.message}
-                {...form.register('endDate')}
-              />
-            </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(['startDate', 'endDate'] as const).map((key) => {
+              const id = key === 'startDate' ? 'iteration-start' : 'iteration-end';
+              const label =
+                key === 'startDate'
+                  ? t('project.milestonesPage.iterationStartDate', '开始日期')
+                  : t('project.milestonesPage.iterationEndDate', '结束日期');
+              return (
+                <div key={key} className="flex min-w-0 flex-col gap-1.5">
+                  <label htmlFor={id} className="text-xs font-medium text-muted-foreground">
+                    {label}
+                  </label>
+                  <DayField
+                    id={id}
+                    required
+                    label={label}
+                    value={form.watch(key)}
+                    onChange={(value) => {
+                      form.setValue(key, value, { shouldDirty: true, shouldTouch: true });
+                      if (form.formState.isSubmitted || form.getValues('endDate'))
+                        void form.trigger(['startDate', 'endDate']);
+                    }}
+                    error={form.formState.errors[key]?.message}
+                  />
+                </div>
+              );
+            })}
           </div>
         </>
       )}
     />
   );
 }
-

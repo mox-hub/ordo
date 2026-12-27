@@ -1,3 +1,4 @@
+import { TextArea } from '@/components/aui/text-area';
 /**
  * CompletionReview - 任务详情页验收契约卡
  *
@@ -441,11 +442,10 @@ export function CompletionReview({ issueId, acceptances }: CompletionReviewProps
           </>
         }
       >
-          <textarea
+          <TextArea minRows={4} maxRows={10} aria-label={t('acceptanceDetail.actions.rejectPlaceholder')}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder={t('acceptanceDetail.actions.rejectPlaceholder')}
-            className="w-full min-h-25 rounded-md border border-border bg-background p-2 text-sm outline-hidden focus:ring-1 focus:ring-accent-purple"
           />
       </Dialog>
 

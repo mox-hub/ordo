@@ -90,7 +90,7 @@ export function BugsPage() {
   const statsCards = usePersistentToggle('bugs-page.stats');
 
   // Linear 风格 Display 选项
-  const [orderBy, setOrderBy] = useState<string>('priority');
+  const [orderBy, setOrderBy] = useState<string>('severity');
   const [orderDirection, setOrderDirection] = useState<'asc' | 'desc'>('desc');
   const [completedFilter, setCompletedFilter] = useState<'all' | 'active' | 'completed'>(() => {
     const state = params.get('completed');
@@ -100,6 +100,7 @@ export function BugsPage() {
   const [showEmptyGroups, setShowEmptyGroups] = useState(true);
   const [displayProperties, setDisplayProperties] = useState<Record<string, boolean>>({
     id: true,
+    severity: true,
     status: true,
     assignee: true,
     priority: true,
@@ -324,9 +325,10 @@ export function BugsPage() {
     const sorted = [...list];
     sorted.sort((a, b) => {
       let res = 0;
-      if (orderBy === 'priority') {
+      if (orderBy === 'priority' || orderBy === 'severity') {
         const sOrder: Record<string, number> = { critical: 4, high: 3, medium: 2, low: 1 };
-        res = (sOrder[severityOf(a)] ?? 0) - (sOrder[severityOf(b)] ?? 0);
+        const key = (item: Task) => orderBy === 'severity' ? severityOf(item) : (item.priority ?? 'medium');
+        res = (sOrder[key(a)] ?? 0) - (sOrder[key(b)] ?? 0);
       } else if (orderBy === 'dueDate') {
         const da = a.dueDate ? new Date(a.dueDate).getTime() : 0;
         const db = b.dueDate ? new Date(b.dueDate).getTime() : 0;
@@ -461,6 +463,7 @@ export function BugsPage() {
           orderBy={orderBy}
           onOrderByChange={setOrderBy}
           orderByOptions={[
+            { value: 'severity', label: t('tablePilot.severity') },
             { value: 'priority', label: t('viewDisplay.orderOptions.priority', 'Priority') },
             { value: 'dueDate', label: t('viewDisplay.orderOptions.dueDate', 'Due date') },
             { value: 'created', label: t('viewDisplay.orderOptions.created', 'Created') },
@@ -478,7 +481,7 @@ export function BugsPage() {
           onToggleDisplayProperty={(key) =>
             setDisplayProperties((prev) => ({ ...prev, [key]: !prev[key] }))
           }
-          availableProperties={Object.keys(displayProperties).map((key) => ({ key, label: key }))}
+          availableProperties={Object.keys(displayProperties).map((key) => ({ key, label: key==='aiExecution'?t('task.filter.aiExecutionGroup'):t('tablePilot.'+key, key) }))}
         />
       </KanbanToolbar>
       {/* Stats Cards（默认隐藏，header 幽灵按钮切换） */}
@@ -669,6 +672,9 @@ export function BugsPage() {
             />
           ) : (
             <TaskTableView
+              selectionScope={JSON.stringify([search, conditions, showSubIssues, completedFilter])}
+              sorting={{orderBy,orderDirection}}
+              onSortChange={(by,direction)=>{setOrderBy(by);setOrderDirection(direction)}}
               tasks={filteredBugs}
               loading={isLoading}
               onTaskClick={handleBugClick}
