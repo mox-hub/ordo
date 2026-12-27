@@ -6,7 +6,7 @@ category: "meta"
 status: "active"
 version: "2.0.0"
 created: "2026-02-21 00:00:00"
-modified: "2026-08-05"
+modified: "2026-12-27"
 scope: "仓库读者（开发/产品/运维/AI协作）"
 ai-session-types: "all"
 ai-priority: "high"
@@ -18,33 +18,32 @@ tags: "docs,index,readme"
 
 # Ordo
 
-**AI 驱动的工程项目管理工具**——AI 同事替你干活，治理闭环替你把关：需求访谈 → 任务拆解 → 隔离执行 → 验收门禁 → 发版交付。
+Ordo 用于管理项目、工单、执行证据、人工决策、验收和发布。当前版本采用 affectUI 平铺工作区，外部 Agent 在自己的工具中执行，Ordo 记录交付过程和结果。
 
 ## 快速上手
 
-**方式一：桌面版（推荐）**
+1. 从 [Releases](https://github.com/mox-hub/ordo/releases) 下载已发布的 Windows 安装包，或使用下面的开发环境启动命令。
+2. 选择工作区并登录。工作区允许注册时可使用邮箱注册。
+3. 创建项目和工单，按需关联仓库。通过收件箱查看待决项，在验收页核对交付证据。
+4. 在「发版交付」中查看版本范围和门禁。审批通过后需另行确认发布，完成部署后再登记结果。
 
-1. 到 [Releases](https://github.com/mox-hub/ordo/releases) 下载最新 Windows 安装包（`.exe`）并安装；
-2. 首启注册账号（首个注册用户自动成为管理员），引导向导会带你完成：工作目录 → 环境检查 → 建第一个项目 → 连接仓库 → 配置 AI；
-3. 「配置 AI」步填入模型服务的 API Key（支持 OpenAI / Anthropic / GLM / DeepSeek 等），测试通过后 Ordo 会自动创建你的第一个 AI 员工；
-4. 到项目里建一张工单，指派给 AI 员工——它会读取需求、隔离执行、回来提交验收。
+## 开发环境
 
-**方式二：开发态（Web 全栈）**
+仓库使用 Node.js 22、pnpm 11 和 Git。已安装 Git for Windows 的开发者，请在 Git Bash 环境中运行需要调用 Bash 的离线 Git 测试。
 
-```bash
-pnpm install
-pnpm dev          # server :4300 + frontend :5173
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter server exec prisma generate
+pnpm dev
 ```
 
-浏览器打开 `http://localhost:5173`。开发态下桌面专属能力（工作目录配置、运行时托管）不可用，建议配合桌面版使用。
+默认前端地址为 `http://localhost:5173`，服务端监听 4300 端口。首次运行请参照 [服务端配置示例](apps/server/.env.example) 准备本地配置与数据库。
 
-**前置条件**（引导向导的环境检查步也会检测）：
+## 产品方向
 
-- Node.js ≥ 20、Git；
-- 至少一个 AI CLI（Claude Code / Codex / ZCode 等，按你要用的 AI 员工而定）；
-- 一个模型服务的 API Key。
+[长期规划](docs/roadmap/ordo-roadmap.md) · [分阶段实施与验收](docs/roadmap/ordo-work.md) · [能力清单 v2](docs/01-需求/能力清单-v2.md) · [双产品协作约定](docs/roadmap/delivery-contract.md)
 
-> 已知限制见对应 Release 的发布说明：远程/移动端访问暂不可用；部分新接入的 CLI Provider（gemini/qwen/codebuddy/grok）为文档级接入未实测。遇到问题欢迎 [提 issue](https://github.com/mox-hub/ordo/issues/new/choose)。
+以上文件记录规划中的 AI 项目经理、团队协作、业务验收和可选的 Ordo Next 协作方式。当前实现与后续计划分别核对。
 
 ## 文档入口
 
@@ -59,7 +58,7 @@ pnpm dev          # server :4300 + frontend :5173
 - 前端模块结构：`docs/02-架构设计/architecture/frontend/modules.md`
 - 控制面/运行时设计：`docs/02-架构设计/architecture/控制平面-本地运行时-v1.md`
 - 交互式架构图表集：`docs/diagrams/`（含系统架构、模块依赖、主流程图）
-- 实施路线：`docs/roadmap/tasks-phase1-3.md`
+- 当前实施路线见 [Ordo 路线图](docs/roadmap/ordo-roadmap.md)。早期路线保留作历史参考。
 
 ## 当前 Desktop 口径
 

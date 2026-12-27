@@ -15,6 +15,10 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { AppModule } from '../src/app.module';
+import {
+  watchContractAutoSeed,
+  type ContractAutoSeedHarness,
+} from './helpers/contract-auto-seed';
 import { MessageBusService } from '../src/core/message-bus/message-bus.service';
 import { ContractSeedService } from '../src/modules/contract/contract-seed.service';
 import { ContractBindingService } from '../src/modules/contract/contract-binding.service';
@@ -44,6 +48,7 @@ async function waitFor(fn: () => Promise<boolean>, tries = 40): Promise<void> {
 
 describe('契约与文档知识层 · 实机验收 (e2e)', () => {
   let app: INestApplication;
+  let autoSeed: ContractAutoSeedHarness;
   let accessToken: string;
   let ws: IsolatedWorkspace;
   let wsHttp: WsRequest;
@@ -59,6 +64,7 @@ describe('契约与文档知识层 · 实机验收 (e2e)', () => {
       imports: [AppModule],
     }).compile();
     app = await initTestApp(moduleFixture);
+    autoSeed = watchContractAutoSeed(app);
 
     ws = createIsolatedWorkspace('ContractKnowledge 验收');
     wsHttp = wsRequest(app, ws.id);
@@ -75,6 +81,7 @@ describe('契约与文档知识层 · 实机验收 (e2e)', () => {
   }, 60000);
 
   afterAll(async () => {
+    autoSeed.restore();
     await ws.cleanup().catch(() => undefined); // Windows 下 SQLite 句柄残留可致 EPERM
     await app.close();
   });
@@ -85,6 +92,9 @@ describe('契约与文档知识层 · 实机验收 (e2e)', () => {
       accessToken,
       '知识层验收项目',
     );
+
+    // 先等 project.created 订阅器在无工作区时结束，再登记仓库并显式生成契约。
+    await autoSeed.settle(projectId);
 
     // 种生需要项目有仓库工作区路径；先建项目（种生诚实降级）再登记仓库重跑
     workspaceRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ordo-accept-'));
