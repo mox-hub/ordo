@@ -160,6 +160,9 @@ run(
 //     重复建表（20260320 与 20260718_init 均建 ExecutionRun），空库重放 P3018。
 //     模板派生用户库由 server 侧迁移执行器（schema-migrator.ts）按「记账空 +
 //     业务表存在 → baseline」消化，本步骤维持 db push 不动。
+// Windows 上 Prisma 6 的 schema engine 在目标文件不存在时可能直接退出。
+// 仅在刚重建的 staging 区独占创建空模板，意外存在的文件不得被覆盖。
+writeFileSync(path.join(serverStaging, 'prisma', 'default-template.db'), '', { flag: 'wx' });
 run(
   process.execPath,
   [prismaCli, 'db', 'push', '--schema', prismaSchema, '--skip-generate'],
